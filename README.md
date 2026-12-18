@@ -1,4 +1,22 @@
-# AgroDías 2.15 — robustez local, pruebas de parser y piloto de uso
+# AgroDías 2.16 — carga múltiple y revisión privada de documentos
+
+## Novedades de la versión 2.16
+
+- La pantalla principal prioriza el análisis de documentos; el registro manual queda como opción secundaria.
+- Se pueden seleccionar hasta 5 PDF por tanda, con límite de 20 MB por archivo y 50 MB en total.
+- Los PDF se leen secuencialmente en el navegador y cada uno se clasifica por separado para evitar mezclar páginas entre documentos.
+- El usuario puede copiar el texto extraído con el nombre de cada archivo como separador.
+- Se conserva localmente un historial breve de nombre de archivo, tipo detectado, páginas y fecha. No se guarda el PDF ni el texto extraído.
+- El OCR y el análisis detallado de Importass siguen siendo de un solo documento por vez; para usarlos con varios PDF, hay que seleccionar cada archivo por separado.
+- Hay espacios reservados arriba y abajo para publicidad, pero no se ha conectado una red publicitaria ni se cargan anuncios todavía.
+
+## Límites importantes de esta versión
+
+La carga de varios PDF **no equivale todavía a una vinculación inteligente entre documentos**. AgroDías clasifica y muestra los resultados de cada archivo por separado. Todavía no consolida automáticamente una misma empresa entre nóminas, Vida Laboral e informes de jornadas reales, ni compara sus periodos de forma semántica. Esa será una fase posterior, con referencias a página y línea y controles para evitar comparar magnitudes distintas.
+
+El historial de documentos revisados solo se conserva en el mismo navegador y dispositivo. Si se borran los datos del navegador o se cambia de dispositivo, ese historial no estará disponible. No se envían los PDF al servidor.
+
+---
 
 ## Qué se corrigió en esta versión
 
