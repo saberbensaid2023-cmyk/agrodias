@@ -61,7 +61,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
   <p class="hint">El resumen se calcula solo con los datos guardados aquí. No es una vida laboral oficial ni demuestra periodos de empleo o desempleo.</p>
 </section>
 <section class="card" id="calendarCrossCheck"><div class="sectionhead"><div><h2>Mapa de jornadas entre empresas / خريطة الأيام بين الشركات</h2><p class="lead">Cruza las fechas que has introducido en todos tus registros para detectar días repetidos entre empresas. No presupone fraude ni error: solo señala coincidencias que debes comprobar.</p></div><button class="btn primary no-print" id="runCalendarCheck" type="button">Analizar calendario / تحليل التقويم</button></div><div id="calendarCheckResults" class="hint" aria-live="polite">Añade fechas de trabajo en tus registros y ejecuta el análisis. / أضف تواريخ العمل ثم ابدأ التحليل.</div></section>
-<section class="card" id="pdfReader">
+<section class="card" id="documentCompare"><div class="sectionhead"><div><h2>Comparar mis documentos / قارن وثائقي</h2><p class="lead">Sube los documentos que tengas. Ninguno es obligatorio: puedes comparar dos o añadir un tercero.</p></div></div><div class="source-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="source-card"><label for="compareVidaFile">1. Vida Laboral · الحياة المهنية</label><input id="compareVidaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence">Opcional · اختيارية</div></div><div class="source-card"><label for="compareJornadasFile">2. Jornadas Reales · أيام العمل</label><input id="compareJornadasFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence">Opcional · اختيارية</div></div><div class="source-card"><label for="compareNominaFile">3. Nómina · كشف الراتب</label><input id="compareNominaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence">Opcional · اختيارية</div></div></div><div class="actions no-print"><button class="btn primary" id="runDocumentComparison" type="button">Comparar documentos / قارن الوثائق</button><button class="btn outline" id="clearDocumentComparison" type="button">Limpiar / مسح</button></div><div id="comparisonStatus" class="hint" role="status" aria-live="polite">Elige al menos un PDF. Para comparar, sube dos o más. / اختر ملفاً واحداً على الأقل. للمقارنة، ارفع ملفين أو أكثر.</div><div id="comparisonResults" aria-live="polite"></div><p class="hint">Privacidad: los PDF se leen en este dispositivo y no se envían ni se guardan. Las diferencias son avisos para revisar, no pruebas de errores ni decisiones sobre prestaciones. / تتم القراءة على جهازك فقط ولا تُرسل الوثائق أو تُحفظ.</p></section><section class="card" id="pdfReader">
   <div class="sectionhead"><div><h2>Lectura local de PDF · قراءة PDF محلياً</h2><p class="lead">Extrae texto para revisarlo; no completa jornadas ni modifica tus registros. / يستخرج النص للمراجعة ولا يضيف أيام عمل تلقائياً.</p></div></div>
   <p class="upload-intro">Sube tu Vida Laboral, jornadas reales, nóminas o contratos. La lectura se realiza en este dispositivo. / ارفع تقرير الحياة المهنية أو أيام العمل أو كشوف الراتب أو العقود. تتم القراءة على جهازك.</p><div class="field"><label for="pdfFile">Selecciona un PDF / اختر ملف PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple aria-describedby="multiPdfHint"><span id="multiPdfHint" class="hint">Puedes elegir hasta 5 PDF a la vez · Máx. 20 MB por archivo y 50 MB en total. / يمكنك اختيار 5 ملفات PDF معاً.</span></div><div class="home-next"><b>Tu carpeta laboral crece con cada revisión / ملفك المهني يتطور مع كل مراجعة</b>Vuelve cuando recibas una nueva nómina o un informe actualizado para comparar la información con tus documentos anteriores. / عُد عند حصولك على كشف راتب جديد أو تقرير محدّث لمراجعة معلوماتك.
   <p class="hint">Privacidad: el archivo se procesa en este navegador y no se envía a AgroDías. El texto extraído no se guarda. PDF.js y OCR funcionan con componentes locales incluidos en la distribución. No se envían documentos ni se necesitan CDN durante el uso. Si faltan los componentes, prepara el paquete con npm run prepare:assets. / يمكن قراءة ملفات PDF المصورة محلياً عند الطلب؛ تُحمّل أدوات القراءة واللغة الإسبانية من الإنترنت، لكن الملف نفسه لا يُرسل إلى AgroDías.</p>
@@ -659,4 +659,44 @@ pdfInput.addEventListener('change',async()=>{
     pdfStatus.textContent='No se pudo completar la lectura: '+String(err.message||err)+' / تعذرت قراءة الملفات.';
   }
 });
+
+/* Multi-document comparison v1: optional sources, conservative evidence matching. */
+(()=>{
+ const byId=id=>document.getElementById(id),run=byId('runDocumentComparison'),clear=byId('clearDocumentComparison');
+ if(!run||!clear)return;
+ const slots=[{id:'compareVidaFile'},{id:'compareJornadasFile'},{id:'compareNominaFile'}],status=byId('comparisonStatus'),results=byId('comparisonResults');
+ const safe=v=>escPdf(String(v??'')),sameCompany=(a,b)=>!!a&&!!b&&normPdf(a)===normPdf(b);
+ const dateValue=s=>{const m=String(s||'').match(/^(\d{2})[-./](\d{2})[-./](\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+ run.addEventListener('click',async()=>{
+  const selected=slots.map(x=>({...x,file:byId(x.id).files?.[0]})).filter(x=>x.file);results.innerHTML='';
+  if(!selected.length){status.textContent='Selecciona al menos un PDF. / اختر ملف PDF واحداً على الأقل.';return;}
+  if(selected.some(x=>x.file.size>20*1024*1024)){status.textContent='Cada PDF debe pesar como máximo 20 MB. / الحد الأقصى لكل ملف 20 ميغابايت.';return;}
+  status.textContent='Leyendo documentos localmente… / جارٍ قراءة الوثائق على جهازك…';run.disabled=true;
+  try{
+   await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;
+   const docs=[];
+   for(const item of selected){const ex=await extractOnePdf(item.file);docs.push({...item,...ex,classification:classifyDocument(ex.text)});}
+   const life=docs.filter(d=>d.classification.type==='Vida laboral').flatMap(d=>parseVidaLaboralRows(d.lines));
+   const jornadas=docs.filter(d=>d.classification.type==='Jornadas reales').flatMap(d=>parseMonthlyImportassRows(d.lines));
+   const payroll=docs.filter(d=>d.classification.type==='Nómina').flatMap(d=>extractDocumentEvidence(d.lines).filter(x=>/Total devengado|Líquido a percibir/.test(x.field)).map(x=>({...x,file:d.file.name})));
+   const cards=docs.map(d=>'<article class="audit-entry"><strong>'+safe(d.file.name)+'</strong><p>Tipo detectado: <b>'+safe(d.classification.type)+'</b> · Confianza '+safe(d.classification.level)+'</p><small>'+d.pages+' páginas. Tipo orientativo: confirma el documento original.</small></article>').join('');
+   const checks=[];
+   if(life.length&&jornadas.length){
+    for(const j of jornadas){
+     const matches=life.filter(v=>sameCompany(v.company,j.company)),start=new Date(j.year,j.month-1,1),end=new Date(j.year,j.month,0);
+     if(!matches.length){checks.push('<article class="audit-entry"><strong>Revisar empresa · '+safe(j.monthName)+' '+j.year+'</strong><p>No se pudo relacionar con seguridad la empresa «'+safe(j.company||'no identificada')+'» entre los documentos. No se concluye que exista un error.</p><small>Jornadas Reales: pág. '+j.page+' · '+j.value+' días listados.</small></article>');continue;}
+     const overlap=matches.some(v=>{const a=dateValue(v.alta),b=dateValue(v.baja)||new Date(2100,0,1);return a&&a<=end&&b>=start;});
+     checks.push('<article class="audit-entry"><strong>'+safe(j.monthName)+' '+j.year+' · '+(overlap?'Periodo coincidente':'Periodo para revisar')+'</strong><p>'+(overlap?'El mes de Jornadas Reales se solapa con al menos un periodo de alta de la misma empresa.':'No se detectó solapamiento con los periodos de alta encontrados; comprueba nombres y fechas.')+'</p><small>Jornadas Reales: '+j.value+' días · pág. '+j.page+'. Vida Laboral: '+matches.map(v=>'pág. '+v.page+' ('+v.alta+' a '+(v.baja||'en curso')+')').join('; ')+'.</small></article>');
+    }
+   } else if(docs.length>=2){checks.push('<article class="audit-entry"><strong>Comparación parcial</strong><p>Se reconocieron '+docs.length+' documentos, pero no se encontraron simultáneamente filas mensuales de Jornadas Reales y periodos de Vida Laboral para cruzar fechas. Se muestran los datos identificados sin inventar equivalencias.</p></article>');}
+   if(payroll.length)checks.push('<article class="audit-entry"><strong>Datos económicos de nómina</strong><p>'+payroll.map(x=>safe(x.field)+': '+safe(x.value)+' · '+safe(x.file)+' · pág. '+x.page).join('<br>')+'</p><small>Los importes no se convierten en jornadas: la nómina y los informes de días miden conceptos distintos.</small></article>');
+   const comparison=docs.length<2?'<div class="audit-empty">Has subido un documento. Puedes añadir otro opcional para comparar. / رفعت وثيقة واحدة؛ يمكنك إضافة وثيقة أخرى للمقارنة.</div>':checks.length?'<div class="audit-list">'+checks.join('')+'</div>':'<div class="audit-empty">No se encontraron datos suficientes para un cruce fiable. Esto no significa que tus documentos estén mal.</div>';
+   results.innerHTML='<section class="compare-box" style="margin-top:12px"><h3 class="compare-title">Documentos reconocidos / الوثائق المتعرّف عليها</h3><div class="audit-list">'+cards+'</div><h3 class="compare-title" style="margin-top:16px">Resultado de la comparación / نتيجة المقارنة</h3>'+comparison+'</section>';
+   status.textContent='Análisis terminado: '+docs.length+' documento(s). Los archivos no se han enviado ni guardado. / انتهى التحليل: '+docs.length+' وثائق.';
+  }catch(err){status.textContent='No se pudo analizar: '+String(err.message||err)+' / تعذّر تحليل الوثائق.';}
+  finally{run.disabled=false;}
+ });
+ clear.addEventListener('click',()=>{slots.forEach(x=>byId(x.id).value='');results.innerHTML='';status.textContent='Elige al menos un PDF. Para comparar, sube dos o más. / اختر ملفاً واحداً على الأقل.';});
+})();
+
 </script></body></html>
