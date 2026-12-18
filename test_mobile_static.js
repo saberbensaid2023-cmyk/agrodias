@@ -3,7 +3,7 @@ const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const checks=[
  ['mobile viewport is declared',/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(html)],
- ['PDF picker accepts PDF files',/<input id="pdfFile" type="file" accept="application\/pdf,\.pdf">/.test(html)],
+ ['PDF picker accepts multiple PDF files',/<input id="pdfFile" type="file" accept="application\/pdf,\.pdf" multiple/.test(html)],
  ['mobile layout breakpoint exists',/@media\(max-width:560px\)/.test(html)],
  ['PDF size is capped at 20 MB',/file\.size>20\*1024\*1024/.test(html)],
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
