@@ -1,8 +1,8 @@
 {
   "name": "agrodias",
   "private": true,
-  "version": "2.15.0",
-  "description": "Build-time provisioning of local PDF.js and Tesseract.js assets for AgroDías",
+  "version": "2.16.0",
+  "description": "Upload-first multi-PDF intake, local review history and document evidence for agricultural workers",
   "engines": {
     "node": ">=18"
   },
