@@ -1,0 +1,13 @@
+{
+  "name": "agrodias",
+  "private": true,
+  "version": "2.15.0",
+  "description": "Build-time provisioning of local PDF.js and Tesseract.js assets for AgroDías",
+  "engines": {"node": ">=18"},
+  "scripts": {"prepare:assets": "node scripts/prepare-assets.mjs", "test": "node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js"},
+  "devDependencies": {
+    "pdfjs-dist": "3.11.174",
+    "tesseract.js": "5.1.1",
+    "tesseract.js-core": "5.1.1"
+  }
+}

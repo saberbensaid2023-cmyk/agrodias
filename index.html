@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b3a">
+<meta name="description" content="Registro privado de jornadas agrícolas con trazabilidad de fuentes e historial local de cambios.">
+<title>AgroDías 2.13 — Historial laboral accesible</title>
+<style>
+:root{color-scheme:light;--ink:#252635;--muted:#74727b;--line:#e5ded4;--paper:#f5f1ea;--card:#fffdfa;--navy:#252b43;--navy2:#393d58;--teal:#b85f42;--teal2:#cf7957;--mint:#edf3ef;--amber:#9a5c2c;--amber-bg:#fbf0e4;--red:#a43f45;--red-bg:#faeeee;--shadow:0 14px 36px rgba(37,43,67,.08);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}.wrap{max-width:1120px;margin:auto;padding:26px 22px 40px}.hero{background:linear-gradient(125deg,#22283f,#45445a);color:white;border-radius:22px;padding:24px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;right:-75px;top:-150px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1}.brand{display:flex;align-items:center;gap:11px;font-size:1.15rem;font-weight:850;letter-spacing:-.03em}.logo{width:39px;height:39px;border-radius:12px;background:#f4e4d8;color:#9e5037;display:grid;place-items:center;font-size:1.2rem}.lang{border:1px solid #ffffff55;background:#ffffff14;color:white;border-radius:10px;padding:9px 12px;font:inherit}.lang option{color:#172d3a}.eyebrow{font-size:.72rem;letter-spacing:.13em;font-weight:800;color:#e7b49b;margin-top:27px}.hero h1{font-size:clamp(1.7rem,4vw,2.55rem);line-height:1.12;letter-spacing:-.04em;margin:8px 0 10px;max-width:700px}.hero p{color:#e4e1e4;max-width:760px;margin:0;font-size:.98rem}.trustline{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.trust{font-size:.78rem;color:#f2e9e4;border:1px solid #ffffff35;background:#ffffff10;border-radius:99px;padding:6px 10px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:17px;margin-top:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}.card h2{font-size:1.08rem;letter-spacing:-.02em;margin:0 0 4px}.lead{font-size:.86rem;color:var(--muted);margin:0 0 17px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:.81rem;font-weight:750;color:#344d5a}.field input,.field select{width:100%;border:1px solid #cbd9de;background:#fff;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);min-height:44px;outline:none}.field input:focus,.field select:focus,.lang:focus{border-color:var(--teal2);box-shadow:0 0 0 3px #cf795720}.field input::placeholder{color:#9aaab2}.hint{font-size:.73rem;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn{border:0;border-radius:10px;padding:11px 15px;min-height:42px;font:inherit;font-weight:750;cursor:pointer;transition:transform .12s,filter .12s}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}.primary{background:var(--teal);color:white}.soft{background:#f0e9e1;color:#484353}.outline{background:white;border:1px solid var(--line);color:#34505e}.warn{background:var(--red-bg);color:var(--red)}.privacy{display:flex;gap:10px;background:#f6f1e9;border:1px solid #e8dfd3;border-radius:12px;padding:12px;margin-top:16px;font-size:.78rem;color:#4e6873}.privacy strong{color:var(--ink)}.privacy .lock{font-size:1.05rem}.side{display:flex;flex-direction:column;gap:17px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fbfdfd}.stat b{display:block;font-size:1.7rem;line-height:1.2;color:var(--navy);letter-spacing:-.04em}.stat span{font-size:.74rem;color:var(--muted)}.stat.accent{background:#edf3ef;border-color:#dbe7df}.stat.accent b{color:var(--teal)}.stat.alert{background:var(--amber-bg);border-color:#f5e1bd}.stat.alert b{color:var(--amber)}.insight{margin-top:13px;border-radius:12px;background:#f7f9fa;padding:12px 13px;color:#516875;font-size:.8rem}.sectionhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools .btn{font-size:.78rem;padding:8px 11px;min-height:36px}.filters{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:16px 0 12px}.filters input,.filters select{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:white;font:inherit}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:760px;font-size:.84rem}th,td{text-align:start;padding:12px 11px;border-bottom:1px solid #e8eef0;vertical-align:middle}th{background:#f5f1eb;color:#706c70;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfd}.company{font-weight:750;color:#233f4d}.muted{color:var(--muted)}.status{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 9px;font-size:.72rem;font-weight:800;white-space:nowrap}.status.review{background:var(--amber-bg);color:var(--amber)}.status.match{background:var(--mint);color:#087363}.status.pending{background:#eef2f5;color:#596d78}.rowactions{display:flex;gap:6px}.mini{border:1px solid var(--line);background:white;color:#36515e;border-radius:8px;padding:6px 8px;font-size:.72rem;font-weight:700;cursor:pointer}.mini.delete{color:var(--red)}.empty{text-align:center;padding:30px;color:var(--muted)}.footer{margin:17px 3px 0;color:#6b7e88;font-size:.75rem}.footer a{color:var(--teal)}.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:11px 16px;border-radius:11px;box-shadow:var(--shadow);font-size:.85rem;z-index:9;max-width:calc(100% - 28px)}[dir=rtl] .hero:after{right:auto;left:-75px}[dir=rtl] .brand{letter-spacing:0}[dir=rtl] th,[dir=rtl] td{text-align:right}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr}.wrap{padding:16px 13px 28px}}@media(max-width:560px){.hero{padding:19px;border-radius:17px}.card{padding:16px;border-radius:15px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:1.4rem}.filters{grid-template-columns:1fr}.sectionhead{align-items:flex-start}.tools{width:100%}.tools .btn{flex:1}.wrap{padding-inline:11px}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}.hero{background:white;color:#142d3a;box-shadow:none;border:1px solid #ccc}.hero p,.trust,.eyebrow{color:#405762}.hero:after,.no-print,.layout>.card:first-child,.footer{display:none!important}.layout{display:block}.card{box-shadow:none;border:1px solid #ccc;margin-top:12px}.side{display:block}.stats{grid-template-columns:repeat(3,1fr)}.tablewrap{overflow:visible}table{min-width:0;font-size:9pt}th,td{padding:7px}.rowactions{display:none}}
+
+/* v0.5: transparent three-source comparison */
+.compare-toggle{border:1px solid #d5e0e4;background:#fff;color:#294654;border-radius:8px;padding:6px 9px;font-size:.72rem;font-weight:750;cursor:pointer}.compare-detail td{background:#f8fafb;padding:15px}.compare-box{border:1px solid #dce6e9;border-radius:12px;padding:14px;background:#fff}.compare-title{font-size:.92rem;font-weight:850;margin:0 0 4px;color:#183746}.compare-note{font-size:.76rem;color:#647783;margin:0 0 12px}.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.compare-item{border:1px solid #e1e9ec;border-radius:10px;padding:11px;min-width:0}.compare-item strong{display:block;font-size:.8rem;margin-bottom:5px}.compare-value{font-size:1.35rem;font-weight:850;letter-spacing:-.03em}.compare-state{font-size:.72rem;color:#657985;margin-top:3px}.compare-item.flag{background:#fff8ec;border-color:#f0dfc2}.compare-item.ok{background:#f0f8f5;border-color:#d5e9e1}.compare-item.missing{background:#f5f7f8}.compare-foot{font-size:.76rem;color:#526975;background:#f4f7f8;border-radius:9px;padding:10px 12px;margin-top:10px}.compare-foot b{color:#263f4c}@media(max-width:620px){.compare-grid{grid-template-columns:1fr}.compare-item{display:grid;grid-template-columns:1fr auto;align-items:center}.compare-item strong{grid-column:1/-1}.compare-value{font-size:1.15rem}}
+.date-audit{margin-top:12px;padding:11px;border:1px solid #e4ddd2;border-radius:10px;background:#fbf8f3;font-size:.76rem;color:#596875}.date-audit b{display:block;color:#273d4c;margin-bottom:3px}.date-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.date-chips span{background:#eee7dd;color:#4c4a50;padding:4px 7px;border-radius:6px;font-variant-numeric:tabular-nums}@media print{.date-audit{break-inside:avoid}}
+
+.source-trace{border:1px solid #e5ded4;border-radius:12px;padding:13px;background:#fffdfa;margin-top:12px}
+.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.source-card{border:1px solid #e8e2d9;border-radius:10px;padding:10px;background:#fcfaf7;min-width:0}
+.source-card label{display:block;font-size:.75rem;font-weight:750;color:#354454;margin-bottom:5px}
+.source-card select,.source-card input{width:100%;min-width:0;border:1px solid #d6dfe1;border-radius:8px;padding:8px;background:#fff;font:inherit;font-size:.8rem;margin-bottom:6px}
+.source-evidence{font-size:.73rem;color:#596875;margin-top:5px;line-height:1.45}
+@media(max-width:700px){.source-grid{grid-template-columns:1fr}}
+@media print{.source-trace{break-inside:avoid}}
+.audit-list{display:grid;gap:8px}.audit-entry{border:1px solid #e6e0d7;border-radius:11px;padding:11px 13px;background:#fffdfa}.audit-entry strong{color:#273d4c;font-size:.84rem}.audit-entry small{display:block;color:#77717a;font-size:.72rem;margin-top:3px}.audit-entry p{margin:7px 0 0;color:#586773;font-size:.76rem}.audit-empty{padding:16px;border:1px dashed #d9d1c6;border-radius:10px;color:#77717a;font-size:.8rem}@media print{#clearAudit{display:none}.audit-entry{break-inside:avoid}}
+
+.timeline-list{display:grid;gap:9px;margin-top:13px}.timeline-year{font-weight:850;color:#253b4a;margin:12px 0 2px}.timeline-entry{display:grid;grid-template-columns:115px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff}.timeline-month{font-weight:800;color:#334d5a}.timeline-company{font-weight:750}.timeline-meta{font-size:.75rem;color:var(--muted)}.timeline-gap{border:1px dashed #d7b98e;background:#fff9ef;color:#76572f;border-radius:10px;padding:9px 12px;font-size:.8rem}.timeline-count{font-size:.75rem;background:#edf3ef;border-radius:99px;padding:5px 8px;white-space:nowrap}.timeline-empty{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}@media(max-width:560px){.timeline-entry{grid-template-columns:1fr auto;gap:5px}.timeline-month{grid-column:1/-1}.timeline-meta{grid-column:1/-1}}@media print{#workerTimeline{break-before:page}.timeline-entry,.timeline-gap{break-inside:avoid}.timeline-list{gap:5px}.timeline-entry{padding:7px}}
+
+.hero-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;z-index:2;position:relative}.easy-mode-btn{border:1px solid #ffffff66;background:#ffffff16;color:#fff;border-radius:10px;padding:9px 11px;font:inherit;font-size:.82rem;font-weight:750;min-height:42px;cursor:pointer}.easy-mode-btn[aria-pressed="true"]{background:#fff;color:#203849}
+body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-width:1180px}body.easy-reading .card{padding:24px}body.easy-reading .card h2{font-size:1.35rem}body.easy-reading .lead,body.easy-reading .hint,body.easy-reading .field label,body.easy-reading .compare-note,body.easy-reading .privacy,body.easy-reading .footer{font-size:1rem;line-height:1.65}body.easy-reading .field input,body.easy-reading .field select,body.easy-reading .btn,body.easy-reading .mini,body.easy-reading .lang{font-size:1rem;min-height:52px;padding:12px 14px}body.easy-reading .btn{font-weight:800}body.easy-reading th,body.easy-reading td{font-size:1rem;padding:14px}body.easy-reading .trust{font-size:.9rem}body.easy-reading .hero p{font-size:1.12rem;line-height:1.7}body.easy-reading .hero h1{font-size:clamp(2rem,5vw,3rem)}
+@media(max-width:560px){.hero-controls{justify-content:flex-start}.easy-mode-btn{flex:1}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><select class="lang" id="language" aria-label="Language"><option value="es">Español</option><option value="ar">العربية</option></select></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTA GRATUITA PARA TRABAJADORES AGRARIOS</div><h1 data-i18n="headline">Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Español y árabe</span></div></header>
+<div class="layout"><section class="card"><h2 data-i18n="add">Añadir o actualizar un registro</h2><p class="lead" data-i18n="formlead">Un registro por empresa y mes. Puedes editarlo más tarde.</p><form id="entryForm"><div class="formgrid"><div class="field full"><label for="company" data-i18n="company">Empresa</label><input id="company" maxlength="80" required placeholder="Nombre de la empresa" autocomplete="organization"></div><div class="field"><label for="month" data-i18n="month">Mes de trabajo</label><input id="month" type="month" required></div><div class="field"><label for="worked" data-i18n="worked">Días que recuerdas haber trabajado</label><input id="worked" type="number" min="0" max="31" step="1" required placeholder="Ej. 18"></div><div class="field"><label for="official" data-i18n="official">Jornadas según Importass</label><input id="official" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field"><label for="payroll" data-i18n="payroll">Días indicados en nómina</label><input id="payroll" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field full"><label for="workDates" data-i18n="workDates">Fechas de trabajo (una por línea: AAAA-MM-DD)</label><textarea id="workDates" rows="4" placeholder="2026-09-01&#10;2026-09-02" style="width:100%;border:1px solid #cbd9de;background:#fff;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);resize:vertical"></textarea><span class="hint" data-i18n="datesHint">Registro diario opcional. Se valida que las fechas pertenezcan al mes elegido y no estén duplicadas.</span><div id="dateAudit" class="hint" aria-live="polite"></div></div><div class="field full"><label for="notes" data-i18n="notes">Nota privada</label><input id="notes" maxlength="180" placeholder="Ej. Pendiente revisar la última semana"><span class="hint" data-i18n="notehint">No escribas datos personales ni números de identificación.</span></div></div>
+<div class="source-trace">
+<strong data-i18n="sourceTitle">Origen de cada dato</strong>
+<p class="hint" data-i18n="sourceLead">Indica de dónde procede cada cifra. No adjuntes ni subas documentos: anota solo una referencia breve, por ejemplo “Importass, página 2”.</p>
+<div class="source-grid">
+<div class="source-card"><label data-i18n="sourceUser">Tus días</label><select id="sourceWorked"><option value="self">Mi registro / calendario</option><option value="document">Documento personal</option></select><input id="refWorked" maxlength="80" placeholder="Referencia opcional"><div class="source-evidence" data-i18n="sourcePrivacy">No incluyas NIE, cuenta bancaria ni datos sensibles.</div></div>
+<div class="source-card"><label data-i18n="sourceOfficial">Importass</label><select id="sourceOfficial"><option value="official">Informe Importass</option><option value="manual">Introducido manualmente</option></select><input id="refOfficial" maxlength="80" placeholder="Ej. Informe, pág. 2"></div>
+<div class="source-card"><label data-i18n="sourcePayroll">Nómina</label><select id="sourcePayroll"><option value="payroll">Nómina</option><option value="manual">Introducido manualmente</option></select><input id="refPayroll" maxlength="80" placeholder="Ej. Nómina, pág. 1"></div>
+</div></div>
+<div class="actions no-print"><button class="btn primary" type="submit" id="saveBtn" data-i18n="save">Guardar registro</button><button class="btn soft" type="button" id="clearForm" data-i18n="clear">Limpiar</button><button class="btn outline hidden" type="button" id="cancelEdit" data-i18n="cancel">Cancelar edición</button></div></form><div class="privacy"><span class="lock">🔐</span><div><strong data-i18n="privacytitle">Privacidad primero.</strong> <span data-i18n="privacy">Los datos se guardan en este navegador. No se envían a AgroDías. Si compartes el dispositivo, exporta una copia y elimina tus registros al terminar.</span></div></div></section>
+<div class="side"><section class="card"><h2 data-i18n="overview">Resumen de tu actividad</h2><p class="lead" data-i18n="overviewlead">Vista rápida de los registros guardados en este dispositivo.</p><div class="stats"><div class="stat"><b id="count">0</b><span data-i18n="records">Registros</span></div><div class="stat alert"><b id="diff">0</b><span data-i18n="differences">Para revisar</span></div><div class="stat accent"><b id="days">0</b><span data-i18n="days">Días recordados</span></div></div><div class="insight" id="insight" data-i18n="insight">Añade tu primer registro para ver un resumen.</div></section><section class="card"><div class="sectionhead"><div><h2 data-i18n="backup">Copia de seguridad</h2><p class="lead" data-i18n="backuplead">Guarda o recupera tus registros en este dispositivo.</p></div></div><div class="tools no-print"><button class="btn soft" id="backupBtn" data-i18n="exportjson">Descargar copia</button><button class="btn outline" id="restoreBtn" data-i18n="importjson">Importar copia</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div><p class="hint" data-i18n="backupnote">La copia contiene los nombres de empresa y tus notas. Guárdala en un lugar privado.</p></section></div></div>
+<section class="card"><div class="sectionhead"><div><h2 data-i18n="history">Historial por empresa y mes</h2><p class="lead" data-i18n="historylead">Edita un registro o filtra la lista para encontrar un mes.</p></div><div class="tools no-print"><button class="btn soft" id="csv">CSV</button><button class="btn outline" id="print" data-i18n="print">Imprimir informe</button><button class="btn warn" id="deleteAll" data-i18n="deleteall">Borrar todo</button></div></div><div class="filters no-print"><input id="search" type="search" placeholder="Buscar empresa…" data-i18n-placeholder="search"><select id="statusFilter"><option value="all" data-i18n="all">Todos los estados</option><option value="review" data-i18n="filterreview">Para revisar</option><option value="match" data-i18n="filtermatch">Sin diferencias detectadas</option><option value="pending" data-i18n="filterpending">Sin comparación completa</option></select></div><div class="tablewrap"><table><thead><tr><th data-i18n="thCompany">Empresa</th><th data-i18n="thMonth">Mes</th><th data-i18n="thWorked">Tus días</th><th>Importass</th><th data-i18n="thPayroll">Nómina</th><th data-i18n="thStatus">Estado</th><th data-i18n="thActions" class="no-print">Acciones</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+
+<section class="card" id="workerTimeline">
+  <div class="sectionhead"><div><h2>Tu historia de trabajo / تاريخ عملك</h2><p class="lead">Reúne todos los meses y empresas en una sola línea del tiempo. Los meses sin documentos son solo meses sin datos en esta aplicación; no significan que no trabajaras.</p></div><div class="tools no-print"><button class="btn primary" id="readTimeline" type="button">🔊 Escuchar resumen</button><button class="btn outline" id="printDossier" type="button">Preparar mi informe</button></div></div>
+  <div id="timelineSummary" class="hint" aria-live="polite">Añade registros para construir tu historia laboral. / أضف سجلات لبناء تاريخ عملك.</div>
+  <div id="timelineResults" class="timeline-list"></div>
+  <p class="hint">El resumen se calcula solo con los datos guardados aquí. No es una vida laboral oficial ni demuestra periodos de empleo o desempleo.</p>
+</section>
+<section class="card" id="calendarCrossCheck"><div class="sectionhead"><div><h2>Mapa de jornadas entre empresas / خريطة الأيام بين الشركات</h2><p class="lead">Cruza las fechas que has introducido en todos tus registros para detectar días repetidos entre empresas. No presupone fraude ni error: solo señala coincidencias que debes comprobar.</p></div><button class="btn primary no-print" id="runCalendarCheck" type="button">Analizar calendario / تحليل التقويم</button></div><div id="calendarCheckResults" class="hint" aria-live="polite">Añade fechas de trabajo en tus registros y ejecuta el análisis. / أضف تواريخ العمل ثم ابدأ التحليل.</div></section>
+<section class="card" id="pdfReader">
+  <div class="sectionhead"><div><h2>Lectura local de PDF · قراءة PDF محلياً</h2><p class="lead">Extrae texto para revisarlo; no completa jornadas ni modifica tus registros. / يستخرج النص للمراجعة ولا يضيف أيام عمل تلقائياً.</p></div></div>
+  <div class="field"><label for="pdfFile">Selecciona un PDF / اختر ملف PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div>
+  <p class="hint">Privacidad: el archivo se procesa en este navegador y no se envía a AgroDías. El texto extraído no se guarda. PDF.js y OCR funcionan con componentes locales incluidos en la distribución. No se envían documentos ni se necesitan CDN durante el uso. Si faltan los componentes, prepara el paquete con npm run prepare:assets. / يمكن قراءة ملفات PDF المصورة محلياً عند الطلب؛ تُحمّل أدوات القراءة واللغة الإسبانية من الإنترنت، لكن الملف نفسه لا يُرسل إلى AgroDías.</p>
+  <div id="pdfStatus" class="hint" role="status" aria-live="polite">Esperando un archivo PDF. / بانتظار ملف PDF.</div>
+  <div id="documentIntake" class="compare-box" aria-live="polite" style="margin:12px 0"><strong>Reconocimiento del documento / التعرّف على الوثيقة</strong><p class="compare-note">Al cargar un PDF con texto seleccionable, AgroDías intentará identificar su tipo y mostrar datos candidatos con página y línea. No se guardan automáticamente. / عند تحميل ملف PDF نصّي، سيحاول البرنامج تحديد نوعه وعرض بيانات مرشحة مع الصفحة والسطر، دون حفظ تلقائي.</p></div>
+  <div class="tools no-print"><label class="hint" for="ocrLanguage">Idioma OCR / لغة القراءة</label><select id="ocrLanguage" aria-label="Idioma OCR"><option value="spa">Español</option><option value="ara">العربية</option></select><button class="btn outline" id="runOcr" type="button" disabled>Leer páginas escaneadas (OCR) / قراءة الصفحات المصورة</button><button class="btn outline" id="copyPdfText" type="button" disabled>Copiar texto / نسخ النص</button><button class="btn soft" id="analyzePdf" type="button" disabled>Buscar cifras de jornadas / البحث عن أرقام الأيام</button><button class="btn outline" id="analyzeImportass" type="button" disabled>Analizar estructura Importass / تحليل بنية التقرير</button><button class="btn soft" id="exportImportass" type="button" disabled>Exportar evidencias CSV / تصدير الأدلة</button><button class="btn soft" id="clearPdfText" type="button">Borrar texto / مسح النص</button></div>
+  <div id="pdfCandidates" class="hint" aria-live="polite" style="margin:12px 0"></div>
+  <label for="pdfText" class="hint">Texto extraído (revisa manualmente cada dato) / النص المستخرج (راجع كل معلومة يدوياً)</label>
+  <textarea id="pdfText" rows="12" readonly placeholder="El texto del PDF aparecerá aquí… / سيظهر نص PDF هنا…" style="width:100%;border:1px solid #cbd9de;background:#fff;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);resize:vertical"></textarea>
+</section>
+
+<section class="card"><div class="sectionhead"><div><h2 data-i18n="auditTitle">Registro de cambios</h2><p class="lead" data-i18n="auditLead">Historial local de altas, modificaciones y eliminaciones.</p></div><button class="btn outline no-print" id="clearAudit" data-i18n="clearAudit">Borrar historial</button></div><div id="auditRows" class="audit-list"></div><p class="hint" data-i18n="auditPrivacy">El historial se guarda en este navegador. No es una firma digital ni una prueba oficial de quién realizó el cambio.</p></section>
+<p class="footer" data-i18n="disclaimer">AgroDías es una herramienta privada e independiente; no pertenece a la Seguridad Social. Una diferencia no demuestra por sí sola un incumplimiento. Comprueba los documentos originales y consulta con un profesional o sindicato si necesitas orientación.</p>
+</main><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+// Local-only dependency loader. Run scripts/prepare-assets.mjs once during packaging.
+window.__agroPdfJsWorker = './vendor/pdfjs/pdf.worker.min.js';
+window.__agroLoadPdfJs = function () {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (window.__agroPdfJsPromise) return window.__agroPdfJsPromise;
+  window.__agroPdfJsPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = './vendor/pdfjs/pdf.min.js';
+    script.onload = () => window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('PDF.js local no creó pdfjsLib.'));
+    script.onerror = () => { window.__agroPdfJsPromise = null; reject(new Error('Faltan los archivos PDF.js locales. Ejecuta: npm run prepare:assets')); };
+    document.head.appendChild(script);
+  });
+  return window.__agroPdfJsPromise;
+};
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), STORE='agrodias_records_v2';let records=[],auditTrail=[],editingId=null,toastTimer;
+try{auditTrail=JSON.parse(localStorage.getItem('agrodias_audit_v1')||'[]');if(!Array.isArray(auditTrail))auditTrail=[]}catch{auditTrail=[]}
+function addAudit(action,record,before=null){auditTrail.unshift({action,company:record?.company||'',month:record?.month||'',at:new Date().toISOString(),before:before?{worked:before.worked,official:before.official,payroll:before.payroll}:null,after:record?{worked:record.worked,official:record.official,payroll:record.payroll}:null});auditTrail=auditTrail.slice(0,200);try{localStorage.setItem('agrodias_audit_v1',JSON.stringify(auditTrail))}catch{}}
+
+try{records=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem('agrodias_records_v1')||'[]');if(!Array.isArray(records))records=[]}catch{records=[]}
+const words={es:{eyebrow:'HERRAMIENTA GRATUITA PARA TRABAJADORES AGRARIOS',headline:'Tus jornadas, tus documentos, más claridad.',intro:'Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.',trust1:'🔒 Datos en tu dispositivo',trust2:'✓ Sin registro de cuenta',trust3:'◎ Español y árabe',add:'Añadir o actualizar un registro',formlead:'Un registro por empresa y mes. Puedes editarlo más tarde.',company:'Empresa',month:'Mes de trabajo',worked:'Días que recuerdas haber trabajado',official:'Jornadas según Importass',payroll:'Días indicados en nómina',notes:'Nota privada',workDates:'Fechas de trabajo (una por línea: AAAA-MM-DD)',datesHint:'Registro diario opcional. Se valida que las fechas pertenezcan al mes elegido y no estén duplicadas.',dateCount:'Fechas registradas',dateMismatch:'Atención: el número de fechas no coincide con los días recordados.',dateOk:'Las fechas coinciden con los días recordados.',dateInvalid:'Revisa las fechas: deben ser válidas, pertenecer al mes seleccionado y no repetirse.',notes:'Nota privada',notehint:'No escribas datos personales ni números de identificación.',save:'Guardar registro',update:'Actualizar registro',clear:'Limpiar',cancel:'Cancelar edición',privacytitle:'Privacidad primero.',privacy:'Los datos se guardan en este navegador. No se envían a AgroDías. Si compartes el dispositivo, exporta una copia y elimina tus registros al terminar.',overview:'Resumen de tu actividad',overviewlead:'Vista rápida de los registros guardados en este dispositivo.',records:'Registros',differences:'Para revisar',days:'Días recordados',insight:'Añade tu primer registro para ver un resumen.',backup:'Copia de seguridad',backuplead:'Guarda o recupera tus registros en este dispositivo.',exportjson:'Descargar copia',importjson:'Importar copia',backupnote:'La copia contiene los nombres de empresa y tus notas. Guárdala en un lugar privado.',history:'Historial por empresa y mes',historylead:'Edita un registro o filtra la lista para encontrar un mes.',print:'Imprimir informe',deleteall:'Borrar todo',search:'Buscar empresa…',all:'Todos los estados',filterreview:'Para revisar',filtermatch:'Sin diferencias detectadas',filterpending:'Sin comparación completa',thCompany:'Empresa',thMonth:'Mes',thWorked:'Tus días',thPayroll:'Nómina',thStatus:'Estado',thActions:'Acciones',empty:'No hay registros que coincidan con el filtro.',review:'Para revisar',match:'Sin diferencias',pending:'Pendiente',edit:'Editar',delete:'Borrar',details:'Ver análisis',closeDetails:'Cerrar análisis',compareTitle:'Comparación entre las tres fuentes',compareIntro:'Las diferencias son señales para revisar, no una prueba de error. Compara solo datos del mismo periodo y con la misma definición de jornada.',pairUserOfficial:'Tu registro ↔ Importass',pairUserPayroll:'Tu registro ↔ Nómina',pairOfficialPayroll:'Importass ↔ Nómina',diffLabel:'Diferencia absoluta',sameLabel:'Mismos valores',differentLabel:'Valores distintos',missingLabel:'Faltan datos',checkTitle:'Antes de sacar conclusiones',checkText:'Confirma que los tres documentos corresponden al mismo mes, empresa y concepto de jornada. Las nóminas pueden mostrar conceptos o periodos distintos. Revisa las fechas de alta/baja y el documento original.',confirm:'¿Borrar este registro?',confirmall:'¿Borrar TODOS los registros de este navegador? Esta acción no se puede deshacer.',saved:'Registro guardado.',updated:'Registro actualizado.',deleted:'Registro borrado.',imported:'Copia importada.',badfile:'El archivo no tiene un formato AgroDías válido.',insightdiff:'Hay registros con diferencias que conviene revisar en los documentos originales.',insightok:'No hay diferencias en los registros comparados. Esto no sustituye la revisión de los documentos.',insightpending:'Algunos registros todavía no tienen datos suficientes para comparar.',cancelled:'Edición cancelada.',monthinvalid:'Comprueba que el número de días sea válido para el mes seleccionado.',disclaimer:'AgroDías es una herramienta privada e independiente; no pertenece a la Seguridad Social. Una diferencia no demuestra por sí sola un incumplimiento. Comprueba los documentos originales y consulta con un profesional o sindicato si necesitas orientación.'},ar:{eyebrow:'أداة مجانية للعمال الزراعيين',headline:'أيام عملك ووثائقك بصورة أوضح.',intro:'نظّم أيامك حسب الشركة والشهر. قارن ما تتذكره مع Importass وكشف الراتب لاكتشاف الفروقات التي تستحق المراجعة.',trust1:'🔒 البيانات على جهازك',trust2:'✓ دون إنشاء حساب',trust3:'◎ الإسبانية والعربية',add:'إضافة سجل أو تحديثه',formlead:'سجل واحد لكل شركة وشهر، ويمكنك تعديله لاحقاً.',company:'الشركة',month:'شهر العمل',worked:'الأيام التي تتذكر أنك عملت فيها',official:'الأيام حسب Importass',payroll:'الأيام في كشف الراتب',notes:'ملاحظة خاصة',workDates:'تواريخ العمل (تاريخ واحد في كل سطر: YYYY-MM-DD)',datesHint:'سجل يومي اختياري. نتحقق من أن التواريخ ضمن الشهر المختار وغير مكررة.',dateCount:'التواريخ المسجلة',dateMismatch:'تنبيه: عدد التواريخ لا يطابق عدد الأيام التي تتذكرها.',dateOk:'عدد التواريخ يطابق الأيام التي تتذكرها.',dateInvalid:'راجع التواريخ: يجب أن تكون صحيحة وضمن الشهر المختار وغير مكررة.',notehint:'لا تكتب معلومات شخصية أو أرقام تعريف.',save:'حفظ السجل',update:'تحديث السجل',clear:'مسح',cancel:'إلغاء التعديل',privacytitle:'الخصوصية أولاً.',privacy:'تُحفظ البيانات في هذا المتصفح ولا تُرسل إلى AgroDías. إذا كان الجهاز مشتركاً، نزّل نسخة احتياطية واحذف سجلاتك بعد الانتهاء.',overview:'ملخص نشاطك',overviewlead:'نظرة سريعة على السجلات المحفوظة في هذا الجهاز.',records:'السجلات',differences:'تحتاج إلى مراجعة',days:'الأيام المتذكّرة',insight:'أضف أول سجل لرؤية الملخص.',backup:'نسخة احتياطية',backuplead:'احفظ سجلاتك أو استعدها على هذا الجهاز.',exportjson:'تنزيل نسخة',importjson:'استيراد نسخة',backupnote:'تحتوي النسخة على أسماء الشركات وملاحظاتك. احفظها في مكان خاص.',history:'السجل حسب الشركة والشهر',historylead:'عدّل سجلاً أو صفِّ القائمة للعثور على شهر.',print:'طباعة التقرير',deleteall:'حذف الكل',search:'ابحث عن شركة…',all:'كل الحالات',filterreview:'تحتاج إلى مراجعة',filtermatch:'لا توجد فروقات ظاهرة',filterpending:'المقارنة غير مكتملة',thCompany:'الشركة',thMonth:'الشهر',thWorked:'أيامك',thPayroll:'كشف الراتب',thStatus:'الحالة',thActions:'الإجراءات',empty:'لا توجد سجلات تطابق التصفية.',review:'تحتاج إلى مراجعة',match:'لا فروقات',pending:'معلّق',edit:'تعديل',delete:'حذف',details:'عرض التحليل',closeDetails:'إغلاق التحليل',compareTitle:'مقارنة المصادر الثلاثة',compareIntro:'الاختلافات إشارات تستحق المراجعة وليست دليلاً على خطأ. قارن فقط بيانات الفترة نفسها وبالتعريف نفسه ليوم العمل.',pairUserOfficial:'سجلك ↔ Importass',pairUserPayroll:'سجلك ↔ كشف الراتب',pairOfficialPayroll:'Importass ↔ كشف الراتب',diffLabel:'مقدار الاختلاف',sameLabel:'القيم متطابقة',differentLabel:'القيم مختلفة',missingLabel:'بيانات ناقصة',checkTitle:'قبل استخلاص أي نتيجة',checkText:'تأكد أن الوثائق الثلاث تخص الشهر والشركة ومفهوم يوم العمل نفسه. قد يعرض كشف الراتب مفاهيم أو فترات مختلفة. راجع تواريخ التسجيل والخروج والوثيقة الأصلية.',confirm:'هل تريد حذف هذا السجل؟',confirmall:'هل تريد حذف جميع السجلات من هذا المتصفح؟ لا يمكن التراجع.',saved:'تم حفظ السجل.',updated:'تم تحديث السجل.',deleted:'تم حذف السجل.',imported:'تم استيراد النسخة.',badfile:'ملف النسخة الاحتياطية غير صالح.',insightdiff:'توجد سجلات بها اختلافات تستحق مراجعة الوثائق الأصلية.',insightok:'لا توجد اختلافات في السجلات المقارنة. وهذا لا يغني عن مراجعة الوثائق.',insightpending:'بعض السجلات لا تحتوي بعد على بيانات كافية للمقارنة.',cancelled:'تم إلغاء التعديل.',monthinvalid:'تحقق من أن عدد الأيام صالح للشهر المحدد.',disclaimer:'AgroDías أداة خاصة ومستقلة وليست تابعة للضمان الاجتماعي. الاختلاف وحده لا يثبت وجود مخالفة. تحقق من الوثائق الأصلية واستشر مختصاً أو نقابة عند الحاجة.'}};
+words.es.auditTitle='Registro de cambios';words.es.auditLead='Historial local de altas, modificaciones y eliminaciones.';words.es.clearAudit='Borrar historial';words.es.auditPrivacy='El historial se guarda en este navegador. No es una firma digital ni una prueba oficial de quién realizó el cambio.';words.es.auditCreated='Registro creado';words.es.auditUpdated='Registro actualizado';words.es.auditDeleted='Registro eliminado';words.es.auditAt='Fecha y hora';words.es.auditEmpty='Todavía no hay cambios registrados.';words.es.auditBefore='Antes';words.es.auditAfter='Después';
+words.ar.auditTitle='سجل التغييرات';words.ar.auditLead='سجل محلي للإضافات والتعديلات وعمليات الحذف.';words.ar.clearAudit='مسح السجل';words.ar.auditPrivacy='يُحفظ السجل في هذا المتصفح. ليس توقيعاً رقمياً ولا دليلاً رسمياً على هوية من أجرى التغيير.';words.ar.auditCreated='إضافة سجل';words.ar.auditUpdated='تعديل سجل';words.ar.auditDeleted='حذف سجل';words.ar.auditAt='التاريخ والوقت';words.ar.auditEmpty='لا توجد تغييرات مسجلة بعد.';words.ar.auditBefore='قبل';words.ar.auditAfter='بعد';
+words.es.sourceTitle='Trazabilidad: origen de cada dato';words.es.sourceLead='Indica de dónde procede cada cifra. No adjuntes ni subas documentos: anota solo una referencia breve, por ejemplo “Importass, página 2”.';words.es.sourceUser='Tus días';words.es.sourceOfficial='Importass';words.es.sourcePayroll='Nómina';words.es.sourcePrivacy='No incluyas NIE, cuenta bancaria ni datos sensibles.';words.es.sourceSelf='Registro / calendario personal';words.es.sourcePersonal='Documento personal';words.es.sourceReport='Informe Importass';words.es.sourceManual='Introducido manualmente';words.es.sourcePayslip='Nómina';words.es.evidenceLabel='Referencia de origen';words.es.noEvidence='Sin referencia anotada';words.es.evidencePanel='Trazabilidad de las fuentes';
+words.ar.sourceTitle='مصدر كل معلومة';words.ar.sourceLead='حدد مصدر كل رقم. لا ترفق الوثائق ولا ترفعها؛ اكتب مرجعاً مختصراً فقط، مثل: تقرير Importass، الصفحة 2.';words.ar.sourceUser='أيامك';words.ar.sourceOfficial='Importass';words.ar.sourcePayroll='كشف الراتب';words.ar.sourcePrivacy='لا تكتب رقم الهوية أو الحساب البنكي أو بيانات حساسة.';words.ar.sourceSelf='سجلي / تقويمي الشخصي';words.ar.sourcePersonal='وثيقة شخصية';words.ar.sourceReport='تقرير Importass';words.ar.sourceManual='إدخال يدوي';words.ar.sourcePayslip='كشف الراتب';words.ar.evidenceLabel='مرجع المصدر';words.ar.noEvidence='لم يُسجل مرجع';words.ar.evidencePanel='مصادر المعلومات';
+function t(k){return words[$('#language').value][k]||k}function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),2600)}function persist(){try{localStorage.setItem(STORE,JSON.stringify(records));return true}catch{toast('Storage full. Download a backup and remove old records.');return false}}
+function numericValue(v){return v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null}
+function parseWorkDates(raw,month){const lines=String(raw||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);const seen=new Set(),out=[];for(const value of lines){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return{ok:false,dates:[],reason:'format'};const d=new Date(value+'T12:00:00');if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value||value.slice(0,7)!==month||seen.has(value))return{ok:false,dates:[],reason:'date'};seen.add(value);out.push(value)}return{ok:true,dates:out.sort()}}
+function dateAuditText(r){const dates=Array.isArray(r.workDates)?r.workDates:[];if(!dates.length)return '';const count=Number(r.worked);return `<div class=\"date-audit\"><b>${t('dateCount')}: ${dates.length}</b><span>${dates.length===count?t('dateOk'):t('dateMismatch')}</span><div class=\"date-chips\">${dates.map(d=>`<span>${esc(d)}</span>`).join('')}</div></div>`}
+function sourceKindLabel(kind){const map={self:t('sourceSelf'),document:t('sourcePersonal'),official:t('sourceReport'),manual:t('sourceManual'),payroll:t('sourcePayslip')};return map[kind]||'—'}
+function comparisons(r){const sources=[['worked','user'],['official','official'],['payroll','payroll']];const pairs=[[0,1,'pairUserOfficial'],[0,2,'pairUserPayroll'],[1,2,'pairOfficialPayroll']];return pairs.map(([a,b,label])=>{const av=numericValue(r[sources[a][0]]),bv=numericValue(r[sources[b][0]]);return{label,av,bv,diff:av===null||bv===null?null:Math.abs(av-bv),same:av!==null&&bv!==null&&av===bv}})}
+function statusOf(r){const vals=[r.worked,r.official,r.payroll].map(numericValue);const present=vals.filter(v=>v!==null);if(present.length<2)return'pending';return present.every(v=>v===present[0])?'match':'review'}
+function diagnoseSources(r){
+  const vals={worker:numericValue(r.worked),official:numericValue(r.official),payroll:numericValue(r.payroll)};
+  const present=Object.entries(vals).filter(([,v])=>v!==null);
+  if(present.length<2)return {code:'insufficient',title:'Comparación incompleta',detail:'Faltan valores de al menos una fuente. No se puede localizar la diferencia.'};
+  const same=(a,b)=>vals[a]!==null&&vals[b]!==null&&vals[a]===vals[b];
+  if(present.length===3&&same('worker','official')&&same('worker','payroll'))return {code:'match',title:'Tres fuentes coinciden',detail:'Los tres valores introducidos son iguales. Esto no verifica por sí solo la exactitud de los documentos.'};
+  if(present.length===3&&same('worker','payroll')&&!same('worker','official'))return {code:'official-outlier',title:'Importass es el valor diferente',detail:'Tu registro y la nómina coinciden entre sí; Importass muestra otra cifra. Comprueba periodo, empresa y definición de jornada.'};
+  if(present.length===3&&same('official','payroll')&&!same('worker','official'))return {code:'worker-outlier',title:'Tu registro es el valor diferente',detail:'Importass y la nómina coinciden entre sí; revisa tu calendario y que estés comparando los mismos días.'};
+  if(present.length===3&&same('worker','official')&&!same('worker','payroll'))return {code:'payroll-outlier',title:'La nómina es el valor diferente',detail:'Tu registro e Importass coinciden entre sí; revisa el concepto y periodo reflejados en la nómina.'};
+  return {code:'mixed',title:'Diferencia no atribuible a una sola fuente',detail:'Las cifras no permiten identificar una fuente discordante con seguridad. Comprueba periodos, empresa y conceptos antes de sacar conclusiones.'};
+}
+function crossCompanyDateAudit(items){
+  const byDate=new Map();
+  for(const r of items){for(const date of (Array.isArray(r.workDates)?r.workDates:[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T12:00:00').toISOString().slice(0,10)!==date||date.slice(0,7)!==r.month)continue;if(!byDate.has(date))byDate.set(date,[]);byDate.get(date).push({company:String(r.company||''),month:String(r.month||'')});}}
+  const collisions=[];
+  for(const [date,entries] of byDate){const companies=[...new Set(entries.map(x=>x.company.trim().toLocaleLowerCase()))];if(companies.length>1)collisions.push({date,entries,companies:entries.map(x=>x.company)});}
+  return {uniqueDates:byDate.size,entryDates:[...byDate.values()].reduce((n,a)=>n+a.length,0),collisions:collisions.sort((a,b)=>a.date.localeCompare(b.date))};
+}
+function renderCalendarAudit(){
+  const result=crossCompanyDateAudit(records),box=$('#calendarCheckResults');
+  if(!result.entryDates){box.textContent='Todavía no hay fechas diarias registradas. Añade fechas por empresa y mes para activar este cruce. / لا توجد تواريخ يومية بعد.';return;}
+  const heading=`Fechas anotadas: ${result.entryDates} · Fechas distintas: ${result.uniqueDates} · Coincidencias entre empresas: ${result.collisions.length}`;
+  const rows=result.collisions.map(c=>`<article class="audit-entry"><strong>${esc(c.date)}</strong><p>${c.entries.map(x=>esc(x.company)+' ('+esc(x.month)+')').join(' · ')}</p><small>Coincidencia de fechas introducidas manualmente; confirma si hubo trabajo en ambas empresas, corrección de fecha o duplicación de registro.</small></article>`).join('');
+  box.innerHTML=`<div class="compare-box"><h3 class="compare-title">${heading}</h3><p class="compare-note">Este control detecta fechas repetidas entre empresas en tu propio calendario. No demuestra doble cotización, irregularidad ni error administrativo.</p>${rows||'<p>No se encontraron fechas repetidas entre empresas en los datos introducidos.</p>'}</div>`;
+}
+function comparisonPanel(r){const pairs=comparisons(r);const labels={user:t('worked'),official:t('official'),payroll:t('payroll')};return `<tr class="compare-detail"><td colspan="7"><div class="compare-box"><h3 class="compare-title">${t('compareTitle')}</h3><p class="compare-note">${t('compareIntro')}</p><div class="compare-grid">${pairs.map(p=>{const state=p.diff===null?'missing':p.same?'ok':'flag';const stateText=p.diff===null?t('missingLabel'):p.same?t('sameLabel'):t('differentLabel');const amount=p.diff===null?'—':p.diff;return `<div class="compare-item ${state}"><strong>${t(p.label)}</strong><div class="compare-value">${amount}</div><div class="compare-state">${stateText}</div></div>`}).join('')}</div><div class="compare-foot"><b>${t('checkTitle')}:</b> ${t('checkText')}</div><div class="compare-foot"><b>Lectura orientativa / قراءة إرشادية:</b> ${esc(diagnoseSources(r).title)} — ${esc(diagnoseSources(r).detail)}</div>${dateAuditText(r)}<div class="source-evidence"><b>${t('evidencePanel')}</b><br>${[['user',r.sourceMeta?.worked],['official',r.sourceMeta?.official],['payroll',r.sourceMeta?.payroll]].map(([k,v])=>`${labels[k]}: ${esc(sourceKindLabel(v?.kind))} · ${esc(v?.reference||t('noEvidence'))}`).join('<br>')}</div></div></td></tr>`}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let expandedId=null;
+function renderAudit(){const box=$('#auditRows');if(!auditTrail.length){box.innerHTML=`<div class="audit-empty">${t('auditEmpty')}</div>`;return}box.innerHTML=auditTrail.slice(0,30).map(a=>{const action=t(a.action==='create'?'auditCreated':a.action==='update'?'auditUpdated':'auditDeleted'),date=new Date(a.at),fmt=Number.isNaN(date.getTime())?a.at:date.toLocaleString(document.documentElement.lang==='ar'?'ar':'es-ES'),val=x=>x?`Tus días: ${esc(x.worked??'—')} · Importass: ${esc(x.official??'—')} · Nómina: ${esc(x.payroll??'—')}`:'';return `<article class="audit-entry"><strong>${esc(action)} — ${esc(a.company)} (${esc(a.month)})</strong><small>${t('auditAt')}: ${esc(fmt)}</small>${a.before?`<p>${t('auditBefore')}: ${val(a.before)}</p>`:''}${a.after?`<p>${t('auditAfter')}: ${val(a.after)}</p>`:''}</article>`}).join('')}
+
+// v1.6: worker-wide timeline, evidence completeness and plain-language dossier.
+function monthIndex(month){if(!/^\d{4}-\d{2}$/.test(String(month||'')))return null;const y=Number(month.slice(0,4)),m=Number(month.slice(5,7));return m>=1&&m<=12?y*12+(m-1):null}
+function monthLabel(index,locale='es-ES'){const y=Math.floor(index/12),m=index%12;return new Date(y,m,1).toLocaleDateString(locale,{month:'long',year:'numeric'})}
+function buildWorkerTimeline(items){
+ const valid=items.filter(r=>monthIndex(r.month)!==null).map(r=>({...r})).sort((a,b)=>a.month.localeCompare(b.month)||(a.company||'').localeCompare(b.company||''));
+ const companies=[...new Set(valid.map(r=>String(r.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const byMonth=new Map();for(const r of valid){if(!byMonth.has(r.month))byMonth.set(r.month,[]);byMonth.get(r.month).push(r)}
+ const months=[...byMonth.keys()].sort(),gaps=[];if(months.length){const first=monthIndex(months[0]),last=monthIndex(months[months.length-1]);if(last-first<=600){for(let i=first;i<=last;i++){const key=`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;if(!byMonth.has(key))gaps.push(key)}}}
+ const completeness={three:0,two:0,one:0,zero:0};for(const r of valid){const n=['worked','official','payroll'].filter(k=>r[k]!==''&&r[k]!==null&&r[k]!==undefined).length;completeness[['zero','one','two','three'][n]]++}
+ return {records:valid,companies,months,gaps,completeness};
+}
+function timelineSummaryText(data,lang){if(!data.records.length)return lang==='ar'?'لا توجد سجلات بعد. أضف بيانات أو وثائق لبناء ملخصك.':'Todavía no hay registros. Añade datos o documentos para crear tu resumen.';if(lang==='ar')return `ملفك يحتوي على ${data.companies.length} شركات و${data.records.length} سجلات شهرية. توجد ${data.gaps.length} أشهر دون سجلات في هذا التطبيق، وهذا لا يعني أنك لم تعمل خلالها. ${data.completeness.three} سجلات تحتوي على المصادر الثلاثة، و${data.completeness.two} تحتوي على مصدرين، و${data.completeness.one} تحتوي على مصدر واحد.`;return `Tu archivo reúne ${data.companies.length} empresas y ${data.records.length} registros mensuales. Hay ${data.gaps.length} meses sin registros en esta aplicación; eso no significa que no trabajaras entonces. ${data.completeness.three} registros tienen tres fuentes, ${data.completeness.two} tienen dos y ${data.completeness.one} tienen una.`}
+function renderWorkerTimeline(){const data=buildWorkerTimeline(records),lang=$('#language').value,locale=lang==='ar'?'ar':'es-ES';$('#timelineSummary').textContent=timelineSummaryText(data,lang);const box=$('#timelineResults');if(!data.records.length){box.innerHTML='<div class="timeline-empty">لا توجد بيانات بعد / Todavía no hay datos.</div>';return}let html='',lastYear='';for(const month of data.months){const year=month.slice(0,4);if(year!==lastYear){html+=`<div class="timeline-year">${esc(year)}</div>`;lastYear=year}for(const r of data.records.filter(x=>x.month===month)){const n=['worked','official','payroll'].filter(k=>r[k]!==''&&r[k]!==null&&r[k]!==undefined).length;const label=lang==='ar'?`${n} من 3 مصادر`:`${n} de 3 fuentes`;html+=`<article class="timeline-entry"><div class="timeline-month">${esc(monthLabel(monthIndex(month),locale))}</div><div><div class="timeline-company">${esc(r.company)}</div><div class="timeline-meta">${lang==='ar'?'أيامك':'Tus días'}: ${esc(r.worked)} · Importass: ${r.official===''?'—':esc(r.official)} · ${lang==='ar'?'الخلاص':'Nómina'}: ${r.payroll===''?'—':esc(r.payroll)}</div></div><span class="timeline-count">${label}</span></article>`}}if(data.gaps.length){html+=`<div class="timeline-gap">${lang==='ar'?'أشهر لا توجد لها سجلات في التطبيق':'Meses sin registros en la aplicación'}: ${data.gaps.map(m=>esc(monthLabel(monthIndex(m),locale))).join(' · ')}. ${lang==='ar'?'هذا لا يثبت عدم العمل.':'Esto no demuestra que no hubiera trabajo.'}</div>`}box.innerHTML=html}
+$('#readTimeline').addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('La lectura de voz no está disponible en este navegador.');return}const lang=$('#language').value,textToRead=timelineSummaryText(buildWorkerTimeline(records),lang),utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=lang==='ar'?'ar-SA':'es-ES';speechSynthesis.cancel();speechSynthesis.speak(utterance)});
+$('#printDossier').addEventListener('click',()=>{renderWorkerTimeline();window.print()});
+
+function render(){const q=$('#search').value.trim().toLocaleLowerCase(),f=$('#statusFilter').value;const filtered=records.filter(r=>(r.company||'').toLocaleLowerCase().includes(q)&&(f==='all'||statusOf(r)===f)).sort((a,b)=>b.month.localeCompare(a.month));const body=$('#rows');body.innerHTML='';if(!filtered.length){body.innerHTML=`<tr><td colspan="7" class="empty">${t('empty')}</td></tr>`}filtered.forEach(r=>{const s=statusOf(r),tr=document.createElement('tr');tr.innerHTML=`<td class="company">${esc(r.company)}</td><td>${esc(r.month)}</td><td>${esc(r.worked)}</td><td>${r.official===''?'—':esc(r.official)}</td><td>${r.payroll===''?'—':esc(r.payroll)}</td><td><span class="status ${s}">${s==='review'?'! ':s==='match'?'✓ ':'○ '}${t(s)}</span></td><td class="no-print"><div class="rowactions"><button class="compare-toggle" data-details="${esc(r.id)}">${expandedId===r.id?t('closeDetails'):t('details')}</button><button class="mini" data-edit="${esc(r.id)}">${t('edit')}</button><button class="mini delete" data-delete="${esc(r.id)}">${t('delete')}</button></div></td>`;body.append(tr);if(expandedId===r.id)body.insertAdjacentHTML('beforeend',comparisonPanel(r))});$('#count').textContent=records.length;$('#diff').textContent=records.filter(r=>statusOf(r)==='review').length;$('#days').textContent=records.reduce((n,r)=>n+(Number(r.worked)||0),0);const n=records.filter(r=>statusOf(r)==='review').length,p=records.filter(r=>statusOf(r)==='pending').length;$('#insight').textContent=n?t('insightdiff'):p?t('insightpending'):records.length?t('insightok'):t('insight');renderAudit();if($('#calendarCheckResults'))renderCalendarAudit();if($('#timelineResults'))renderWorkerTimeline()}
+function resetForm(){editingId=null;$('#entryForm').reset();$('#sourceWorked').value='self';$('#sourceOfficial').value='official';$('#sourcePayroll').value='payroll';$('#saveBtn').textContent=t('save');$('#cancelEdit').classList.add('hidden')}
+$('#entryForm').addEventListener('submit',e=>{e.preventDefault();const company=$('#company').value.trim(),month=$('#month').value,worked=$('#worked').value,official=$('#official').value,payroll=$('#payroll').value;if(!company||!month||worked==='')return;const parsedDates=parseWorkDates($('#workDates').value,month);if(!parsedDates.ok){toast(t('dateInvalid'));return;}const max=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();if(+worked>max||(official!==''&&+official>max)||(payroll!==''&&+payroll>max)){toast(t('monthinvalid'));return}const r={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),company,month,worked,official,payroll,workDates:parsedDates.dates,notes:$('#notes').value.trim(),sourceMeta:{worked:{kind:$('#sourceWorked').value,reference:$('#refWorked').value.trim()},official:{kind:$('#sourceOfficial').value,reference:$('#refOfficial').value.trim()},payroll:{kind:$('#sourcePayroll').value,reference:$('#refPayroll').value.trim()}}};let idx=editingId?records.findIndex(x=>x.id===editingId):records.findIndex(x=>x.company.toLocaleLowerCase()===company.toLocaleLowerCase()&&x.month===month);if(idx>=0){r.id=records[idx].id;const before=records[idx];records[idx]=r;addAudit('update',r,before)}else{records.push(r);addAudit('create',r)}persist();render();resetForm();toast(editingId?t('updated'):t('saved'))});
+$('#rows').addEventListener('click',e=>{const xb=e.target.closest('[data-details]'),eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-delete]');if(xb){expandedId=expandedId===xb.dataset.details?null:xb.dataset.details;render();return}if(eb){const r=records.find(x=>x.id===eb.dataset.edit);if(!r)return;editingId=r.id;['company','month','worked','official','payroll','notes'].forEach(k=>$('#'+k).value=r[k]??'');$('#sourceWorked').value=r.sourceMeta?.worked?.kind||'self';$('#refWorked').value=r.sourceMeta?.worked?.reference||'';$('#sourceOfficial').value=r.sourceMeta?.official?.kind||'official';$('#refOfficial').value=r.sourceMeta?.official?.reference||'';$('#sourcePayroll').value=r.sourceMeta?.payroll?.kind||'payroll';$('#refPayroll').value=r.sourceMeta?.payroll?.reference||'';$('#workDates').value=(r.workDates||[]).join('\n');$('#saveBtn').textContent=t('update');$('#cancelEdit').classList.remove('hidden');$('#company').focus();window.scrollTo({top:0,behavior:'smooth'})}if(db){if(!confirm(t('confirm')))return;const removed=records.find(x=>x.id===db.dataset.delete);if(removed)addAudit('delete',removed);records=records.filter(x=>x.id!==db.dataset.delete);persist();render();if(editingId===db.dataset.delete)resetForm();toast(t('deleted'))}});
+$('#runCalendarCheck').onclick=renderCalendarAudit;
+$('#clearAudit').onclick=()=>{if(!auditTrail.length||!confirm(document.documentElement.lang==='ar'?'هل تريد مسح سجل التغييرات؟':'¿Borrar el historial de cambios?'))return;auditTrail=[];localStorage.removeItem('agrodias_audit_v1');renderAudit()};$('#clearForm').onclick=resetForm;$('#cancelEdit').onclick=()=>{resetForm();toast(t('cancelled'))};$('#search').addEventListener('input',render);$('#statusFilter').addEventListener('change',render);$('#language').onchange=()=>{const l=$('#language').value;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));$('#sourceWorked').options[0].text=t('sourceSelf');$('#sourceWorked').options[1].text=t('sourcePersonal');$('#sourceOfficial').options[0].text=t('sourceReport');$('#sourceOfficial').options[1].text=t('sourceManual');$('#sourcePayroll').options[0].text=t('sourcePayslip');$('#sourcePayroll').options[1].text=t('sourceManual');$('#saveBtn').textContent=t(editingId?'update':'save');if(typeof refreshEasyModeLabel==='function')refreshEasyModeLabel();render()};
+const easyModeBtn=$('#easyModeBtn'),readGuideBtn=$('#readGuideBtn');
+const EASY_MODE_KEY='agrodias_easy_reading_v1';
+try{const savedEasyMode=localStorage.getItem(EASY_MODE_KEY)==='true';document.body.classList.toggle('easy-reading',savedEasyMode);easyModeBtn.setAttribute('aria-pressed',String(savedEasyMode));}catch{}
+function refreshEasyModeLabel(){const ar=$('#language').value==='ar';easyModeBtn.textContent=document.body.classList.contains('easy-reading')?(ar?'✓ الوضع المبسط مفعّل':'✓ Modo fácil activado'):(ar?'☰ وضع مبسط':'☰ Modo fácil');readGuideBtn.textContent=ar?'🔊 استمع إلى طريقة الاستخدام':'🔊 Escuchar cómo se usa';}
+easyModeBtn.addEventListener('click',()=>{const active=document.body.classList.toggle('easy-reading');easyModeBtn.setAttribute('aria-pressed',String(active));try{localStorage.setItem(EASY_MODE_KEY,String(active))}catch{}refreshEasyModeLabel()});
+readGuideBtn.addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast($('#language').value==='ar'?'الصوت غير متاح في هذا المتصفح.':'La lectura de voz no está disponible en este navegador.');return}const ar=$('#language').value==='ar';const guide=ar?'اختر اللغة. أضف معلومات العمل أو حمّل ملف بي دي إف. افحص الأرقام المقترحة مع الوثيقة الأصلية. لا يحفظ البرنامج الأرقام المستخرجة وحده. يمكنك الاستماع إلى ملخص تاريخ عملك.':'Elige el idioma. Añade tus datos de trabajo o carga un PDF. Comprueba las cifras propuestas con el documento original. El programa no guarda por sí solo los números extraídos. Puedes escuchar el resumen de tu historial laboral.';const u=new SpeechSynthesisUtterance(guide);u.lang=ar?'ar-SA':'es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)});
+refreshEasyModeLabel();
+$('#print').onclick=()=>window.print();
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('#csv').onclick=()=>{const header=['Empresa','Mes','Dias recordados','Importass','Nomina','Fechas registradas','Origen dias propios','Referencia dias propios','Origen Importass','Referencia Importass','Origen nomina','Referencia nomina','Nota'];const q=v=>'"'+String(v??'').replaceAll('"','""')+'"';download('agrodias-registros.csv','\ufeff'+[header,...records.map(r=>[r.company,r.month,r.worked,r.official,r.payroll,(r.workDates||[]).join(' | '),r.sourceMeta?.worked?.kind||'',r.sourceMeta?.worked?.reference||'',r.sourceMeta?.official?.kind||'',r.sourceMeta?.official?.reference||'',r.sourceMeta?.payroll?.kind||'',r.sourceMeta?.payroll?.reference||'',r.notes])].map(row=>row.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('#backupBtn').onclick=()=>download('agrodias-copia.json',JSON.stringify({app:'AgroDias',version:5,exportedAt:new Date().toISOString(),records,auditTrail},null,2),'application/json');$('#restoreBtn').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='AgroDias'||!Array.isArray(data.records)||!data.records.every(r=>r&&typeof r.company==='string'&&/^\d{4}-\d{2}$/.test(r.month)&&Number.isInteger(Number(r.worked))))throw Error();if(!confirm('Import replaces the current list. Continue?'))return;records=data.records.map(r=>({...r,workDates:Array.isArray(r.workDates)?r.workDates:[]}));auditTrail=Array.isArray(data.auditTrail)?data.auditTrail:[];localStorage.setItem('agrodias_audit_v1',JSON.stringify(auditTrail));persist();render();toast(t('imported'))}catch{toast(t('badfile'))}finally{e.target.value=''}};$('#deleteAll').onclick=()=>{if(!records.length||!confirm(t('confirmall')))return;records=[];persist();render();resetForm();toast(t('deleted'))};$('#workDates').addEventListener('input',()=>{const month=$('#month').value;if(!month){$('#dateAudit').textContent='';return}const p=parseWorkDates($('#workDates').value,month);$('#dateAudit').textContent=p.ok?(p.dates.length===Number($('#worked').value)?t('dateOk'):t('dateMismatch')):t('dateInvalid')});$('#month').addEventListener('change',()=>$('#workDates').dispatchEvent(new Event('input')));$('#worked').addEventListener('input',()=>$('#workDates').dispatchEvent(new Event('input')));render();
+// PDF reader: local extraction and conservative, non-automatic candidate review.
+const pdfInput=$('#pdfFile'),pdfOutput=$('#pdfText'),pdfStatus=$('#pdfStatus'),copyPdf=$('#copyPdfText'),runOcr=$('#runOcr'),analyzePdf=$('#analyzePdf'),analyzeImportass=$('#analyzeImportass'),exportImportass=$('#exportImportass'),candidateBox=$('#pdfCandidates');
+let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null;
+const documentIntake=$('#documentIntake');
+function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>Reconocimiento del documento / التعرّف على الوثيقة</strong><p class="compare-note">Carga un PDF para clasificarlo y extraer candidatos. / حمّل وثيقة PDF للتعرّف عليها.</p>';pdfStatus.textContent='Texto borrado. / تم مسح النص.'}
+$('#clearPdfText').addEventListener('click',clearPdf);
+copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent='Texto copiado. / تم نسخ النص.'}catch{pdfStatus.textContent='No se pudo copiar; selecciona el texto manualmente. / تعذّر النسخ؛ حدّد النص يدوياً.'}});
+function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normPdf(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+// Document intake v1.7: transparent keyword scoring + evidence-linked field candidates.
+// Scores are heuristic indicators, not calibrated probabilities.
+function classifyDocument(text){
+  const n=normPdf(text);const rules=[
+    {type:'Vida laboral',keys:['informe de vida laboral','situacion actual del trabajador','regimen','empresa/organismo']},
+    {type:'Jornadas reales',keys:['jornadas reales','sistema especial agrario','informe de jornadas reales','periodo de actividad']},
+    {type:'Nómina',keys:['recibo de salarios','liquido a percibir','total devengado','bases de cotizacion','nomina']},
+    {type:'Contrato',keys:['contrato de trabajo','modalidad contractual','clausulas especificas','servicio publico de empleo']}
+  ];
+  const ranked=rules.map(r=>({type:r.type,hits:r.keys.filter(k=>n.includes(normPdf(k))),score:r.keys.filter(k=>n.includes(normPdf(k))).length})).sort((a,b)=>b.score-a.score);
+  const best=ranked[0],second=ranked[1];
+  if(!best||best.score===0)return {type:'No identificado',level:'baja',reason:'No aparecen expresiones suficientes de los tipos conocidos.',scores:ranked};
+  const level=best.score>=2&&best.score>second.score?'alta':best.score>=1&&best.score>second.score?'media':'baja';
+  return {type:best.type,level,reason:'Coincidencias: '+best.hits.join(', ')+(best.score===second.score?' · Hay empate con otro tipo.':''),scores:ranked};
+}
+function importassAnalysisGate(pages){
+  const all=pages.map(lines=>lines.join('\n')).join('\n');
+  const classification=classifyDocument(all);
+  const blocked=classification.level==='alta'&&['Vida laboral','Nómina','Contrato'].includes(classification.type);
+  return {classification,blocked};
+}
+function extractDocumentEvidence(pages){
+  const out=[],seen=new Set();
+  const patterns=[
+    ['Empresa',/(?:empresa|raz[oó]n social|nombre de la empresa)\s*[:\-]\s*(.{2,90})/i],
+    ['Periodo',/(?:periodo|per[ií]odo)\s*[:\-]\s*(.{2,60})/i],
+    ['Fecha de alta',/(?:fecha de alta|alta)\s*[:\-]\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})/i],
+    ['Fecha de baja',/(?:fecha de baja|baja)\s*[:\-]\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})/i],
+    ['Jornadas reales (candidata)',/(?:total\s+(?:de\s+)?)?jornadas\s+reales(?:\s+trabajadas)?\s*[:=\-]?\s*(\d{1,4})/i],
+    ['Total devengado (nómina)',/total\s+devengado\s*[:=]?\s*([\d.,]+)\s*(?:€|eur)?/i],
+    ['Líquido a percibir (nómina)',/liquido\s+a\s+percibir\s*[:=]?\s*([\d.,]+)\s*(?:€|eur)?/i]
+  ];
+  pages.forEach((lines,pi)=>lines.forEach((line,li)=>patterns.forEach(([field,re])=>{const m=line.match(re);if(!m)return;const value=m[1].trim();const key=field+'|'+value+'|'+(pi+1)+'|'+(li+1);if(seen.has(key))return;seen.add(key);out.push({field,value,page:pi+1,line:li+1,source:line,confidence:field.includes('Jornadas')?'media':'media'});})));return out;
+}
+
+function parseVidaLaboralRows(pages){
+  const out=[];const dateRe=/\b(\d{2})[./-](\d{2})[./-](\d{4})\b/g;
+  pages.forEach((lines,pi)=>{
+    for(let i=0;i<lines.length;i++){
+      const raw=String(lines[i]||'').replace(/\s+/g,' ').trim();
+      if(!/^GENERAL\b/i.test(raw))continue;
+      const dates=[...raw.matchAll(dateRe)].map(m=>m[0].replace(/[./]/g,'-'));
+      if(dates.length<2)continue;
+      const tail=raw.slice((([...raw.matchAll(dateRe)].at(-1))||{index:0}) .index + 10);
+      const nums=tail.match(/\b\d{1,3}\b/g)||[];if(!nums.length)continue;
+      const days=Number(nums[nums.length-1]);
+      const beforeDates=raw.slice(0,raw.search(dateRe));
+      const code=beforeDates.match(/\b\d{8,12}\b/);
+      let company='';
+      if(code){company=beforeDates.slice(beforeDates.indexOf(code[0])+code[0].length).trim().replace(/^[\s-]+/,'');}
+      else company=beforeDates.replace(/^GENERAL\s*/i,'').trim();
+      if(isNaN(Number(company)) && /INACTIV/i.test(company))company='Sistema agrario inactivo';
+      let continuation='';
+      if(i+1<lines.length){const next=String(lines[i+1]||'').replace(/\s+/g,' ').trim();if(next&&/^[A-ZÁÉÍÓÚÑ., -]{1,40}$/.test(next)&&!/^GENERAL\b|^REFERENCIAS|^Este documento|^INFORME/i.test(next)&&!dateRe.test(next)){continuation=next;dateRe.lastIndex=0;}}
+      if(continuation && company.startsWith('C. JORNADAS REALES')){const base=company.replace(/^C\. JORNADAS REALES\s*/i,'').trim();company=/^(?:SATA|CCC)$/i.test(base)?continuation:base+' '+continuation;}
+      const isInactive=/INACTIV/i.test(raw+' '+company);
+      out.push({company:company||'Empresa no identificada',alta:dates[0],efectoAlta:dates[1],baja:dates[2]||null,diasVidaLaboral:days,tipo:isInactive?'Sistema agrario inactivo':/JORNADAS REALES/i.test(raw)?'Situación de alta con código de jornadas reales':'Otra situación de alta',page:pi+1,line:i+1,raw,continuation:continuation||null});
+    }
+  });
+  return out;
+}
+
+function renderDocumentIntake(pages){
+  const target=$('#documentIntake');const all=pages.map(x=>x.join('\n')).join('\n');const c=classifyDocument(all);const fields=extractDocumentEvidence(pages);const lifeRows=c.type==='Vida laboral'?parseVidaLaboralRows(pages):[];
+  const level=c.level==='alta'?'Alta':c.level==='media'?'Media':'Baja';
+  const rows=fields.length?fields.map(x=>'<article class="audit-entry"><strong>'+escPdf(x.field)+': '+escPdf(x.value)+'</strong><small>Página '+x.page+' · Línea '+x.line+' · Confianza orientativa: '+x.confidence+'</small><p>Fuente: '+escPdf(x.source)+'</p></article>').join(''):'<p class="hint">No se encontraron campos genéricos reconocibles. / لم يتم العثور على حقول عامة معروفة.</p>';
+  const lifePanel=lifeRows.length?'<section class=\"compare-box\" style=\"margin:12px 0\"><h3 class=\"compare-title\">Periodos detectados en Vida Laboral / فترات مستخرجة من الحياة المهنية</h3><p class=\"compare-note\">El campo «DÍAS» de Vida Laboral indica días computados en esa situación. La mención «C. JORNADAS REALES» identifica un código de situación, pero no convierte esa cifra en peonadas mensuales ni demuestra por sí sola los días efectivamente trabajados. Para comprobar las jornadas reales hace falta el justificante mensual de Importass. No se guarda nada automáticamente. / خانة «DÍAS» هي أيام محتسبة في وضعية الضمان. وعبارة «C. JORNADAS REALES» هي رمز للوضعية، ولا تجعل الرقم عدد أيام العمل الزراعية الشهرية. للتحقق نحتاج وثيقة jornadas reales الشهرية من Importass.</p><div class=\"audit-list\">'+lifeRows.map(x=>'<article class=\"audit-entry\"><strong>'+escPdf(x.company)+'</strong><p>'+escPdf(x.tipo)+'</p><small>Alta: '+escPdf(x.alta)+' · Efecto: '+escPdf(x.efectoAlta)+' · Baja: '+escPdf(x.baja||'En curso')+' · Días de Vida Laboral: '+x.diasVidaLaboral+'</small><p>Fuente: página '+x.page+', línea '+x.line+' — '+escPdf(x.raw)+'</p></article>').join('')+'</div></section>':'<p class=\"hint\">No se pudieron reconstruir periodos de Vida Laboral con seguridad. / تعذر استخراج الفترات بثقة.</p>';
+  target.innerHTML='<strong>Tipo probable: '+escPdf(c.type)+' · Confianza '+level+'</strong><p class=\"compare-note\">'+escPdf(c.reason)+'</p><p class=\"hint\">Los campos siguientes son candidatos; comprueba el documento original. No se añade ni modifica ningún registro. / الحقول التالية مرشحة فقط؛ تحقق من الوثيقة الأصلية. لا تتم إضافة أو تعديل أي سجل.</p>'+(c.type==='Vida laboral'?lifePanel:'')+'<div class=\"audit-list\">'+rows+'</div>';
+
+  return {classification:c,evidence:fields};
+}
+function findJornadaCandidates(pages){
+  const found=[];
+  const patterns=[/\b(?:total\s+de\s+)?jornadas\s+reales(?:\s+trabajadas)?\b\s*(?:[:=\-]|son)?\s*(\d{1,3})\b/giu,/\b(\d{1,3})\s+jornadas\s+reales(?:\s+trabajadas)?\b/giu];
+  pages.forEach((text,index)=>{for(const re of patterns){re.lastIndex=0;let m;while((m=re.exec(text))!==null){const value=Number(m[1]);if(value>31)continue;const from=Math.max(0,m.index-65),to=Math.min(text.length,re.lastIndex+65);const snippet=text.slice(from,to).replace(/\s+/g,' ').trim();const key=index+'|'+value+'|'+m.index;if(!found.some(x=>x.key===key))found.push({key,page:index+1,value,snippet})}}});
+  return found;
+}
+function parseImportassLines(pages){
+  const out=[],seen=new Set();
+  const add=(field,value,page,line,kind='etiqueta explícita',confidence='media')=>{
+    const v=String(value??'').trim(); if(!v)return;
+    const key=[field,normPdf(v),page,line].join('|'); if(seen.has(key))return; seen.add(key);
+    out.push({field,value:v,page,line,kind,confidence});
+  };
+  const clean=v=>v.replace(/^[:\-\s]+|[;|]+$/g,'').trim();
+  const labelOnly=/^(empresa|raz[oó]n social|nombre de la empresa|periodo|per[ií]odo|a[nñ]o|mes|jornadas reales(?: trabajadas)?|total de jornadas reales|fecha de alta|fecha de baja|alta|baja)\s*[:\-]?$/i;
+  const dateOK=v=>{const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(!m)return false;const d=+m[1],mo=+m[2],y=+m[3];return d>=1&&d<=31&&mo>=1&&mo<=12&&y>=1900&&y<=2100;};
+  pages.forEach((lines,pi)=>{
+    const cleanLines=lines.map(x=>String(x).replace(/\s+/g,' ').trim());
+    cleanLines.forEach((raw,li)=>{
+      if(!raw)return; const n=normPdf(raw); let m;
+      const patterns=[
+        ['Empresa',/^(?:empresa|raz[oó]n social|nombre de la empresa)\s*[:\-]\s*(.{2,100})$/i],
+        ['Periodo',/^(?:periodo|per[ií]odo)\s*[:\-]\s*(.{2,80})$/i],
+        ['Año',/^(?:a[nñ]o)\s*[:\-]?\s*((?:19|20)\d{2})\b/i],
+        ['Mes',/^(?:mes)\s*[:\-]?\s*(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|0?[1-9]|1[0-2])\b/i],
+        ['Fecha de alta',/^(?:fecha de alta|alta)\s*[:\-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})\b/i],
+        ['Fecha de baja',/^(?:fecha de baja|baja)\s*[:\-]?\s*(\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4})\b/i]
+      ];
+      for(const [field,re] of patterns){if((m=raw.match(re))){const value=clean(m[1]);const isDate=field.startsWith('Fecha');if(!isDate||dateOK(value))add(field,value,pi+1,li+1,'etiqueta + valor en la misma línea','alta');}}
+      if((m=raw.match(/\b(?:total\s+(?:de\s+)?)?jornadas\s+reales(?:\s+trabajadas)?\b\s*[:=\-]?\s*(\d{1,4})\b/i))){const v=Number(m[1]);add(v<=31?'Jornadas (posible periodo)':'Total de jornadas (alcance por confirmar)',v,pi+1,li+1,'etiqueta + número','media');}
+      else if((m=raw.match(/\b(\d{1,3})\s+jornadas\s+reales(?:\s+trabajadas)?\b/i)))add('Jornadas (alcance por confirmar)',m[1],pi+1,li+1,'número + etiqueta','media');
+      // Conservative two-line recovery: accept a following value only for a standalone label.
+      if(labelOnly.test(raw)&&li+1<cleanLines.length){const next=cleanLines[li+1];
+        if(next&&!labelOnly.test(next)&&next.length<=110&&!/^(?:total|jornadas|fecha|mes|a[nñ]o|periodo)\b/i.test(next)){
+          const key=normPdf(raw);
+          if(/^(empresa|raz[oó]n social|nombre de la empresa)/i.test(key)&&/[a-záéíóúñ]/i.test(next))add('Empresa',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','media');
+          else if(/^(periodo|per[ií]odo)/i.test(key))add('Periodo',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','media');
+          else if(/^a[nñ]o/i.test(key)&&/^(?:19|20)\d{2}$/.test(next))add('Año',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','alta');
+          else if(/^mes/i.test(key)&&/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|0?[1-9]|1[0-2])$/i.test(next))add('Mes',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','alta');
+          else if(/^(fecha de alta|alta)/i.test(key)&&dateOK(next))add('Fecha de alta',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','alta');
+          else if(/^(fecha de baja|baja)/i.test(key)&&dateOK(next))add('Fecha de baja',next,pi+1,li+2,'etiqueta y valor en líneas consecutivas','alta');
+          else if(/jornadas reales/i.test(key)&&/^\d{1,4}$/.test(next)){const v=Number(next);add(v<=31?'Jornadas (posible periodo)':'Total de jornadas (alcance por confirmar)',v,pi+1,li+2,'etiqueta y valor en líneas consecutivas','media');}
+        }
+      }
+    });
+  });
+  return out;
+}
+function parseMonthlyImportassRows(pages){
+  // Parser for the official TGSS "Justificante ... Jornadas reales" layout.
+  // The PDF lists calendar day numbers beneath each month; it does NOT repeat
+  // the words "jornadas reales" on every row. Count distinct day numbers only
+  // inside a month block and retain the page/line evidence for manual review.
+  const months={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+  const monthNames=Object.keys(months);
+  const isMonth=s=>Object.prototype.hasOwnProperty.call(months,String(s).toLowerCase());
+  const out=[];
+  pages.forEach((lines,pi)=>{
+    // Normalize both PyMuPDF-like lines and PDF.js baseline-joined rows.
+    const expanded=[];
+    for(let rawIndex=0;rawIndex<lines.length;rawIndex++){
+      const rawLine=lines[rawIndex];
+      const line=String(rawLine).replace(/\s+/g,' ').trim(); if(!line)continue;
+      const joined=line.match(/^(20\d{2})\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+((?:\d{1,2}\s*)+)$/i);
+      if(joined){expanded.push({text:joined[1],sourceLine:rawIndex+1},{text:joined[2],sourceLine:rawIndex+1},{text:joined[3].trim(),sourceLine:rawIndex+1});continue;}
+      const joinedMonth=line.match(/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+((?:\d{1,2}\s*)+)$/i);
+      if(joinedMonth){expanded.push({text:joinedMonth[1],sourceLine:rawIndex+1},{text:joinedMonth[2].trim(),sourceLine:rawIndex+1});continue;}
+      expanded.push({text:line,sourceLine:rawIndex+1});
+    }
+    const clean=expanded.map(x=>x.text),sourceLine=li=>expanded[li]?.sourceLine||li+1;
+    let company=null;
+    for(let i=0;i<clean.length;i++){
+      if(/^(?:raz[oó]n social|nombre de la empresa)$/i.test(clean[i]) || /^(?:raz[oó]n social|nombre de la empresa)\b/i.test(clean[i])){
+        const inline=clean[i].match(/^(?:raz[oó]n social|nombre de la empresa)\s*[:\-]?\s+(.+?)(?:\s+c[oó]digo de cuenta|\s+0\d{8,}).*$/i);
+        if(inline && inline[1] && !/^c[oó]digo/i.test(inline[1])) company=inline[1].trim();
+        if(!company)for(let j=i+1;j<Math.min(i+5,clean.length);j++){
+          const candidate=clean[j];
+          if(candidate && !/^(?:c[oó]digo|datos|otros datos|\d{6,})/i.test(candidate) && !/^\d{1,2}-\d{1,2}-\d{4}$/.test(candidate)) {company=candidate.replace(/\s+0\d{8,}.*$/,'').trim();break;}
+        }
+        break;
+      }
+    }
+    let year=null, month=null, monthLine=0, dayLines=[];
+    const flush=()=>{
+      if(!year||!month||!dayLines.length)return;
+      const days=[],seen=new Set();
+      for(const entry of dayLines){
+        for(const token of entry.raw.match(/\b\d{1,2}\b/g)||[]){const d=Number(token);if(d>=1&&d<=31&&!seen.has(d)){seen.add(d);days.push(d);}}
+      }
+      days.sort((a,b)=>a-b);
+      if(days.length){
+        const monthName=monthNames.find(k=>months[k]===month);
+        out.push({month,monthName,year,value:days.length,days,company,page:pi+1,line:monthLine,dayLines:dayLines.map(x=>x.line),raw:dayLines.map(x=>x.raw).join(' | '),scope:'días de calendario listados bajo el mes y año en el justificante oficial',confidence:'alta en estructura; verificar contra PDF original'});
+      }
+      dayLines=[];
+    };
+    for(let li=0;li<clean.length;li++){
+      const line=clean[li]; if(!line)continue;
+      if(/^\d{4}$/.test(line)){
+        flush(); const y=Number(line); year=(y>=2000&&y<=2100)?y:null; month=null; continue;
+      }
+      if(isMonth(line)){
+        flush(); month=months[line.toLowerCase()];monthLine=sourceLine(li);continue;
+      }
+      if(/^(?:sigue en la siguiente p[aá]gina|n[uú]mero total de jornadas|referencias electr[oó]nicas|justificante|datos identificativos|otros datos|tipo de relaci[oó]n|fecha de|per[ií]odo del que|a[nñ]o|mes|d[ií]as)/i.test(line)){
+        if(/n[uú]mero total de jornadas|sigue en la siguiente p[aá]gina/i.test(line))flush();
+        continue;
+      }
+      if(year&&month&&/^\d{1,2}(?:\s+\d{1,2})*$/.test(line))dayLines.push({line:sourceLine(li),raw:line});
+    }
+    flush();
+  });
+  if(out.length)return out;
+  const legacy = function(pages){
+  // Accept named or numeric month/year only when the period, explicit jornadas label,
+  // and a 0..31 value occur on the same extracted line. No cross-line guessing.
+  const months={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+  const monthToken='(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)';
+  const monthNumber='(?:0?[1-9]|1[0-2])';
+  const jornada='jornadas\\s+reales(?:\\s+trabajadas)?';
+  const out=[],seen=new Set();
+  const patterns=[
+    {re:new RegExp('\\b('+monthToken+')\\s+(20\\d{2})\\b.*?\\b(\\d{1,2})\\s+'+jornada,'i'),kind:'named-first'},
+    {re:new RegExp('\\b(\\d{1,2})\\s+'+jornada+'.*?\\b('+monthToken+')\\s+(20\\d{2})\\b','i'),kind:'named-last'},
+    {re:new RegExp('\\b('+monthNumber+')[./-](20\\d{2})\\b.*?\\b(\\d{1,2})\\s+'+jornada,'i'),kind:'numeric-first'},
+    {re:new RegExp('\\b(\\d{1,2})\\s+'+jornada+'.*?\\b('+monthNumber+')[./-](20\\d{2})\\b','i'),kind:'numeric-last'},
+    {re:new RegExp('\\b('+monthToken+')\\s*[|;]\\s*(20\\d{2})\\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'named-pipe'},
+    {re:new RegExp('\\b('+monthNumber+')\\s*[|;]\\s*(20\\d{2})\\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'numeric-pipe'}
+  ];
+  const monthValue=v=>/^\d+$/.test(String(v))?Number(v):months[String(v).toLowerCase()];
+  pages.forEach((lines,pi)=>{
+    let activeCompany=null;
+    lines.forEach((raw,li)=>{
+      const line=String(raw).replace(/\s+/g,' ').trim(); if(!line)return;
+      const companyMatch=line.match(/^(?:empresa|raz[oó]n social|nombre de la empresa)\s*[:\-]\s*(.{2,100})$/i);
+      if(companyMatch)activeCompany=companyMatch[1].trim();
+      for(const pattern of patterns){
+        const m=line.match(pattern.re); if(!m)continue;
+        let monthTokenValue,year,value;
+        if(pattern.kind==='named-first'||pattern.kind==='numeric-first'||pattern.kind==='numeric-pipe'||pattern.kind==='named-pipe'){
+          monthTokenValue=m[1];year=Number(m[2]);value=Number(m[3]);
+        }else{
+          value=Number(m[1]);monthTokenValue=m[2];year=Number(m[3]);
+        }
+        const month=monthValue(monthTokenValue);
+        if(!month||year<2000||year>2100||value<0||value>31)continue;
+        const monthName=Object.keys(months).find(k=>months[k]===month)||String(month).padStart(2,'0');
+        const key=[pi+1,li+1,month,year,value].join('|'); if(seen.has(key))continue;seen.add(key);
+        out.push({month,monthName,year,value,company:activeCompany,page:pi+1,line:li+1,raw:line,scope:'mes+año+etiqueta+cifra en la misma línea',confidence:'media; verificar original'});
+        break;
+      }
+    });
+  });
+  return out;
+  };
+  return legacy(pages);
+}
+
+function auditMonthlyImportassRows(rows){
+  // Repeated month/year entries may belong to different employers. Never call them duplicates.
+  const groups=new Map();
+  for(const row of rows){const key=String(row.year)+'-'+String(row.month).padStart(2,'0');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
+  return [...groups.entries()].filter(([,items])=>items.length>1).map(([period,items])=>{
+    const values=[...new Set(items.map(x=>Number(x.value)))];
+    return {period,count:items.length,values,kind:values.length>1?'different-values':'same-value',evidence:items.map(x=>({page:x.page,line:x.line,value:x.value,company:x.company||null,raw:x.raw}))};
+  });
+}
+
+function auditImportassCandidates(fields){
+  const checks=[];
+  const byField=new Map();
+  for(const x of fields){const k=normPdf(x.field);if(!byField.has(k))byField.set(k,[]);byField.get(k).push(x)}
+  for(const [field,items] of byField){
+    const values=[...new Set(items.map(x=>normPdf(x.value)))];
+    if(values.length>1)checks.push({level:'warning',title:'Valores distintos para '+items[0].field,detail:'Se detectaron '+values.length+' valores diferentes ('+items.map(x=>x.value).join(', ')+'). Comprueba si son filas, periodos o empresas distintas.',pages:[...new Set(items.map(x=>x.page))].join(', ')});
+    else if(items.length>1)checks.push({level:'info',title:'Valor repetido: '+items[0].field,detail:'El mismo valor aparece en '+items.length+' lugares. Puede ser una repetición del documento, no una suma.',pages:[...new Set(items.map(x=>x.page))].join(', ')});
+  }
+  const jornadas=fields.filter(x=>/jornadas/i.test(x.field));
+  const monthly=jornadas.filter(x=>Number(x.value)>=0&&Number(x.value)<=31);
+  const totals=jornadas.filter(x=>Number(x.value)>31);
+  if(monthly.length>1)checks.push({level:'warning',title:'Más de una cifra posible de periodo',detail:'Se encontraron '+monthly.length+' cifras de 0 a 31. No se pueden sumar ni asignar a un mes sin conocer la estructura de la tabla.',pages:[...new Set(monthly.map(x=>x.page))].join(', ')});
+  if(totals.length)checks.push({level:'warning',title:'Cifra(s) mayor(es) de 31',detail:'Hay cifras que podrían ser acumulados o totales de varios periodos. No se interpretan como días de un solo mes.',pages:[...new Set(totals.map(x=>x.page))].join(', ')});
+  const alta=fields.filter(x=>x.field==='Fecha de alta'),baja=fields.filter(x=>x.field==='Fecha de baja');
+  const parseDate=v=>{const m=String(v).match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y<50?2000:1900;return new Date(Date.UTC(y,+m[2]-1,+m[1]))};
+  for(const a of alta)for(const b of baja){const da=parseDate(a.value),db=parseDate(b.value);if(da&&db&&da>db)checks.push({level:'error',title:'Fecha de alta posterior a la baja',detail:'Las fechas detectadas no forman un intervalo cronológico válido. Verifica las líneas originales.',pages:a.page===b.page?String(a.page):a.page+', '+b.page});}
+  if(!checks.length)checks.push({level:'info',title:'Sin contradicciones detectables',detail:'No se han encontrado conflictos simples entre los candidatos. Esto no confirma que la extracción sea correcta ni que los campos pertenezcan al mismo registro.',pages:'—'});
+  return checks;
+}
+function renderImportassChecks(checks){
+  const labels={error:'Revisar con prioridad',warning:'Ambigüedad',info:'Información'};
+  return '<section class="audit-entry" style="border-left:4px solid #8799a5;margin:12px 0"><strong>Control de coherencia / فحص الاتساق</strong><div class="audit-list" style="margin-top:8px">'+checks.map(c=>'<article class="audit-entry"><strong>'+escPdf(labels[c.level]+' · '+c.title)+'</strong><p>'+escPdf(c.detail)+'</p><small>Página(s): '+escPdf(c.pages)+'</small></article>').join('')+'</div></section>';
+}
+
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+exportImportass.addEventListener('click',()=>{
+  if(!lastImportassFields.length&&!lastMonthlyRows.length)return;
+  const rows=[['Campo','Valor candidato','Empresa detectada en la misma página','Página','Línea','Método de detección','Confianza orientativa','Texto fuente','Control de coherencia']];
+  const notes=lastImportassChecks.map(x=>x.title+': '+x.detail).join(' | ');
+  for(const x of lastImportassFields)rows.push([x.field,x.value,'',x.page,x.line,x.kind,x.confidence,pdfPageLines[x.page-1]?.[x.line-1]||'',notes]);
+  for(const x of lastMonthlyRows)rows.push(['Fila mensual candidata: '+x.monthName+' '+x.year,x.value,x.company||'Empresa no identificada',x.page,x.line,'mes+año+etiqueta+cifra en misma línea',x.confidence,x.raw,'La empresa solo se asocia si aparece con etiqueta explícita en la misma página; verificar PDF original']);
+  const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='agrodias-evidencias-importass.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+analyzePdf.addEventListener('click',()=>{
+  if(!pdfPageTexts.length)return;
+  const items=findJornadaCandidates(pdfPageTexts);
+  if(!items.length){candidateBox.innerHTML='<div class="audit-empty">No se encontró una cifra de 0 a 31 junto a la expresión exacta «jornadas reales». Esto no significa que el documento no contenga jornadas; revisa el texto completo. / لم نعثر على رقم من 0 إلى 31 بجوار عبارة jornadas reales. هذا لا يعني أن التقرير لا يحتوي على أيام عمل؛ راجع النص كاملاً.</div>';return}
+  candidateBox.innerHTML='<strong>Coincidencias para revisar — no son datos confirmados / نتائج تحتاج إلى مراجعة وليست بيانات مؤكدة</strong><div class="audit-list" style="margin-top:8px">'+items.map(x=>'<article class="audit-entry"><strong>Posible cifra: '+x.value+' · Página '+x.page+'</strong><p>'+escPdf(x.snippet)+'</p><button class="btn soft no-print" type="button" data-copy-jornada="'+x.value+'">Copiar cifra / نسخ الرقم</button></article>').join('')+'</div><p class="hint">El análisis solo detecta proximidad de texto. No identifica con fiabilidad el mes, el año, el tipo de total ni si la cifra corresponde a una fila o al resumen anual. No se ha modificado ningún registro. / التحليل يكتشف تقارب النص فقط ولا يحدد الشهر أو السنة أو نوع المجموع بشكل موثوق. لم يتم تعديل أي سجل.</p>';
+});
+analyzeImportass.addEventListener('click',()=>{
+  const gate=importassAnalysisGate(pdfPageLines);
+  if(gate.blocked){
+    lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];exportImportass.disabled=true;
+    candidateBox.innerHTML='<div class="audit-entry"><strong>Este documento parece ser un informe de '+escPdf(gate.classification.type)+' / يبدو أن هذه الوثيقة تقرير '+escPdf(gate.classification.type)+'</strong><p>Este análisis está pensado para justificantes de jornadas reales. No conviene interpretar una Vida laboral, nómina o contrato como una tabla mensual de jornadas. Descarga el justificante de jornadas reales desde Importass y vuelve a cargarlo. / هذا التحليل مخصص لشهادة أيام العمل الفعلية. لا ينبغي اعتبار تقرير الحياة المهنية أو كشف الراتب أو العقد جدولاً شهرياً للأيام. حمّل شهادة jornadas reales من Importass ثم أعد المحاولة.</p><small>Tipo detectado: '+escPdf(gate.classification.type)+' · Confianza orientativa: '+escPdf(gate.classification.level)+'</small></div>';
+    return;
+  }
+  const fields=parseImportassLines(pdfPageLines);lastImportassFields=fields;lastImportassChecks=auditImportassCandidates(fields);lastMonthlyRows=parseMonthlyImportassRows(pdfPageLines);exportImportass.disabled=!fields.length&&!lastMonthlyRows.length;
+  if(!fields.length&&!lastMonthlyRows.length){candidateBox.innerHTML='<div class="audit-empty">No se detectaron etiquetas reconocibles. Puede que el diseño del informe sea distinto o que el PDF necesite OCR. No se ha modificado ningún registro. / لم نعثر على حقول معروفة؛ قد يختلف تنسيق التقرير أو يحتاج إلى OCR. لم يتم تعديل أي سجل.</div>';return;}
+  const companySums=new Map();for(const x of lastMonthlyRows){const k=x.company||'Empresa no identificada';companySums.set(k,(companySums.get(k)||0)+x.value)}
+  const monthlyPanel=lastMonthlyRows.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">Resumen extraído de Importass / ملخص مستخرج من Importass</h3><p class="compare-note">Se han organizado los días por empresa, año y mes. Revisa cada fila en el PDF original. Los datos se muestran como propuesta y no se guardan automáticamente. / رتّبنا الأيام حسب الشركة والسنة والشهر. راجع كل سطر في الوثيقة الأصلية. البيانات للمعاينة ولا تُحفظ تلقائياً.</p><div class="tablewrap"><table><thead><tr><th>Empresa / الشركة</th><th>Mes / الشهر</th><th>Días / الأيام</th><th>Fechas / التواريخ</th><th>Fuente / المصدر</th><th></th></tr></thead><tbody>'+lastMonthlyRows.map((x,i)=>'<tr><td>'+escPdf(x.company||'No identificada')+'</td><td>'+escPdf(x.monthName)+' '+x.year+'</td><td><strong>'+x.value+'</strong></td><td>'+escPdf(x.days.join(', '))+'</td><td>p. '+x.page+'</td><td><button class="btn soft no-print" type="button" data-use-importass="'+i+'">Revisar / مراجعة</button></td></tr>').join('')+'</tbody></table></div><div class="audit-list" style="margin-top:10px">'+[...companySums.entries()].map(([c,v])=>'<article class="audit-entry"><strong>'+escPdf(c)+'</strong><p>Total extraído: '+v+' jornadas · filas mensuales: '+lastMonthlyRows.filter(x=>(x.company||'Empresa no identificada')===c).length+'</p></article>').join('')+'</div><p class="hint">Total de filas mensuales: '+lastMonthlyRows.length+' · Total de jornadas sumadas: '+lastMonthlyRows.reduce((a,x)=>a+x.value,0)+'.</p></section>':'<p class="hint">No se pudo organizar una tabla mensual fiable. No se asignarán números a meses por proximidad.</p>';
+  const rows=fields.map((x,i)=>'<article class="audit-entry"><strong>'+escPdf(x.field)+': '+escPdf(x.value)+'</strong><small>Página '+x.page+' · Línea '+x.line+' · '+escPdf(x.kind)+' · confianza orientativa: '+escPdf(x.confidence)+'</small><p>Texto fuente: '+escPdf(pdfPageLines[x.page-1]?.[x.line-1]||'')+'</p></article>').join('');
+  const companyFields=fields.filter(x=>x.field==='Empresa');
+  const jornadaFields=fields.filter(x=>/^(Jornadas \(posible periodo\)|Jornadas \(alcance por confirmar\))$/.test(x.field)&&Number(x.value)>=0&&Number(x.value)<=31);
+  const companyOptions=companyFields.map((x,i)=>'<option value="'+i+'">'+escPdf(x.value)+' · pág. '+x.page+'</option>').join('');
+  const jornadaOptions=jornadaFields.map((x,i)=>'<option value="'+i+'">'+escPdf(x.value)+' días · pág. '+x.page+' / línea '+x.line+' ('+escPdf(x.field)+')</option>').join('');
+  const staging=companyFields.length&&jornadaFields.length?'<section class="compare-box" id="importassStage" style="margin-top:14px"><h3 class="compare-title">Preparar un registro para revisar / تجهيز سجل للمراجعة</h3><p class="compare-note">Selecciona la empresa y una cifra candidata, e indica manualmente el mes. Esto solo rellena el formulario: no guarda nada ni confirma que los datos pertenezcan a la misma fila. / اختر الشركة والرقم المرشح وحدد الشهر يدوياً. هذا يملأ النموذج فقط ولا يحفظ البيانات أو يؤكد ارتباطها بالصف نفسه.</p><div class="formgrid"><div class="field"><label for="stageCompany">Empresa detectada / الشركة</label><select id="stageCompany">'+companyOptions+'</select></div><div class="field"><label for="stageMonth">Mes de trabajo / شهر العمل</label><input id="stageMonth" type="month" required></div><div class="field full"><label for="stageJornada">Cifra Importass candidata / رقم Importass المرشح</label><select id="stageJornada">'+jornadaOptions+'</select></div></div><button class="btn primary no-print" type="button" id="prepareImportassRecord">Preparar formulario / تجهيز النموذج</button><p class="hint" style="margin-top:8px">Debes introducir tú mismo los días que recuerdas haber trabajado y guardar el registro después de comprobarlo. / أدخل بنفسك عدد الأيام التي تتذكر أنك عملت فيها ثم احفظ بعد التحقق.</p></section>':'';
+  const repeatedPeriods=auditMonthlyImportassRows(lastMonthlyRows);
+  const repeatedPanel=repeatedPeriods.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">Revisar periodos repetidos / مراجعة الفترات المتكررة</h3><p class="compare-note">Hay varias filas para el mismo mes y año. Pueden corresponder a empresas distintas; no se suman ni se consideran errores automáticamente. Comprueba cada fila en el PDF. / توجد عدة أسطر للشهر والسنة نفسيهما. قد تخص شركات مختلفة؛ لا نجمعها ولا نعتبرها خطأ تلقائياً. تحقق من كل سطر في PDF.</p><div class="audit-list">'+repeatedPeriods.map(x=>'<article class="audit-entry"><strong>'+escPdf(x.period)+' · '+x.count+' filas · '+(x.kind==='different-values'?'valores diferentes':'mismo valor')+'</strong><small>Valores: '+x.values.map(escPdf).join(' / ')+'</small>'+x.evidence.map(e=>'<p>Empresa: '+escPdf(e.company||'No identificada')+' · Página '+e.page+', línea '+e.line+' · '+escPdf(e.value)+' · '+escPdf(e.raw)+'</p>').join('')+'</article>').join('')+'</div></section>':'';
+  candidateBox.innerHTML=monthlyPanel+repeatedPanel+renderImportassChecks(lastImportassChecks)+'<strong>Campos detectados para verificar / حقول مكتشفة للمراجعة</strong><div class="audit-list" style="margin-top:8px">'+rows+'</div>'+staging+'<p class="hint">Se recuperan también algunos valores en la línea siguiente cuando la etiqueta aparece sola. La confianza es orientativa, no una probabilidad estadística. El control de coherencia detecta conflictos sencillos, pero no demuestra que los campos pertenezcan a la misma fila o empresa. No se modifica ningún registro. / يستخرج البرنامج بعض القيم في السطر التالي ويفحص التناقضات البسيطة، لكنه لا يثبت أن الحقول تعود إلى السطر أو الشركة نفسها. لا يتم تعديل السجلات.</p>';
+  candidateBox.querySelectorAll('[data-use-importass]').forEach(button=>button.addEventListener('click',()=>{
+    const row=lastMonthlyRows[Number(button.dataset.useImportass)];if(!row)return;
+    const month=String(row.year)+'-'+String(row.month).padStart(2,'0');
+    $('#company').value=row.company||'';$('#month').value=month;$('#official').value=String(row.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · pág. '+row.page+', líneas '+row.dayLines.join(', ');
+    $('#workDates').value='';$('#worked').value='';$('#dateAudit').textContent='Importass preparado para revisión. Introduce tus días recordados antes de guardar. / تم تجهيز Importass للمراجعة. أدخل أيامك التي تتذكرها قبل الحفظ.';
+    document.querySelector('#entryForm').scrollIntoView({behavior:'smooth',block:'start'});$('#worked').focus();
+    pdfStatus.textContent='Fila preparada: '+row.company+' · '+row.monthName+' '+row.year+' · '+row.value+' días. Aún no se ha guardado. / تم تجهيز السطر ولم يُحفظ بعد.';
+  }));
+  const prepare=$('#prepareImportassRecord');
+  if(prepare)prepare.addEventListener('click',()=>{
+    const ci=Number($('#stageCompany').value),ji=Number($('#stageJornada').value),month=$('#stageMonth').value;
+    if(!month){pdfStatus.textContent='Selecciona el mes manualmente antes de preparar el registro. / اختر الشهر يدوياً أولاً.';$('#stageMonth').focus();return;}
+    const company=companyFields[ci],jornada=jornadaFields[ji];if(!company||!jornada)return;
+    $('#company').value=company.value;$('#month').value=month;$('#official').value=String(jornada.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · pág. '+jornada.page+', línea '+jornada.line;
+    $('#dateAudit').textContent='Importass preparado para revisión; aún no guardado. / تم تجهيز بيانات Importass للمراجعة ولم تُحفظ بعد.';
+    document.querySelector('#entryForm').scrollIntoView({behavior:'smooth',block:'start'});$('#worked').focus();
+    pdfStatus.textContent='Formulario preparado. Comprueba empresa, mes y cifra; introduce tus días recordados y guarda solo si todo coincide. / تم تجهيز النموذج. تحقق من الشركة والشهر والرقم وأدخل أيامك قبل الحفظ.';
+  });
+});
+candidateBox.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-jornada]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyJornada);pdfStatus.textContent='Cifra copiada; revísala antes de usarla. / تم نسخ الرقم؛ راجعه قبل استعماله.'}catch{pdfStatus.textContent='No se pudo copiar la cifra. / تعذر نسخ الرقم.'}});
+// OCR is opt-in and strictly local. Runtime assets are provisioned by scripts/prepare-assets.mjs.
+let tesseractLoadPromise=null;
+async function loadTesseract(){
+  if(window.Tesseract)return window.Tesseract;
+  if(!tesseractLoadPromise)tesseractLoadPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script'); script.src='./vendor/tesseract/tesseract.min.js';
+    script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('Tesseract local no creó su interfaz.'));
+    script.onerror=()=>{tesseractLoadPromise=null;reject(new Error('Faltan los archivos OCR locales. Ejecuta: npm run prepare:assets'))};
+    document.head.appendChild(script);
+  });
+  return tesseractLoadPromise;
+}
+runOcr.addEventListener('click',async()=>{
+  if(!currentPdfBytes||!window.pdfjsLib||runOcr.disabled)return;
+  runOcr.disabled=true;const originalLabel=runOcr.textContent;let worker=null,doc=null;
+  try{
+    pdfStatus.textContent='Preparando OCR local… / جارٍ إعداد القراءة المحلية…';
+    const Tesseract=await loadTesseract();
+    worker=await Tesseract.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/',logger:m=>{if(m.status==='recognizing text')pdfStatus.textContent='OCR: '+Math.round((m.progress||0)*100)+'% · procesando página… / قراءة النص…'}});
+    doc=await pdfjsLib.getDocument({data:currentPdfBytes.slice(0)}).promise;
+    const maxPages=Math.min(doc.numPages,8);let recognized=0;
+    for(let n=1;n<=maxPages;n++){
+      if((pdfPageLines[n-1]||[]).join(' ').length>45)continue;
+      pdfStatus.textContent='OCR local: página '+n+' de '+maxPages+'… / قراءة الصفحة '+n+' من '+maxPages;
+      const page=await doc.getPage(n),base=page.getViewport({scale:1});const scale=Math.min(1.7,2400/Math.max(base.width,base.height));const viewport=page.getViewport({scale});
+      const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d',{willReadFrequently:false});
+      await page.render({canvasContext:ctx,viewport}).promise;
+      const result=await worker.recognize(canvas);const lines=(result.data.lines||[]).map(x=>String(x.text||'').trim()).filter(Boolean);
+      if(lines.length){const prior=pdfPageLines[n-1]||[];const merged=[...prior,...lines.filter(x=>!prior.some(y=>normPdf(y)===normPdf(x)))];pdfPageLines[n-1]=merged;pdfPageTexts[n-1]=merged.join(' ');recognized++;}
+      canvas.width=1;canvas.height=1;
+    }
+    extractedPdfText=pdfPageLines.map((lines,i)=>'--- Página '+(i+1)+' ---\n'+(lines||[]).join('\n')).join('\n\n');pdfOutput.value=extractedPdfText;renderDocumentIntake(pdfPageLines);
+    copyPdf.disabled=!extractedPdfText.trim();analyzePdf.disabled=!extractedPdfText.trim();analyzeImportass.disabled=!extractedPdfText.trim();
+    pdfStatus.textContent='OCR terminado. Páginas reconocidas: '+recognized+'. '+(doc.numPages>8?'Solo se procesaron las primeras 8 páginas por seguridad de rendimiento. ':'')+'Revisa cada dato en el PDF original. / انتهت القراءة؛ راجع كل معلومة في الأصل.';
+  }catch(err){pdfStatus.textContent='No se pudo completar OCR: '+String(err.message||err)+' · Comprueba que los recursos locales estén instalados. / تحقق من تثبيت ملفات OCR المحلية.'}
+  finally{if(worker){try{await worker.terminate()}catch{}}if(doc){try{await doc.destroy()}catch{}}runOcr.disabled=!currentPdfBytes;runOcr.textContent=originalLabel;}
+});
+pdfInput.addEventListener('change',async()=>{const file=pdfInput.files?.[0];clearPdf();if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){pdfStatus.textContent='Selecciona un archivo PDF válido. / اختر ملف PDF صالحاً.';return}if(file.size>20*1024*1024){pdfStatus.textContent='Máximo 20 MB por archivo. / الحد الأقصى 20 ميغابايت.';return}pdfStatus.textContent='Abriendo lector PDF local… / جارٍ فتح قارئ PDF المحلي…';try{await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;pdfStatus.textContent='Leyendo localmente… / جارٍ القراءة محلياً…';const bytes=await file.arrayBuffer();currentPdfBytes=bytes;const doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;let pages=[];pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];exportImportass.disabled=true;for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const content=await page.getTextContent();const buckets=new Map();for(const item of content.items){if(!item.str||!item.str.trim())continue;const y=Math.round(item.transform?.[5]||0);if(!buckets.has(y))buckets.set(y,[]);buckets.get(y).push({x:item.transform?.[4]||0,str:item.str})}const lines=[...buckets.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(z=>z.str).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);pdfPageLines.push(lines);const line=lines.join(' \n ');pdfPageTexts.push(line);pages.push('--- Página '+n+' ---\n'+lines.join('\n'))}extractedPdfText=pages.join('\n\n');pdfOutput.value=extractedPdfText;renderDocumentIntake(pdfPageLines);runOcr.disabled=false;copyPdf.disabled=!extractedPdfText;analyzePdf.disabled=!extractedPdfText.trim();analyzeImportass.disabled=!extractedPdfText.trim();pdfStatus.textContent=extractedPdfText.trim()?'Lectura terminada: '+doc.numPages+' página(s). Clasificando y organizando los datos automáticamente… / اكتملت القراءة؛ جارٍ تصنيف البيانات وترتيبها تلقائياً…':'No se encontró texto seleccionable. Puede ser un PDF escaneado que necesita OCR. / لم يُعثر على نص؛ ربما الملف صورة ممسوحة تحتاج OCR.';if(extractedPdfText.trim())analyzeImportass.click();await doc.destroy()}catch(err){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOutput.value='';copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;pdfStatus.textContent=(window.pdfjsLib?'No se pudo leer el PDF. Puede estar dañado, protegido o no ser compatible. / تعذرت قراءة الملف؛ قد يكون تالفاً أو محمياً.':'No se encontró PDF.js local. Prepara la distribución con npm run prepare:assets. / لم يتم العثور على قارئ PDF المحلي؛ جهّز ملفات البرنامج أولاً.')}});
+</script></body></html>

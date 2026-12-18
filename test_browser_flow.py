@@ -1,0 +1,37 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).parent
+HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox','--disable-dev-shm-usage'])
+    page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+    errors=[]
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.set_content(HTML, wait_until='domcontentloaded')
+    page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
+    page.locator('#language').select_option('ar')
+    assert page.locator('html').get_attribute('dir') == 'rtl'
+    page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
+    try:
+        page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=3000)
+    except Exception:
+        print('DEBUG status:', page.locator('#pdfStatus').inner_text())
+        print('DEBUG errors:', errors)
+        print('DEBUG text:', page.locator('#pdfText').input_value())
+        raise
+    assert 'Página 1' in page.locator('#pdfText').input_value()
+    assert '52' in page.locator('#pdfText').input_value()
+    assert page.locator('#copyPdfText').is_enabled()
+    dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+    assert dims['client']==dims['scroll'], dims
+    assert not errors, errors
+    page.screenshot(path='/mnt/data/agrodias_work/agrodias_215_mobile_mock.png', full_page=True)
+    print('PASS: Chromium mobile viewport 390x844')
+    print('PASS: Arabic RTL switch')
+    print('PASS: PDF selection and extraction pipeline with mocked PDF.js')
+    print('PASS: extracted text appears, copy enabled, no horizontal overflow')
+    print('JS errors:', errors)
+    print('Dimensions:', dims)
+    browser.close()

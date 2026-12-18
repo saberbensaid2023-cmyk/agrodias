@@ -1,0 +1,76 @@
+'use strict';
+const fs = require('fs');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+function extractFunction(name) {
+  const marker = `function ${name}(`;
+  const start = html.indexOf(marker);
+  if (start < 0) throw new Error(`Function not found: ${name}`);
+  const open = html.indexOf('{', start);
+  let depth = 0, quote = null, escape = false, lineComment = false, blockComment = false;
+  for (let i = open; i < html.length; i++) {
+    const c = html[i], n = html[i + 1];
+    if (lineComment) { if (c === '\n') lineComment = false; continue; }
+    if (blockComment) { if (c === '*' && n === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escape) { escape = false; continue; }
+      if (c === '\\') { escape = true; continue; }
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '/' && n === '/') { lineComment = true; i++; continue; }
+    if (c === '/' && n === '*') { blockComment = true; i++; continue; }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return html.slice(start, i + 1);
+  }
+  throw new Error(`Unclosed function: ${name}`);
+}
+const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows};`)();
+const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows}=helpers;
+let passed = 0;
+function test(name, fn) { try { fn(); passed++; console.log(`PASS ${name}`); } catch (e) { console.error(`FAIL ${name}: ${e.message}`); process.exitCode = 1; } }
+function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(`Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`)}
+function rows(lines){return parseMonthlyImportassRows([lines]);}
+
+const vidaLaboralFixture = [
+  'INFORME DE VIDA LABORAL',
+  'REGIMEN GENERAL EMPRESA SITUACION ASIMILADA A LA DE ALTA',
+  'C. JORNADAS REALES EMPRESA AGRICOLA 01.09.2026 01.09.2026 30.09.2026'
+];
+const jornadasFixture = [
+  'JUSTIFICANTE DE JORNADAS REALES',
+  'SISTEMA ESPECIAL AGRARIO',
+  'PERIODO DE ACTIVIDAD Y DETALLE DE JORNADAS REALES'
+];
+test('classifies a Vida Laboral report as Vida laboral with high confidence',()=>{const c=classifyDocument(vidaLaboralFixture.join(' '));eq([c.type,c.level],['Vida laboral','alta']);});
+test('blocks Importass monthly analysis on a confidently identified Vida Laboral report',()=>{const g=importassAnalysisGate([vidaLaboralFixture]);eq([g.blocked,g.classification.type],[true,'Vida laboral']);});
+test('allows a report identified as Jornadas reales',()=>{const g=importassAnalysisGate([jornadasFixture]);eq([g.blocked,g.classification.type],[false,'Jornadas reales']);});
+test('does not block an unknown document by guessing its type',()=>{const g=importassAnalysisGate([['Documento sin etiquetas reconocibles']]);eq(g.blocked,false);});
+test('Vida Laboral table lines are not misread as monthly jornadas rows',()=>{eq(parseMonthlyImportassRows([vidaLaboralFixture]).length,0);});
+test('parses month-year-label-value in same line',()=>eq(rows(['enero 2026 12 jornadas reales'])[0]?.value,12));
+test('parses value-label-month-year order',()=>eq(rows(['8 jornadas reales trabajadas febrero 2026'])[0]?.month,2));
+test('parses pipe-separated row',()=>eq(rows(['marzo | 2026 | 17 | jornadas reales'])[0]?.value,17));
+test('accepts setiembre spelling',()=>eq(rows(['setiembre 2025 4 jornadas reales'])[0]?.month,9));
+test('accepts zero days',()=>eq(rows(['abril 2026 0 jornadas reales'])[0]?.value,0));
+test('accepts 31 days',()=>eq(rows(['mayo 2026 31 jornadas reales'])[0]?.value,31));
+test('parses numeric month/year slash format',()=>eq([rows(['03/2026 17 jornadas reales'])[0]?.month,rows(['03/2026 17 jornadas reales'])[0]?.year],[3,2026]));
+test('parses numeric month/year dash format',()=>eq(rows(['11-2025 4 jornadas reales'])[0]?.value,4));
+test('parses value before numeric month/year',()=>eq([rows(['9 jornadas reales 02/2026'])[0]?.value,rows(['9 jornadas reales 02/2026'])[0]?.month],[9,2]));
+test('parses numeric pipe-separated period',()=>eq([rows(['04 | 2026 | 13 | jornadas reales'])[0]?.month,rows(['04 | 2026 | 13 | jornadas reales'])[0]?.value],[4,13]));
+test('rejects numeric month 13',()=>eq(rows(['13/2026 12 jornadas reales']).length,0));
+test('rejects value above 31',()=>eq(rows(['junio 2026 32 jornadas reales']).length,0));
+test('rejects missing month',()=>eq(rows(['2026 12 jornadas reales']).length,0));
+test('rejects missing year',()=>eq(rows(['julio 12 jornadas reales']).length,0));
+test('rejects year outside supported range',()=>eq(rows(['agosto 1999 12 jornadas reales']).length,0));
+test('does not infer from separate lines',()=>eq(rows(['septiembre 2026','14','jornadas reales']).length,0));
+test('keeps evidence page and line',()=>{const r=parseMonthlyImportassRows([['octubre 2026 9 jornadas reales']])[0];eq([r.page,r.line],[1,1]);});
+test('does not collapse different rows with different values',()=>eq(rows(['enero 2026 5 jornadas reales','enero 2026 6 jornadas reales']).length,2));
+test('audit groups same month-year across rows',()=>{const a=auditMonthlyImportassRows([{year:2026,month:1,value:5,page:1,line:1,raw:'a'},{year:2026,month:1,value:6,page:2,line:3,raw:'b'}]);eq([a.length,a[0].period,a[0].count,a[0].kind],[1,'2026-01',2,'different-values']);});
+test('audit marks repeated equal values without summing',()=>{const a=auditMonthlyImportassRows([{year:2026,month:2,value:8},{year:2026,month:2,value:8}]);eq([a[0].kind,a[0].values],[ 'same-value',[8] ]);});
+test('repeated-period audit preserves company evidence',()=>{const a=auditMonthlyImportassRows([{year:2026,month:1,value:5,company:'Finca A',page:1,line:1,raw:'a'},{year:2026,month:1,value:6,company:'Finca B',page:2,line:3,raw:'b'}]);eq(a[0].evidence.map(x=>x.company),['Finca A','Finca B']);});
+test('audit leaves single row alone',()=>eq(auditMonthlyImportassRows([{year:2026,month:3,value:2}]).length,0));
+test('attaches an explicitly labelled company on the same page',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol','enero 2026 12 jornadas reales']])[0];eq(r.company,'Finca Sol');});
+test('does not carry company context across page breaks',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol'],['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
+test('leaves company unknown when no explicit label exists',()=>{const r=parseMonthlyImportassRows([['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
+test('easy-reading preference is restored and saved safely',()=>{if(!html.includes("localStorage.getItem(EASY_MODE_KEY)==='true'")||!html.includes('localStorage.setItem(EASY_MODE_KEY,String(active))'))throw new Error('persistence hooks missing');});
+console.log(`\n${passed} tests passed`);
