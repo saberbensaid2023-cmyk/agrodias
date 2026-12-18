@@ -5,7 +5,7 @@ const checks=[
  ['resolves package roots without package.json subpath exports',script.includes('require.resolve(packageName)')&&!script.includes("require.resolve('pdfjs-dist/package.json')")],
  ['pins dependency versions',Object.entries({'pdfjs-dist':'3.11.174','tesseract.js':'5.1.1','tesseract.js-core':'5.1.1'}).every(([k,v])=>pkg.devDependencies[k]===v)],
  ['checks exact installed versions',script.includes('data.version !== EXPECTED[packageName]')],
- ['validates gzip traineddata signature',script.includes('bytes[0] !== 0x1f || bytes[1] !== 0x8b')],
+ ['compresses raw traineddata into gzip files',script.includes('gzipSync(rawBytes')&&script.includes('`${lang}.traineddata.gz`')],
  ['retries downloads with timeout',script.includes('attempts = 3')&&script.includes('AbortController')],
  ['copies local PDF.js worker',script.includes("'pdf.worker.min.js'")],
  ['copies Tesseract WASM core',script.includes("'tesseract-core.wasm.js'")],
