@@ -174,7 +174,7 @@ function timelineSummaryText(data,lang){if(!data.records.length)return lang==='a
 
 // v2.17: monthly evidence review. Missing data is a reminder, never a legal conclusion.
 function buildMonthlyReview(items){
- return items.filter(r=>monthIndex(r.month)!==null).map(r=>{
+ return items.filter(r=>/^\\d{4}-(0[1-9]|1[0-2])$/.test(String(r.month||''))).map(r=>{
   const keys=['worked','official','payroll'];
   const sources=keys.map(k=>{
    const value=r[k]!==''&&r[k]!==null&&r[k]!==undefined;
