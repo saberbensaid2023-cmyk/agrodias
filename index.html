@@ -586,11 +586,11 @@ pdfInput.addEventListener('change',async()=>{
   pdfStatus.textContent='Preparando lectura local de '+selected.length+' documento(s)… / جارٍ تجهيز قراءة الوثائق محلياً…';
   try{
     await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;
-    const reports=[],history=[],errors=[];let last=null;
+    const reports=[],history=[],errors=[],textExports=[];let last=null;
     for(let i=0;i<selected.length;i++){
       const file=selected[i];pdfStatus.textContent='Leyendo documento '+(i+1)+' de '+selected.length+': '+file.name+'… / قراءة الوثيقة '+(i+1)+' من '+selected.length;
       try{
-        const result=await extractOnePdf(file);last=result;
+        const result=await extractOnePdf(file);last=result;textExports.push({name:file.name,text:result.text});
         const classification=classifyDocument(result.text);
         const pageCount=result.pages;
         renderDocumentIntake(result.lines);const detailHtml=documentIntake.innerHTML;
@@ -601,9 +601,8 @@ pdfInput.addEventListener('change',async()=>{
     }
     if(!reports.length)throw new Error(errors.join(' | ')||'No se pudo leer ningún PDF');
     pdfPageLines=last.lines;pdfPageTexts=last.lines.map(x=>x.join(' '));currentPdfBytes=selected.length===1?last.bytes:null;
-    extractedPdfText=selected.map((file,i)=>{const report=reports[i];return '===== '+file.name+' =====\n'+(report?report.replace(/<[^>]*>/g,' '):'No se pudo extraer el texto')}).join('\n\n');
-    // Keep an unambiguous text export with the real extracted text, one source file at a time.
-    extractedPdfText=history.map((item,i)=>'===== '+item.name+' =====\n'+(i===history.length-1?last.text:'')).join('\n\n');
+    // Exporta el texto real, separado por nombre de archivo; nunca mezcla páginas entre documentos.
+    extractedPdfText=textExports.map(item=>'===== '+item.name+' =====\n'+item.text).join('\n\n');
     pdfOutput.value=extractedPdfText;
     documentIntake.innerHTML='<strong>Resultado de '+reports.length+' documento(s) / نتيجة '+reports.length+' وثيقة</strong><p class="compare-note">Cada archivo se ha clasificado por separado para no mezclar empresas ni periodos. Las coincidencias son orientativas y deben comprobarse en el original. / تم تصنيف كل ملف بشكل مستقل حتى لا نخلط الشركات أو الفترات. يجب التحقق من النتائج في الوثائق الأصلية.</p>'+reports.join('')+(errors.length?'<p class="hint">Archivos no procesados: '+errors.map(escPdf).join('<br>')+'</p>':'');
     saveDocumentHistory(history);
