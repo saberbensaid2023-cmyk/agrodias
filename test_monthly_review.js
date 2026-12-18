@@ -4,10 +4,9 @@ const html=fs.readFileSync(__dirname+'/index.html','utf8');
 function extract(name){
  const start=html.indexOf('function '+name+'(');if(start<0)throw Error('Missing '+name);
  const open=html.indexOf('{',start);let depth=0,quote=null,escape=false;
- for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
+ for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c==='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
  throw Error('Unclosed '+name);
 }
-const monthIndex=Function(extract('monthIndex')+';return monthIndex')();
 const build=Function(extract('buildMonthlyReview')+';return buildMonthlyReview')();
 const sample=[{id:'a',company:'Finca A',month:'2026-09',worked:18,official:17,payroll:'',workDates:['2026-09-01','2026-09-02'],sourceMeta:{worked:{reference:'calendario'},official:{reference:'Importass p.2'}}}];
 const result=build(sample)[0];
