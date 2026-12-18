@@ -1,14 +1,14 @@
 {
   "name": "agrodias",
   "private": true,
-  "version": "2.17.0",
-  "description": "Privacy-first agricultural work dossier with monthly evidence review, multi-PDF intake and traceable comparisons",
+  "version": "2.18.0",
+  "description": "Privacy-first agricultural work dossier with optional multi-document comparison and traceable evidence",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "prepare:assets": "node scripts/prepare-assets.mjs",
-    "test": "node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js"
+    "test": "node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js && node test_document_comparison.js"
   },
   "devDependencies": {
     "pdfjs-dist": "3.11.174",
