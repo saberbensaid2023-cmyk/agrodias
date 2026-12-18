@@ -39,6 +39,10 @@ El historial de documentos revisados solo se conserva en el mismo navegador y di
 - Se añadió `PILOTO_10_TRABAJADORES.md`: tareas, consentimiento, anonimización, medidas y umbrales de aprobación.
 - El piloto todavía no se ha realizado. No se inventan participantes ni resultados.
 
+## Verificaciones añadidas en 2.16
+
+La suite `npm test` incorpora `test_upload_first.js`, con comprobaciones estáticas del selector múltiple, límites de tamaño, separación de cada archivo, control de OCR individual, historial local, espacios publicitarios y registro manual opcional. El workflow de GitHub Actions ejecuta la preparación de recursos y la suite al actualizar `main`.
+
 ## Preparar el paquete local completo
 
 Requiere Node.js 18+ y acceso a npm/GitHub solo durante la preparación:
