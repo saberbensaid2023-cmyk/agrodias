@@ -11,7 +11,7 @@ const checks=[
  ['document review history stores metadata only',/agrodias_document_history_v1/.test(html)&&/history\.push\(\{name:file\.name,type:classification\.type,pages:pageCount,date:new Date\(\)\.toISOString\(\)\}\)/.test(html)],
  ['document history can be cleared',/clearDocumentHistory/.test(html)&&/removeItem\('agrodias_document_history_v1'\)/.test(html)],
  ['ad inventory slots remain available',/data-ad-slot="top"/.test(html)&&/data-ad-slot="bottom"/.test(html)],
- ['manual data entry remains optional',/class="manual-details"/.test(html)]
+ ['manual data entry remains optional',/details\.className='manual-details'/.test(html)]
 ];
 let failed=0;for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++}
 console.log(`\n${checks.length-failed}/${checks.length} upload-first checks passed`);
