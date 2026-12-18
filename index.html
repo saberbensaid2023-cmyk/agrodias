@@ -88,6 +88,8 @@ window.__agroLoadPdfJs = function () {
 </script>
 <script>
 'use strict';
+
+const $=s=>document.querySelector(s), STORE='agrodias_records_v2';let records=[],auditTrail=[],editingId=null,toastTimer;
 // AgroDías upload-first navigation and optional ad inventory.
 // Ad slots remain empty until the owner configures a provider; no ad network or tracking loads by default.
 const AGRO_AD_SLOTS = Object.freeze({top:'adTop',bottom:'adBottom'});
@@ -103,7 +105,6 @@ const AGRO_AD_SLOTS = Object.freeze({top:'adTop',bottom:'adBottom'});
   $('#openMyHistory')?.addEventListener('click',()=>$('#workerTimeline')?.scrollIntoView({behavior:'smooth',block:'start'}));
 })();
 
-const $=s=>document.querySelector(s), STORE='agrodias_records_v2';let records=[],auditTrail=[],editingId=null,toastTimer;
 try{auditTrail=JSON.parse(localStorage.getItem('agrodias_audit_v1')||'[]');if(!Array.isArray(auditTrail))auditTrail=[]}catch{auditTrail=[]}
 function addAudit(action,record,before=null){auditTrail.unshift({action,company:record?.company||'',month:record?.month||'',at:new Date().toISOString(),before:before?{worked:before.worked,official:before.official,payroll:before.payroll}:null,after:record?{worked:record.worked,official:record.official,payroll:record.payroll}:null});auditTrail=auditTrail.slice(0,200);try{localStorage.setItem('agrodias_audit_v1',JSON.stringify(auditTrail))}catch{}}
 
