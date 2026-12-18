@@ -86,9 +86,12 @@ copied.push(await copyRequired(join(pdfRoot, 'build', 'pdf.worker.min.js'), join
 copied.push(await copyRequired(join(tessRoot, 'dist', 'tesseract.min.js'), join(tessOut, 'tesseract.min.js')));
 copied.push(await copyRequired(join(tessRoot, 'dist', 'worker.min.js'), join(tessOut, 'worker.min.js')));
 
-const coreSource = join(coreRoot, 'dist');
-try { await access(join(coreSource, 'tesseract-core.wasm.js')); }
-catch { throw new Error(`Tesseract WASM core files are missing from ${coreSource}`); }
+const coreSource = coreRoot;
+const requiredCoreFiles = ['tesseract-core.wasm.js', 'tesseract-core-simd.wasm.js', 'tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'];
+for (const name of requiredCoreFiles) {
+  try { await access(join(coreSource, name)); }
+  catch { throw new Error(`Required Tesseract core file is missing: ${join(coreSource, name)}`); }
+}
 await cp(coreSource, coreOut, { recursive: true, force: true });
 
 for (const lang of ['spa', 'ara']) {
