@@ -3,6 +3,7 @@ import { mkdir, copyFile, cp, access, readFile, writeFile, stat } from 'node:fs/
 import { dirname, join, resolve, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -59,9 +60,9 @@ async function fetchWithRetry(url, attempts = 3) {
       const response = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': 'AgroDias-asset-preparer/2.14' } });
       if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
       const bytes = new Uint8Array(await response.arrayBuffer());
-      // gzip magic bytes: 1f 8b. Reject HTML error pages and truncated responses.
-      if (bytes.length < 100_000 || bytes[0] !== 0x1f || bytes[1] !== 0x8b) {
-        throw new Error(`Downloaded data is not a valid traineddata gzip (${bytes.length} bytes)`);
+      // GitHub serves traineddata as raw binary. Reject HTML error pages and tiny/truncated responses.
+      if (bytes.length < 100_000 || (bytes[0] === 0x3c && bytes[1] === 0x21)) {
+        throw new Error(`Downloaded data is not a valid traineddata binary (${bytes.length} bytes)`);
       }
       return bytes;
     } catch (error) {
@@ -95,8 +96,10 @@ for (const name of requiredCoreFiles) {
 await cp(coreSource, coreOut, { recursive: true, force: true });
 
 for (const lang of ['spa', 'ara']) {
-  const url = `https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/${lang}.traineddata.gz`;
-  const bytes = await fetchWithRetry(url);
+  const url = `https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/${lang}.traineddata`;
+  const rawBytes = await fetchWithRetry(url);
+  // Tesseract.js loads compressed language files; compress the official raw model at build time.
+  const bytes = gzipSync(rawBytes, { level: 9 });
   const destination = join(langOut, `${lang}.traineddata.gz`);
   await writeFile(destination, bytes);
   copied.push({ path: destination.slice(root.length + 1).replaceAll('\\', '/'), bytes: bytes.length });
