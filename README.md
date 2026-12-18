@@ -1,4 +1,13 @@
-# AgroDías 2.16 — carga múltiple y revisión privada de documentos
+# AgroDías 2.17 — revisión mensual de evidencias y carga múltiple
+
+## Novedad 2.17: revisión mensual
+
+- Nuevo panel que revisa cada registro mensual y muestra qué fuentes (días propios, Importass y nómina) tienen un valor y una referencia anotada.
+- Señala referencias ausentes, datos todavía no introducidos y diferencias entre el número de fechas diarias anotadas y los días recordados.
+- Las fechas diarias siguen siendo opcionales y la ausencia de un mes no se interpreta como ausencia de trabajo.
+- No emite conclusiones legales, no modifica registros y funciona localmente en el navegador.
+- El panel se actualiza al guardar, editar o borrar registros.
+
 
 ## Novedades de la versión 2.16
 
@@ -41,7 +50,7 @@ El historial de documentos revisados solo se conserva en el mismo navegador y di
 
 ## Verificaciones añadidas en 2.16
 
-La suite `npm test` incorpora `test_upload_first.js`, con comprobaciones estáticas del selector múltiple, límites de tamaño, separación de cada archivo, control de OCR individual, historial local, espacios publicitarios y registro manual opcional. El workflow de GitHub Actions ejecuta la preparación de recursos y la suite al actualizar `main`.
+La suite `npm test` incorpora `test_upload_first.js` y `test_monthly_review.js`, con comprobaciones estáticas del selector múltiple, límites de tamaño, separación de cada archivo, control de OCR individual, historial local, espacios publicitarios y registro manual opcional. El workflow de GitHub Actions ejecuta la preparación de recursos y la suite al actualizar `main`.
 
 ## Preparar el paquete local completo
 
