@@ -57,10 +57,10 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
 <section class="card" id="calendarCrossCheck"><div class="sectionhead"><div><h2>Mapa de jornadas entre empresas / خريطة الأيام بين الشركات</h2><p class="lead">Cruza las fechas que has introducido en todos tus registros para detectar días repetidos entre empresas. No presupone fraude ni error: solo señala coincidencias que debes comprobar.</p></div><button class="btn primary no-print" id="runCalendarCheck" type="button">Analizar calendario / تحليل التقويم</button></div><div id="calendarCheckResults" class="hint" aria-live="polite">Añade fechas de trabajo en tus registros y ejecuta el análisis. / أضف تواريخ العمل ثم ابدأ التحليل.</div></section>
 <section class="card" id="pdfReader">
   <div class="sectionhead"><div><h2>Lectura local de PDF · قراءة PDF محلياً</h2><p class="lead">Extrae texto para revisarlo; no completa jornadas ni modifica tus registros. / يستخرج النص للمراجعة ولا يضيف أيام عمل تلقائياً.</p></div></div>
-  <p class="upload-intro">Sube tu Vida Laboral, jornadas reales, nóminas o contratos. La lectura se realiza en este dispositivo. / ارفع تقرير الحياة المهنية أو أيام العمل أو كشوف الراتب أو العقود. تتم القراءة على جهازك.</p><div class="field"><label for="pdfFile">Selecciona un PDF / اختر ملف PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"></div><div class="home-next"><b>Tu carpeta laboral crece con cada revisión / ملفك المهني يتطور مع كل مراجعة</b>Vuelve cuando recibas una nueva nómina o un informe actualizado para comparar la información con tus documentos anteriores. / عُد عند حصولك على كشف راتب جديد أو تقرير محدّث لمراجعة معلوماتك.
+  <p class="upload-intro">Sube tu Vida Laboral, jornadas reales, nóminas o contratos. La lectura se realiza en este dispositivo. / ارفع تقرير الحياة المهنية أو أيام العمل أو كشوف الراتب أو العقود. تتم القراءة على جهازك.</p><div class="field"><label for="pdfFile">Selecciona un PDF / اختر ملف PDF</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple aria-describedby="multiPdfHint"><span id="multiPdfHint" class="hint">Puedes elegir hasta 5 PDF a la vez · Máx. 20 MB por archivo y 50 MB en total. / يمكنك اختيار 5 ملفات PDF معاً.</span></div><div class="home-next"><b>Tu carpeta laboral crece con cada revisión / ملفك المهني يتطور مع كل مراجعة</b>Vuelve cuando recibas una nueva nómina o un informe actualizado para comparar la información con tus documentos anteriores. / عُد عند حصولك على كشف راتب جديد أو تقرير محدّث لمراجعة معلوماتك.
   <p class="hint">Privacidad: el archivo se procesa en este navegador y no se envía a AgroDías. El texto extraído no se guarda. PDF.js y OCR funcionan con componentes locales incluidos en la distribución. No se envían documentos ni se necesitan CDN durante el uso. Si faltan los componentes, prepara el paquete con npm run prepare:assets. / يمكن قراءة ملفات PDF المصورة محلياً عند الطلب؛ تُحمّل أدوات القراءة واللغة الإسبانية من الإنترنت، لكن الملف نفسه لا يُرسل إلى AgroDías.</p>
   <div id="pdfStatus" class="hint" role="status" aria-live="polite">Esperando un archivo PDF. / بانتظار ملف PDF.</div>
-  <div id="documentIntake" class="compare-box" aria-live="polite" style="margin:12px 0"><strong>Reconocimiento del documento / التعرّف على الوثيقة</strong><p class="compare-note">Al cargar un PDF con texto seleccionable, AgroDías intentará identificar su tipo y mostrar datos candidatos con página y línea. No se guardan automáticamente. / عند تحميل ملف PDF نصّي، سيحاول البرنامج تحديد نوعه وعرض بيانات مرشحة مع الصفحة والسطر، دون حفظ تلقائي.</p></div>
+  <div id="documentIntake" class="compare-box" aria-live="polite" style="margin:12px 0"><strong>Reconocimiento del documento / التعرّف على الوثيقة</strong><p class="compare-note">Al cargar un PDF con texto seleccionable, AgroDías intentará identificar su tipo y mostrar datos candidatos con página y línea. No se guardan automáticamente. / عند تحميل ملف PDF نصّي، سيحاول البرنامج تحديد نوعه وعرض بيانات مرشحة مع الصفحة والسطر، دون حفظ تلقائي.</p></div><section class="compare-box" id="documentHistory" aria-live="polite" style="margin:12px 0"><div class="sectionhead"><div><strong>Documentos revisados en este dispositivo / الوثائق التي تمت مراجعتها على هذا الجهاز</strong><p class="compare-note">Se guarda solo el nombre, tipo y fecha del análisis; nunca el PDF ni su texto. / نحفظ الاسم والنوع وتاريخ التحليل فقط، وليس الملف أو نصه.</p></div><button class="mini no-print" id="clearDocumentHistory" type="button">Borrar historial</button></div><div id="documentHistoryRows" class="audit-list"></div></section>
   <div class="tools no-print"><label class="hint" for="ocrLanguage">Idioma OCR / لغة القراءة</label><select id="ocrLanguage" aria-label="Idioma OCR"><option value="spa">Español</option><option value="ara">العربية</option></select><button class="btn outline" id="runOcr" type="button" disabled>Leer páginas escaneadas (OCR) / قراءة الصفحات المصورة</button><button class="btn outline" id="copyPdfText" type="button" disabled>Copiar texto / نسخ النص</button><button class="btn soft" id="analyzePdf" type="button" disabled>Buscar cifras de jornadas / البحث عن أرقام الأيام</button><button class="btn outline" id="analyzeImportass" type="button" disabled>Analizar estructura Importass / تحليل بنية التقرير</button><button class="btn soft" id="exportImportass" type="button" disabled>Exportar evidencias CSV / تصدير الأدلة</button><button class="btn soft" id="clearPdfText" type="button">Borrar texto / مسح النص</button></div>
   <div id="pdfCandidates" class="hint" aria-live="polite" style="margin:12px 0"></div>
   <label for="pdfText" class="hint">Texto extraído (revisa manualmente cada dato) / النص المستخرج (راجع كل معلومة يدوياً)</label>
@@ -551,5 +551,69 @@ runOcr.addEventListener('click',async()=>{
   }catch(err){pdfStatus.textContent='No se pudo completar OCR: '+String(err.message||err)+' · Comprueba que los recursos locales estén instalados. / تحقق من تثبيت ملفات OCR المحلية.'}
   finally{if(worker){try{await worker.terminate()}catch{}}if(doc){try{await doc.destroy()}catch{}}runOcr.disabled=!currentPdfBytes;runOcr.textContent=originalLabel;}
 });
-pdfInput.addEventListener('change',async()=>{const file=pdfInput.files?.[0];clearPdf();if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){pdfStatus.textContent='Selecciona un archivo PDF válido. / اختر ملف PDF صالحاً.';return}if(file.size>20*1024*1024){pdfStatus.textContent='Máximo 20 MB por archivo. / الحد الأقصى 20 ميغابايت.';return}pdfStatus.textContent='Abriendo lector PDF local… / جارٍ فتح قارئ PDF المحلي…';try{await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;pdfStatus.textContent='Leyendo localmente… / جارٍ القراءة محلياً…';const bytes=await file.arrayBuffer();currentPdfBytes=bytes;const doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;let pages=[];pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];exportImportass.disabled=true;for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const content=await page.getTextContent();const buckets=new Map();for(const item of content.items){if(!item.str||!item.str.trim())continue;const y=Math.round(item.transform?.[5]||0);if(!buckets.has(y))buckets.set(y,[]);buckets.get(y).push({x:item.transform?.[4]||0,str:item.str})}const lines=[...buckets.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(z=>z.str).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);pdfPageLines.push(lines);const line=lines.join(' \n ');pdfPageTexts.push(line);pages.push('--- Página '+n+' ---\n'+lines.join('\n'))}extractedPdfText=pages.join('\n\n');pdfOutput.value=extractedPdfText;renderDocumentIntake(pdfPageLines);runOcr.disabled=false;copyPdf.disabled=!extractedPdfText;analyzePdf.disabled=!extractedPdfText.trim();analyzeImportass.disabled=!extractedPdfText.trim();pdfStatus.textContent=extractedPdfText.trim()?'Lectura terminada: '+doc.numPages+' página(s). Clasificando y organizando los datos automáticamente… / اكتملت القراءة؛ جارٍ تصنيف البيانات وترتيبها تلقائياً…':'No se encontró texto seleccionable. Puede ser un PDF escaneado que necesita OCR. / لم يُعثر على نص؛ ربما الملف صورة ممسوحة تحتاج OCR.';if(extractedPdfText.trim())analyzeImportass.click();await doc.destroy()}catch(err){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOutput.value='';copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;pdfStatus.textContent=(window.pdfjsLib?'No se pudo leer el PDF. Puede estar dañado, protegido o no ser compatible. / تعذرت قراءة الملف؛ قد يكون تالفاً أو محمياً.':'No se encontró PDF.js local. Prepara la distribución con npm run prepare:assets. / لم يتم العثور على قارئ PDF المحلي؛ جهّز ملفات البرنامج أولاً.')}});
+function renderDocumentHistory(){
+  const target=$('#documentHistoryRows');if(!target)return;
+  let items=[];try{items=JSON.parse(localStorage.getItem('agrodias_document_history_v1')||'[]');if(!Array.isArray(items))items=[]}catch{}
+  target.innerHTML=items.length?items.slice(0,8).map(x=>'<article class="audit-entry"><strong>'+escPdf(x.name)+'</strong><small>'+escPdf(x.type)+' · '+Number(x.pages||0)+' páginas · '+escPdf(new Date(x.date).toLocaleString())+'</small></article>').join(''):'<p class="hint">Todavía no has revisado documentos en este navegador. / لم تراجع أي وثيقة بعد على هذا المتصفح.</p>';
+}
+function saveDocumentHistory(items){
+  try{const prior=JSON.parse(localStorage.getItem('agrodias_document_history_v1')||'[]');const next=[...items,...(Array.isArray(prior)?prior:[])].slice(0,8);localStorage.setItem('agrodias_document_history_v1',JSON.stringify(next));}catch{}
+  renderDocumentHistory();
+}
+$('#clearDocumentHistory')?.addEventListener('click',()=>{if(!confirm($('#language').value==='ar'?'هل تريد حذف سجل مراجعة الوثائق؟':'¿Borrar el historial de documentos revisados?'))return;localStorage.removeItem('agrodias_document_history_v1');renderDocumentHistory()});
+renderDocumentHistory();
+async function extractOnePdf(file){
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw new Error('No es un PDF válido');
+  if(file.size>20*1024*1024)throw new Error('Supera el límite de 20 MB');
+  const bytes=await file.arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+  if(doc.numPages>30){await doc.destroy();throw new Error('Tiene más de 30 páginas; divídelo para continuar con seguridad');}
+  const linesByPage=[],textPages=[];
+  for(let n=1;n<=doc.numPages;n++){
+    const page=await doc.getPage(n),content=await page.getTextContent(),buckets=new Map();
+    for(const item of content.items){if(!item.str||!item.str.trim())continue;const y=Math.round(item.transform?.[5]||0);if(!buckets.has(y))buckets.set(y,[]);buckets.get(y).push({x:item.transform?.[4]||0,str:item.str})}
+    const lines=[...buckets.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(z=>z.str).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+    linesByPage.push(lines);textPages.push('--- Página '+n+' ---\n'+lines.join('\n'));
+  }
+  await doc.destroy();
+  return {file,bytes,lines:linesByPage,text:textPages.join('\n\n'),pages:linesByPage.length};
+}
+pdfInput.addEventListener('change',async()=>{
+  const selected=Array.from(pdfInput.files||[]);if(!selected.length)return;clearPdf();
+  if(selected.length>5){pdfStatus.textContent='Máximo 5 archivos por análisis. / الحد الأقصى 5 ملفات في التحليل الواحد.';return;}
+  const total=selected.reduce((sum,f)=>sum+f.size,0);
+  if(total>50*1024*1024){pdfStatus.textContent='El conjunto supera 50 MB. Elige menos archivos. / مجموع الملفات أكبر من 50 ميغابايت.';return;}
+  pdfStatus.textContent='Preparando lectura local de '+selected.length+' documento(s)… / جارٍ تجهيز قراءة الوثائق محلياً…';
+  try{
+    await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;
+    const reports=[],history=[],errors=[];let last=null;
+    for(let i=0;i<selected.length;i++){
+      const file=selected[i];pdfStatus.textContent='Leyendo documento '+(i+1)+' de '+selected.length+': '+file.name+'… / قراءة الوثيقة '+(i+1)+' من '+selected.length;
+      try{
+        const result=await extractOnePdf(file);last=result;
+        const classification=classifyDocument(result.text);
+        const pageCount=result.pages;
+        renderDocumentIntake(result.lines);const detailHtml=documentIntake.innerHTML;
+        const evidenceCount=extractDocumentEvidence(result.lines).length;
+        reports.push('<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(file.name)+'</strong><p class="compare-note">'+escPdf(classification.type)+' · Confianza orientativa: '+(classification.level==='alta'?'Alta':classification.level==='media'?'Media':'Baja')+' · '+pageCount+' páginas · '+evidenceCount+' datos candidatos</p>'+detailHtml+'</section>');
+        history.push({name:file.name,type:classification.type,pages:pageCount,date:new Date().toISOString()});
+      }catch(err){errors.push(file.name+': '+String(err.message||err));}
+    }
+    if(!reports.length)throw new Error(errors.join(' | ')||'No se pudo leer ningún PDF');
+    pdfPageLines=last.lines;pdfPageTexts=last.lines.map(x=>x.join(' '));currentPdfBytes=selected.length===1?last.bytes:null;
+    extractedPdfText=selected.map((file,i)=>{const report=reports[i];return '===== '+file.name+' =====\n'+(report?report.replace(/<[^>]*>/g,' '):'No se pudo extraer el texto')}).join('\n\n');
+    // Keep an unambiguous text export with the real extracted text, one source file at a time.
+    extractedPdfText=history.map((item,i)=>'===== '+item.name+' =====\n'+(i===history.length-1?last.text:'')).join('\n\n');
+    pdfOutput.value=extractedPdfText;
+    documentIntake.innerHTML='<strong>Resultado de '+reports.length+' documento(s) / نتيجة '+reports.length+' وثيقة</strong><p class="compare-note">Cada archivo se ha clasificado por separado para no mezclar empresas ni periodos. Las coincidencias son orientativas y deben comprobarse en el original. / تم تصنيف كل ملف بشكل مستقل حتى لا نخلط الشركات أو الفترات. يجب التحقق من النتائج في الوثائق الأصلية.</p>'+reports.join('')+(errors.length?'<p class="hint">Archivos no procesados: '+errors.map(escPdf).join('<br>')+'</p>':'');
+    saveDocumentHistory(history);
+    const single=selected.length===1&&history.length===1;
+    runOcr.disabled=!single;copyPdf.disabled=!extractedPdfText.trim();analyzePdf.disabled=!single;analyzeImportass.disabled=!single;exportImportass.disabled=true;
+    pdfStatus.textContent='Lectura terminada: '+reports.length+' documento(s). '+(errors.length?errors.length+' archivo(s) no pudieron leerse. ':'')+(single?'Puedes ejecutar OCR o revisar el análisis específico. ':'Para evitar mezclar datos, OCR y análisis detallado se ejecutan de uno en uno. ')+'Los PDF no se guardan ni se envían. / اكتملت القراءة؛ الملفات لا تُحفظ ولا تُرسل.';
+    if(single&&last.text.trim())analyzeImportass.click();
+  }catch(err){
+    extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
+    pdfStatus.textContent='No se pudo completar la lectura: '+String(err.message||err)+' / تعذرت قراءة الملفات.';
+  }
+});
 </script></body></html>
