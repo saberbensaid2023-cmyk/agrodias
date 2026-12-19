@@ -5,6 +5,7 @@ const checks=[
  ['mobile viewport is declared',/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(html)],
  ['PDF picker accepts multiple PDF files',/<input id="pdfFile" type="file" accept="application\/pdf,\.pdf" multiple/.test(html)],
  ['mobile layout breakpoint exists',/@media\(max-width:560px\)/.test(html)],
+ ['CSS rule separators are real line breaks',!/\\n\.(?:timeline-list|document-compare-card|language-switch|main-nav)\b/.test(html)],
  ['PDF size is capped at 20 MB',/file\.size>20\*1024\*1024/.test(html)],
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
  ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\)\}\)/.test(html)],
