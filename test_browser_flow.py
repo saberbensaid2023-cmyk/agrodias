@@ -3,9 +3,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).parent
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
+ARTIFACTS = ROOT / 'artifacts'
+ARTIFACTS.mkdir(exist_ok=True)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox','--disable-dev-shm-usage'])
+    browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
     page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -27,7 +29,7 @@ with sync_playwright() as p:
     dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
     assert dims['client']==dims['scroll'], dims
     assert not errors, errors
-    page.screenshot(path='/mnt/data/agrodias_work/agrodias_215_mobile_mock.png', full_page=True)
+    page.screenshot(path=str(ARTIFACTS / 'agrodias_mobile_mock.png'), full_page=True)
     print('PASS: Chromium mobile viewport 390x844')
     print('PASS: Arabic RTL switch')
     print('PASS: PDF selection and extraction pipeline with mocked PDF.js')
