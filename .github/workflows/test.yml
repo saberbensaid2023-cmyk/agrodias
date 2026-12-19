@@ -35,6 +35,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install app dependencies
+        run: npm install --omit=optional
+      - name: Prepare local PDF and OCR assets
+        run: npm run prepare:assets
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
