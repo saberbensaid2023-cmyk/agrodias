@@ -54,7 +54,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
 </section>
 <section class="card" id="benefitPrecheck" style="margin:14px 0">
  <div class="sectionhead"><div><h2>Orientador de ayudas agrarias / دليل الإعانات الزراعية</h2><p class="lead">Revisa dos vías distintas: subsidio agrario y renta agraria. / افحص مسارين مختلفين: إعانة الفلاحين والدخل الزراعي.</p></div></div>
- <p class="hint">Responde con tus datos de los 12 meses anteriores al desempleo. No se guarda esta comprobación. La excepción territorial de 5 jornadas solo se aplica si cumples las condiciones del RDL 5/2026 y a solicitudes hasta el 31/12/2026. El resultado es orientativo y no reconoce derechos. / أجب عن وضعك خلال 12 شهراً قبل البطالة. لا تُحفظ الإجابات، والنتيجة إرشادية وليست قرار استحقاق.</p>
+ <p class="hint">Responde con tus datos de los 12 meses anteriores al desempleo. No se guarda esta comprobación. La excepción territorial de 5 jornadas solo se aplica si cumples las condiciones del RDL 5/2026 y a solicitudes hasta el 31/12/2026. En Huelva, el anexo incluye Isla Cristina, Lepe, Ayamonte, Cartaya y Moguer, entre otros municipios. El resultado es orientativo y no reconoce derechos. / أجب عن وضعك خلال 12 شهراً قبل البطالة. لا تُحفظ الإجابات، والنتيجة إرشادية وليست قرار استحقاق.</p>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
   <div class="field"><label for="benefitDays">Jornadas reales cotizadas en 12 meses / الأيام الفلاحية المصرّح بها خلال 12 شهراً</label><input id="benefitDays" type="number" min="0" max="366" step="1" placeholder="Ej. 35"></div>
   <div class="field"><label for="benefitAge">Edad / العمر</label><input id="benefitAge" type="number" min="16" max="100" step="1" placeholder="Edad"></div>
@@ -287,8 +287,9 @@ function runBenefitPrecheck(){
  const rdlDaysCondition=days===null?null:rdl2026?days>=5:rdlPossible&&days>=5&&days<35?null:dayOk;
  check(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  check(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
- const special52=age!==null&&age>=52,special52Ready=special52&&fiveYears==='yes'&&pensionYears==='yes',special52Unknown=age===null||(special52&&(fiveYears==='unknown'||pensionYears==='unknown'));
- if(special52||age===null)check(special52?(special52Ready?true:fiveYears==='no'||pensionYears==='no'?false:null):null,'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación / مسار 52+: خمس سنوات إعانة متواصلة واشتراكات التقاعد');
+ const special52=age!==null&&age>=52,special52Ready=special52&&fiveYears==='yes'&&pensionYears==='yes',special52Unknown=age===null||(special52&&dayOk!==true&&(fiveYears==='unknown'||pensionYears==='unknown'));
+ if(age===null)check(null,'Edad para comprobar la vía especial y la edad de jubilación / العمر للتحقق من المسار الخاص وسن التقاعد');
+ else if(special52&&dayOk!==true)check(special52Ready?true:fiveYears==='no'||pensionYears==='no'?false:null,'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación / مسار 52+: خمس سنوات إعانة متواصلة واشتراكات التقاعد');
  const subsidyDaysCondition=special52Ready?true:special52Unknown&&rdlDaysCondition!==true?null:rdlDaysCondition;
  check(subsidyDaysCondition,'35 jornadas reales cotizadas en los últimos 12 meses (salvo vía especial 52+) / 35 يوماً زراعياً خلال 12 شهراً (إلا المسار الخاص 52+)');
  const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no'].some(Boolean);
