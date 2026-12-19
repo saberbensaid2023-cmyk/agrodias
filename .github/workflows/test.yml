@@ -20,3 +20,23 @@ jobs:
         run: npm run prepare:assets
       - name: Run project tests
         run: npm test
+  mobile-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run mobile browser flow
+        run: python test_browser_flow.py
+      - name: Upload mobile browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agrodias-mobile-browser-check
+          path: artifacts/agrodias_mobile_mock.png
+          if-no-files-found: ignore
