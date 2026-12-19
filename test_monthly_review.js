@@ -7,7 +7,8 @@ function extract(name){
  for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c==='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
  throw Error('Unclosed '+name);
 }
-const numeric=extract('numericValue');\nconst build=Function(numeric+';'+extract('buildMonthlyReview')+';return buildMonthlyReview')();
+const numeric=extract('numericValue');
+const build=Function(numeric+';'+extract('buildMonthlyReview')+';return buildMonthlyReview')();
 const sample=[{id:'a',company:'Finca A',month:'2026-09',worked:18,official:17,payroll:'',workDates:['2026-09-01','2026-09-02'],sourceMeta:{worked:{reference:'calendario'},official:{reference:'Importass p.2'}}}];
 const result=build(sample)[0];
 if(result.completed!==2||!result.missingValues.includes('payroll')||result.missingReferences.length!==0||!result.datesMismatch||result.ready)throw Error('Monthly review did not flag incomplete evidence correctly');
