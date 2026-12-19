@@ -397,7 +397,8 @@ function buildMonthlyReview(items){
   const missingValues=sources.filter(x=>!x.value).map(x=>x.key);
   const missingReferences=sources.filter(x=>x.value&&!x.reference).map(x=>x.key);
   const dates=Array.isArray(r.workDates)?r.workDates:[];
-  const workedCount=numericValue(r.worked);\n  const datesMismatch=dates.length>0&&workedCount!==null&&dates.length!==workedCount;
+  const workedCount=numericValue(r.worked);
+  const datesMismatch=dates.length>0&&workedCount!==null&&dates.length!==workedCount;
   const completed=sources.filter(x=>x.complete).length;
   const tasks=[];
   if(missingValues.includes('worked'))tasks.push('Añade los días que recuerdas / أضف الأيام التي تتذكرها');
