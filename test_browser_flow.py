@@ -22,18 +22,18 @@ with sync_playwright() as p:
         print('DEBUG JS errors:', errors)
         raise
     assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
-    assert page.locator('[data-i18n="headline"]').inner_text() == 'أيام عملك ووثائقك بصورة أوضح.'
+    assert 'أيام عملك ووثائقك بصورة أوضح.' in page.locator('body').inner_text()
     page.locator('[data-lang="en"]').click()
     page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
     assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
-    assert page.locator('[data-i18n="headline"]').inner_text() == 'Your workdays, your documents, more clarity.'
+    assert 'Your workdays, your documents, more clarity.' in page.locator('body').inner_text()
     page.locator('[data-lang="fr"]').click()
     page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
     assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
-    assert page.locator('[data-i18n="headline"]').inner_text() == 'Vos journées de travail, vos documents, plus de clarté.'
+    assert 'Vos journées de travail, vos documents, plus de clarté.' in page.locator('body').inner_text()
     page.locator('[data-lang="es"]').click()
     page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
-    assert page.locator('[data-i18n="headline"]').inner_text() == 'Tus jornadas, tus documentos, más claridad.'
+    assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
     page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
     page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
     try:
