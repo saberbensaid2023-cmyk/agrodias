@@ -377,13 +377,15 @@ function runBenefitPrecheck(){
 $('#runBenefitPrecheck')?.addEventListener('click',runBenefitPrecheck);
 $('#clearBenefitPrecheck')?.addEventListener('click',()=>{$('#benefitPrecheck').querySelectorAll('input').forEach(x=>x.value='');$('#benefitPrecheck').querySelectorAll('select').forEach(x=>x.value='unknown');$('#benefitPrecheckResult').textContent='Completa los datos para ver qué requisitos faltan. / أكمل البيانات لمعرفة الشروط الناقصة.'});
 function runCareerSimulation(){
- const months=Number($('#simMonths').value),days=Number($('#simDays').value),out=$('#careerSimulationResult');
- if(!Number.isInteger(months)||months<1||months>24||!Number.isInteger(days)||days<1||days>31){out.textContent='Introduce de 1 a 24 meses y de 1 a 31 días por mes. / أدخل من شهر إلى 24 شهراً ومن يوم إلى 31 يوماً.';return}
+ const months=Number($('#simMonths').value),days=Number($('#simDays').value),out=$('#careerSimulationResult'),lang=$('#language')?.value||'es';
+ if(!Number.isInteger(months)||months<1||months>24||!Number.isInteger(days)||days<1||days>31){out.textContent=({es:'Introduce de 1 a 24 meses y de 1 a 31 días por mes.',ar:'أدخل من شهر إلى 24 شهراً ومن يوم إلى 31 يوماً.',en:'Enter 1 to 24 months and 1 to 31 days per month.',fr:'Saisissez de 1 à 24 mois et de 1 à 31 jours par mois.'})[lang];return}
  const worked=records.reduce((n,r)=>n+(numericValue(r.worked)||0),0),official=records.reduce((n,r)=>n+(numericValue(r.official)||0),0),payroll=records.reduce((n,r)=>n+(numericValue(r.payroll)||0),0),extra=months*days;
- const lang=$('#language')?.value==='ar';
- out.innerHTML=lang
- ? 'حسب السجل الحالي: '+worked+' يوم عمل أدخلته أنت، و'+official+' يوم حسب Importass، و'+payroll+' يوم حسب كشوف الرواتب. إذا عملت '+months+' أشهر إضافية بمعدل '+days+' يوماً، فستضيف افتراضياً '+extra+' يوماً إلى السيناريو، وليس إلى سجلك الحقيقي.'
- : 'Según tu registro actual: '+worked+' días anotados por ti, '+official+' según Importass y '+payroll+' según nóminas. Si trabajas '+months+' meses más a '+days+' días, el escenario sumaría '+extra+' días hipotéticos; no se añaden a tu historial real.';
+ const messages={
+ es:'Según tu registro actual: '+worked+' días anotados por ti, '+official+' según Importass y '+payroll+' según nóminas. Si trabajas '+months+' meses más a '+days+' días, el escenario sumaría '+extra+' días hipotéticos; no se añaden a tu historial real.',
+ ar:'حسب سجلك الحالي: '+worked+' يوم عمل أدخلته أنت، و'+official+' يوم حسب Importass، و'+payroll+' يوم حسب كشوف الرواتب. إذا عملت '+months+' أشهر إضافية بمعدل '+days+' يوماً، فستضيف افتراضياً '+extra+' يوماً إلى السيناريو، وليس إلى سجلك الحقيقي.',
+ en:'Your current record shows '+worked+' days entered by you, '+official+' according to Importass and '+payroll+' according to payslips. Working '+months+' additional months at '+days+' days per month would add '+extra+' hypothetical days to this scenario, not to your real history.',
+ fr:'Votre relevé actuel indique '+worked+' jours saisis par vous, '+official+' selon Importass et '+payroll+' selon les fiches de paie. Travailler '+months+' mois supplémentaires à raison de '+days+' jours par mois ajouterait '+extra+' jours hypothétiques au scénario, et non à votre historique réel.'
+ };out.textContent=messages[lang];
 }
 $('#runCareerSimulation')?.addEventListener('click',runCareerSimulation);
 function renderProfessionalPassport(){
