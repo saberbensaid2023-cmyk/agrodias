@@ -695,8 +695,29 @@ pdfInput.addEventListener('change',async()=>{
    } else if(docs.length>=2){checks.push('<article class="audit-entry"><strong>Comparación parcial</strong><p>Se reconocieron '+docs.length+' documentos, pero no se encontraron simultáneamente filas mensuales de Jornadas Reales y periodos de Vida Laboral para cruzar fechas. Se muestran los datos identificados sin inventar equivalencias.</p></article>');}
    if(payroll.length)checks.push('<article class="audit-entry"><strong>Datos económicos de nómina</strong><p>'+payroll.map(x=>safe(x.field)+': '+safe(x.value)+' · '+safe(x.file)+' · pág. '+x.page).join('<br>')+'</p><small>Los importes no se convierten en jornadas: la nómina y los informes de días miden conceptos distintos.</small></article>');
    const comparison=docs.length<2?'<div class="audit-empty">Has subido un documento. Puedes añadir otro opcional para comparar. / رفعت وثيقة واحدة؛ يمكنك إضافة وثيقة أخرى للمقارنة.</div>':checks.length?'<div class="audit-list">'+checks.join('')+'</div>':'<div class="audit-empty">No se encontraron datos suficientes para un cruce fiable. Esto no significa que tus documentos estén mal.</div>';
-   results.innerHTML='<section class="compare-box" style="margin-top:12px"><h3 class="compare-title">Documentos reconocidos / الوثائق المتعرّف عليها</h3><div class="audit-list">'+cards+'</div><h3 class="compare-title" style="margin-top:16px">Resultado de la comparación / نتيجة المقارنة</h3>'+comparison+'</section>';
+   const importAction=jornadas.length?'<div class="actions no-print"><button class="btn primary" type="button" id="saveJornadasToHistory">Guardar días en mi historial / احفظ الأيام في سجلي</button></div><p class="hint">Solo se guardarán los meses y cifras de Jornadas Reales. Los PDF no se guardan. / سيُحفظ الشهر وعدد الأيام فقط، وليس ملف PDF.</p>':'';
+   results.innerHTML='<section class="compare-box" style="margin-top:12px"><h3 class="compare-title">Documentos reconocidos / الوثائق المتعرّف عليها</h3><div class="audit-list">'+cards+'</div><h3 class="compare-title" style="margin-top:16px">Resultado de la comparación / نتيجة المقارنة</h3>'+comparison+importAction+'</section>';
    status.textContent='Análisis terminado: '+docs.length+' documento(s). Los archivos no se han enviado ni guardado. / انتهى التحليل: '+docs.length+' وثائق.';
+   const saveHistory=byId('saveJornadasToHistory');
+   if(saveHistory)saveHistory.addEventListener('click',()=>{
+    let added=0,updated=0;
+    for(const j of jornadas){
+     if(!Number.isInteger(j.year)||!Number.isInteger(j.month)||j.month<1||j.month>12||!Number.isFinite(Number(j.value)))continue;
+     const company=String(j.company||'').trim();if(!company)continue;
+     const month=String(j.year)+'-'+String(j.month).padStart(2,'0');
+     let existing=records.find(r=>String(r.company||'').trim().toLocaleLowerCase()===company.toLocaleLowerCase()&&r.month===month);
+     const reference='Justificante Jornadas Reales · pág. '+j.page;
+     if(existing){
+      const before={...existing};existing.official=String(j.value);existing.sourceMeta=existing.sourceMeta||{};
+      existing.sourceMeta.official={kind:'official',reference};addAudit('document-import',existing,before);updated++;
+     }else{
+      const record={id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now())+'-'+added,company,month,worked:'',official:String(j.value),payroll:'',workDates:[],notes:'',sourceMeta:{worked:{kind:'self',reference:''},official:{kind:'official',reference},payroll:{kind:'payroll',reference:''}}};
+      records.push(record);addAudit('document-import',record);added++;
+     }
+    }
+    if(added+updated){persist();render();saveHistory.disabled=true;saveHistory.textContent='Guardado en tu historial / حُفظ في سجلك';status.textContent='Historial actualizado: '+added+' nuevos y '+updated+' actualizados. / تم تحديث السجل.';}
+    else status.textContent='No había filas mensuales válidas para guardar. / لا توجد أسطر شهرية صالحة للحفظ.';
+   });
   }catch(err){status.textContent='No se pudo analizar: '+String(err.message||err)+' / تعذّر تحليل الوثائق.';}
   finally{run.disabled=false;}
  });
