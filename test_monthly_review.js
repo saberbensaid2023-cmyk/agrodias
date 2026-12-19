@@ -41,5 +41,5 @@ console.log('PASS work-date parser validates calendar dates, month, format, dupl
 if(monthTools.monthIndex('2026-01')!==24312||monthTools.monthIndex('2025-12')!==24311||monthTools.monthIndex('2026-13')!==null)throw Error('Month index failed year-boundary or invalid-month checks');
 console.log('PASS month indexing remains continuous across year boundaries');
 const line=timelineTools([{month:'2025-12',company:'A',worked:'  ',official:4,payroll:null},{month:'2026-02',company:'B',worked:3,official:3,payroll:3}]);
-if(line.months.join(',')!=='2025-12,2026-02'||line.gaps.join(',')!=='2026-01'||line.completeness.zero!==1||line.completeness.three!==1)throw Error('Worker timeline month gaps or evidence completeness were incorrect');
+if(line.months.join(',')!=='2025-12,2026-02'||line.gaps.join(',')!=='2026-01'||line.completeness.one!==1||line.completeness.three!==1)throw Error('Worker timeline month gaps or evidence completeness were incorrect');
 console.log('PASS worker timeline identifies missing months and ignores whitespace-only numeric evidence');
