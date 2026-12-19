@@ -12,8 +12,15 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_content(HTML, wait_until='domcontentloaded')
+    page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
     page.locator('[data-lang="ar"]').click()
-    assert page.locator('html').get_attribute('dir') == 'rtl'
+    try:
+        page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
+    except Exception:
+        print('DEBUG language:', page.locator('#language').input_value())
+        print('DEBUG html lang/dir:', page.locator('html').evaluate("(e)=>({lang:e.lang,dir:e.dir})"))
+        print('DEBUG JS errors:', errors)
+        raise
     assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
     page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
     page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
