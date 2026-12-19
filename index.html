@@ -54,7 +54,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
 </section>
 <section class="card" id="benefitPrecheck" style="margin:14px 0">
  <div class="sectionhead"><div><h2>Orientador de ayudas agrarias / دليل الإعانات الزراعية</h2><p class="lead">Revisa dos vías distintas: subsidio agrario y renta agraria. / افحص مسارين مختلفين: إعانة الفلاحين والدخل الزراعي.</p></div></div>
- <p class="hint">Responde con tus datos de los 12 meses anteriores al desempleo. No se guarda esta comprobación. El resultado es orientativo y no reconoce derechos. / أجب عن وضعك خلال 12 شهراً قبل البطالة. لا تُحفظ الإجابات، والنتيجة إرشادية وليست قرار استحقاق.</p>
+ <p class="hint">Responde con tus datos de los 12 meses anteriores al desempleo. No se guarda esta comprobación. La excepción territorial de 5 jornadas solo se aplica si cumples las condiciones del RDL 5/2026 y a solicitudes hasta el 31/12/2026. El resultado es orientativo y no reconoce derechos. / أجب عن وضعك خلال 12 شهراً قبل البطالة. لا تُحفظ الإجابات، والنتيجة إرشادية وليست قرار استحقاق.</p>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
   <div class="field"><label for="benefitDays">Jornadas reales cotizadas en 12 meses / الأيام الفلاحية المصرّح بها خلال 12 شهراً</label><input id="benefitDays" type="number" min="0" max="366" step="1" placeholder="Ej. 35"></div>
   <div class="field"><label for="benefitAge">Edad / العمر</label><input id="benefitAge" type="number" min="16" max="100" step="1" placeholder="Edad"></div>
@@ -62,6 +62,8 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
   <div class="field"><label for="benefitAgrarianYears">Años cotizados en SEASS / سنوات الاشتراك في النظام الزراعي</label><input id="benefitAgrarianYears" type="number" min="0" max="60" step="1" placeholder="Años"></div>
  </div>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:10px">
+  <div class="field"><label for="benefitSeassFeb">¿Estabas incluido en SEASS el 20/02/2026? / هل كنت مسجلاً في النظام الزراعي يوم 20/02/2026؟</label><select id="benefitSeassFeb"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitAffectedTown">¿El 20/02/2026 residías o trabajabas en un municipio del Anexo del RDL 5/2026? / هل كنت تقيم أو تعمل يوم 20/02/2026 في بلدية مشمولة بالمرسوم؟</label><select id="benefitAffectedTown"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitAndalusia">¿Resides en Andalucía? / هل تقيم في الأندلس؟</label><select id="benefitAndalusia"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitWorkerType">Tipo de relación agraria / نوع العمل الزراعي</label><select id="benefitWorkerType"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Eventual agrario o fijo discontinuo tras fin de campaña / عامل موسمي أو ثابت متقطع بعد نهاية الموسم</option><option value="no">Otra situación / وضع آخر</option></select></div>
   <div class="field"><label for="benefitUnemployed">¿Estás en situación legal de desempleo? / هل أنت في وضع بطالة قانوني؟</label><select id="benefitUnemployed"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
@@ -76,7 +78,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
  <div class="actions no-print"><button class="btn primary" id="runBenefitPrecheck" type="button">Revisar mis opciones / افحص الخيارات</button><button class="btn outline" id="clearBenefitPrecheck" type="button">Limpiar / مسح</button></div>
  <div id="benefitPrecheckResult" class="hint" role="status" aria-live="polite">Completa los datos para ver qué requisitos faltan. / أكمل البيانات لمعرفة الشروط الناقصة.</div>
  <p class="hint">Importante: 35 jornadas es el requisito general, pero hay otros requisitos de residencia, inscripción, rentas y antecedentes. El SEPE decide. / مهم: 35 يوماً شرط عام فقط، وهناك شروط أخرى للإقامة والتسجيل والدخل والسجل السابق. القرار النهائي لـ SEPE.</p>
- <p class="hint">Normativa: <a href="https://www.boe.es/eli/es/rd/1997/01/10/5/con" target="_blank" rel="noopener">Subsidio agrario · RD 5/1997</a> · <a href="https://www.boe.es/eli/es/rd/2003/04/11/426/con" target="_blank" rel="noopener">Renta agraria · RD 426/2003</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724" target="_blank" rel="noopener">LGSS · artículo 288</a></p>
+ <p class="hint">Normativa: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-3810" target="_blank" rel="noopener">Excepción temporal 2026 · RDL 5/2026</a> · <a href="https://www.boe.es/eli/es/rd/1997/01/10/5/con" target="_blank" rel="noopener">Subsidio agrario · RD 5/1997</a> · <a href="https://www.boe.es/eli/es/rd/2003/04/11/426/con" target="_blank" rel="noopener">Renta agraria · RD 426/2003</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724" target="_blank" rel="noopener">LGSS · artículo 288</a></p>
 </section>
 <section class="card" id="jobRadar" style="margin:14px 0">
  <div class="sectionhead"><div><h2>Radar de empleo agrario / رادار العمل الزراعي</h2><p class="lead">Acceso directo a ofertas y campañas oficiales. / وصول مباشر إلى عروض العمل والحملات الرسمية.</p></div></div>
@@ -280,16 +282,19 @@ function runBenefitPrecheck(){
  const unknown=[],no=[],yes=[];
  const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
  const dayOk=days===null?null:days>=35;
+ const rdl2026=seassFeb==='yes'&&affectedTown==='yes',rdlPossible=seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
+ const rdlDaysCondition=days===null?null:rdl2026?days>=5:rdlPossible&&days>=5&&days<35?null:dayOk;
  check(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  check(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
  const special52=age!==null&&age>=52,special52Ready=special52&&fiveYears==='yes'&&pensionYears==='yes',special52Unknown=age===null||(special52&&(fiveYears==='unknown'||pensionYears==='unknown'));
  if(special52||age===null)check(special52?(special52Ready?true:fiveYears==='no'||pensionYears==='no'?false:null):null,'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación / مسار 52+: خمس سنوات إعانة متواصلة واشتراكات التقاعد');
- const subsidyDaysCondition=age===null?null:special52Ready?true:special52Unknown?null:dayOk;
+ const subsidyDaysCondition=special52Ready?true:special52Unknown&&rdlDaysCondition!==true?null:rdlDaysCondition;
  check(subsidyDaysCondition,'35 jornadas reales cotizadas en los últimos 12 meses (salvo vía especial 52+) / 35 يوماً زراعياً خلال 12 شهراً (إلا المسار الخاص 52+)');
  const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no'].some(Boolean);
- const subsidyUnknown=[workerType==='unknown',andalusia==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown'].some(Boolean);
+ const subsidyUnknown=[workerType==='unknown',andalusia==='unknown',seassFeb==='unknown'||affectedTown==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown'].some(Boolean);
  const rentaChecks=[];
  const rcheck=(condition,label)=>{rentaChecks.push({condition,label})};
+ rcheck(rdlDaysCondition,'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026) / 35 يوماً أو 5 أيام ضمن استثناء 2026');
  rcheck(res===null?null:res>=10,'10 años de residencia y empadronamiento en Andalucía / 10 سنوات إقامة وتسجيل بلدي بالأندلس');
  rcheck(demand==='yes'?true:demand==='no'?false:null,'Inscripción como demandante de empleo / التسجيل كباحث عن عمل');
  rcheck(previous==='no'?true:previous==='yes'?false:null,'No haber cobrado subsidio agrario en los 3 años naturales anteriores / عدم قبض الإعانة الزراعية في السنوات الثلاث السابقة');
@@ -303,6 +308,7 @@ function runBenefitPrecheck(){
  }
  rcheck(income==='yes'?true:income==='no'?false:null,'Límite de rentas individual y familiar / حد الدخل الفردي والعائلي');
  rcheck(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
+ rcheck(seassFeb==='yes'&&affectedTown==='yes'?true:seassFeb==='no'||affectedTown==='no'?false:null,'Excepción temporal RDL 5/2026: alta SEASS y residencia o trabajo en municipio del anexo a 20/02/2026 / استثناء 2026: التسجيل والعمل أو الإقامة في بلدية مشمولة يوم 20/02/2026');
  rcheck(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  const rendaNo=rentaChecks.some(x=>x.condition===false),rentaUnknown=rentaChecks.some(x=>x.condition===null);
  const lines=[];
