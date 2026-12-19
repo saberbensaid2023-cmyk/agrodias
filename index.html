@@ -52,6 +52,39 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
  <div id="careerSimulationResult" class="hint" role="status" aria-live="polite">Introduce una hipótesis para calcularla. No modifica ni guarda tu historial. / أدخل فرضية للحساب. لن يتغير سجلك ولن تُحفظ النتيجة.</div>
  <p class="hint">Es una simulación matemática basada en tus registros y en los valores que introduces. No predice contratos, cotizaciones ni derecho a prestaciones. / هذا حساب افتراضي فقط، ولا يتنبأ بعقد أو اشتراكات أو استحقاق إعانة.</p>
 </section>
+<section class="card" id="benefitPrecheck" style="margin:14px 0">
+ <div class="sectionhead"><div><h2>Orientador de ayudas agrarias / دليل الإعانات الزراعية</h2><p class="lead">Revisa dos vías distintas: subsidio agrario y renta agraria. / افحص مسارين مختلفين: إعانة الفلاحين والدخل الزراعي.</p></div></div>
+ <p class="hint">Responde con tus datos de los 12 meses anteriores al desempleo. No se guarda esta comprobación. El resultado es orientativo y no reconoce derechos. / أجب عن وضعك خلال 12 شهراً قبل البطالة. لا تُحفظ الإجابات، والنتيجة إرشادية وليست قرار استحقاق.</p>
+ <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+  <div class="field"><label for="benefitDays">Jornadas reales cotizadas en 12 meses / الأيام الفلاحية المصرّح بها خلال 12 شهراً</label><input id="benefitDays" type="number" min="0" max="366" step="1" placeholder="Ej. 35"></div>
+  <div class="field"><label for="benefitAge">Edad / العمر</label><input id="benefitAge" type="number" min="16" max="100" step="1" placeholder="Edad"></div>
+  <div class="field"><label for="benefitResidence">Años empadronado en Andalucía / سنوات التسجيل البلدي في الأندلس</label><input id="benefitResidence" type="number" min="0" max="100" step="1" placeholder="Años"></div>
+  <div class="field"><label for="benefitAgrarianYears">Años cotizados en SEASS / سنوات الاشتراك في النظام الزراعي</label><input id="benefitAgrarianYears" type="number" min="0" max="60" step="1" placeholder="Años"></div>
+ </div>
+ <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:10px">
+  <div class="field"><label for="benefitUnemployed">¿Estás en situación legal de desempleo? / هل أنت في وضع بطالة قانوني؟</label><select id="benefitUnemployed"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitSeass">¿Estás de alta o asimilado en SEASS? / هل أنت مسجل أو في وضع مماثل بالنظام الزراعي؟</label><select id="benefitSeass"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitDemand">¿Estás inscrito como demandante de empleo? / هل أنت مسجل كباحث عن عمل؟</label><select id="benefitDemand"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitPreviousSubsidy">¿Cobraste subsidio agrario en alguno de los 3 años naturales anteriores? / هل حصلت على الإعانة الزراعية خلال إحدى السنوات الثلاث السابقة؟</label><select id="benefitPreviousSubsidy"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitPreviousRenta">¿Has cobrado antes la renta agraria? / هل حصلت سابقاً على الدخل الزراعي؟</label><select id="benefitPreviousRenta"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitIncome">¿Has comprobado tus rentas y las de tu unidad familiar? / هل تحققت من دخلك ودخل أسرتك؟</label><select id="benefitIncome"><option value="unknown">Pendiente / لم أتحقق</option><option value="yes">Sí, dentro del límite / نعم، ضمن الحد</option><option value="no">No, superan el límite / لا، تتجاوز الحد</option></select></div>
+ </div>
+ <div class="actions no-print"><button class="btn primary" id="runBenefitPrecheck" type="button">Revisar mis opciones / افحص الخيارات</button><button class="btn outline" id="clearBenefitPrecheck" type="button">Limpiar / مسح</button></div>
+ <div id="benefitPrecheckResult" class="hint" role="status" aria-live="polite">Completa los datos para ver qué requisitos faltan. / أكمل البيانات لمعرفة الشروط الناقصة.</div>
+ <p class="hint">Importante: 35 jornadas es el requisito general, pero hay otros requisitos de residencia, inscripción, rentas y antecedentes. El SEPE decide. / مهم: 35 يوماً شرط عام فقط، وهناك شروط أخرى للإقامة والتسجيل والدخل والسجل السابق. القرار النهائي لـ SEPE.</p>
+ <p class="hint">Normativa: <a href="https://www.boe.es/eli/es/rd/1997/01/10/5/con" target="_blank" rel="noopener">Subsidio agrario · RD 5/1997</a> · <a href="https://www.boe.es/eli/es/rd/2003/04/11/426/con" target="_blank" rel="noopener">Renta agraria · RD 426/2003</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724" target="_blank" rel="noopener">LGSS · artículo 288</a></p>
+</section>
+<section class="card" id="jobRadar" style="margin:14px 0">
+ <div class="sectionhead"><div><h2>Radar de empleo agrario / رادار العمل الزراعي</h2><p class="lead">Acceso directo a ofertas y campañas oficiales. / وصول مباشر إلى عروض العمل والحملات الرسمية.</p></div></div>
+ <div class="actions no-print"><a class="btn primary" href="https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista" target="_blank" rel="noopener">Ver ofertas SAE / عروض SAE</a><a class="btn outline" href="https://ws054.juntadeandalucia.es/geawrk/welcome.do" target="_blank" rel="noopener">Campañas GEA / حملات GEA</a></div>
+ <p class="hint">En SAE filtra por Huelva, municipio y ocupación agrícola; comprueba siempre la fecha límite y los requisitos. Para inscribirte normalmente necesitas demanda de empleo activa. / في SAE اختر Huelva والبلدية والمهنة الزراعية، وتحقق من آخر أجل والشروط. التسجيل يتطلب عادةً طلب عمل نشطاً.</p>
+ <p class="hint">GEA permite apuntarte voluntariamente a campañas agrícolas de Andalucía y otras comunidades; no exige estar inscrito como demandante. / GEA يسمح بالتسجيل الاختياري في الحملات الزراعية بالأندلس وخارجها، ولا يشترط التسجيل كباحث عن عمل.</p>
+ <p class="hint">Las ofertas cambian y AgroDías no copia anuncios sin verificar. SAE indica que actualmente no ofrece alertas automáticas de nuevas ofertas. / العروض تتغير، ولا ننقل إعلانات دون تحقق. SAE يذكر أنه لا يوفر حالياً تنبيهات تلقائية بالعروض الجديدة.</p>
+</section>
+<section class="card" id="emailAlerts" style="margin:14px 0">
+ <div class="sectionhead"><div><h2>Alertas por correo / تنبيهات البريد</h2></div></div>
+ <p class="hint">Todavía no activadas: enviar correos requiere un servidor seguro, consentimiento y una dirección de envío verificada. No introduzcas aquí tu correo hasta que esa conexión esté configurada. / لم تُفعّل بعد: إرسال البريد يحتاج خادماً آمناً وموافقة وعنوان إرسال موثّق. لا تدخل بريدك قبل إعداد الربط.</p>
+</section>
 <aside class="ad-slot" id="adTop" data-ad-slot="top" aria-label="Espacio publicitario"><div><strong>Espacio publicitario</strong><small>Zona reservada para anuncios · لا يؤثر على رفع الوثائق</small></div></aside>
 <details class="manual-details"><summary>Más herramientas · أدوات إضافية (registros, historial y revisiones)</summary>
 <div class="layout"><section class="card"><h2 data-i18n="add">Añadir o actualizar un registro</h2><p class="lead" data-i18n="formlead">Un registro por empresa y mes. Puedes editarlo más tarde.</p><form id="entryForm"><div class="formgrid"><div class="field full"><label for="company" data-i18n="company">Empresa</label><input id="company" maxlength="80" required placeholder="Nombre de la empresa" autocomplete="organization"></div><div class="field"><label for="month" data-i18n="month">Mes de trabajo</label><input id="month" type="month" required></div><div class="field"><label for="worked" data-i18n="worked">Días que recuerdas haber trabajado</label><input id="worked" type="number" min="0" max="31" step="1" required placeholder="Ej. 18"></div><div class="field"><label for="official" data-i18n="official">Jornadas según Importass</label><input id="official" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field"><label for="payroll" data-i18n="payroll">Días indicados en nómina</label><input id="payroll" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field full"><label for="workDates" data-i18n="workDates">Fechas de trabajo (una por línea: AAAA-MM-DD)</label><textarea id="workDates" rows="4" placeholder="2026-09-01&#10;2026-09-02" style="width:100%;border:1px solid #cbd9de;background:#fff;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);resize:vertical"></textarea><span class="hint" data-i18n="datesHint">Registro diario opcional. Se valida que las fechas pertenezcan al mes elegido y no estén duplicadas.</span><div id="dateAudit" class="hint" aria-live="polite"></div></div><div class="field full"><label for="notes" data-i18n="notes">Nota privada</label><input id="notes" maxlength="180" placeholder="Ej. Pendiente revisar la última semana"><span class="hint" data-i18n="notehint">No escribas datos personales ni números de identificación.</span></div></div>
@@ -235,6 +268,44 @@ function renderWorkerTimeline(){const data=buildWorkerTimeline(records),lang=$('
 $('#readTimeline').addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('La lectura de voz no está disponible en este navegador.');return}const lang=$('#language').value,textToRead=timelineSummaryText(buildWorkerTimeline(records),lang),utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=lang==='ar'?'ar-SA':'es-ES';speechSynthesis.cancel();speechSynthesis.speak(utterance)});
 $('#printDossier').addEventListener('click',()=>{renderWorkerTimeline();window.print()});
 
+function runBenefitPrecheck(){
+ const val=id=>$('#'+id).value, num=id=>$('#'+id).value===''?null:Number($('#'+id).value);
+ const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
+ const unemployed=val('benefitUnemployed'),seass=val('benefitSeass'),demand=val('benefitDemand'),previous=val('benefitPreviousSubsidy'),previousRenta=val('benefitPreviousRenta'),income=val('benefitIncome');
+ const unknown=[],no=[],yes=[];
+ const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
+ const dayOk=days===null?null:days>=35;
+ check(dayOk,'35 jornadas reales cotizadas en los últimos 12 meses / 35 يوماً زراعياً خلال 12 شهراً');
+ check(unemployed==='yes'?true:unemployed==='no'?false:null,'Situación legal de desempleo / وضع البطالة القانوني');
+ check(seass==='yes'?true:seass==='no'?false:null,'Alta o situación asimilada en SEASS / التسجيل في النظام الزراعي');
+ check(income==='yes'?true:income==='no'?false:null,'Límite de rentas individual y familiar / حد الدخل الفردي والعائلي');
+ const subsidyBlockers=[dayOk===false,unemployed==='no',seass==='no',previous==='no',income==='no'].some(Boolean);
+ const subsidyUnknown=[dayOk===null,unemployed==='unknown',seass==='unknown',previous==='unknown',income==='unknown'].some(Boolean);
+ const rentaChecks=[];
+ const rcheck=(condition,label)=>{rentaChecks.push({condition,label})};
+ rcheck(res===null?null:res>=10,'10 años de residencia y empadronamiento en Andalucía / 10 سنوات إقامة وتسجيل بلدي بالأندلس');
+ rcheck(demand==='yes'?true:demand==='no'?false:null,'Inscripción como demandante de empleo / التسجيل كباحث عن عمل');
+ rcheck(previous==='no'?true:previous==='yes'?false:null,'No haber cobrado subsidio agrario en los 3 años naturales anteriores / عدم قبض الإعانة الزراعية في السنوات الثلاث السابقة');
+ if(previousRenta==='no'){
+   rcheck(years===null?null:years>=1,'12 meses continuos en SEASS antes de solicitar por primera vez / 12 شهراً متواصلاً في النظام الزراعي لأول طلب');
+ }
+ if(age===null)rcheck(null,'Edad para comprobar los periodos adicionales / العمر للتحقق من مدد الاشتراك الإضافية');
+ else if(age>=45){
+   const required=age<=51?5:age<=59?10:20;
+   rcheck(years===null?null:years>=required,required+' años de inscripción/cotización agraria según edad / '+required+' سنوات حسب العمر');
+ }
+ rcheck(income==='yes'?true:income==='no'?false:null,'Límite de rentas individual y familiar / حد الدخل الفردي والعائلي');
+ const rendaNo=rentaChecks.some(x=>x.condition===false),rentaUnknown=rentaChecks.some(x=>x.condition===null);
+ const lines=[];
+ const outcome=(name,blocked,missing)=>name+': '+(blocked?'hay al menos un requisito indicado como no cumplido; revisa la otra vía.':missing?'faltan respuestas o documentos para valorar.':'los datos introducidos no muestran un bloqueo básico; aún falta comprobar documentación y límites de renta.');
+ lines.push(outcome('Subsidio agrario',subsidyBlockers,subsidyUnknown));
+ lines.push(outcome('Renta agraria',rentaNo,rentaUnknown));
+ lines.push('Comprobaciones positivas generales: '+yes.length+'. Datos pendientes: '+unknown.length+'. / الشروط العامة المؤكدة: '+yes.length+'، والبيانات الناقصة: '+unknown.length+'.');
+ lines.push('Revisa: certificado de jornadas reales, vida laboral/SEASS, empadronamiento histórico, inscripción como demandante e ingresos de la unidad familiar. / راجع: شهادة الأيام، الحياة المهنية، التسجيل البلدي التاريخي، طلب العمل، ودخل الأسرة.');
+ $('#benefitPrecheckResult').textContent=lines.join(' ');
+}
+$('#runBenefitPrecheck')?.addEventListener('click',runBenefitPrecheck);
+$('#clearBenefitPrecheck')?.addEventListener('click',()=>{$('#benefitPrecheck').querySelectorAll('input').forEach(x=>x.value='');$('#benefitPrecheck').querySelectorAll('select').forEach(x=>x.value='unknown');$('#benefitPrecheckResult').textContent='Completa los datos para ver qué requisitos faltan. / أكمل البيانات لمعرفة الشروط الناقصة.'});
 function runCareerSimulation(){
  const months=Number($('#simMonths').value),days=Number($('#simDays').value),out=$('#careerSimulationResult');
  if(!Number.isInteger(months)||months<1||months>24||!Number.isInteger(days)||days<1||days>31){out.textContent='Introduce de 1 a 24 meses y de 1 a 31 días por mes. / أدخل من شهر إلى 24 شهراً ومن يوم إلى 31 يوماً.';return}
