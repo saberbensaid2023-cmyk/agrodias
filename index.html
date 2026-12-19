@@ -278,6 +278,7 @@ function runBenefitPrecheck(){
  const val=id=>$('#'+id).value, num=id=>$('#'+id).value===''?null:Number($('#'+id).value);
  const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
  const fiveYears=val('benefitFiveYears'),pensionYears=val('benefitPensionYears');
+ const seassFeb=val('benefitSeassFeb'),affectedTown=val('benefitAffectedTown');
  const workerType=val('benefitWorkerType'),andalusia=val('benefitAndalusia'),unemployed=val('benefitUnemployed'),seass=val('benefitSeass'),demand=val('benefitDemand'),previous=val('benefitPreviousSubsidy'),previousRenta=val('benefitPreviousRenta'),income=val('benefitIncome');
  const unknown=[],no=[],yes=[];
  const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
