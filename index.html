@@ -35,18 +35,40 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
 .main-nav a:hover,.main-nav a:focus-visible{border-color:var(--teal);background:#f5e9e1;outline:2px solid transparent}
 html{scroll-behavior:smooth;scroll-padding-top:82px}
 @media(max-width:560px){.main-nav{margin-inline:-2px;padding:8px 0}.main-nav a{padding:10px 11px}}
+
+/* Real page navigation: existing tools are grouped into separate views. */
+.agro-page[hidden]{display:none!important}.agro-home-card{margin:14px 0}.agro-home-card>p{color:var(--muted)}.agro-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0}.agro-home-grid a{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-decoration:none}.agro-home-grid a:hover,.agro-home-grid a:focus-visible{border-color:var(--teal);background:#f8f1eb}.agro-home-grid strong{color:#334d5a}.agro-home-grid span{font-size:.82rem;color:var(--muted)}.main-nav a[aria-current="page"]{background:#eee5dc;border-color:var(--teal);color:#773f2e}@media(max-width:560px){.agro-home-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTA GRATUITA PARA TRABAJADORES AGRARIOS</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button></div></header>
 <nav class="main-nav no-print" id="mainNavigation" aria-label="Navegación principal">
-<a href="#homeHero" data-nav="home">⌂ <span>Inicio</span></a>
-<a href="#dailyWorkLog" data-nav="daily">▣ <span>Mi registro</span></a>
-<a href="#professionalPassport" data-nav="worker">▤ <span>Mi espacio laboral</span></a>
-<a href="#benefitPrecheck" data-nav="benefits">＋ <span>Ayudas</span></a>
-<a href="#jobRadar" data-nav="jobs">⌖ <span>Empleo</span></a>
-<a href="#careerSimulator" data-nav="training">◎ <span>Mi futuro laboral</span></a>
+<a href="#agroPageHome" data-nav="home">⌂ <span>Inicio</span></a>
+<a href="#agroPageWorker" data-nav="daily">▣ <span>Mi registro</span></a>
+<a href="#agroPageWorker" data-nav="worker">▤ <span>Mi espacio laboral</span></a>
+<a href="#agroPageBenefits" data-nav="benefits">＋ <span>Ayudas</span></a>
+<a href="#agroPageJobs" data-nav="jobs">⌖ <span>Empleo</span></a>
+<a href="#agroPageTraining" data-nav="training">◎ <span>Mi futuro laboral</span></a>
 </nav>
+<div id="agroPages">
+<section class="agro-page" id="agroPageHome" aria-labelledby="agroHomeTitle">
+ <div class="card agro-home-card">
+  <h2 id="agroHomeTitle" data-page-i18n="welcome">Bienvenido a AgroDías</h2>
+  <p data-page-i18n="welcomeLead">Elige el espacio que necesitas. Tus registros y documentos siguen guardados en este dispositivo.</p>
+  <div class="agro-home-grid">
+   <a href="#agroPageWorker" data-open-page="worker"><strong data-page-i18n="workerTitle">Mi espacio laboral</strong><span data-page-i18n="workerDesc">Organiza jornadas y revisa tus documentos.</span></a>
+   <a href="#agroPageBenefits" data-open-page="benefits"><strong data-page-i18n="benefitsTitle">Ayudas y prestaciones</strong><span data-page-i18n="benefitsDesc">Comprueba qué requisitos debes revisar.</span></a>
+   <a href="#agroPageJobs" data-open-page="jobs"><strong data-page-i18n="jobsTitle">Empleo</strong><span data-page-i18n="jobsDesc">Consulta fuentes de ofertas de trabajo.</span></a>
+   <a href="#agroPageTraining" data-open-page="training"><strong data-page-i18n="trainingTitle">Formación y futuro</strong><span data-page-i18n="trainingDesc">Simula escenarios de trabajo.</span></a>
+  </div>
+  <p class="hint" data-page-i18n="homeNote">AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.</p>
+ </div>
+</section>
+<section class="agro-page" id="agroPageWorker" hidden></section>
+<section class="agro-page" id="agroPageBenefits" hidden></section>
+<section class="agro-page" id="agroPageJobs" hidden></section>
+<section class="agro-page" id="agroPageTraining" hidden></section>
+</div>
 <section class="card" id="dailyWorkLog" style="margin:14px 0">
  <div class="sectionhead"><div><h2 data-daily="title">Mi registro de hoy</h2><p class="lead" data-daily="lead">Anota tu jornada al terminar el trabajo. Solo queda guardada en este dispositivo.</p></div><div class="actions no-print"><span class="status pending" id="dailyWeekCount">0</span><button class="btn outline" id="exportDailyLog" type="button" data-daily="export">Exportar mi registro</button></div></div>
  <form id="dailyLogForm">
@@ -1106,4 +1128,40 @@ function renderAgroNavigation(){
 $('#language')?.addEventListener('change',renderAgroNavigation);
 document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',renderAgroNavigation));
 renderAgroNavigation();
+
+const agroPageGroups={
+ worker:['primaryUploadMount','dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
+ benefits:['benefitPrecheck'],
+ jobs:['jobRadar','emailAlerts'],
+ training:['careerSimulator']
+};
+const agroPageWords={
+ es:{welcome:'Bienvenido a AgroDías',welcomeLead:'Elige el espacio que necesitas. Tus registros y documentos siguen guardados en este dispositivo.',workerTitle:'Mi espacio laboral',workerDesc:'Organiza jornadas y revisa tus documentos.',benefitsTitle:'Ayudas y prestaciones',benefitsDesc:'Comprueba qué requisitos debes revisar.',jobsTitle:'Empleo',jobsDesc:'Consulta fuentes de ofertas de trabajo.',trainingTitle:'Formación y futuro',trainingDesc:'Simula escenarios de trabajo.',homeNote:'AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.'},
+ ar:{welcome:'مرحباً بك في AgroDías',welcomeLead:'اختر القسم الذي تحتاجه. تبقى تسجيلاتك ووثائقك محفوظة على هذا الجهاز.',workerTitle:'مساحتي المهنية',workerDesc:'نظّم أيام العمل وراجع وثائقك.',benefitsTitle:'المساعدات والإعانات',benefitsDesc:'تحقق من الشروط التي تحتاج إلى مراجعتها.',jobsTitle:'العمل',jobsDesc:'اطّلع على مصادر عروض العمل.',trainingTitle:'التكوين والمستقبل',trainingDesc:'جرّب سيناريوهات العمل.',homeNote:'AgroDías لا يعوّض الخدمات الرسمية ولا يقرر الاستحقاق. لا نعرض أخباراً أو عروضاً دون التحقق من مصدرها.'},
+ en:{welcome:'Welcome to AgroDías',welcomeLead:'Choose the area you need. Your records and documents remain saved on this device.',workerTitle:'My work space',workerDesc:'Organize workdays and review your documents.',benefitsTitle:'Benefits and support',benefitsDesc:'Check which requirements need review.',jobsTitle:'Jobs',jobsDesc:'Visit sources for real job listings.',trainingTitle:'Training and career',trainingDesc:'Explore work scenarios.',homeNote:'AgroDías does not replace official services or determine entitlement. We do not show unverified news or job listings.'},
+ fr:{welcome:'Bienvenue sur AgroDías',welcomeLead:'Choisissez l’espace souhaité. Vos relevés et documents restent enregistrés sur cet appareil.',workerTitle:'Mon espace professionnel',workerDesc:'Organisez vos journées et vérifiez vos documents.',benefitsTitle:'Aides et prestations',benefitsDesc:'Vérifiez les conditions à examiner.',jobsTitle:'Emploi',jobsDesc:'Consultez les sources d’offres réelles.',trainingTitle:'Formation et avenir',trainingDesc:'Simulez des scénarios de travail.',homeNote:'AgroDías ne remplace pas les services officiels et ne décide pas des droits. Aucune actualité ni offre non vérifiée.'}
+};
+function applyAgroPageLanguage(){
+ const lang=$('#language')?.value||'es',words=agroPageWords[lang]||agroPageWords.es;
+ document.querySelectorAll('[data-page-i18n]').forEach(el=>{const key=el.dataset.pageI18n;if(words[key])el.textContent=words[key];});
+}
+function showAgroPage(name,updateHash=true){
+ const pageNames=['home','worker','benefits','jobs','training'];
+ const chosen=pageNames.includes(name)?name:'home';
+ pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
+ document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+ if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))history.replaceState(null,'','#agroPage'+chosen[0].toUpperCase()+chosen.slice(1));
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function initAgroPages(){
+ Object.entries(agroPageGroups).forEach(([name,ids])=>{const target=$('#agroPage'+name[0].toUpperCase()+name.slice(1));ids.forEach(id=>{const node=$('#'+id);if(node)target.appendChild(node);});});
+ document.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.nav);}));
+ document.querySelectorAll('[data-open-page]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.openPage);}));
+ applyAgroPageLanguage();
+ $('#language')?.addEventListener('change',applyAgroPageLanguage);
+ document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',applyAgroPageLanguage));
+ const match=location.hash.match(/^#agroPage(Home|Worker|Benefits|Jobs|Training)$/);
+ showAgroPage(match?match[1].toLowerCase():'home',false);
+}
+initAgroPages();
 </script></body></html>
