@@ -71,6 +71,7 @@ test('audit marks repeated equal values without summing',()=>{const a=auditMonth
 test('repeated-period audit preserves company evidence',()=>{const a=auditMonthlyImportassRows([{year:2026,month:1,value:5,company:'Finca A',page:1,line:1,raw:'a'},{year:2026,month:1,value:6,company:'Finca B',page:2,line:3,raw:'b'}]);eq(a[0].evidence.map(x=>x.company),['Finca A','Finca B']);});
 test('audit leaves single row alone',()=>eq(auditMonthlyImportassRows([{year:2026,month:3,value:2}]).length,0));
 test('attaches an explicitly labelled company on the same page',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol','enero 2026 12 jornadas reales']])[0];eq(r.company,'Finca Sol');});
+test('updates employer attribution when a second employer section starts on the same page',()=>{const r=parseMonthlyImportassRows([['Razón social','Finca A','2026','enero','1 2','Razón social','Finca B','2026','enero','3 4']]);eq(r.map(x=>x.company),['Finca A','Finca B']);});
 test('does not carry company context across page breaks',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol'],['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
 test('leaves company unknown when no explicit label exists',()=>{const r=parseMonthlyImportassRows([['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
 test('easy-reading preference is restored and saved safely',()=>{if(!html.includes("localStorage.getItem(EASY_MODE_KEY)==='true'")||!html.includes('localStorage.setItem(EASY_MODE_KEY,String(active))'))throw new Error('persistence hooks missing');});
