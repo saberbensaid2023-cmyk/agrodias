@@ -300,6 +300,7 @@ function runBenefitPrecheck(){
  const rcheck=(condition,label)=>{rentaChecks.push({condition,label})};
  rcheck(rdlDaysCondition,'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026) / 35 يوماً أو 5 أيام ضمن استثناء 2026');
  rcheck(res===null?null:res>=10,'10 años de residencia y empadronamiento en Andalucía / 10 سنوات إقامة وتسجيل بلدي بالأندلس');
+ rcheck(unemployed==='yes'?true:unemployed==='no'?false:null,'Situación legal de desempleo / وضع البطالة القانوني');
  rcheck(demand==='yes'?true:demand==='no'?false:null,'Inscripción como demandante de empleo / التسجيل كباحث عن عمل');
  rcheck(seass==='yes'?true:seass==='no'?false:null,'Alta o situación asimilada en SEASS / التسجيل أو الوضع المماثل في النظام الزراعي');
  rcheck(previous==='no'?true:previous==='yes'?false:null,'No haber cobrado subsidio agrario en los 3 años naturales anteriores / عدم قبض الإعانة الزراعية في السنوات الثلاث السابقة');
