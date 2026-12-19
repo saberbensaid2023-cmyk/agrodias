@@ -291,7 +291,7 @@ function runBenefitPrecheck(){
  if(age===null)check(null,'Edad para comprobar la vía especial y la edad de jubilación / العمر للتحقق من المسار الخاص وسن التقاعد');
  else if(special52&&dayOk!==true)check(special52Ready?true:fiveYears==='no'||pensionYears==='no'?false:null,'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación / مسار 52+: خمس سنوات إعانة متواصلة واشتراكات التقاعد');
  const subsidyDaysCondition=special52Ready?true:special52Unknown&&rdlDaysCondition!==true?null:rdlDaysCondition;
- check(subsidyDaysCondition,'35 jornadas reales cotizadas en los últimos 12 meses (salvo vía especial 52+) / 35 يوماً زراعياً خلال 12 شهراً (إلا المسار الخاص 52+)');
+ check(subsidyDaysCondition,'35 jornadas en 12 meses (o 5 por excepción territorial 2026; salvo vía especial 52+) / 35 يوماً خلال 12 شهراً (أو 5 ضمن استثناء 2026؛ إلا مسار 52+)');
  const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no'].some(Boolean);
  const subsidyUnknown=[workerType==='unknown',andalusia==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown'].some(Boolean);
  const rentaChecks=[];
@@ -299,6 +299,7 @@ function runBenefitPrecheck(){
  rcheck(rdlDaysCondition,'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026) / 35 يوماً أو 5 أيام ضمن استثناء 2026');
  rcheck(res===null?null:res>=10,'10 años de residencia y empadronamiento en Andalucía / 10 سنوات إقامة وتسجيل بلدي بالأندلس');
  rcheck(demand==='yes'?true:demand==='no'?false:null,'Inscripción como demandante de empleo / التسجيل كباحث عن عمل');
+ rcheck(seass==='yes'?true:seass==='no'?false:null,'Alta o situación asimilada en SEASS / التسجيل أو الوضع المماثل في النظام الزراعي');
  rcheck(previous==='no'?true:previous==='yes'?false:null,'No haber cobrado subsidio agrario en los 3 años naturales anteriores / عدم قبض الإعانة الزراعية في السنوات الثلاث السابقة');
  if(previousRenta==='no'){
    rcheck(years===null?null:years>=1,'12 meses continuos en SEASS antes de solicitar por primera vez / 12 شهراً متواصلاً في النظام الزراعي لأول طلب');
