@@ -12,7 +12,7 @@ const pdfOut = join(vendor, 'pdfjs');
 const tessOut = join(vendor, 'tesseract');
 const coreOut = join(tessOut, 'core');
 const langOut = join(tessOut, 'lang');
-const EXPECTED = { 'pdfjs-dist': '3.11.174', 'tesseract.js': '5.1.1', 'tesseract.js-core': '5.1.1' };
+const EXPECTED = { 'pdfjs-dist': '4.2.67', 'tesseract.js': '5.1.1', 'tesseract.js-core': '5.1.1' };
 
 // Resolve the package entry point first, then walk upward. This avoids relying
 // on package.json being exported (some npm packages intentionally block it).
@@ -82,8 +82,8 @@ const pdfRoot = await findPackageRoot('pdfjs-dist');
 const tessRoot = await findPackageRoot('tesseract.js');
 const coreRoot = await findPackageRoot('tesseract.js-core');
 const copied = [];
-copied.push(await copyRequired(join(pdfRoot, 'build', 'pdf.min.js'), join(pdfOut, 'pdf.min.js')));
-copied.push(await copyRequired(join(pdfRoot, 'build', 'pdf.worker.min.js'), join(pdfOut, 'pdf.worker.min.js')));
+copied.push(await copyRequired(join(pdfRoot, 'build', 'pdf.min.mjs'), join(pdfOut, 'pdf.min.mjs')));
+copied.push(await copyRequired(join(pdfRoot, 'build', 'pdf.worker.min.mjs'), join(pdfOut, 'pdf.worker.min.mjs')));
 copied.push(await copyRequired(join(tessRoot, 'dist', 'tesseract.min.js'), join(tessOut, 'tesseract.min.js')));
 copied.push(await copyRequired(join(tessRoot, 'dist', 'worker.min.js'), join(tessOut, 'worker.min.js')));
 
