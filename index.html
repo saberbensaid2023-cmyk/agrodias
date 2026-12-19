@@ -299,6 +299,27 @@ function renderWorkerTimeline(){const data=buildWorkerTimeline(records),lang=$('
 $('#readTimeline').addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('La lectura de voz no está disponible en este navegador.');return}const lang=$('#language').value,textToRead=timelineSummaryText(buildWorkerTimeline(records),lang),utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=lang==='ar'?'ar-SA':'es-ES';speechSynthesis.cancel();speechSynthesis.speak(utterance)});
 $('#printDossier').addEventListener('click',()=>{renderWorkerTimeline();window.print()});
 
+
+const benefitLabelTranslations={
+'Condición de eventual agrario o fijo discontinuo al cesar la campaña':{en:'Seasonal agricultural or fixed-discontinuous status when the campaign ends',fr:'Statut de saisonnier agricole ou de salarié fixe-discontinu à la fin de campagne'},
+'Residencia en Andalucía':{en:'Residence in Andalusia',fr:'Résidence en Andalousie'},
+'Edad para comprobar la vía especial y la edad de jubilación':{en:'Age to check the special route and retirement age',fr:'Âge pour vérifier le dispositif spécial et l’âge de la retraite'},
+'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación':{en:'Special route for people aged 52+: 5 years of continuous subsidy and retirement contributions',fr:'Dispositif spécial dès 52 ans : 5 ans d’allocation continue et cotisations retraite'},
+'35 jornadas en 12 meses (o 5 por excepción territorial 2026; salvo vía especial 52+)':{en:'35 workdays in 12 months (or 5 under the 2026 territorial exception; except the special 52+ route)',fr:'35 journées sur 12 mois (ou 5 selon l’exception territoriale 2026 ; sauf dispositif spécial 52+)'},
+'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026)':{en:'35 actual workdays in 12 months (or 5 if the 2026 exception applies)',fr:'35 journées réelles sur 12 mois (ou 5 si l’exception de 2026 s’applique)'},
+'10 años de residencia y empadronamiento en Andalucía':{en:'10 years of residence and municipal registration in Andalusia',fr:'10 ans de résidence et d’inscription municipale en Andalousie'},
+'Situación legal de desempleo':{en:'Legal unemployment status',fr:'Situation légale de chômage'},
+'Inscripción como demandante de empleo':{en:'Registration as a jobseeker',fr:'Inscription comme demandeur d’emploi'},
+'Alta o situación asimilada en SEASS':{en:'Registration or equivalent status in SEASS',fr:'Affiliation ou situation assimilée au SEASS'},
+'No haber cobrado subsidio agrario en los 3 años naturales anteriores':{en:'No agricultural subsidy received in the previous 3 calendar years',fr:'Ne pas avoir perçu le subsidio agrario au cours des 3 années civiles précédentes'},
+'12 meses continuos de inscripción en SEASS o situación asimilada antes de la solicitud inicial':{en:'12 continuous months registered in SEASS or equivalent status before the first application',fr:'12 mois continus d’inscription au SEASS ou en situation assimilée avant la première demande'},
+'Han transcurrido al menos 12 meses desde el nacimiento del derecho anterior':{en:'At least 12 months have passed since the previous entitlement began',fr:'Au moins 12 mois se sont écoulés depuis l’ouverture du droit précédent'},
+'Confirmar si has cobrado renta agraria anteriormente':{en:'Confirm whether you have received agricultural income support before',fr:'Confirmer si vous avez déjà perçu la renta agraria'},
+'Edad para comprobar los periodos adicionales':{en:'Age to check additional registration periods',fr:'Âge pour vérifier les périodes d’inscription supplémentaires'},
+'Límite de rentas individual y familiar':{en:'Individual and household income limits',fr:'Plafonds de revenus individuels et du foyer'},
+'No tener ya derecho a pensión contributiva de jubilación':{en:'Not already entitled to a contributory retirement pension',fr:'Ne pas avoir déjà droit à une pension contributive de retraite'}
+};
+function localizeBenefitLabel(label){const l=$('#language').value,parts=String(label).split(' / '),es=parts[0].trim();if(l==='ar')return parts[1]?.trim()||es;if(l==='es')return es;const hit=benefitLabelTranslations[es];if(hit)return hit[l]||es;const years=es.match(/^(\d+) años de inscripción\/cotización agraria según edad$/);if(years)return l==='en'?years[1]+' years of agricultural registration/contributions according to age':years[1]+' ans d’inscription/cotisations agricoles selon l’âge';return es}
 function runBenefitPrecheck(){
  const val=id=>$('#'+id).value, num=id=>$('#'+id).value===''?null:Number($('#'+id).value);
  const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
@@ -307,7 +328,7 @@ function runBenefitPrecheck(){
  const pensionAlready=val('benefitPensionAlready');
  const workerType=val('benefitWorkerType'),andalusia=val('benefitAndalusia'),unemployed=val('benefitUnemployed'),seass=val('benefitSeass'),demand=val('benefitDemand'),previous=val('benefitPreviousSubsidy'),previousRenta=val('benefitPreviousRenta'),rentaContinuous=val('benefitRentaContinuous'),income=val('benefitIncome');
  const unknown=[],no=[],yes=[];
- const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
+ const check=(condition,label)=>{label=localizeBenefitLabel(label);if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
  const dayOk=days===null?null:days>=35;
  const rdlWindow=new Date()<=new Date('2026-12-31T23:59:59'),rdl2026=rdlWindow&&rdlEventual==='yes'&&seassFeb==='yes'&&affectedTown==='yes',rdlPossible=rdlWindow&&rdlEventual!=='no'&&seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
  const rdlDaysCondition=days===null?null:rdl2026?days>=5:rdlPossible&&days>=5&&days<35?null:dayOk;
@@ -321,7 +342,7 @@ function runBenefitPrecheck(){
  const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no',pensionAlready==='yes'].some(Boolean);
  const subsidyUnknown=[workerType==='unknown'||workerType==='review',andalusia==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown',pensionAlready==='unknown'].some(Boolean);
  const rentaChecks=[];
- const rcheck=(condition,label)=>{rentaChecks.push({condition,label})};
+ const rcheck=(condition,label)=>{rentaChecks.push({condition,label:localizeBenefitLabel(label)})};
  rcheck(rdlDaysCondition,'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026) / 35 يوماً أو 5 أيام ضمن استثناء 2026');
  rcheck(res===null?null:res>=10,'10 años de residencia y empadronamiento en Andalucía / 10 سنوات إقامة وتسجيل بلدي بالأندلس');
  rcheck(unemployed==='yes'?true:unemployed==='no'?false:null,'Situación legal de desempleo / وضع البطالة القانوني');
@@ -347,11 +368,10 @@ function runBenefitPrecheck(){
  rcheck(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  const rendaNo=rentaChecks.some(x=>x.condition===false),rentaUnknown=rentaChecks.some(x=>x.condition===null);
  const lines=[];
- const outcome=(name,blocked,missing)=>name+': '+(blocked?'hay al menos un requisito indicado como no cumplido; revisa la otra vía.':missing?'faltan respuestas o documentos para valorar.':'los datos introducidos no muestran un bloqueo básico; aún falta comprobar documentación y límites de renta.');
+ const l=$('#language').value;const outcome=(name,blocked,missing)=>{const names={es:{sub:'Subsidio agrario',renta:'Renta agraria'},ar:{sub:'إعانة الفلاحين',renta:'الدخل الزراعي'},en:{sub:'Agricultural subsidy',renta:'Agricultural income support'},fr:{sub:'Subsidio agrario',renta:'Renta agraria'}}[l];const text={es:[ 'hay al menos un requisito indicado como no cumplido; revisa la otra vía.','faltan respuestas o documentos para valorar.','los datos introducidos no muestran un bloqueo básico; aún falta comprobar documentación y límites de renta.'],ar:['يوجد شرط واحد على الأقل تشير إجابتك إلى عدم استيفائه؛ راجع المسار الآخر.','تنقص إجابات أو وثائق لتقييم الحالة.','لا تُظهر البيانات المدخلة مانعاً أساسياً، لكن يجب التحقق من الوثائق وحدود الدخل.'],en:['At least one requirement is marked as not met; review the other route.','Answers or documents are missing for an assessment.','The information entered shows no basic blocker, but documents and income limits still need checking.'],fr:['Au moins une condition est indiquée comme non remplie ; vérifiez l’autre dispositif.','Des réponses ou des documents manquent pour évaluer la situation.','Les informations saisies ne montrent pas de blocage évident, mais les documents et plafonds de revenus doivent encore être vérifiés.']}[l];return (name==='Subsidio agrario'?names.sub:names.renta)+': '+(blocked?text[0]:missing?text[1]:text[2])};
  lines.push(outcome('Subsidio agrario',subsidyBlockers,subsidyUnknown));
  lines.push(outcome('Renta agraria',rentaNo,rentaUnknown));
- lines.push('Comprobaciones positivas generales: '+yes.length+'. Datos pendientes: '+unknown.length+'. / الشروط العامة المؤكدة: '+yes.length+'، والبيانات الناقصة: '+unknown.length+'.');
- lines.push('Revisa: certificado de jornadas reales, vida laboral/SEASS, empadronamiento histórico, inscripción como demandante e ingresos de la unidad familiar. / راجع: شهادة الأيام، الحياة المهنية، التسجيل البلدي التاريخي، طلب العمل، ودخل الأسرة.');
+ const summaries={es:['Comprobaciones positivas generales: '+yes.length+'. Datos pendientes: '+unknown.length+'.','Revisa: certificado de jornadas reales, vida laboral/SEASS, empadronamiento histórico, inscripción como demandante e ingresos de la unidad familiar.'],ar:['الشروط العامة المؤكدة: '+yes.length+'، والبيانات الناقصة: '+unknown.length+'.','راجع شهادة الأيام والحياة المهنية/SEASS والتسجيل البلدي التاريخي وطلب العمل ودخل الأسرة.'],en:['Positive general checks: '+yes.length+'. Pending items: '+unknown.length+'.','Review: actual-workday certificate, employment history/SEASS, historical municipal registration, jobseeker registration and household income.'],fr:['Vérifications générales positives : '+yes.length+'. Éléments en attente : '+unknown.length+'.','À vérifier : certificat des journées réelles, historique professionnel/SEASS, inscription municipale historique, inscription comme demandeur d’emploi et revenus du foyer.']}[l];lines.push(...summaries);
  $('#benefitPrecheckResult').textContent=lines.join(' ');
 }
 $('#runBenefitPrecheck')?.addEventListener('click',runBenefitPrecheck);
