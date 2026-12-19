@@ -25,8 +25,8 @@ function extractFunction(name) {
   }
   throw new Error(`Unclosed function: ${name}`);
 }
-const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('numericValue')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\n${extractFunction('diagnoseSources')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources};`)();
-const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources}=helpers;
+const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('numericValue')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\n${extractFunction('diagnoseSources')}\n${extractFunction('buildMonthlyReview')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview};`)();
+const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview}=helpers;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log(`PASS ${name}`); } catch (e) { console.error(`FAIL ${name}: ${e.message}`); process.exitCode = 1; } }
 function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(`Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`)}
@@ -74,6 +74,8 @@ test('attaches an explicitly labelled company on the same page',()=>{const r=par
 test('updates employer attribution when a second employer section starts on the same page',()=>{const r=parseMonthlyImportassRows([['Razón social','Finca A','2026','enero','1 2','Razón social','Finca B','2026','enero','3 4']]);eq(r.map(x=>x.company),['Finca A','Finca B']);});
 test('does not carry company context across page breaks',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol'],['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
 test('leaves company unknown when no explicit label exists',()=>{const r=parseMonthlyImportassRows([['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
+test('does not call an optional date list a mismatch when remembered workdays are blank',()=>{const r=buildMonthlyReview([{id:'x',month:'2026-01',worked:'',official:'5',payroll:'5',workDates:['2026-01-05']}])[0];eq(r.datesMismatch,false);eq(r.missingValues.includes('worked'),true);});
+test('still flags a real mismatch when a numeric remembered total differs from entered dates',()=>{const r=buildMonthlyReview([{id:'x',month:'2026-01',worked:'2',official:'5',payroll:'5',workDates:['2026-01-05']}])[0];eq(r.datesMismatch,true);});
 test('reports two matching available sources as a partial match, not a three-source match',()=>eq(diagnoseSources({worked:'5',official:'5',payroll:''}).code,'partial-match'));
 test('reports two differing available sources without blaming either source',()=>eq(diagnoseSources({worked:'5',official:'6',payroll:''}).code,'partial-difference'));
 test('keeps three-source outlier diagnosis when all values are present',()=>eq(diagnoseSources({worked:'5',official:'6',payroll:'5'}).code,'official-outlier'));
