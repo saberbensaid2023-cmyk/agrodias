@@ -16,6 +16,10 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Trace vulnerable dependency paths
+        run: |
+          npm ls --all pdfjs-dist canvas @mapbox/node-pre-gyp tar glob rimraf || true
+          npm explain pdfjs-dist canvas @mapbox/node-pre-gyp tar glob rimraf || true
       - name: Report dependency audit details
         run: |
           npm audit --json > audit-report.json || true
