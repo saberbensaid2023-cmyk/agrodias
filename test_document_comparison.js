@@ -18,3 +18,6 @@ const dailyPaymentRequirements=['id="dailyHours"','id="dailyAmount"','id="dailyP
 
 const navigationRequired=["id=\"mainNavigation\"","id=\"homeHero\"","data-nav=\"home\"","data-nav=\"daily\"","data-nav=\"worker\"","data-nav=\"benefits\"","data-nav=\"jobs\"","data-nav=\"training\"","function renderAgroNavigation","agroNavWords","ar:{home:"];
 for(const x of navigationRequired){if(!html.includes(x))throw new Error('Missing navigation requirement: '+x);}
+
+
+const pageNavigationChecks=['id="agroPages"','id="agroPageHome"','id="agroPageWorker"','id="agroPageBenefits"','id="agroPageJobs"','id="agroPageTraining"','const agroPageGroups=','function showAgroPage','function initAgroPages','data-open-page="worker"','data-page-i18n="welcome"','aria-current="page"','function applyAgroPageLanguage'];for(const x of pageNavigationChecks){if(!html.includes(x))throw new Error('Missing multi-page navigation requirement: '+x);}for(const id of ['dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage','benefitPrecheck','jobRadar','emailAlerts','careerSimulator'])if(!html.includes("'"+id+"'"))throw new Error('Missing page grouping for '+id);console.log('Separate AgroDías page navigation checks passed.');
