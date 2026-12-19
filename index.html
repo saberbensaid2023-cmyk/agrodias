@@ -411,18 +411,15 @@ function renderProfessionalPassport(){
 }
 $('#printProfessionalPassport')?.addEventListener('click',()=>{renderWorkerTimeline();window.print()});
 function renderActionCenter(){
- const lang=$('#language').value,ar=lang==='ar',tasks=[],data=buildMonthlyReview(records),timeline=buildWorkerTimeline(records);
- const add=(titleEs,titleAr,detailEs,detailAr,target,kind='pending')=>tasks.push({title:ar?titleAr:titleEs,detail:ar?detailAr:detailEs,target,kind});
+ const lang=$('#language').value,tasks=[],data=buildMonthlyReview(records),timeline=buildWorkerTimeline(records);
+ const add=(titleEs,titleAr,detailEs,detailAr,target,kind='pending')=>tasks.push({titleEs,titleAr,detailEs,detailAr,target,kind});
  if(!records.length){
   add('Sube tus documentos para crear tu primer historial','ارفع وثائقك لإنشاء أول سجل مهني','Puedes empezar con Vida Laboral, jornadas reales o nóminas.','يمكنك البدء ببيان الحياة المهنية أو أيام العمل أو كشوف الرواتب.','pdfReader','pending');
  }else{
   const differences=records.filter(r=>statusOf(r)==='review').sort((a,b)=>b.month.localeCompare(a.month));
   for(const r of differences.slice(0,2))add('Revisa las cifras de '+r.company+' · '+r.month,'راجع أرقام '+r.company+' · '+r.month,'Hay valores distintos entre las fuentes guardadas. Comprueba que se refieren al mismo periodo.','توجد أرقام مختلفة بين المصادر المحفوظة. تحقق من أنها تخص الفترة نفسها.','rows','review');
   const incomplete=data.filter(x=>!x.ready);
-  if(incomplete.length){
-   const x=incomplete[0];
-   add('Completa las fuentes de '+x.company+' · '+x.month,'أكمل مصادر '+x.company+' · '+x.month,x.completed+'/3 fuentes con referencia. Añade solo los datos que tengas.','لديك '+x.completed+'/3 مصادر بمرجع. أضف البيانات المتوفرة لديك فقط.','monthlyReviewResults','pending');
-  }
+  if(incomplete.length){const x=incomplete[0];add('Completa las fuentes de '+x.company+' · '+x.month,'أكمل مصادر '+x.company+' · '+x.month,x.completed+'/3 fuentes con referencia. Añade solo los datos que tengas.','لديك '+x.completed+'/3 مصادر بمرجع. أضف البيانات المتوفرة لديك فقط.','monthlyReviewResults','pending')}
   const dateIssue=data.find(x=>x.datesMismatch);
   if(dateIssue)add('Comprueba las fechas de '+dateIssue.month,'تحقق من تواريخ '+dateIssue.month,'El número de fechas anotadas no coincide con los días recordados.','عدد التواريخ المسجلة لا يطابق عدد الأيام التي تتذكرها.','monthlyReviewResults','review');
   if(timeline.gaps.length)add('Revisa los meses sin registro','راجع الأشهر التي لا تحتوي على سجل','Hay '+timeline.gaps.length+' meses sin datos entre tus registros. Puede que no trabajaras o que aún no hayas añadido documentos.','هناك '+timeline.gaps.length+' أشهر بلا بيانات بين سجلاتك. قد لا تكون عملت فيها أو ربما لم تضف وثائقها بعد.','workerTimeline','pending');
@@ -430,12 +427,33 @@ function renderActionCenter(){
   if(!timeline.months.includes(current))add('Haz tu revisión de '+current,'راجع سجل شهر '+current,'Si has trabajado este mes, añade tus días y conserva la nómina y el justificante.','إذا عملت هذا الشهر، أضف أيامك واحتفظ بكشف الراتب وإثبات الأيام.','entryForm','pending');
   if(!tasks.length)add('Tu registro está al día por ahora','سجلك محدث حالياً','Vuelve al cerrar el mes y añade los documentos nuevos.','ارجع عند نهاية الشهر وأضف الوثائق الجديدة.','entryForm','match');
  }
+ const titleText=(x)=>{if(lang==='es')return x.titleEs;if(lang==='ar')return x.titleAr;const en=lang==='en';let m;
+ if(x.titleEs.startsWith('Sube tus documentos'))return en?'Upload your documents to create your first work history':'Déposez vos documents pour créer votre premier historique';
+ if((m=x.titleEs.match(/^Revisa las cifras de (.+)$/)))return (en?'Review figures for ':'Vérifier les chiffres de ')+m[1];
+ if((m=x.titleEs.match(/^Completa las fuentes de (.+)$/)))return (en?'Complete the sources for ':'Compléter les sources de ')+m[1];
+ if((m=x.titleEs.match(/^Comprueba las fechas de (.+)$/)))return (en?'Check the dates for ':'Vérifier les dates de ')+m[1];
+ if(x.titleEs==='Revisa los meses sin registro')return en?'Review months without records':'Vérifier les mois sans relevé';
+ if((m=x.titleEs.match(/^Haz tu revisión de (.+)$/)))return (en?'Review your record for ':'Vérifier votre relevé de ')+m[1];
+ return en?'Your record is up to date for now':'Votre relevé est à jour pour le moment'};
+ const detailText=(x)=>{if(lang==='es')return x.detailEs;if(lang==='ar')return x.detailAr;const en=lang==='en';let m;
+ if(x.detailEs.startsWith('Puedes empezar'))return en?'You can start with employment history, actual workdays or payslips.':'Vous pouvez commencer par l’historique professionnel, les journées réelles ou les fiches de paie.';
+ if(x.detailEs.startsWith('Hay valores distintos'))return en?'Saved sources show different values. Check that they refer to the same period.':'Les sources enregistrées présentent des valeurs différentes. Vérifiez qu’elles concernent la même période.';
+ if((m=x.detailEs.match(/^(\d+)\/3 fuentes/)))return en?m[1]+'/3 sources have a reference. Add only the information you have.':m[1]+'/3 sources ont une référence. Ajoutez uniquement les informations dont vous disposez.';
+ if(x.detailEs.startsWith('El número de fechas'))return en?'The number of dates entered does not match the workdays you recorded.':'Le nombre de dates saisies ne correspond pas aux journées indiquées.';
+ if((m=x.detailEs.match(/^Hay (\d+) meses sin datos/)))return en?'There are '+m[1]+' months without data between your records. You may not have worked then, or you may not have added the documents yet.':'Il y a '+m[1]+' mois sans données entre vos relevés. Vous n’avez peut-être pas travaillé ou vous n’avez pas encore ajouté les documents.';
+ if(x.detailEs.startsWith('Si has trabajado'))return en?'If you worked this month, add your days and keep your payslip and workday statement.':'Si vous avez travaillé ce mois-ci, ajoutez vos journées et conservez votre fiche de paie et le justificatif.';
+ return en?'Return at the end of the month and add any new documents.':'Revenez à la fin du mois et ajoutez les nouveaux documents.'};
  const ready=data.filter(x=>x.ready).length;
  $('#actionCenterCount').textContent=tasks.length;
- $('#actionCenterSummary').textContent=ar
-  ? (records.length?'لديك '+records.length+' سجلات شهرية؛ '+ready+' مكتملة المراجع. هذه خطوات مراجعة وليست حكماً قانونياً.':'ابدأ برفع وثيقة واحدة على الأقل.')
-  : (records.length?records.length+' registros mensuales; '+ready+' con las tres fuentes y referencias. Son pasos de revisión, no conclusiones legales.':'Empieza subiendo al menos un documento.');
- $('#actionCenterList').innerHTML=tasks.slice(0,5).map((x,i)=>'<article class="audit-entry"><strong>'+esc((i+1)+'. '+x.title)+'</strong><small>'+esc(x.detail)+'</small><button class="btn outline no-print" type="button" data-action-target="'+esc(x.target)+'">'+(ar?'Ir a esta tarea':'Ir a esta tarea')+' →</button></article>').join('');
+ const summaries={
+ es:records.length?records.length+' registros mensuales; '+ready+' con las tres fuentes y referencias. Son pasos de revisión, no conclusiones legales.':'Empieza subiendo al menos un documento.',
+ ar:records.length?'لديك '+records.length+' سجلات شهرية؛ '+ready+' مكتملة المراجع. هذه خطوات مراجعة وليست حكماً قانونياً.':'ابدأ برفع وثيقة واحدة على الأقل.',
+ en:records.length?records.length+' monthly records; '+ready+' have all three sources and references. These are review steps, not legal conclusions.':'Start by uploading at least one document.',
+ fr:records.length?records.length+' relevés mensuels ; '+ready+' comportent les trois sources et leurs références. Ce sont des étapes de vérification, pas des conclusions juridiques.':'Commencez par déposer au moins un document.'
+ };
+ $('#actionCenterSummary').textContent=summaries[lang];
+ const go={es:'Ir a esta tarea',ar:'انتقل إلى هذه المهمة',en:'Go to this task',fr:'Accéder à cette tâche'}[lang];
+ $('#actionCenterList').innerHTML=tasks.slice(0,5).map((x,i)=>'<article class="audit-entry"><strong>'+esc((i+1)+'. '+titleText(x))+'</strong><small>'+esc(detailText(x))+'</small><button class="btn outline no-print" type="button" data-action-target="'+esc(x.target)+'">'+go+' →</button></article>').join('');
 }
 document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-action-target]');if(!button)return;
