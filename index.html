@@ -80,6 +80,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
   <div class="field"><label for="benefitPensionYears">¿Cumples la cotización necesaria para una pensión contributiva? / هل لديك اشتراكات كافية لمعاش تقاعدي contributivo؟</label><select id="benefitPensionYears"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitPreviousSubsidy">¿Cobraste subsidio agrario en alguno de los 3 años naturales anteriores? / هل حصلت على الإعانة الزراعية خلال إحدى السنوات الثلاث السابقة؟</label><select id="benefitPreviousSubsidy"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitPreviousRenta">¿Has cobrado antes la renta agraria? / هل حصلت سابقاً على الدخل الزراعي؟</label><select id="benefitPreviousRenta"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitRentaWait">Si ya cobraste renta agraria: ¿han pasado al menos 12 meses desde que nació el derecho anterior? / إذا حصلت عليها سابقاً: هل مرّ 12 شهراً على الأقل منذ بدء الحق السابق؟</label><select id="benefitRentaWait"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitRentaContinuous">Si es tu primera renta agraria: ¿has estado de alta o asimilado en SEASS sin interrupción durante los 12 meses anteriores al desempleo? / إذا كان أول طلب: هل كنت مسجلاً دون انقطاع في النظام الزراعي خلال 12 شهراً قبل البطالة؟</label><select id="benefitRentaContinuous"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitPensionAlready">¿Ya tienes derecho a una pensión contributiva de jubilación? / هل أصبحت مستحقاً لمعاش تقاعدي اشتراكي؟</label><select id="benefitPensionAlready"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitIncome">¿Has comprobado tus rentas y las de tu unidad familiar? / هل تحققت من دخلك ودخل أسرتك؟</label><select id="benefitIncome"><option value="unknown">Pendiente / لم أتحقق</option><option value="yes">Sí, dentro del límite / نعم، ضمن الحد</option><option value="no">No, superan el límite / لا، تتجاوز الحد</option></select></div>
@@ -314,6 +315,11 @@ function runBenefitPrecheck(){
  rcheck(previous==='no'?true:previous==='yes'?false:null,'No haber cobrado subsidio agrario en los 3 años naturales anteriores / عدم قبض الإعانة الزراعية في السنوات الثلاث السابقة');
  if(previousRenta==='no'){
    rcheck(rentaContinuous==='yes'?true:rentaContinuous==='no'?false:null,'12 meses continuos de alta o situación asimilada en SEASS antes de la primera solicitud / 12 شهراً متواصلاً من التسجيل أو الوضع المماثل في النظام الزراعي قبل أول طلب');
+ }else if(previousRenta==='yes'){
+   const rentaWait=val('benefitRentaWait');
+   rcheck(rentaWait==='yes'?true:rentaWait==='no'?false:null,'Han transcurrido al menos 12 meses desde el nacimiento del derecho anterior / مرور 12 شهراً على الأقل منذ بدء الحق السابق');
+ }else{
+   rcheck(null,'Confirmar si has cobrado renta agraria anteriormente / تأكيد ما إذا كنت قد حصلت على الدخل الزراعي سابقاً');
  }
  if(age===null)rcheck(null,'Edad para comprobar los periodos adicionales / العمر للتحقق من مدد الاشتراك الإضافية');
  else if(age>=45){
