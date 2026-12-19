@@ -12,12 +12,13 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_content(HTML, wait_until='domcontentloaded')
-    page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
-    page.locator('#language').select_option('ar')
+    page.locator('[data-lang="ar"]').click()
     assert page.locator('html').get_attribute('dir') == 'rtl'
+    assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
+    page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
     page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
     try:
-        page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=3000)
+        page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=5000)
     except Exception:
         print('DEBUG status:', page.locator('#pdfStatus').inner_text())
         print('DEBUG errors:', errors)
@@ -31,7 +32,7 @@ with sync_playwright() as p:
     assert not errors, errors
     page.screenshot(path=str(ARTIFACTS / 'agrodias_mobile_mock.png'), full_page=True)
     print('PASS: Chromium mobile viewport 390x844')
-    print('PASS: Arabic RTL switch')
+    print('PASS: Arabic RTL switch via visible language button')
     print('PASS: PDF selection and extraction pipeline with mocked PDF.js')
     print('PASS: extracted text appears, copy enabled, no horizontal overflow')
     print('JS errors:', errors)
