@@ -22,15 +22,15 @@ with sync_playwright() as p:
         print('DEBUG JS errors:', errors)
         raise
     assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
-    assert 'أيام عملك ووثائقك بصورة أوضح.' in page.locator('body').inner_text()
+    assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
     page.locator('[data-lang="en"]').click()
     page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
     assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
-    assert 'Your workdays, your documents, more clarity.' in page.locator('body').inner_text()
+    assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
     page.locator('[data-lang="fr"]').click()
     page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
     assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
-    assert 'Vos journées de travail, vos documents, plus de clarté.' in page.locator('body').inner_text()
+    assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
     page.locator('[data-lang="es"]').click()
     page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
     assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
