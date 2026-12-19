@@ -764,14 +764,20 @@ function parseMonthlyImportassRows(pages){
     let year=null, month=null, monthLine=0, dayLines=[];
     const flush=()=>{
       if(!year||!month||!dayLines.length)return;
-      const days=[],seen=new Set();
+      const days=[],seen=new Set(),invalidDays=[];
+      const maxDay=new Date(Date.UTC(year,month,0)).getUTCDate();
       for(const entry of dayLines){
-        for(const token of entry.raw.match(/\b\d{1,2}\b/g)||[]){const d=Number(token);if(d>=1&&d<=31&&!seen.has(d)){seen.add(d);days.push(d);}}
+        for(const token of entry.raw.match(/\b\d{1,2}\b/g)||[]){
+          const d=Number(token);
+          if(d<1||d>31)continue;
+          if(d>maxDay){invalidDays.push({day:d,line:entry.line});continue;}
+          if(!seen.has(d)){seen.add(d);days.push(d);}
+        }
       }
       days.sort((a,b)=>a-b);
-      if(days.length){
+      if(days.length||invalidDays.length){
         const monthName=monthNames.find(k=>months[k]===month);
-        out.push({month,monthName,year,value:days.length,days,company,page:pi+1,line:monthLine,dayLines:dayLines.map(x=>x.line),raw:dayLines.map(x=>x.raw).join(' | '),scope:'días de calendario listados bajo el mes y año en el justificante oficial',confidence:'alta en estructura; verificar contra PDF original'});
+        out.push({month,monthName,year,value:days.length,days,invalidDays,company,page:pi+1,line:monthLine,dayLines:dayLines.map(x=>x.line),raw:dayLines.map(x=>x.raw).join(' | '),scope:'días de calendario listados bajo el mes y año en el justificante oficial',confidence:invalidDays.length?'estructura detectada; hay números imposibles para ese mes':'alta en estructura; verificar contra PDF original'});
       }
       dayLines=[];
     };
@@ -899,7 +905,7 @@ analyzeImportass.addEventListener('click',()=>{
   const fields=parseImportassLines(pdfPageLines);lastImportassFields=fields;lastImportassChecks=auditImportassCandidates(fields);lastMonthlyRows=parseMonthlyImportassRows(pdfPageLines);exportImportass.disabled=!fields.length&&!lastMonthlyRows.length;
   if(!fields.length&&!lastMonthlyRows.length){candidateBox.innerHTML='<div class="audit-empty">No se detectaron etiquetas reconocibles. Puede que el diseño del informe sea distinto o que el PDF necesite OCR. No se ha modificado ningún registro. / لم نعثر على حقول معروفة؛ قد يختلف تنسيق التقرير أو يحتاج إلى OCR. لم يتم تعديل أي سجل.</div>';return;}
   const companySums=new Map();for(const x of lastMonthlyRows){const k=x.company||'Empresa no identificada';companySums.set(k,(companySums.get(k)||0)+x.value)}
-  const monthlyPanel=lastMonthlyRows.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">Resumen extraído de Importass / ملخص مستخرج من Importass</h3><p class="compare-note">Se han organizado los días por empresa, año y mes. Revisa cada fila en el PDF original. Los datos se muestran como propuesta y no se guardan automáticamente. / رتّبنا الأيام حسب الشركة والسنة والشهر. راجع كل سطر في الوثيقة الأصلية. البيانات للمعاينة ولا تُحفظ تلقائياً.</p><div class="tablewrap"><table><thead><tr><th>Empresa / الشركة</th><th>Mes / الشهر</th><th>Días / الأيام</th><th>Fechas / التواريخ</th><th>Fuente / المصدر</th><th></th></tr></thead><tbody>'+lastMonthlyRows.map((x,i)=>'<tr><td>'+escPdf(x.company||'No identificada')+'</td><td>'+escPdf(x.monthName)+' '+x.year+'</td><td><strong>'+x.value+'</strong></td><td>'+escPdf(x.days.join(', '))+'</td><td>p. '+x.page+'</td><td><button class="btn soft no-print" type="button" data-use-importass="'+i+'">Revisar / مراجعة</button></td></tr>').join('')+'</tbody></table></div><div class="audit-list" style="margin-top:10px">'+[...companySums.entries()].map(([c,v])=>'<article class="audit-entry"><strong>'+escPdf(c)+'</strong><p>Total extraído: '+v+' jornadas · filas mensuales: '+lastMonthlyRows.filter(x=>(x.company||'Empresa no identificada')===c).length+'</p></article>').join('')+'</div><p class="hint">Total de filas mensuales: '+lastMonthlyRows.length+' · Total de jornadas sumadas: '+lastMonthlyRows.reduce((a,x)=>a+x.value,0)+'.</p></section>':'<p class="hint">No se pudo organizar una tabla mensual fiable. No se asignarán números a meses por proximidad.</p>';
+  const monthlyPanel=lastMonthlyRows.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">Resumen extraído de Importass / ملخص مستخرج من Importass</h3><p class="compare-note">Se han organizado los días por empresa, año y mes. Revisa cada fila en el PDF original. Los datos se muestran como propuesta y no se guardan automáticamente. / رتّبنا الأيام حسب الشركة والسنة والشهر. راجع كل سطر في الوثيقة الأصلية. البيانات للمعاينة ولا تُحفظ تلقائياً.</p><div class="tablewrap"><table><thead><tr><th>Empresa / الشركة</th><th>Mes / الشهر</th><th>Días / الأيام</th><th>Fechas / التواريخ</th><th>Fuente / المصدر</th><th></th></tr></thead><tbody>'+lastMonthlyRows.map((x,i)=>'<tr><td>'+escPdf(x.company||'No identificada')+'</td><td>'+escPdf(x.monthName)+' '+x.year+'</td><td><strong>'+x.value+'</strong></td><td>'+escPdf(x.days.join(', '))+(x.invalidDays?.length?'<small style="display:block;color:#a43f45">Revisar números imposibles: '+escPdf(x.invalidDays.map(d=>d.day+' (línea '+d.line+')').join(', '))+'</small>':'')+'</td><td>p. '+x.page+'</td><td><button class="btn soft no-print" type="button" data-use-importass="'+i+'">Revisar / مراجعة</button></td></tr>').join('')+'</tbody></table></div><div class="audit-list" style="margin-top:10px">'+[...companySums.entries()].map(([c,v])=>'<article class="audit-entry"><strong>'+escPdf(c)+'</strong><p>Total extraído: '+v+' jornadas · filas mensuales: '+lastMonthlyRows.filter(x=>(x.company||'Empresa no identificada')===c).length+'</p></article>').join('')+'</div><p class="hint">Total de filas mensuales: '+lastMonthlyRows.length+' · Total de jornadas sumadas: '+lastMonthlyRows.reduce((a,x)=>a+x.value,0)+'.</p></section>':'<p class="hint">No se pudo organizar una tabla mensual fiable. No se asignarán números a meses por proximidad.</p>';
   const rows=fields.map((x,i)=>'<article class="audit-entry"><strong>'+escPdf(x.field)+': '+escPdf(x.value)+'</strong><small>Página '+x.page+' · Línea '+x.line+' · '+escPdf(x.kind)+' · confianza orientativa: '+escPdf(x.confidence)+'</small><p>Texto fuente: '+escPdf(pdfPageLines[x.page-1]?.[x.line-1]||'')+'</p></article>').join('');
   const companyFields=fields.filter(x=>x.field==='Empresa');
   const jornadaFields=fields.filter(x=>/^(Jornadas \(posible periodo\)|Jornadas \(alcance por confirmar\))$/.test(x.field)&&Number(x.value)>=0&&Number(x.value)<=31);
