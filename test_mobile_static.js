@@ -9,7 +9,7 @@ const checks=[
  ['PDF size is capped at 20 MB',/file\.size>20\*1024\*1024/.test(html)],
  ['PDF.js disables eval for untrusted PDFs',(html.match(/pdfjsLib\.getDocument\(\{data:[^}]*isEvalSupported:false\}\)/g)||[]).length===2],
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
- ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\)\}\)/.test(html)],
+ ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\),isEvalSupported:false\}\)/.test(html)],
  ['OCR is explicitly user-triggered',/id="runOcr"/.test(html)&&/runOcr\.addEventListener\('click'/.test(html)],
  ['services page supports direct links on refresh',/agroPage\(Home\|Worker\|Benefits\|Jobs\|Training\|Services\)/.test(html)],
  ['browser back and forward update the active page',/window\.addEventListener\('hashchange'/.test(html)&&/location\.hash='#agroPage'/.test(html)]
