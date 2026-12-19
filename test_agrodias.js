@@ -25,8 +25,8 @@ function extractFunction(name) {
   }
   throw new Error(`Unclosed function: ${name}`);
 }
-const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows};`)();
-const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows}=helpers;
+const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows};`)();
+const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit}=helpers;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log(`PASS ${name}`); } catch (e) { console.error(`FAIL ${name}: ${e.message}`); process.exitCode = 1; } }
 function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(`Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`)}
@@ -74,5 +74,8 @@ test('attaches an explicitly labelled company on the same page',()=>{const r=par
 test('updates employer attribution when a second employer section starts on the same page',()=>{const r=parseMonthlyImportassRows([['Razón social','Finca A','2026','enero','1 2','Razón social','Finca B','2026','enero','3 4']]);eq(r.map(x=>x.company),['Finca A','Finca B']);});
 test('does not carry company context across page breaks',()=>{const r=parseMonthlyImportassRows([['Empresa: Finca Sol'],['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
 test('leaves company unknown when no explicit label exists',()=>{const r=parseMonthlyImportassRows([['enero 2026 12 jornadas reales']])[0];eq(r.company,null);});
+test('flags duplicate dates entered twice for the same employer without removing them',()=>{const a=crossCompanyDateAudit([{id:'a',company:'Finca A',month:'2026-01',workDates:['2026-01-05']},{id:'b',company:'finca a',month:'2026-01',workDates:['2026-01-05']}]);eq([a.collisions.length,a.duplicates.length,a.duplicates[0].entries.length],[0,1,2]);});
+test('keeps same-date entries for different employers as a separate cross-employer match',()=>{const a=crossCompanyDateAudit([{company:'Finca A',month:'2026-01',workDates:['2026-01-05']},{company:'Finca B',month:'2026-01',workDates:['2026-01-05']}]);eq([a.collisions.length,a.duplicates.length],[1,0]);});
+test('flags duplicate dates without an identified employer separately',()=>{const a=crossCompanyDateAudit([{company:'',month:'2026-01',workDates:['2026-01-05']},{company:'',month:'2026-01',workDates:['2026-01-05']}]);eq([a.collisions.length,a.duplicates.length],[0,1]);});
 test('easy-reading preference is restored and saved safely',()=>{if(!html.includes("localStorage.getItem(EASY_MODE_KEY)==='true'")||!html.includes('localStorage.setItem(EASY_MODE_KEY,String(active))'))throw new Error('persistence hooks missing');});
 console.log(`\n${passed} tests passed`);
