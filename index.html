@@ -63,6 +63,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
  </div>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:10px">
   <div class="field"><label for="benefitSeassFeb">¿Estabas incluido en SEASS el 20/02/2026? / هل كنت مسجلاً في النظام الزراعي يوم 20/02/2026؟</label><select id="benefitSeassFeb"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitRdlEventual">¿Eras trabajador agrario eventual por cuenta ajena el 20/02/2026? / هل كنت عاملاً زراعياً موسمياً بأجر يوم 20/02/2026؟</label><select id="benefitRdlEventual"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitAffectedTown">¿El 20/02/2026 residías o trabajabas en un municipio del Anexo del RDL 5/2026? / هل كنت تقيم أو تعمل يوم 20/02/2026 في بلدية مشمولة بالمرسوم؟</label><select id="benefitAffectedTown"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitAndalusia">¿Resides en Andalucía? / هل تقيم في الأندلس؟</label><select id="benefitAndalusia"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitWorkerType">¿Eras trabajador eventual agrario al quedar desempleado? / هل كنت عاملاً زراعياً موسمياً عند حدوث البطالة؟</label><select id="benefitWorkerType"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí, contrato temporal para faenas agrarias / نعم، عقد مؤقت لأعمال زراعية</option><option value="review">Fijo discontinuo: requiere revisión específica / ثابت متقطع: يحتاج إلى مراجعة خاصة</option><option value="no">No, otra situación / لا، وضع آخر</option></select></div>
@@ -280,13 +281,13 @@ function runBenefitPrecheck(){
  const val=id=>$('#'+id).value, num=id=>$('#'+id).value===''?null:Number($('#'+id).value);
  const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
  const fiveYears=val('benefitFiveYears'),pensionYears=val('benefitPensionYears');
- const seassFeb=val('benefitSeassFeb'),affectedTown=val('benefitAffectedTown');
+ const seassFeb=val('benefitSeassFeb'),rdlEventual=val('benefitRdlEventual'),affectedTown=val('benefitAffectedTown');
  const pensionAlready=val('benefitPensionAlready');
  const workerType=val('benefitWorkerType'),andalusia=val('benefitAndalusia'),unemployed=val('benefitUnemployed'),seass=val('benefitSeass'),demand=val('benefitDemand'),previous=val('benefitPreviousSubsidy'),previousRenta=val('benefitPreviousRenta'),rentaContinuous=val('benefitRentaContinuous'),income=val('benefitIncome');
  const unknown=[],no=[],yes=[];
  const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
  const dayOk=days===null?null:days>=35;
- const rdl2026=workerType==='yes'&&seassFeb==='yes'&&affectedTown==='yes',rdlPossible=workerType!=='no'&&seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
+ const rdl2026=rdlEventual==='yes'&&seassFeb==='yes'&&affectedTown==='yes',rdlPossible=rdlEventual!=='no'&&seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
  const rdlDaysCondition=days===null?null:rdl2026?days>=5:rdlPossible&&days>=5&&days<35?null:dayOk;
  check(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  check(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
