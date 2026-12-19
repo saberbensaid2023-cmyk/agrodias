@@ -25,8 +25,8 @@ function extractFunction(name) {
   }
   throw new Error(`Unclosed function: ${name}`);
 }
-const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('numericValue')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\n${extractFunction('diagnoseSources')}\n${extractFunction('buildMonthlyReview')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview};`)();
-const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview}=helpers;
+const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('numericValue')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\n${extractFunction('diagnoseSources')}\n${extractFunction('buildMonthlyReview')}\nreturn {numericValue,classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview};`)();
+const {numericValue,classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources,buildMonthlyReview}=helpers;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log(`PASS ${name}`); } catch (e) { console.error(`FAIL ${name}: ${e.message}`); process.exitCode = 1; } }
 function eq(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(`Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`)}
