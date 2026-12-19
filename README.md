@@ -1,6 +1,12 @@
-# AgroDías 2.18 — comparación opcional de documentos
+# AgroDías 2.19 — historial profesional y simulación
 
-## Novedad 2.18
+## Novedades 2.19
+- Pasaporte laboral local: resumen de empresas, meses registrados, diferencias y meses sin registro.
+- Alertas orientativas para revisar registros incompletos o valores diferentes; no declaran errores ni reconocen derechos.
+- Importación voluntaria de jornadas mensuales detectadas en Justificante de Jornadas Reales al historial. Se guarda la cifra, empresa, mes y referencia de página; no se guarda el PDF.
+- Simulador hipotético de meses y días futuros. Calcula escenarios sin alterar el historial y no predice contratos, cotizaciones ni prestaciones.
+
+## Novedades 2.18
 - Tres espacios independientes: Vida Laboral, Justificante de Jornadas Reales y Nómina.
 - Ningún documento es obligatorio: se puede analizar uno o comparar dos o tres.
 - Los PDF se leen localmente; no se envían ni se guardan.
