@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare:assets": "node scripts/prepare-assets.mjs",
-    "test": "node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js && node test_document_comparison.js"
+    "test": "node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js && node test_document_comparison.js && node test_script_syntax.js"
   },
   "devDependencies": {
     "pdfjs-dist": "3.11.174",
