@@ -1,59 +1,116 @@
 from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import base64
+import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).parent
-HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
 ARTIFACTS = ROOT / 'artifacts'
 ARTIFACTS.mkdir(exist_ok=True)
 
+# Serve the real local assets over HTTP so Chromium exercises the same module
+# and worker URLs used by the deployed static site.
+class AgroHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+    def log_message(self, format, *args):
+        pass
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), AgroHandler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+origin = f'http://127.0.0.1:{server.server_address[1]}'
+
+# Build a tiny valid PDF with one text line for the real PDF.js worker check.
+stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF test) Tj ET'
+objects = [
+    b'<< /Type /Catalog /Pages 2 0 R >>',
+    b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    b'<< /Length ' + str(len(stream)).encode() + b' >>\nstream\n' + stream + b'\nendstream',
+]
+pdf = b'%PDF-1.4\n'
+offsets = [0]
+for number, obj in enumerate(objects, start=1):
+    offsets.append(len(pdf))
+    pdf += str(number).encode() + b' 0 obj\n' + obj + b'\nendobj\n'
+xref_offset = len(pdf)
+pdf += b'xref\n0 6\n0000000000 65535 f \n'
+for offset in offsets[1:]:
+    pdf += f'{offset:010d} 00000 n \n'.encode()
+pdf += f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n'.encode()
+pdf_b64 = base64.b64encode(pdf).decode('ascii')
+
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
-    page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
-    errors=[]
-    page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
-    page.set_content(HTML, wait_until='domcontentloaded')
-    page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
-    page.locator('[data-lang="ar"]').click()
     try:
-        page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
-    except Exception:
-        print('DEBUG language:', page.locator('#language').input_value())
-        print('DEBUG html lang/dir:', page.locator('html').evaluate("(e)=>({lang:e.lang,dir:e.dir})"))
-        print('DEBUG JS errors:', errors)
-        raise
-    assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
-    assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
-    page.locator('[data-lang="en"]').click()
-    page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
-    assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
-    assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
-    page.locator('[data-lang="fr"]').click()
-    page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
-    assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
-    assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
-    page.locator('[data-lang="es"]').click()
-    page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
-    assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
-    page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
-    page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
-    try:
-        page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=5000)
-    except Exception:
-        print('DEBUG status:', page.locator('#pdfStatus').inner_text())
-        print('DEBUG errors:', errors)
-        print('DEBUG text:', page.locator('#pdfText').input_value())
-        raise
-    assert 'Página 1' in page.locator('#pdfText').input_value()
-    assert '52' in page.locator('#pdfText').input_value()
-    assert page.locator('#copyPdfText').is_enabled()
-    dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
-    assert dims['client']==dims['scroll'], dims
-    assert not errors, errors
-    page.screenshot(path=str(ARTIFACTS / 'agrodias_mobile_mock.png'), full_page=True)
-    print('PASS: Chromium mobile viewport 390x844')
-    print('PASS: Arabic RTL switch via visible language button')
-    print('PASS: PDF selection and extraction pipeline with mocked PDF.js')
-    print('PASS: extracted text appears, copy enabled, no horizontal overflow')
-    print('JS errors:', errors)
-    print('Dimensions:', dims)
-    browser.close()
+        page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        errors=[]
+        page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
+        page.goto(origin + '/index.html', wait_until='domcontentloaded')
+        page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        page.locator('[data-lang="ar"]').click()
+        try:
+            page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
+        except Exception:
+            print('DEBUG language:', page.locator('#language').input_value())
+            print('DEBUG html lang/dir:', page.locator('html').evaluate("(e)=>({lang:e.lang,dir:e.dir})"))
+            print('DEBUG JS errors:', errors)
+            raise
+        assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
+        assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
+        page.locator('[data-lang="en"]').click()
+        page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
+        assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
+        assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
+        page.locator('[data-lang="fr"]').click()
+        page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
+        assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
+        assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
+        assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
+
+        actual = page.evaluate("""async (b64) => {
+          const lib = await window.__agroLoadPdfJs();
+          const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+          const doc = await lib.getDocument({data: bytes, isEvalSupported: false}).promise;
+          const pdfPage = await doc.getPage(1);
+          const content = await pdfPage.getTextContent();
+          const text = content.items.map(item => item.str).join(' ');
+          await doc.destroy();
+          return {version: lib.version, worker: lib.GlobalWorkerOptions.workerSrc, text};
+        }""", pdf_b64)
+        assert actual['version'] == '4.2.67', actual
+        assert actual['worker'].endswith('pdf.worker.min.mjs'), actual
+        assert 'AgroDias PDF test' in actual['text'], actual
+        print('PASS: real PDF.js 4.2.67 module and local worker extract a PDF')
+
+        # Separately verify the app's multi-step upload/extraction UI using a
+        # deterministic mock so the UI test does not depend on parser output.
+        page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
+        page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
+        try:
+            page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=5000)
+        except Exception:
+            print('DEBUG status:', page.locator('#pdfStatus').inner_text())
+            print('DEBUG errors:', errors)
+            print('DEBUG text:', page.locator('#pdfText').input_value())
+            raise
+        assert 'Página 1' in page.locator('#pdfText').input_value()
+        assert '52' in page.locator('#pdfText').input_value()
+        assert page.locator('#copyPdfText').is_enabled()
+        dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+        assert dims['client']==dims['scroll'], dims
+        assert not errors, errors
+        page.screenshot(path=str(ARTIFACTS / 'agrodias_mobile_mock.png'), full_page=True)
+        print('PASS: Chromium mobile viewport 390x844')
+        print('PASS: Arabic RTL switch via visible language button')
+        print('PASS: PDF selection and extraction pipeline with mocked PDF.js')
+        print('PASS: extracted text appears, copy enabled, no horizontal overflow')
+        print('JS errors:', errors)
+        print('Dimensions:', dims)
+    finally:
+        browser.close()
+        server.shutdown()
+        server.server_close()
