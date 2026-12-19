@@ -22,3 +22,7 @@ const realMismatch=build([{id:'c',month:'2026-10',worked:2,official:5,payroll:5,
 if(!realMismatch.datesMismatch)throw Error('A real date-count mismatch was not detected');
 console.log('PASS blank remembered total is not treated as zero in the optional date check');
 console.log('PASS numeric date-count mismatches are still detected');
+
+const whitespaceWorked=build([{id:'d',month:'2026-10',worked:'   ',official:'  ',payroll:5,workDates:['2026-10-01']}])[0];
+if(!whitespaceWorked.missingValues.includes('worked')||!whitespaceWorked.missingValues.includes('official')||whitespaceWorked.completed!==0)throw Error('Whitespace-only numeric fields were incorrectly counted as supplied values');
+console.log('PASS whitespace-only numeric fields are treated as missing evidence');
