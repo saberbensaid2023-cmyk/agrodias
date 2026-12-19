@@ -945,7 +945,7 @@ runOcr.addEventListener('click',async()=>{
     pdfStatus.textContent='Preparando OCR local… / جارٍ إعداد القراءة المحلية…';
     const Tesseract=await loadTesseract();
     worker=await Tesseract.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/',logger:m=>{if(m.status==='recognizing text')pdfStatus.textContent='OCR: '+Math.round((m.progress||0)*100)+'% · procesando página… / قراءة النص…'}});
-    doc=await pdfjsLib.getDocument({data:currentPdfBytes.slice(0)}).promise;
+    doc=await pdfjsLib.getDocument({data:currentPdfBytes.slice(0),isEvalSupported:false}).promise;
     const maxPages=Math.min(doc.numPages,8);let recognized=0;
     for(let n=1;n<=maxPages;n++){
       if((pdfPageLines[n-1]||[]).join(' ').length>45)continue;
@@ -978,7 +978,7 @@ async function extractOnePdf(file){
   if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw new Error('No es un PDF válido');
   if(file.size>20*1024*1024)throw new Error('Supera el límite de 20 MB');
   const bytes=await file.arrayBuffer();
-  const doc=await pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+  const doc=await pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
   if(doc.numPages>30){await doc.destroy();throw new Error('Tiene más de 30 páginas; divídelo para continuar con seguridad');}
   const linesByPage=[],textPages=[];
   for(let n=1;n<=doc.numPages;n++){
