@@ -1174,7 +1174,7 @@ function showAgroPage(name,updateHash=true){
  const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
  document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
- if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))history.replaceState(null,'','#agroPage'+chosen[0].toUpperCase()+chosen.slice(1));
+ if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
  window.scrollTo({top:0,behavior:'auto'});
 }
 function initAgroPages(){
