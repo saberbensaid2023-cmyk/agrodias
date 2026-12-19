@@ -176,7 +176,7 @@ const AGRO_AD_SLOTS = Object.freeze({top:'adTop',bottom:'adBottom'});
   if(manual&&layout){
     layout.classList.add('upload-first-layout');
     const details=document.createElement('details');details.className='manual-details';
-    const summary=document.createElement('summary');summary.dataset.i18n='manualSummary';summary.textContent=words[$('#language').value].manualSummary;
+    const summary=document.createElement('summary');summary.dataset.i18n='manualSummary';summary.textContent='Registro manual (opcional)';
     details.append(summary,manual);layout.parentNode.insertBefore(details,layout);
   }
   $('#startDocumentAnalysis')?.addEventListener('click',()=>{upload?.scrollIntoView({behavior:'smooth',block:'start'});$('#pdfFile')?.focus({preventScroll:true});});
