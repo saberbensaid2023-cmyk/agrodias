@@ -1,7 +1,8 @@
 # AgroDías 2.20 — orientación agraria y radar de empleo
 
 ## Novedades 2.20
-- Orientador preliminar de subsidio agrario y renta agraria: pregunta por jornadas, residencia, alta SEASS, demanda de empleo, antecedentes y rentas. No concede ni confirma prestaciones; identifica datos pendientes y posibles obstáculos.
+- Orientador preliminar de subsidio agrario y renta agraria: pregunta por tipo de trabajador, jornadas, residencia, alta SEASS, demanda de empleo, antecedentes, edad y rentas. Incluye la vía especial del subsidio para mayores de 52 años como comprobación separada. No concede ni confirma prestaciones; identifica datos pendientes y posibles obstáculos.
+- Base normativa consultada: artículo 288 de la LGSS, RD 5/1997 y RD 426/2003. Las jornadas generales se revisan sobre los 12 meses anteriores; las excepciones y límites económicos requieren verificación documental por SEPE.
 - Radar de empleo con enlaces directos a ofertas SAE y campañas agrícolas GEA. No replica ofertas antiguas ni afirma que sigan abiertas.
 - Se documenta que las alertas por correo aún no están activas: requieren backend seguro, consentimiento y remitente verificado.
 
