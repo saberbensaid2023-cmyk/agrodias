@@ -318,9 +318,27 @@ function diagnoseSources(r){
 }
 function crossCompanyDateAudit(items){
   const byDate=new Map();
-  for(const r of items){for(const date of (Array.isArray(r.workDates)?r.workDates:[])){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T12:00:00').toISOString().slice(0,10)!==date||date.slice(0,7)!==r.month)continue;if(!byDate.has(date))byDate.set(date,[]);byDate.get(date).push({company:String(r.company||'').trim(),month:String(r.month||''),recordId:r.id??null});}}
+  for(const r of items){
+    for(const date of (Array.isArray(r.workDates)?r.workDates:[])){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,7)!==r.month)continue;
+      const parsed=new Date(date+'T12:00:00');
+      if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)continue;
+      if(!byDate.has(date))byDate.set(date,[]);
+      byDate.get(date).push({company:String(r.company||'').trim(),month:String(r.month||''),recordId:r.id??null});
+    }
+  }
   const collisions=[],duplicates=[];
-  for(const [date,entries] of byDate){const groups=new Map();for(const entry of entries){const key=entry.company.toLocaleLowerCase();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(entry);}if(groups.size>1)collisions.push({date,entries,companies:[...new Set(entries.map(x=>x.company||'Empresa sin identificar'))]});for(const group of groups.values())if(group.length>1)duplicates.push({date,company:group[0].company,entries:group});}
+  for(const [date,entries] of byDate){
+    const groups=new Map();
+    for(const entry of entries){
+      const normalized=entry.company.replace(/\s+/g,' ').toLocaleLowerCase();
+      if(!groups.has(normalized))groups.set(normalized,[]);
+      groups.get(normalized).push(entry);
+    }
+    const knownCompanies=[...groups.keys()].filter(Boolean);
+    if(knownCompanies.length>1)collisions.push({date,entries,companies:[...new Set(entries.filter(x=>x.company).map(x=>x.company))]});
+    for(const [key,group] of groups)if(group.length>1)duplicates.push({date,company:group[0].company,entries:group});
+  }
   return {uniqueDates:byDate.size,entryDates:[...byDate.values()].reduce((n,a)=>n+a.length,0),collisions:collisions.sort((x,y)=>x.date.localeCompare(y.date)),duplicates:duplicates.sort((x,y)=>x.date.localeCompare(y.date))};
 }
 function renderCalendarAudit(){
