@@ -225,17 +225,20 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 </main><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
 // Local-only dependency loader. Run scripts/prepare-assets.mjs once during packaging.
-window.__agroPdfJsWorker = './vendor/pdfjs/pdf.worker.min.js';
+window.__agroPdfJsWorker = './vendor/pdfjs/pdf.worker.min.mjs';
 window.__agroLoadPdfJs = function () {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   if (window.__agroPdfJsPromise) return window.__agroPdfJsPromise;
-  window.__agroPdfJsPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = './vendor/pdfjs/pdf.min.js';
-    script.onload = () => window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('PDF.js local no creó pdfjsLib.'));
-    script.onerror = () => { window.__agroPdfJsPromise = null; reject(new Error('Faltan los archivos PDF.js locales. Ejecuta: npm run prepare:assets')); };
-    document.head.appendChild(script);
-  });
+  window.__agroPdfJsPromise = import('./vendor/pdfjs/pdf.min.mjs')
+    .then(pdfjs => {
+      window.pdfjsLib = pdfjs;
+      pdfjs.GlobalWorkerOptions.workerSrc = window.__agroPdfJsWorker;
+      return pdfjs;
+    })
+    .catch(error => {
+      window.__agroPdfJsPromise = null;
+      throw new Error('No se pudo cargar PDF.js local. Ejecuta: npm run prepare:assets. ' + error.message);
+    });
   return window.__agroPdfJsPromise;
 };
 </script>
