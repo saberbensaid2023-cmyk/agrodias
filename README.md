@@ -1,4 +1,9 @@
-# AgroDías 2.20 — orientación agraria y radar de empleo
+# AgroDías 2.21 — interfaz en cuatro idiomas
+
+## Novedades 2.21
+- Selector de idioma visible en la parte superior: español, árabe, inglés y francés. La selección se conserva en el navegador; el árabe usa dirección RTL y los otros idiomas LTR.
+- Traducción de los módulos principales: comparación de documentos, pasaporte laboral, tareas siguientes, simulador, orientador de ayudas, radar de empleo, revisión mensual, calendario, historial y controles principales del lector PDF.
+- Los resultados del orientador, las alertas del pasaporte, la línea del tiempo y la revisión mensual se muestran según el idioma seleccionado. Las denominaciones oficiales de documentos y organismos se conservan cuando corresponde.
 
 ## Novedades 2.20
 - Orientador preliminar de subsidio agrario y renta agraria: pregunta por tipo de trabajador, jornadas, residencia, alta SEASS, demanda de empleo, antecedentes, edad y rentas. Incluye la vía especial del subsidio para mayores de 52 años como comprobación separada. No concede ni confirma prestaciones; identifica datos pendientes y posibles obstáculos.
