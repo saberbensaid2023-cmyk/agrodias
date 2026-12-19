@@ -1057,7 +1057,7 @@ function renderDailyLog(){
  });
 }
 const localToday=new Date();$('#dailyDate').value=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
-$('#language').addEventListener('change',renderDailyLog);renderDailyLog();
+$('#language').addEventListener('change',renderDailyLog);document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',renderDailyLog));renderDailyLog();
 $('#dailyLogForm').addEventListener('submit',e=>{
  e.preventDefault();const date=$('#dailyDate').value,company=$('#dailyCompany').value.trim(),note=$('#dailyNote').value.trim(),worked=$('#dailyWorked').checked;
  if(!date||!company)return;
