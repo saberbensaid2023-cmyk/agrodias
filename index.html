@@ -42,6 +42,16 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
  <div id="passportAlerts" class="hint" style="margin-top:12px">Añade documentos o registros para crear tu pasaporte laboral. / أضف وثائق أو سجلات لإنشاء ملفك المهني.</div>
  <p class="hint">Los meses sin registro no demuestran que no trabajaras. Las diferencias son avisos para comprobar periodos y conceptos; no prueban errores ni derechos reconocidos. / غياب سجل شهر لا يعني أنك لم تعمل. الاختلافات تنبيهات للمراجعة وليست إثباتاً لخطأ أو حق مكتسب.</p>
 </section>
+<section class="card" id="careerSimulator" style="margin:14px 0">
+ <div class="sectionhead"><div><h2>Simulador de próximos meses / محاكي الأشهر القادمة</h2><p class="lead">Prueba un escenario de trabajo y mira cómo cambiaría tu registro. / جرّب سيناريو عمل وشاهد كيف يتغير سجلك.</p></div></div>
+ <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+  <div class="field"><label for="simMonths">Meses adicionales / أشهر إضافية</label><input id="simMonths" type="number" min="1" max="24" step="1" value="2"></div>
+  <div class="field"><label for="simDays">Días por mes / أيام في الشهر</label><input id="simDays" type="number" min="1" max="31" step="1" value="20"></div>
+ </div>
+ <div class="actions no-print"><button class="btn primary" id="runCareerSimulation" type="button">Calcular escenario / احسب السيناريو</button></div>
+ <div id="careerSimulationResult" class="hint" role="status" aria-live="polite">Introduce una hipótesis para calcularla. No modifica ni guarda tu historial. / أدخل فرضية للحساب. لن يتغير سجلك ولن تُحفظ النتيجة.</div>
+ <p class="hint">Es una simulación matemática basada en tus registros y en los valores que introduces. No predice contratos, cotizaciones ni derecho a prestaciones. / هذا حساب افتراضي فقط، ولا يتنبأ بعقد أو اشتراكات أو استحقاق إعانة.</p>
+</section>
 <aside class="ad-slot" id="adTop" data-ad-slot="top" aria-label="Espacio publicitario"><div><strong>Espacio publicitario</strong><small>Zona reservada para anuncios · لا يؤثر على رفع الوثائق</small></div></aside>
 <details class="manual-details"><summary>Más herramientas · أدوات إضافية (registros, historial y revisiones)</summary>
 <div class="layout"><section class="card"><h2 data-i18n="add">Añadir o actualizar un registro</h2><p class="lead" data-i18n="formlead">Un registro por empresa y mes. Puedes editarlo más tarde.</p><form id="entryForm"><div class="formgrid"><div class="field full"><label for="company" data-i18n="company">Empresa</label><input id="company" maxlength="80" required placeholder="Nombre de la empresa" autocomplete="organization"></div><div class="field"><label for="month" data-i18n="month">Mes de trabajo</label><input id="month" type="month" required></div><div class="field"><label for="worked" data-i18n="worked">Días que recuerdas haber trabajado</label><input id="worked" type="number" min="0" max="31" step="1" required placeholder="Ej. 18"></div><div class="field"><label for="official" data-i18n="official">Jornadas según Importass</label><input id="official" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field"><label for="payroll" data-i18n="payroll">Días indicados en nómina</label><input id="payroll" type="number" min="0" max="31" step="1" placeholder="Opcional"></div><div class="field full"><label for="workDates" data-i18n="workDates">Fechas de trabajo (una por línea: AAAA-MM-DD)</label><textarea id="workDates" rows="4" placeholder="2026-09-01&#10;2026-09-02" style="width:100%;border:1px solid #cbd9de;background:#fff;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);resize:vertical"></textarea><span class="hint" data-i18n="datesHint">Registro diario opcional. Se valida que las fechas pertenezcan al mes elegido y no estén duplicadas.</span><div id="dateAudit" class="hint" aria-live="polite"></div></div><div class="field full"><label for="notes" data-i18n="notes">Nota privada</label><input id="notes" maxlength="180" placeholder="Ej. Pendiente revisar la última semana"><span class="hint" data-i18n="notehint">No escribas datos personales ni números de identificación.</span></div></div>
@@ -225,6 +235,16 @@ function renderWorkerTimeline(){const data=buildWorkerTimeline(records),lang=$('
 $('#readTimeline').addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('La lectura de voz no está disponible en este navegador.');return}const lang=$('#language').value,textToRead=timelineSummaryText(buildWorkerTimeline(records),lang),utterance=new SpeechSynthesisUtterance(textToRead);utterance.lang=lang==='ar'?'ar-SA':'es-ES';speechSynthesis.cancel();speechSynthesis.speak(utterance)});
 $('#printDossier').addEventListener('click',()=>{renderWorkerTimeline();window.print()});
 
+function runCareerSimulation(){
+ const months=Number($('#simMonths').value),days=Number($('#simDays').value),out=$('#careerSimulationResult');
+ if(!Number.isInteger(months)||months<1||months>24||!Number.isInteger(days)||days<1||days>31){out.textContent='Introduce de 1 a 24 meses y de 1 a 31 días por mes. / أدخل من شهر إلى 24 شهراً ومن يوم إلى 31 يوماً.';return}
+ const worked=records.reduce((n,r)=>n+(numericValue(r.worked)||0),0),official=records.reduce((n,r)=>n+(numericValue(r.official)||0),0),payroll=records.reduce((n,r)=>n+(numericValue(r.payroll)||0),0),extra=months*days;
+ const lang=$('#language')?.value==='ar';
+ out.innerHTML=lang
+ ? 'حسب السجل الحالي: '+worked+' يوم عمل أدخلته أنت، و'+official+' يوم حسب Importass، و'+payroll+' يوم حسب كشوف الرواتب. إذا عملت '+months+' أشهر إضافية بمعدل '+days+' يوماً، فستضيف افتراضياً '+extra+' يوماً إلى السيناريو، وليس إلى سجلك الحقيقي.'
+ : 'Según tu registro actual: '+worked+' días anotados por ti, '+official+' según Importass y '+payroll+' según nóminas. Si trabajas '+months+' meses más a '+days+' días, el escenario sumaría '+extra+' días hipotéticos; no se añaden a tu historial real.';
+}
+$('#runCareerSimulation')?.addEventListener('click',runCareerSimulation);
 function renderProfessionalPassport(){
  const data=buildWorkerTimeline(records),reviews=records.filter(r=>statusOf(r)==='review'),pending=records.filter(r=>statusOf(r)==='pending');
  $('#passportCompanies').textContent=data.companies.length;
