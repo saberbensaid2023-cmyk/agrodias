@@ -25,7 +25,7 @@ function extractFunction(name) {
   }
   throw new Error(`Unclosed function: ${name}`);
 }
-const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources};`)();
+const helpers = new Function(`${extractFunction('normPdf')}\n${extractFunction('numericValue')}\n${extractFunction('classifyDocument')}\n${extractFunction('importassAnalysisGate')}\n${extractFunction('parseMonthlyImportassRows')}\n${extractFunction('auditMonthlyImportassRows')}\n${extractFunction('crossCompanyDateAudit')}\n${extractFunction('diagnoseSources')}\nreturn {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources};`)();
 const {classifyDocument,importassAnalysisGate,parseMonthlyImportassRows,auditMonthlyImportassRows,crossCompanyDateAudit,diagnoseSources}=helpers;
 let passed = 0;
 function test(name, fn) { try { fn(); passed++; console.log(`PASS ${name}`); } catch (e) { console.error(`FAIL ${name}: ${e.message}`); process.exitCode = 1; } }
