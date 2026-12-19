@@ -73,6 +73,7 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
   <div class="field"><label for="benefitPensionYears">¿Cumples la cotización necesaria para una pensión contributiva? / هل لديك اشتراكات كافية لمعاش تقاعدي contributivo؟</label><select id="benefitPensionYears"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitPreviousSubsidy">¿Cobraste subsidio agrario en alguno de los 3 años naturales anteriores? / هل حصلت على الإعانة الزراعية خلال إحدى السنوات الثلاث السابقة؟</label><select id="benefitPreviousSubsidy"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitPreviousRenta">¿Has cobrado antes la renta agraria? / هل حصلت سابقاً على الدخل الزراعي؟</label><select id="benefitPreviousRenta"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
+  <div class="field"><label for="benefitPensionAlready">¿Ya tienes derecho a una pensión contributiva de jubilación? / هل أصبحت مستحقاً لمعاش تقاعدي اشتراكي؟</label><select id="benefitPensionAlready"><option value="unknown">No lo sé / لا أعرف</option><option value="yes">Sí / نعم</option><option value="no">No / لا</option></select></div>
   <div class="field"><label for="benefitIncome">¿Has comprobado tus rentas y las de tu unidad familiar? / هل تحققت من دخلك ودخل أسرتك؟</label><select id="benefitIncome"><option value="unknown">Pendiente / لم أتحقق</option><option value="yes">Sí, dentro del límite / نعم، ضمن الحد</option><option value="no">No, superan el límite / لا، تتجاوز الحد</option></select></div>
  </div>
  <div class="actions no-print"><button class="btn primary" id="runBenefitPrecheck" type="button">Revisar mis opciones / افحص الخيارات</button><button class="btn outline" id="clearBenefitPrecheck" type="button">Limpiar / مسح</button></div>
@@ -279,6 +280,7 @@ function runBenefitPrecheck(){
  const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
  const fiveYears=val('benefitFiveYears'),pensionYears=val('benefitPensionYears');
  const seassFeb=val('benefitSeassFeb'),affectedTown=val('benefitAffectedTown');
+ const pensionAlready=val('benefitPensionAlready');
  const workerType=val('benefitWorkerType'),andalusia=val('benefitAndalusia'),unemployed=val('benefitUnemployed'),seass=val('benefitSeass'),demand=val('benefitDemand'),previous=val('benefitPreviousSubsidy'),previousRenta=val('benefitPreviousRenta'),income=val('benefitIncome');
  const unknown=[],no=[],yes=[];
  const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
@@ -292,8 +294,8 @@ function runBenefitPrecheck(){
  else if(special52&&dayOk!==true)check(special52Ready?true:fiveYears==='no'||pensionYears==='no'?false:null,'Vía especial de mayores de 52 años: 5 años de subsidio continuado y cotización para jubilación / مسار 52+: خمس سنوات إعانة متواصلة واشتراكات التقاعد');
  const subsidyDaysCondition=special52Ready?true:special52Unknown&&rdlDaysCondition!==true?null:rdlDaysCondition;
  check(subsidyDaysCondition,'35 jornadas en 12 meses (o 5 por excepción territorial 2026; salvo vía especial 52+) / 35 يوماً خلال 12 شهراً (أو 5 ضمن استثناء 2026؛ إلا مسار 52+)');
- const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no'].some(Boolean);
- const subsidyUnknown=[workerType==='unknown',andalusia==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown'].some(Boolean);
+ const subsidyBlockers=[workerType==='no',andalusia==='no',subsidyDaysCondition===false,unemployed==='no',seass==='no',demand==='no',previous==='no',income==='no',pensionAlready==='yes'].some(Boolean);
+ const subsidyUnknown=[workerType==='unknown',andalusia==='unknown',special52Unknown,subsidyDaysCondition===null,unemployed==='unknown',seass==='unknown',demand==='unknown',previous==='unknown',income==='unknown',pensionAlready==='unknown'].some(Boolean);
  const rentaChecks=[];
  const rcheck=(condition,label)=>{rentaChecks.push({condition,label})};
  rcheck(rdlDaysCondition,'35 jornadas reales en 12 meses (o 5 jornadas si se aplica la excepción territorial de 2026) / 35 يوماً أو 5 أيام ضمن استثناء 2026');
@@ -310,6 +312,8 @@ function runBenefitPrecheck(){
    rcheck(years===null?null:years>=required,required+' años de inscripción/cotización agraria según edad / '+required+' سنوات حسب العمر');
  }
  rcheck(income==='yes'?true:income==='no'?false:null,'Límite de rentas individual y familiar / حد الدخل الفردي والعائلي');
+ rcheck(pensionAlready==='no'?true:pensionAlready==='yes'?false:null,'No tener ya derecho a pensión contributiva de jubilación / عدم استحقاق معاش تقاعدي اشتراكي حالياً');
+ check(pensionAlready==='no'?true:pensionAlready==='yes'?false:null,'No tener ya derecho a pensión contributiva de jubilación / عدم استحقاق معاش تقاعدي اشتراكي حالياً');
  rcheck(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
  rcheck(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  const rendaNo=rentaChecks.some(x=>x.condition===false),rentaUnknown=rentaChecks.some(x=>x.condition===null);
