@@ -2,7 +2,7 @@
 
 ## Novedades 2.20
 - Orientador preliminar de subsidio agrario y renta agraria: pregunta por tipo de trabajador, jornadas, residencia, alta SEASS, demanda de empleo, antecedentes, edad y rentas. Incluye la vía especial del subsidio para mayores de 52 años como comprobación separada. No concede ni confirma prestaciones; identifica datos pendientes y posibles obstáculos.
-- Base normativa consultada: artículo 288 de la LGSS, RD 5/1997 y RD 426/2003. Las jornadas generales se revisan sobre los 12 meses anteriores; las excepciones y límites económicos requieren verificación documental por SEPE.
+- Base normativa consultada: artículo 288 de la LGSS, RD 5/1997 y RD 426/2003. Se añadió el artículo 34 del RDL 5/2026: para trabajadores y municipios incluidos en su anexo, con alta SEASS y residencia o lugar de trabajo en el municipio a 20/02/2026, puede bastar un mínimo de 5 jornadas en los 12 meses anteriores; la medida se limita a solicitudes hasta 31/12/2026 y exige cumplir el resto de requisitos. En Huelva el anexo incluye Isla Cristina, Lepe, Ayamonte, Cartaya y Moguer, entre otros. El comprobador solo orienta y el SEPE debe confirmar la aplicación al caso concreto.
 - Radar de empleo con enlaces directos a ofertas SAE y campañas agrícolas GEA. No replica ofertas antiguas ni afirma que sigan abiertas.
 - Se documenta que las alertas por correo aún no están activas: requieren backend seguro, consentimiento y remitente verificado.
 
