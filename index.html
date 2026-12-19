@@ -313,7 +313,6 @@ function runBenefitPrecheck(){
  }
  rcheck(income==='yes'?true:income==='no'?false:null,'Límite de rentas individual y familiar / حد الدخل الفردي والعائلي');
  rcheck(pensionAlready==='no'?true:pensionAlready==='yes'?false:null,'No tener ya derecho a pensión contributiva de jubilación / عدم استحقاق معاش تقاعدي اشتراكي حالياً');
- check(pensionAlready==='no'?true:pensionAlready==='yes'?false:null,'No tener ya derecho a pensión contributiva de jubilación / عدم استحقاق معاش تقاعدي اشتراكي حالياً');
  rcheck(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
  rcheck(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  const rendaNo=rentaChecks.some(x=>x.condition===false),rentaUnknown=rentaChecks.some(x=>x.condition===null);
