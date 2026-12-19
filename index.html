@@ -287,7 +287,7 @@ function runBenefitPrecheck(){
  const unknown=[],no=[],yes=[];
  const check=(condition,label)=>{if(condition===true)yes.push(label);else if(condition===false)no.push(label);else unknown.push(label)};
  const dayOk=days===null?null:days>=35;
- const rdl2026=rdlEventual==='yes'&&seassFeb==='yes'&&affectedTown==='yes',rdlPossible=rdlEventual!=='no'&&seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
+ const rdlWindow=new Date()<=new Date('2026-12-31T23:59:59'),rdl2026=rdlWindow&&rdlEventual==='yes'&&seassFeb==='yes'&&affectedTown==='yes',rdlPossible=rdlWindow&&rdlEventual!=='no'&&seassFeb!=='no'&&affectedTown!=='no'&&!rdl2026;
  const rdlDaysCondition=days===null?null:rdl2026?days>=5:rdlPossible&&days>=5&&days<35?null:dayOk;
  check(workerType==='yes'?true:workerType==='no'?false:null,'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم');
  check(andalusia==='yes'?true:andalusia==='no'?false:null,'Residencia en Andalucía / الإقامة في الأندلس');
