@@ -1,4 +1,9 @@
-# AgroDías 2.19 — historial profesional y simulación
+# AgroDías 2.20 — orientación agraria y radar de empleo
+
+## Novedades 2.20
+- Orientador preliminar de subsidio agrario y renta agraria: pregunta por jornadas, residencia, alta SEASS, demanda de empleo, antecedentes y rentas. No concede ni confirma prestaciones; identifica datos pendientes y posibles obstáculos.
+- Radar de empleo con enlaces directos a ofertas SAE y campañas agrícolas GEA. No replica ofertas antiguas ni afirma que sigan abiertas.
+- Se documenta que las alertas por correo aún no están activas: requieren backend seguro, consentimiento y remitente verificado.
 
 ## Novedades 2.19
 - Pasaporte laboral local: resumen de empresas, meses registrados, diferencias y meses sin registro.
