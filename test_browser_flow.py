@@ -10,7 +10,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
     page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
     errors=[]
-    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
     page.set_content(HTML, wait_until='domcontentloaded')
     page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
     page.locator('[data-lang="ar"]').click()
