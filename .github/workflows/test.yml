@@ -16,6 +16,10 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Report dependency audit details
+        run: |
+          npm audit --json > audit-report.json || true
+          node -e "const a=require('./audit-report.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,via:v.via,fixAvailable:v.fixAvailable})); console.log('AUDIT_TOTALS',JSON.stringify(a.metadata?.vulnerabilities||{}))"
       - name: Prepare local PDF and OCR assets
         run: npm run prepare:assets
       - name: Run project tests
