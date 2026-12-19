@@ -49,6 +49,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 <a href="#agroPageBenefits" data-nav="benefits">＋ <span>Ayudas</span></a>
 <a href="#agroPageJobs" data-nav="jobs">⌖ <span>Empleo</span></a>
 <a href="#agroPageTraining" data-nav="training">◎ <span>Mi futuro laboral</span></a>
+<a href="#agroPageServices" data-nav="services">▤ <span>Servicios</span></a>
 </nav>
 <div id="agroPages">
 <section class="agro-page" id="agroPageHome" aria-labelledby="agroHomeTitle">
@@ -68,6 +69,21 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 <section class="agro-page" id="agroPageBenefits" hidden></section>
 <section class="agro-page" id="agroPageJobs" hidden></section>
 <section class="agro-page" id="agroPageTraining" hidden></section>
+<section class="agro-page" id="agroPageServices" hidden>
+ <div class="card agro-home-card">
+  <h2 data-page-i18n="servicesTitle">Servicios oficiales para ciudadanos</h2>
+  <p data-page-i18n="servicesLead">Accede directamente a portales públicos. Los trámites y las decisiones se realizan en la web oficial correspondiente.</p>
+  <div class="agro-home-grid">
+   <a href="https://portal.seg-social.gob.es/wps/portal/importass/importass/inicio" target="_blank" rel="noopener noreferrer"><strong>Importass · Seguridad Social</strong><span data-page-i18n="importassDesc">Vida laboral, altas y bajas, cotizaciones y trámites de autónomos.</span></a>
+   <a href="https://www.sepe.es/HomeSepe" target="_blank" rel="noopener noreferrer"><strong>SEPE</strong><span data-page-i18n="sepeDesc">Prestaciones por desempleo, subsidios e información laboral.</span></a>
+   <a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener noreferrer"><strong>Agencia Tributaria</strong><span data-page-i18n="taxDesc">Renta, certificados, pagos y cita previa.</span></a>
+   <a href="https://carpetaciudadana.gob.es/" target="_blank" rel="noopener noreferrer"><strong>Mi Carpeta Ciudadana</strong><span data-page-i18n="folderDesc">Consulta datos, notificaciones y expedientes de distintas administraciones.</span></a>
+   <a href="https://www.juntadeandalucia.es/organismos/sae.html" target="_blank" rel="noopener noreferrer"><strong>SAE · Servicio Andaluz de Empleo</strong><span data-page-i18n="saeDesc">Inscripción como demandante, orientación y servicios de empleo en Andalucía.</span></a>
+   <a href="https://sede.seg-social.gob.es/" target="_blank" rel="noopener noreferrer"><strong>Sede electrónica de Seguridad Social</strong><span data-page-i18n="ssDesc">Solicitudes, notificaciones y trámites electrónicos de la Seguridad Social.</span></a>
+  </div>
+  <p class="hint" data-page-i18n="servicesNote">Algunos trámites requieren Cl@ve, certificado digital o identificación por SMS. AgroDías no solicita tus claves.</p>
+ </div>
+</section>
 </div>
 <section class="card" id="dailyWorkLog" style="margin:14px 0">
  <div class="sectionhead"><div><h2 data-daily="title">Mi registro de hoy</h2><p class="lead" data-daily="lead">Anota tu jornada al terminar el trabajo. Solo queda guardada en este dispositivo.</p></div><div class="actions no-print"><span class="status pending" id="dailyWeekCount">0</span><button class="btn outline" id="exportDailyLog" type="button" data-daily="export">Exportar mi registro</button></div></div>
@@ -1115,10 +1131,10 @@ $('#dailyLogForm').addEventListener('submit',e=>{
  try{localStorage.setItem(DAILY_STORE,JSON.stringify(dailyEntries));$('#dailyLogStatus').textContent=(dailyWords[$('#language').value]||dailyWords.es)[existing?'updated':'saved'];$('#dailyNote').value='';$('#dailyHours').value='';$('#dailyAmount').value='';$('#dailyPaid').value='unknown';renderDailyLog()}catch{$('#dailyLogStatus').textContent='No se pudo guardar: comprueba el espacio disponible en este dispositivo.'}
 });
 const agroNavWords={
-es:{home:'Inicio',daily:'Mi registro',worker:'Mi espacio laboral',benefits:'Ayudas',jobs:'Empleo',training:'Mi futuro laboral'},
-ar:{home:'الرئيسية',daily:'سجلّي اليومي',worker:'مساحتي المهنية',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني'},
-en:{home:'Home',daily:'My daily log',worker:'My work space',benefits:'Benefits',jobs:'Jobs',training:'Career path'},
-fr:{home:'Accueil',daily:'Mon journal',worker:'Mon espace professionnel',benefits:'Aides',jobs:'Emploi',training:'Mon parcours'}
+es:{home:'Inicio',daily:'Mi registro',worker:'Mi espacio laboral',benefits:'Ayudas',jobs:'Empleo',training:'Mi futuro laboral',services:'Servicios'},
+ar:{home:'الرئيسية',daily:'سجلّي اليومي',worker:'مساحتي المهنية',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني',services:'الخدمات الرسمية'},
+en:{home:'Home',daily:'My daily log',worker:'My work space',benefits:'Benefits',jobs:'Jobs',training:'Career path',services:'Official services'},
+fr:{home:'Accueil',daily:'Mon journal',worker:'Mon espace professionnel',benefits:'Aides',jobs:'Emploi',training:'Mon parcours',services:'Services officiels'}
 };
 function renderAgroNavigation(){
  const lang=$('#language')?.value||'es',words=agroNavWords[lang]||agroNavWords.es;
@@ -1133,9 +1149,11 @@ const agroPageGroups={
  worker:['primaryUploadMount','dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
- training:['careerSimulator']
+ training:['careerSimulator'],
+ services:[]
 };
 const agroPageWords={
+ ...{"es":{"servicesTitle":"Servicios oficiales para ciudadanos","servicesLead":"Accede directamente a portales públicos. Los trámites y las decisiones se realizan en la web oficial correspondiente.","importassDesc":"Vida laboral, altas y bajas, cotizaciones y trámites de autónomos.","sepeDesc":"Prestaciones por desempleo, subsidios e información laboral.","taxDesc":"Renta, certificados, pagos y cita previa.","folderDesc":"Consulta datos, notificaciones y expedientes de distintas administraciones.","saeDesc":"Inscripción como demandante, orientación y servicios de empleo en Andalucía.","ssDesc":"Solicitudes, notificaciones y trámites electrónicos de la Seguridad Social.","servicesNote":"Algunos trámites requieren Cl@ve, certificado digital o identificación por SMS. AgroDías no solicita tus claves."},"ar":{"servicesTitle":"الخدمات الرسمية للمواطنين","servicesLead":"ادخل مباشرة إلى البوابات الحكومية. تُنجز الإجراءات وتُتخذ القرارات لدى الموقع الرسمي المختص.","importassDesc":"الحياة المهنية والتسجيل والإلغاء والاشتراكات وإجراءات العمل الحر.","sepeDesc":"إعانات البطالة والمساعدات ومعلومات العمل.","taxDesc":"الضرائب والشهادات والمدفوعات وحجز المواعيد.","folderDesc":"راجع بياناتك وإشعاراتك وملفاتك لدى الإدارات المختلفة.","saeDesc":"التسجيل كباحث عن عمل والتوجيه وخدمات التوظيف في الأندلس.","ssDesc":"الطلبات والإشعارات والإجراءات الإلكترونية للضمان الاجتماعي.","servicesNote":"بعض الإجراءات تتطلب Cl@ve أو شهادة رقمية أو التحقق برسالة SMS. AgroDías لا يطلب كلمات مرورك."},"en":{"servicesTitle":"Official citizen services","servicesLead":"Go directly to public portals. Applications and official decisions are handled by the relevant government website.","importassDesc":"Employment history, registrations, contributions and self-employment procedures.","sepeDesc":"Unemployment benefits, subsidies and employment information.","taxDesc":"Tax returns, certificates, payments and appointments.","folderDesc":"Check data, notifications and case files across public administrations.","saeDesc":"Jobseeker registration, guidance and employment services in Andalusia.","ssDesc":"Applications, notifications and online Social Security procedures.","servicesNote":"Some procedures require Cl@ve, a digital certificate or SMS identification. AgroDías never asks for your passwords."},"fr":{"servicesTitle":"Services officiels aux citoyens","servicesLead":"Accédez directement aux portails publics. Les démarches et décisions sont traitées sur le site officiel compétent.","importassDesc":"Historique professionnel, affiliations, cotisations et démarches des indépendants.","sepeDesc":"Allocations chômage, aides et informations sur l’emploi.","taxDesc":"Impôts, certificats, paiements et rendez-vous.","folderDesc":"Consultez les données, notifications et dossiers des administrations.","saeDesc":"Inscription comme demandeur d’emploi, orientation et services en Andalousie.","ssDesc":"Demandes, notifications et démarches électroniques de la Sécurité sociale.","servicesNote":"Certaines démarches nécessitent Cl@ve, un certificat numérique ou une identification par SMS. AgroDías ne demande jamais vos mots de passe."}},
  es:{welcome:'Bienvenido a AgroDías',welcomeLead:'Elige el espacio que necesitas. Tus registros y documentos siguen guardados en este dispositivo.',workerTitle:'Mi espacio laboral',workerDesc:'Organiza jornadas y revisa tus documentos.',benefitsTitle:'Ayudas y prestaciones',benefitsDesc:'Comprueba qué requisitos debes revisar.',jobsTitle:'Empleo',jobsDesc:'Consulta fuentes de ofertas de trabajo.',trainingTitle:'Formación y futuro',trainingDesc:'Simula escenarios de trabajo.',homeNote:'AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.'},
  ar:{welcome:'مرحباً بك في AgroDías',welcomeLead:'اختر القسم الذي تحتاجه. تبقى تسجيلاتك ووثائقك محفوظة على هذا الجهاز.',workerTitle:'مساحتي المهنية',workerDesc:'نظّم أيام العمل وراجع وثائقك.',benefitsTitle:'المساعدات والإعانات',benefitsDesc:'تحقق من الشروط التي تحتاج إلى مراجعتها.',jobsTitle:'العمل',jobsDesc:'اطّلع على مصادر عروض العمل.',trainingTitle:'التكوين والمستقبل',trainingDesc:'جرّب سيناريوهات العمل.',homeNote:'AgroDías لا يعوّض الخدمات الرسمية ولا يقرر الاستحقاق. لا نعرض أخباراً أو عروضاً دون التحقق من مصدرها.'},
  en:{welcome:'Welcome to AgroDías',welcomeLead:'Choose the area you need. Your records and documents remain saved on this device.',workerTitle:'My work space',workerDesc:'Organize workdays and review your documents.',benefitsTitle:'Benefits and support',benefitsDesc:'Check which requirements need review.',jobsTitle:'Jobs',jobsDesc:'Visit sources for real job listings.',trainingTitle:'Training and career',trainingDesc:'Explore work scenarios.',homeNote:'AgroDías does not replace official services or determine entitlement. We do not show unverified news or job listings.'},
@@ -1146,7 +1164,7 @@ function applyAgroPageLanguage(){
  document.querySelectorAll('[data-page-i18n]').forEach(el=>{const key=el.dataset.pageI18n;if(words[key])el.textContent=words[key];});
 }
 function showAgroPage(name,updateHash=true){
- const pageNames=['home','worker','benefits','jobs','training'];
+ const pageNames=['home','worker','benefits','jobs','training','services'];
  const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
  document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
