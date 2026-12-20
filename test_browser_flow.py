@@ -202,17 +202,12 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
         page.locator('#analyzeImportass').click()
         page.wait_for_timeout(500)
-        print('DEBUG Importass status:', page.locator('#pdfStatus').inner_text())
-        print('DEBUG Importass candidates:', page.locator('#pdfCandidates').inner_text())
-        print('DEBUG Importass internals:', page.evaluate('window.__agroPdfDebug()'))
-        print('DEBUG JS errors at analysis:', errors)
-        print('DEBUG Importass extracted:', page.locator('#pdfText').input_value())
         page.wait_for_function("document.querySelector('#pdfCandidates').innerText.includes('Resumen extraído de Importass')", timeout=3000)
         importass_expectations = {
-            'es': {'summary':'Resumen extraído de Importass','employer':'Empresa','month':'enero'},
-            'ar': {'summary':'ملخص مستخرج من Importass','employer':'الشركة','month':'يناير'},
-            'en': {'summary':'Summary extracted from Importass','employer':'Employer','month':'January'},
-            'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier'},
+            'es': {'summary':'Resumen extraído de Importass','employer':'Empresa','month':'enero','status':'Lectura terminada: 1 documento.'},
+            'ar': {'summary':'ملخص مستخرج من Importass','employer':'الشركة','month':'يناير','status':'اكتملت القراءة: 1 وثيقة.'},
+            'en': {'summary':'Summary extracted from Importass','employer':'Employer','month':'January','status':'Reading complete: 1 document.'},
+            'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier','status':'Lecture terminée : 1 document.'},
         }
         for lang, expected in importass_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
@@ -221,6 +216,8 @@ with sync_playwright() as p:
             assert expected['summary'] in result_text, (lang, result_text)
             assert expected['employer'] in result_text, (lang, result_text)
             assert expected['month'] in result_text, (lang, result_text)
+            status_text = page.locator('#pdfStatus').inner_text()
+            assert expected['status'] in status_text, (lang, status_text)
         assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
