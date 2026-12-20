@@ -69,6 +69,9 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json",
                           body='[[["' + translated + '","texto",null,null]],null,"es"]')
         page.route("https://translate.googleapis.com/**", mock_news_translation)
+        def mock_weather(route):
+            route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
+        page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.locator('[data-lang="ar"]').click()
@@ -255,6 +258,26 @@ with sync_playwright() as p:
             assert 'regcon' in page.locator('#workerRightsGuide a[data-i18n="rightsAgreementLink"]').get_attribute('href')
             assert 'showTramites.action' in page.locator('#workerRightsGuide a[data-i18n="rightsComplaintLink"]').get_attribute('href')
         print('PASS: agricultural workers rights guide is translated and links to official sources')
+
+        # Verify live weather data is fetched for the selected province and translated.
+        page.wait_for_function("!document.querySelector('#weatherSummary').classList.contains('hidden')", timeout=8000)
+        weather_expectations = {
+            'es': {'title':'Tiempo para planificar tu jornada','risk':'Sensación de calor elevada.'},
+            'ar': {'title':'الطقس للتخطيط ليوم العمل','risk':'الإحساس بالحرارة مرتفع.'},
+            'en': {'title':'Weather for planning your workday','risk':'High apparent heat.'},
+            'fr': {'title':'Météo pour organiser votre journée','risk':'La chaleur ressentie est élevée.'},
+        }
+        for lang, expected in weather_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.wait_for_function('(phrase) => document.querySelector("#weatherRisk")?.textContent.includes(phrase)', arg=expected['risk'], timeout=5000)
+            assert page.locator('#agroWeather [data-i18n="weatherTitle"]').inner_text() == expected['title']
+            assert page.locator('#weatherSummary').is_visible()
+        page.locator('#weatherArea').select_option('Sevilla')
+        page.locator('#refreshWeather').click()
+        page.wait_for_function("document.querySelector('#weatherStatus').textContent.includes('Sevilla')", timeout=5000)
+        assert page.locator('#weatherRisk').inner_text()
+        print('PASS: Andalusia weather panel fetches selected province data and translates risk guidance')
 
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
