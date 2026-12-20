@@ -172,6 +172,43 @@ with sync_playwright() as p:
         assert page.locator('#jobContract').input_value() == 'fixed'
         print('PASS: agricultural job-search filters, four-language UI, and local saved-search restore')
 
+        # Mock browser speech recognition and verify voice dictation fills the note
+        # and a clearly stated hour count, without saving automatically.
+        page.evaluate("""() => {
+            window.__lastSpeechRecognition = null;
+            window.SpeechRecognition = class {
+                constructor(){ window.__lastSpeechRecognition = this; }
+                start(){
+                    this.onstart?.();
+                    this.onresult?.({results:[[{transcript:'Trabajé 7 horas hoy'}]]});
+                    this.onend?.();
+                }
+            };
+        }""")
+        for lang, locale, expected_status in [
+            ('es','es-ES','Texto reconocido.'),
+            ('ar','ar-SA','تم التعرّف على الكلام.'),
+            ('en','en-US','Speech recognized.'),
+            ('fr','fr-FR','Texte reconnu.'),
+        ]:
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="worker"]').click()
+            page.locator('#dailyNote').fill('')
+            page.locator('#dailyHours').fill('')
+            page.locator('#dailyVoiceInput').click()
+            assert 'Trabajé 7 horas hoy' in page.locator('#dailyNote').input_value()
+            assert page.locator('#dailyHours').input_value() == '7'
+            assert page.evaluate('window.__lastSpeechRecognition.lang') == locale
+            assert expected_status in page.locator('#dailyVoiceStatus').inner_text()
+            assert page.locator('#dailyLogStatus').inner_text().startswith({
+                'es':'Este registro es tu anotación personal',
+                'ar':'هذا تسجيل شخصي منك',
+                'en':'This is your personal note',
+                'fr':'Cette note est personnelle'
+            }[lang])
+        print('PASS: multilingual voice dictation fills a reviewable note and hours without auto-saving')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
