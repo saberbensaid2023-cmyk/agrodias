@@ -24,7 +24,8 @@ assert.deepEqual(anomalyRows[0].duplicateDays.map(x=>x.day),[2],'repeated day to
 assert.equal(anomalyRows[0].duplicateDays[0].firstLine,5,'duplicate evidence must retain the first source line');
 assert.equal(anomalyRows[0].duplicateDays[0].line,5,'duplicate evidence must retain the repeated source line');
 assert.deepEqual(anomalyRows[0].invalidDays.map(x=>x.reason),['outside-month','below-range','above-range'],'invalid tokens must retain the reason they failed calendar validation');
-console.log('PASS: invalid and repeated day tokens remain visible with source-line evidence');\nconsole.log('PASS: Importass parser fixture and evidence checks');
+console.log('PASS: invalid and repeated day tokens remain visible with source-line evidence');
+console.log('PASS: Importass parser fixture and evidence checks');
 
 const pdfTextStart=html.indexOf('function pdfText(key){');
 const pdfTextEnd=html.indexOf('function pdfTypeName(',pdfTextStart);
