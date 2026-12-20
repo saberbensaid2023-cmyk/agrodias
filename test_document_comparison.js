@@ -4,6 +4,8 @@ if(!html.includes("pdfText('pageShort')+' '+row.page+', '+pdfText('lines')"))thr
 if(!html.includes("pdfText('pageShort')+' '+jornada.page+', '+pdfText('line')"))throw new Error('Candidate Importass reference must use localized page and singular line labels');
 if(html.includes("'Importass · pág. '+row.page")||html.includes("'Importass · pág. '+jornada.page"))throw new Error('Hard-coded Spanish Importass page references remain');
 console.log('Importass form reference localization checks passed.');
+for(const x of ['data-i18n="sourceReport"','data-i18n="sourceManual"','data-i18n="sourcePayslip"','data-i18n-placeholder="sourceOfficialPlaceholder"','data-i18n-placeholder="sourcePayrollPlaceholder"','sourceOfficialPlaceholder=','sourcePayrollPlaceholder='])if(!html.includes(x))throw new Error('Missing localized evidence source control: '+x);
+console.log('Evidence source selectors and placeholders localization checks passed.');
 
 const languageChecks=['data-lang="es"','data-lang="ar"','data-lang="en"','data-lang="fr"','value="en"','value="fr"','agrodias_language_v1','function applyLanguage()','document.documentElement.dir=l===\'ar\'?\'rtl\':\'ltr\'','words.en','words.fr','fr-FR','en-US','data-i18n="passport"','data-i18n="compare"'];for(const x of languageChecks){if(!html.includes(x))throw new Error('Missing four-language requirement: '+x);}if(!html.includes('localStorage.setItem(\'agrodias_language_v1\',l)'))throw new Error('Selected language must persist');console.log('Four-language selector and persistence checks passed.');
 
