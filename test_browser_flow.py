@@ -197,6 +197,7 @@ with sync_playwright() as p:
           {str:'enero',transform:[1,0,0,1,40,680]},
           {str:'1 2 3',transform:[1,0,0,1,40,660]}
         ]})}),destroy:async()=>{}})})};""")
+        page.locator('[data-nav="worker"]').click()
         page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
         page.locator('#analyzeImportass').click()
