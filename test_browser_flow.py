@@ -321,6 +321,48 @@ with sync_playwright() as p:
         page.locator('#vaultLock').click()
         print('PASS: encrypted local document vault, wrong-password rejection, download and delete')
 
+        # Verify CV builder uses local work history, escapes user text, and exports
+        # a self-contained printable HTML file without persisting personal form data.
+        cv_titles = {
+            'es':'Crea tu currículum',
+            'ar':'أنشئ سيرتك الذاتية',
+            'en':'Build your CV',
+            'fr':'Créer votre CV',
+        }
+        for lang, title in cv_titles.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="worker"]').click()
+            assert page.locator('#cvBuilder [data-i18n="cvTitle"]').inner_text() == title
+        page.locator('[data-lang="en"]').click()
+        page.wait_for_function("document.documentElement.lang === 'en'")
+        page.evaluate("records.push({id:'cv-test-record',company:'Finca CV Demo',month:'2026-01',worked:12,official:'',payroll:''})")
+        page.locator('#cvFullName').fill('Alex Demo')
+        page.locator('#cvRole').fill('Farm worker')
+        page.locator('#cvContact').fill('alex@example.test')
+        page.locator('#cvLocation').fill('Huelva')
+        page.locator('#cvSummary').fill('Experienced agricultural worker.')
+        page.locator('#cvSkills').fill('Harvesting\\nPacking\\nTeamwork')
+        page.locator('#cvLanguages').fill('Spanish, Arabic')
+        page.locator('#generateCv').click()
+        cv_text = page.locator('#cvPreview').inner_text()
+        assert 'Alex Demo' in cv_text and 'Finca CV Demo' in cv_text and 'January 2026' in cv_text, cv_text
+        assert '12 recorded days' in cv_text, cv_text
+        assert page.locator('#downloadCv').is_enabled()
+        page.locator('#cvFullName').fill('<img src=x onerror=alert(1)>')
+        page.locator('#generateCv').click()
+        assert page.locator('#cvPreview img').count() == 0, 'CV preview must escape user-provided HTML'
+        page.locator('#cvFullName').fill('Alex Demo')
+        page.locator('#generateCv').click()
+        with page.expect_download() as cv_download:
+            page.locator('#downloadCv').click()
+        cv_file = cv_download.value
+        assert cv_file.suggested_filename == 'AgroDias-CV.html'
+        exported_cv = Path(cv_file.path()).read_text(encoding='utf-8')
+        assert 'window.print()' in exported_cv and 'Print / Save as PDF' in exported_cv
+        assert 'Alex Demo' not in page.evaluate('JSON.stringify(localStorage)')
+        print('PASS: multilingual CV builder, work-history import, HTML escaping and printable export')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
