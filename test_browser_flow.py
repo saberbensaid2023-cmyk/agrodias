@@ -59,31 +59,27 @@ with sync_playwright() as p:
             raise
         assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
-        assert page.locator('[data-nav="home"] span').inner_text() == 'الرئيسية'
-        assert page.locator('[data-nav="daily"] span').inner_text() == 'سجلاتي'
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['الرئيسية','سجلاتي','مساحتي المهنية','المساعدات','العمل','مستقبلي المهني','الخدمات']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
         assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
-        assert page.locator('[data-nav="home"] span').inner_text() == 'Home'
-        assert page.locator('[data-nav="daily"] span').inner_text() == 'My records'
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Home','My records','My work space','Benefits','Jobs','My career','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
         assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="fr"]').click()
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
-        assert page.locator('[data-nav="home"] span').inner_text() == 'Accueil'
-        assert page.locator('[data-nav="daily"] span').inner_text() == 'Mes relevés'
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Aides','Emploi','Mon avenir professionnel','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
         assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
-        assert page.locator('[data-nav="home"] span').inner_text() == 'Inicio'
-        assert page.locator('[data-nav="daily"] span').inner_text() == 'Mi registro'
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Inicio','Mi registro','Mi espacio laboral','Ayudas','Empleo','Mi futuro laboral','Servicios']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
         assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
