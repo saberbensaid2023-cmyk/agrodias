@@ -43,3 +43,16 @@ console.log('PASS month indexing remains continuous across year boundaries');
 const line=timelineTools([{month:'2025-12',company:'A',worked:'  ',official:4,payroll:null},{month:'2026-02',company:'B',worked:3,official:3,payroll:3}]);
 if(line.months.join(',')!=='2025-12,2026-02'||line.gaps.join(',')!=='2026-01'||line.completeness.one!==1||line.completeness.three!==1)throw Error('Worker timeline month gaps or evidence completeness were incorrect');
 console.log('PASS worker timeline identifies missing months and ignores whitespace-only numeric evidence');
+
+const calendarFallbacks={
+ es:'Empresa sin identificar',
+ ar:'شركة غير محددة',
+ en:'Unidentified employer',
+ fr:'Employeur non identifié'
+};
+for(const [locale,label] of Object.entries(calendarFallbacks)){
+ if(!html.includes("unknownCompany:'"+label+"'"))throw Error('Missing '+locale+' calendar fallback for unidentified employer');
+}
+if(!html.includes("esc(x.company||wordsByLang.unknownCompany)")||!html.includes("esc(d.company||wordsByLang.unknownCompany)"))throw Error('Calendar audit must use the localized unidentified-employer fallback in both collision and duplicate rows');
+if(html.includes("esc(x.company||'Empresa sin identificar')")||html.includes("esc(d.company||'Empresa sin identificar')"))throw Error('Spanish-only unidentified-employer fallback remains in calendar audit');
+console.log('PASS calendar audit uses a localized unidentified-employer label in all four languages.');
