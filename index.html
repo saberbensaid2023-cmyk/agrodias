@@ -325,7 +325,20 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  <div class="insight" id="dailyPaymentSummary" aria-live="polite" style="margin-top:12px"><strong data-daily="pendingTotal">Importe pendiente según tus anotaciones</strong><div id="dailyPendingAmount" style="font-size:1.35rem;font-weight:850;margin:3px 0">0,00 €</div><small data-daily="estimate">Estimación personal; no demuestra una deuda ni sustituye la nómina.</small></div>
  <h3 style="margin-top:16px" data-daily="recent">Mis últimos registros</h3>
  <div id="dailyLogList" style="display:grid;gap:8px"></div>
-</section><div id="primaryUploadMount"></div><section class="card document-compare-card" id="documentCompare"><div class="compare-hero-title"><span class="compare-icon">✓</span><div><h2 data-i18n="compare" >Comparar mis documentos</h2></div></div><p class="lead" data-i18n="uploadPdfs">Sube tus documentos PDF.</p><div class="source-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="source-card"><label for="compareVidaFile">1. <span data-i18n="lifeDoc">Vida Laboral</span></label><input id="compareVidaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareJornadasFile">2. <span data-i18n="realDays">Jornadas Reales</span></label><input id="compareJornadasFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareNominaFile">3. <span data-i18n="payslip">Nómina</span></label><input id="compareNominaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div></div><div class="actions no-print"><button class="btn primary" id="runDocumentComparison" type="button"><span data-i18n="compareNow">Comparar documentos</span></button><button class="btn outline" id="clearDocumentComparison" type="button"><span data-i18n="clearFiles">Limpiar</span></button></div><div id="comparisonStatus" class="hint" role="status" aria-live="polite"><span data-i18n="selectPdf">Selecciona tus PDF.</span></div><div id="comparisonResults" aria-live="polite"></div><p class="hint" data-i18n="privacyLocal">Los PDF se leen en tu dispositivo; no se envían ni se guardan.</p></section>
+</section>
+<section class="card" id="productionPayCalculator" style="margin:14px 0">
+ <h2 data-i18n="productionTitle">Calculadora de pago por producción</h2>
+ <p class="lead" data-i18n="productionLead">Calcula una cantidad orientativa según lo recogido o producido y el precio acordado por unidad.</p>
+ <div class="formgrid">
+  <div class="field"><label for="productionQuantity" data-i18n="productionQuantityLabel">Cantidad producida</label><input id="productionQuantity" type="text" inputmode="decimal" placeholder="Ej. 35" data-i18n-placeholder="productionQuantityPlaceholder" maxlength="12"></div>
+  <div class="field"><label for="productionUnit" data-i18n="productionUnitLabel">Unidad</label><select id="productionUnit"><option value="box" data-i18n="productionBox">Cajas</option><option value="kg" data-i18n="productionKg">Kilogramos</option><option value="tray" data-i18n="productionTray">Bandejas</option><option value="row" data-i18n="productionRow">Surcos / filas</option></select></div>
+  <div class="field"><label for="productionRate" data-i18n="productionRateLabel">Precio acordado por unidad (€)</label><input id="productionRate" type="text" inputmode="decimal" placeholder="Ej. 1,20" data-i18n-placeholder="productionRatePlaceholder" maxlength="12"></div>
+ </div>
+ <div class="actions no-print"><button class="btn primary" type="button" id="calculateProductionPay" data-i18n="productionCalculate">Calcular importe</button><button class="btn outline" type="button" id="copyProductionPay" disabled data-i18n="productionCopy">Pasar al registro diario</button></div>
+ <div id="productionPayResult" class="insight" role="status" aria-live="polite" data-i18n="productionEmpty">Introduce la cantidad y el precio acordado para calcular.</div>
+ <p class="hint" data-i18n="productionDisclaimer">Es un cálculo matemático, no confirma el salario legal ni sustituye el contrato o la nómina. Revisa las unidades y el precio antes de guardar.</p>
+</section>
+<div id="primaryUploadMount"></div><section class="card document-compare-card" id="documentCompare"><div class="compare-hero-title"><span class="compare-icon">✓</span><div><h2 data-i18n="compare" >Comparar mis documentos</h2></div></div><p class="lead" data-i18n="uploadPdfs">Sube tus documentos PDF.</p><div class="source-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="source-card"><label for="compareVidaFile">1. <span data-i18n="lifeDoc">Vida Laboral</span></label><input id="compareVidaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareJornadasFile">2. <span data-i18n="realDays">Jornadas Reales</span></label><input id="compareJornadasFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareNominaFile">3. <span data-i18n="payslip">Nómina</span></label><input id="compareNominaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div></div><div class="actions no-print"><button class="btn primary" id="runDocumentComparison" type="button"><span data-i18n="compareNow">Comparar documentos</span></button><button class="btn outline" id="clearDocumentComparison" type="button"><span data-i18n="clearFiles">Limpiar</span></button></div><div id="comparisonStatus" class="hint" role="status" aria-live="polite"><span data-i18n="selectPdf">Selecciona tus PDF.</span></div><div id="comparisonResults" aria-live="polite"></div><p class="hint" data-i18n="privacyLocal">Los PDF se leen en tu dispositivo; no se envían ni se guardan.</p></section>
 <section class="card" id="professionalPassport" aria-live="polite" style="margin:14px 0">
  <div class="sectionhead"><div><h2><span data-i18n="passport">Mi pasaporte laboral</span></h2><p class="lead"><span data-i18n="passportLead">Tu historial resumido y las diferencias que conviene revisar.</span></p></div><button class="btn outline no-print" id="printProfessionalPassport" type="button"><span data-i18n="printPassport">Imprimir informe</span></button></div>
  <div class="stats-grid" id="passportStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
@@ -1610,8 +1623,59 @@ function initJobSearchAssistant(){
 }
 initJobSearchAssistant();
 
+
+Object.assign(words.es,{
+ productionTitle:"Calculadora de pago por producción",productionLead:"Calcula una cantidad orientativa según lo recogido o producido y el precio acordado por unidad.",
+ productionQuantityLabel:"Cantidad producida",productionQuantityPlaceholder:"Ej. 35",productionUnitLabel:"Unidad",productionBox:"Cajas",productionKg:"Kilogramos",productionTray:"Bandejas",productionRow:"Surcos / filas",
+ productionRateLabel:"Precio acordado por unidad (€)",productionRatePlaceholder:"Ej. 1,20",productionCalculate:"Calcular importe",productionCopy:"Pasar al registro diario",productionEmpty:"Introduce la cantidad y el precio acordado para calcular.",
+ productionDisclaimer:"Es un cálculo matemático, no confirma el salario legal ni sustituye el contrato o la nómina. Revisa las unidades y el precio antes de guardar.",
+ productionInvalid:"Introduce una cantidad y un precio válidos, mayores que cero.",productionResult:"Importe estimado según tus datos:"
+});
+Object.assign(words.ar,{
+ productionTitle:"حاسبة الأجر حسب الإنتاج",productionLead:"احسب مبلغاً تقريبياً حسب الكمية التي جمعتها أو أنتجتها والسعر المتفق عليه لكل وحدة.",
+ productionQuantityLabel:"الكمية المنتجة",productionQuantityPlaceholder:"مثال: 35",productionUnitLabel:"الوحدة",productionBox:"صناديق",productionKg:"كيلوغرامات",productionTray:"صوانٍ",productionRow:"خطوط / صفوف",
+ productionRateLabel:"السعر المتفق عليه لكل وحدة (€)",productionRatePlaceholder:"مثال: 1.20",productionCalculate:"احسب المبلغ",productionCopy:"نقل إلى السجل اليومي",productionEmpty:"أدخل الكمية والسعر المتفق عليه للحساب.",
+ productionDisclaimer:"هذه عملية حسابية فقط؛ لا تؤكد الأجر القانوني ولا تعوّض العقد أو كشف الراتب. تحقق من الوحدة والسعر قبل الحفظ.",
+ productionInvalid:"أدخل كمية وسعراً صحيحين أكبر من صفر.",productionResult:"المبلغ التقديري حسب بياناتك:"
+});
+Object.assign(words.en,{
+ productionTitle:"Production-based pay calculator",productionLead:"Estimate an amount from the quantity harvested or produced and the agreed rate per unit.",
+ productionQuantityLabel:"Quantity produced",productionQuantityPlaceholder:"e.g. 35",productionUnitLabel:"Unit",productionBox:"Boxes",productionKg:"Kilograms",productionTray:"Trays",productionRow:"Rows",
+ productionRateLabel:"Agreed price per unit (€)",productionRatePlaceholder:"e.g. 1.20",productionCalculate:"Calculate amount",productionCopy:"Send to daily log",productionEmpty:"Enter the quantity and agreed rate to calculate.",
+ productionDisclaimer:"This is a mathematical estimate. It does not confirm legal pay or replace your contract or payslip. Check the unit and rate before saving.",
+ productionInvalid:"Enter a valid quantity and rate greater than zero.",productionResult:"Estimated amount from your entries:"
+});
+Object.assign(words.fr,{
+ productionTitle:"Calculateur de rémunération à la production",productionLead:"Estimez un montant selon la quantité récoltée ou produite et le tarif convenu par unité.",
+ productionQuantityLabel:"Quantité produite",productionQuantityPlaceholder:"Ex. 35",productionUnitLabel:"Unité",productionBox:"Caisses",productionKg:"Kilogrammes",productionTray:"Plateaux",productionRow:"Rangs",
+ productionRateLabel:"Prix convenu par unité (€)",productionRatePlaceholder:"Ex. 1,20",productionCalculate:"Calculer le montant",productionCopy:"Ajouter au journal quotidien",productionEmpty:"Saisissez la quantité et le tarif convenu pour calculer.",
+ productionDisclaimer:"Il s’agit d’une estimation mathématique. Elle ne confirme pas le salaire légal et ne remplace ni le contrat ni la fiche de paie. Vérifiez l’unité et le tarif avant d’enregistrer.",
+ productionInvalid:"Saisissez une quantité et un tarif valides, supérieurs à zéro.",productionResult:"Montant estimé selon vos saisies :"
+});
+function initProductionPayCalculator(){
+ const quantity=$('#productionQuantity'),rate=$('#productionRate'),unit=$('#productionUnit'),result=$('#productionPayResult'),copy=$('#copyProductionPay');
+ let calculated=null;
+ const parse=value=>{const normalized=String(value||'').trim().replace(/\s/g,'').replace(',','.');if(!/^(?:\d+)(?:\.\d{1,3})?$/.test(normalized))return null;const n=Number(normalized);return Number.isFinite(n)&&n>0&&n<=100000?n:null;};
+ $('#calculateProductionPay')?.addEventListener('click',()=>{
+  const q=parse(quantity.value),r=parse(rate.value);
+  if(q===null||r===null){calculated=null;copy.disabled=true;result.textContent=(words[$('#language').value]||words.es).productionInvalid;return;}
+  calculated=Math.round(q*r*100)/100;
+  const lang=$('#language').value,locale=({es:'es-ES',ar:'ar',en:'en-US',fr:'fr-FR'})[lang]||'es-ES';
+  result.textContent=(words[lang]||words.es).productionResult+' '+new Intl.NumberFormat(locale,{style:'currency',currency:'EUR'}).format(calculated)+' ('+q+' × '+r.toLocaleString(locale)+' €)';
+  copy.disabled=false;
+ });
+ copy?.addEventListener('click',()=>{
+  if(calculated===null)return;
+  $('#dailyAmount').value=calculated.toFixed(2);
+  const lang=$('#language').value,w=dailyWords[lang]||dailyWords.es;
+  $('#dailyVoiceStatus').textContent=(lang==='ar'?'تم نقل المبلغ إلى سجل اليوم.':lang==='en'?'Amount copied to today’s work log.':lang==='fr'?'Montant ajouté au journal du jour.':'Importe añadido al registro de hoy.');
+  $('#dailyAmount').scrollIntoView({behavior:'smooth',block:'center'});
+ });
+}
+initProductionPayCalculator();
+
 const agroPageGroups={
- worker:['primaryUploadMount','dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
+ worker:['dailyWorkLog','productionPayCalculator','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
  training:['careerSimulator'],
