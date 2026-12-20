@@ -284,6 +284,7 @@ with sync_playwright() as p:
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
+        page.wait_for_function("document.querySelector('#agroNewsArticleSummary').textContent.includes('Gobierno anuncia')", timeout=5000)
         assert 'Gobierno anuncia' in page.locator('#agroNewsArticleSummary').inner_text()
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
