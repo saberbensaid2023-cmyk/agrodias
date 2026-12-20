@@ -1167,7 +1167,7 @@ pdfInput.addEventListener('change',async()=>{
 })();
 
 const DAILY_STORE='agrodias_daily_log_v1';
-function isValidISODate(value){if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const parsed=new Date(value+'T00:00:00Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value}
+function isValidISODate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(value+'T00:00:00Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value}
 let dailyEntries=[];
 try{dailyEntries=JSON.parse(localStorage.getItem(DAILY_STORE)||'[]');if(!Array.isArray(dailyEntries))dailyEntries=[]}catch{dailyEntries=[]}
 function persistDailyEntries(nextEntries){try{localStorage.setItem(DAILY_STORE,JSON.stringify(nextEntries));dailyEntries=nextEntries;return true}catch{return false}}
