@@ -469,9 +469,10 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   </div>
   <div class="actions no-print"><button class="btn primary" id="prepareJobSearch" type="button" data-i18n="jobSearchPrepare">Preparar búsqueda</button><button class="btn outline" id="saveJobSearch" type="button" data-i18n="jobSearchSave">Guardar criterios</button><button class="btn soft" id="copyJobSearch" type="button" data-i18n="jobSearchCopy">Copiar criterios</button></div>
   <div id="jobSearchResult" class="insight" role="status" aria-live="polite" data-i18n="jobSearchEmpty">Elige tus criterios y pulsa «Preparar búsqueda».</div>
+  <div id="jobSearchWeb" class="actions no-print hidden"><a id="jobSearchWebLink" class="btn primary" href="https://www.google.com/search" target="_blank" rel="noopener" data-i18n="jobSearchWebButton">Buscar estas ofertas en la web</a></div>
   <p class="hint" data-i18n="jobSearchNoLive">Importante: esta versión no inventa ni muestra vacantes en directo. Te ayuda a preparar filtros y consultar los portales oficiales; comprueba siempre la fecha y las condiciones del anuncio.</p>
  </div>
- <div class="actions no-print"><a class="btn primary" href="https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista" target="_blank" rel="noopener"><span data-i18n="saeButton">Ver ofertas SAE</span></a><a class="btn outline" href="https://ws054.juntadeandalucia.es/geawrk/welcome.do" target="_blank" rel="noopener"><span data-i18n="geaButton">Campañas GEA</span></a></div>
+ <div class="actions no-print"><a class="btn primary" href="https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista" target="_blank" rel="noopener"><span data-i18n="saeButton">Ver ofertas SAE</span></a><a class="btn outline" href="https://saempleo.es/geawrk/welcome.do" target="_blank" rel="noopener"><span data-i18n="geaButton">Campañas GEA</span></a><a class="btn outline" href="https://www.empleate.gob.es/empleo/index_nojs.html?JAVASCRIPTSTATUS=NONE" target="_blank" rel="noopener"><span data-i18n="empleateButton">Portal Empléate</span></a><a class="btn outline" href="https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?modo=inicio" target="_blank" rel="noopener"><span data-i18n="nationalJobsButton">Ofertas de empleo públicas</span></a><a class="btn outline" href="https://eures.europa.eu/index_es" target="_blank" rel="noopener"><span data-i18n="euresButton">Empleo en Europa (EURES)</span></a></div>
  <p class="hint" data-i18n="saeInfoFull">En SAE filtra por Huelva, municipio y ocupación agrícola; comprueba siempre la fecha límite y los requisitos. Para inscribirte normalmente necesitas demanda de empleo activa.</p>
  <p class="hint" data-i18n="geaInfoFull">GEA permite apuntarte voluntariamente a campañas agrícolas de Andalucía y otras comunidades; no exige estar inscrito como demandante.</p>
  <p class="hint" data-i18n="jobNoteFull">Las ofertas cambian y AgroDías no copia anuncios sin verificar. SAE indica que actualmente no ofrece alertas automáticas de nuevas ofertas.</p>
@@ -1682,7 +1683,7 @@ Object.assign(words.es,{
  jobContractLabel:"Tipo de contrato",jobSeasonal:"Campaña / temporal",jobFixed:"Fijo-discontinuo",jobIndefinite:"Indefinido",jobParttime:"Jornada parcial",
  jobSearchPrepare:"Preparar búsqueda",jobSearchSave:"Guardar criterios",jobSearchCopy:"Copiar criterios",jobSearchEmpty:"Elige tus criterios y pulsa «Preparar búsqueda».",
  jobSearchNoLive:"Importante: esta versión no inventa ni muestra vacantes en directo. Te ayuda a preparar filtros y consultar los portales oficiales; comprueba siempre la fecha y las condiciones del anuncio.",
- jobSearchPrepared:"Criterios preparados. Abre SAE o GEA y aplica estos filtros en el portal oficial.",jobSearchSaved:"Criterios guardados en este dispositivo.",jobSearchCopied:"Criterios copiados."
+ jobSearchPrepared:"Criterios preparados. Abre SAE, GEA o Empléate y aplica estos filtros en el portal oficial.",jobSearchQuery:"Búsqueda sugerida",jobSearchWebButton:"Buscar estas ofertas en la web",empleateButton:"Portal Empléate",nationalJobsButton:"Ofertas de empleo públicas",euresButton:"Empleo en Europa (EURES)",jobSearchSaved:"Criterios guardados en este dispositivo.",jobSearchCopied:"Criterios copiados."
 });
 Object.assign(words.ar,{
  jobSearchTitle:"مساعد البحث عن العمل",jobSearchLead:"حدّد شروط البحث في خدمات التوظيف الرسمية. يمكنك حفظ اختياراتك على هذا الجهاز.",
@@ -1691,7 +1692,7 @@ Object.assign(words.ar,{
  jobContractLabel:"نوع العقد",jobSeasonal:"موسمي / مؤقت",jobFixed:"ثابت متقطع",jobIndefinite:"دائم",jobParttime:"دوام جزئي",
  jobSearchPrepare:"إعداد البحث",jobSearchSave:"حفظ الاختيارات",jobSearchCopy:"نسخ الاختيارات",jobSearchEmpty:"اختر شروطك ثم اضغط «إعداد البحث».",
  jobSearchNoLive:"مهم: هذه النسخة لا تختلق وظائف ولا تعرض شواغر مباشرة. تساعدك على إعداد شروط البحث والانتقال إلى المواقع الرسمية. تحقق دائماً من تاريخ الإعلان وشروطه.",
- jobSearchPrepared:"تم إعداد شروط البحث. افتح SAE أو GEA وطبّق هذه الشروط في الموقع الرسمي.",jobSearchSaved:"حُفظت الاختيارات على هذا الجهاز.",jobSearchCopied:"تم نسخ شروط البحث."
+ jobSearchPrepared:"تم إعداد شروط البحث. افتح SAE أو GEA أو Empléate وطبّق الشروط في الموقع الرسمي.",jobSearchQuery:"عبارة البحث المقترحة",jobSearchWebButton:"ابحث بهذه الشروط على الإنترنت",empleateButton:"بوابة Empléate",nationalJobsButton:"عروض العمل العامة",euresButton:"العمل في أوروبا (EURES)",jobSearchSaved:"حُفظت الاختيارات على هذا الجهاز.",jobSearchCopied:"تم نسخ شروط البحث."
 });
 Object.assign(words.en,{
  jobSearchTitle:"Agricultural job search assistant",jobSearchLead:"Prepare filters for official employment services. Your search can be saved on this device.",
@@ -1700,7 +1701,7 @@ Object.assign(words.en,{
  jobContractLabel:"Contract type",jobSeasonal:"Seasonal / temporary",jobFixed:"Permanent seasonal",jobIndefinite:"Permanent",jobParttime:"Part-time",
  jobSearchPrepare:"Prepare search",jobSearchSave:"Save filters",jobSearchCopy:"Copy filters",jobSearchEmpty:"Choose your filters and select “Prepare search”.",
  jobSearchNoLive:"Important: this version does not invent or display live vacancies. It helps prepare filters and open official services. Always check the listing date and conditions.",
- jobSearchPrepared:"Your filters are ready. Open SAE or GEA and apply them on the official portal.",jobSearchSaved:"Filters saved on this device.",jobSearchCopied:"Search filters copied."
+ jobSearchPrepared:"Your filters are ready. Open SAE, GEA or Empléate and apply them on the official portal.",jobSearchQuery:"Suggested search",jobSearchWebButton:"Search these jobs on the web",empleateButton:"Empléate portal",nationalJobsButton:"Public employment vacancies",euresButton:"Jobs in Europe (EURES)",jobSearchSaved:"Filters saved on this device.",jobSearchCopied:"Search filters copied."
 });
 Object.assign(words.fr,{
  jobSearchTitle:"Assistant de recherche d’emploi agricole",jobSearchLead:"Préparez vos critères pour les services officiels. Votre recherche peut être enregistrée sur cet appareil.",
@@ -1709,19 +1710,29 @@ Object.assign(words.fr,{
  jobContractLabel:"Type de contrat",jobSeasonal:"Saisonnier / temporaire",jobFixed:"Permanent discontinu",jobIndefinite:"Permanent",jobParttime:"Temps partiel",
  jobSearchPrepare:"Préparer la recherche",jobSearchSave:"Enregistrer les critères",jobSearchCopy:"Copier les critères",jobSearchEmpty:"Choisissez vos critères puis cliquez sur « Préparer la recherche ».",
  jobSearchNoLive:"Important : cette version n’invente pas et n’affiche pas d’offres en direct. Elle aide à préparer les filtres et à consulter les services officiels. Vérifiez toujours la date et les conditions de l’annonce.",
- jobSearchPrepared:"Vos critères sont prêts. Ouvrez SAE ou GEA et appliquez-les sur le portail officiel.",jobSearchSaved:"Critères enregistrés sur cet appareil.",jobSearchCopied:"Critères copiés."
+ jobSearchPrepared:"Vos critères sont prêts. Ouvrez SAE, GEA ou Empléate et appliquez-les sur le portail officiel.",jobSearchQuery:"Recherche suggérée",jobSearchWebButton:"Rechercher ces emplois sur le web",empleateButton:"Portail Empléate",nationalJobsButton:"Offres d’emploi publiques",euresButton:"Emploi en Europe (EURES)",jobSearchSaved:"Critères enregistrés sur cet appareil.",jobSearchCopied:"Critères copiés."
 });
 function initJobSearchAssistant(){
  const ids=['jobArea','jobTown','jobSector','jobContract'];
  const read=()=>Object.fromEntries(ids.map(id=>[id,$('#'+id)?.value||'']));
  const getText=id=>{const el=$('#'+id);return el?.selectedOptions?.[0]?.textContent?.trim()||''};
  const summary=()=>[getText('jobArea'),$('#jobTown')?.value.trim(),getText('jobSector'),getText('jobContract')].filter(Boolean).join(' · ');
- const result=$('#jobSearchResult');
- const prepare=()=>{const value=summary();if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchPrepared+' '+value;return value};
+ const result=$('#jobSearchResult'),webBox=$('#jobSearchWeb'),webLink=$('#jobSearchWebLink');
+ const prepare=()=>{
+  const lang=$('#language').value,dict=words[lang]||words.es,value=summary();
+  const sectorTerms={strawberry:'fresa frutos rojos recolección',citrus:'cítricos fruta recolección',greenhouse:'invernadero agricultura',packing:'manipulado almacén envasado',general:'peón agrícola campo',tractor:'tractor maquinaria agrícola',maintenance:'mantenimiento riego agrícola',any:'empleo agrícola'};
+  const contractTerms={seasonal:'campaña temporal',fixed:'fijo discontinuo',indefinite:'contrato indefinido',parttime:'jornada parcial',any:''};
+  const query=[sectorTerms[$('#jobSector').value]||'empleo agrícola',$('#jobTown').value.trim(),$('#jobArea').value!=='any'?getText('jobArea'):'Andalucía',contractTerms[$('#jobContract').value]||'','oferta empleo'].filter(Boolean).join(' ');
+  if(webLink)webLink.href='https://www.google.com/search?q='+encodeURIComponent(query);
+  if(webBox)webBox.classList.remove('hidden');
+  if(result)result.textContent=dict.jobSearchPrepared+' '+value+' · '+dict.jobSearchQuery+': '+query;
+  return value+' · '+dict.jobSearchQuery+': '+query;
+ };
  try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(!el||typeof saved[id]!=='string')return;if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];else if(id==='jobTown')el.value=saved[id].slice(0,60);});}catch{}
  $('#prepareJobSearch')?.addEventListener('click',prepare);
  $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
  $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw new Error('clipboard unavailable');if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let copied=false;try{copied=document.execCommand('copy')}catch{}area.remove();if(result)result.textContent=copied?(words[$('#language').value]||words.es).jobSearchCopied:value;}});
+ $('#language')?.addEventListener('change',()=>{if(webBox&&!webBox.classList.contains('hidden')&&webLink){const query=new URL(webLink.href).searchParams.get('q');if(query)webLink.href='https://www.google.com/search?q='+encodeURIComponent(query);}});
 }
 initJobSearchAssistant();
 
