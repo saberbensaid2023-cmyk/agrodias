@@ -615,6 +615,8 @@ function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];lastImpo
 $('#clearPdfText').addEventListener('click',clearPdf);
 copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent=pdfText('copied')}catch{pdfStatus.textContent=pdfText('copyFail')}});
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makePdfError(key){const error=new Error(pdfText(key));error.pdfTextKey=key;return error}
+function pdfErrorText(error){return (error.file?escPdf(error.file)+': ':'')+pdfText(error.key||'pdfReadError')}
 function normPdf(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 // Document intake v1.7: transparent keyword scoring + evidence-linked field candidates.
 // Scores are heuristic indicators, not calibrated probabilities.
@@ -719,7 +721,7 @@ function renderDocumentIntake(pages){
  return {classification:c,evidence:fields};
 }
 function pdfDocumentWord(count){const l=$('#language').value;const words={es:count===1?'documento':'documentos',ar:count===1?'وثيقة':'وثائق',en:count===1?'document':'documents',fr:count===1?'document':'documents'};return words[l]||words.es}
-function pdfReadStatusText(state){return pdfText('readFinished')+': '+state.reports+' '+pdfDocumentWord(state.reports)+'. '+(state.errors?state.errors+' '+pdfText('filesCouldNotRead')+' ':'')+(state.single?pdfText('canRunOcr')+' ':pdfText('singleFileAnalysis')+' ')+pdfText('pdfNotSaved')}
+function pdfReadStatusText(state){return pdfText('readFinished')+': '+state.reports+' '+pdfDocumentWord(state.reports)+'. '+(state.errors?state.errors+' '+pdfText('filesCouldNotRead')+' ':'')+(state.failures?.length?state.failures.map(pdfErrorText).join(' · ')+' ':'')+(state.single?pdfText('canRunOcr')+' ':pdfText('singleFileAnalysis')+' ')+pdfText('pdfNotSaved')}
 function renderPdfBatchResults(){
   const reports=lastPdfDocuments.map(doc=>{
     renderDocumentIntake(doc.lines);
@@ -727,7 +729,7 @@ function renderPdfBatchResults(){
     const evidenceCount=extractDocumentEvidence(doc.lines).length;
     return '<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(doc.name)+'</strong><p class="compare-note">'+escPdf(pdfTypeName(doc.classification.type))+' · '+pdfText('ocrConfidence')+': '+pdfText(doc.classification.level)+' · '+doc.pages+' '+pdfText('pages')+' · '+evidenceCount+' '+pdfText('candidateData')+'</p>'+detailHtml+'</section>';
   });
-  documentIntake.innerHTML='<strong>'+pdfText('documentResult')+' '+reports.length+' '+pdfDocumentWord(reports.length)+'</strong><p class="compare-note">'+pdfText('classifiedSeparately')+'</p>'+reports.join('')+(lastPdfErrors.length?'<p class="hint">'+pdfText('filesNotProcessed')+': '+lastPdfErrors.map(escPdf).join('<br>')+'</p>':'');
+  documentIntake.innerHTML='<strong>'+pdfText('documentResult')+' '+reports.length+' '+pdfDocumentWord(reports.length)+'</strong><p class="compare-note">'+pdfText('classifiedSeparately')+'</p>'+reports.join('')+(lastPdfErrors.length?'<p class="hint">'+pdfText('filesNotProcessed')+': '+lastPdfErrors.map(pdfErrorText).join('<br>')+'</p>':'');
 }
 function findJornadaCandidates(pages){
   const found=[];
@@ -1039,11 +1041,11 @@ function saveDocumentHistory(items){
 $('#clearDocumentHistory')?.addEventListener('click',()=>{if(!confirm(pdfText('historyClearConfirm')))return;localStorage.removeItem('agrodias_document_history_v1');renderDocumentHistory()});
 renderDocumentHistory();
 async function extractOnePdf(file){
-  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw new Error(pdfText('invalidPdf'));
-  if(file.size>20*1024*1024)throw new Error(pdfText('pdfFileTooLarge'));
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw makePdfError('invalidPdf');
+  if(file.size>20*1024*1024)throw makePdfError('pdfFileTooLarge');
   const bytes=await file.arrayBuffer();
   const doc=await pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
-  if(doc.numPages>30){await doc.destroy();throw new Error(pdfText('pdfTooManyPages'));}
+  if(doc.numPages>30){await doc.destroy();throw makePdfError('pdfTooManyPages');}
   const linesByPage=[],textPages=[];
   for(let n=1;n<=doc.numPages;n++){
     const page=await doc.getPage(n),content=await page.getTextContent(),buckets=new Map();
@@ -1073,9 +1075,9 @@ pdfInput.addEventListener('change',async()=>{
         const evidenceCount=extractDocumentEvidence(result.lines).length;
         reports.push(file.name);lastPdfDocuments.push({name:file.name,lines:result.lines,classification,pages:pageCount});
         history.push({name:file.name,type:classification.type,pages:pageCount,date:new Date().toISOString()});
-      }catch(err){errors.push(file.name+': '+String(err.message||err));}
+      }catch(err){errors.push({file:file.name,key:err.pdfTextKey||'pdfReadError'});}
     }
-    if(!reports.length)throw new Error(errors.join(' | ')||pdfText('noPdfRead'));
+    if(!reports.length){const error=makePdfError('noPdfRead');error.pdfErrors=errors;throw error;}
     pdfPageLines=last.lines;pdfPageTexts=last.lines.map(x=>x.join(' '));currentPdfBytes=selected.length===1?last.bytes:null;
     // Exporta el texto real, separado por nombre de archivo; nunca mezcla páginas entre documentos.
     extractedPdfText=textExports.map(item=>'===== '+item.name+' =====\n'+item.text).join('\n\n');
@@ -1084,11 +1086,11 @@ pdfInput.addEventListener('change',async()=>{
     saveDocumentHistory(history);
     const single=selected.length===1&&history.length===1;
     runOcr.disabled=!single;copyPdf.disabled=!extractedPdfText.trim();analyzePdf.disabled=!single;analyzeImportass.disabled=!single;exportImportass.disabled=true;
-    lastPdfReadState={reports:reports.length,errors:errors.length,single};pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
+    lastPdfReadState={reports:reports.length,errors:errors.length,single,failures:errors.slice()};pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
     if(single&&last.text.trim())analyzeImportass.click();
   }catch(err){
     extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
-    pdfStatus.textContent=pdfText('pdfReadError')+' '+String(err.message||err);
+    lastPdfErrors=err.pdfErrors||[{file:'',key:err.pdfTextKey||'pdfReadError'}];lastPdfReadState={reports:0,errors:lastPdfErrors.length,single:false,failures:lastPdfErrors.slice()};renderPdfBatchResults();pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
   }
 });
 
