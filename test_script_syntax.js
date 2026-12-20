@@ -80,3 +80,19 @@ for(const label of ['paidYes:', 'paidNo:', 'paidUnknown:']){
  if((html.match(new RegExp(label,'g'))||[]).length<4)throw new Error('Missing four-language daily payment translation: '+label);
 }
 console.log('PASS daily payment dropdown options use translated labels in all four languages.');
+
+const translatedControlLabels={
+ es:['Escuchar resumen','Borrar historial'],
+ ar:['استمع إلى الملخص','مسح السجل'],
+ en:['Listen to summary','Clear history'],
+ fr:['Écouter le résumé','Effacer l’historique']
+};
+for(const [locale,labels] of Object.entries(translatedControlLabels)){
+ for(const label of labels){
+  if(!html.includes('"'+label+'"'))throw new Error('Missing '+locale+' translated control label: '+label);
+ }
+}
+for(const marker of ['id="readTimeline" type="button" data-i18n="readTimelineLabel"','id="clearDocumentHistory" type="button" data-i18n="clearDocumentHistoryLabel"']){
+ if(!html.includes(marker))throw new Error('Timeline or document-history control is not wired to translations: '+marker);
+}
+console.log('PASS timeline speech and document-history clear controls are localized in all four languages.');
