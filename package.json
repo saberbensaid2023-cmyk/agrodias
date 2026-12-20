@@ -1,7 +1,7 @@
 {
   "name": "agrodias",
   "private": true,
-  "version": "2.21.0",
+  "version": "2.22.0",
   "description": "Four-language privacy-first agricultural work dossier with document comparison and traceable evidence",
   "engines": {
     "node": ">=18"
