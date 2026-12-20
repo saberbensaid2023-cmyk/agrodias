@@ -1152,7 +1152,7 @@ pdfInput.addEventListener('change',async()=>{
      const company=String(j.company||'').trim();if(!company)continue;
      const month=String(j.year)+'-'+String(j.month).padStart(2,'0');
      let existing=records.find(r=>String(r.company||'').trim().toLocaleLowerCase()===company.toLocaleLowerCase()&&r.month===month);
-     const reference='Importass · '+j.page;
+     const reference='Importass · '+w.page+' '+j.page;
      if(existing){const before={...existing};existing.official=String(j.value);existing.sourceMeta=existing.sourceMeta||{};existing.sourceMeta.official={kind:'official',reference};addAudit('document-import',existing,before);updated++;}
      else{const record={id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now())+'-'+added,company,month,worked:'',official:String(j.value),payroll:'',workDates:[],notes:'',sourceMeta:{worked:{kind:'self',reference:''},official:{kind:'official',reference},payroll:{kind:'payroll',reference:''}}};records.push(record);addAudit('document-import',record);added++;}
     }
