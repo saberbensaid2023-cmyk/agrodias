@@ -21,6 +21,9 @@ assert.equal(anomalyRows[0].value,3,'count distinct valid calendar days only');
 assert.deepEqual(anomalyRows[0].days,[1,2,29],'valid leap-year days must be preserved');
 assert.deepEqual(anomalyRows[0].invalidDays.map(x=>x.day),[30,0,32],'invalid calendar tokens must remain as evidence');
 assert.deepEqual(anomalyRows[0].duplicateDays.map(x=>x.day),[2],'repeated day tokens must be recorded rather than silently discarded');
+assert.equal(anomalyRows[0].duplicateDays[0].firstLine,5,'duplicate evidence must retain the first source line');
+assert.equal(anomalyRows[0].duplicateDays[0].line,5,'duplicate evidence must retain the repeated source line');
+assert.deepEqual(anomalyRows[0].invalidDays.map(x=>x.reason),['outside-month','below-range','above-range'],'invalid tokens must retain the reason they failed calendar validation');
 console.log('PASS: invalid and repeated day tokens remain visible with source-line evidence');\nconsole.log('PASS: Importass parser fixture and evidence checks');
 
 const pdfTextStart=html.indexOf('function pdfText(key){');
