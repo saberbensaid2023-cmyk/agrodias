@@ -29,6 +29,14 @@ assert.equal(anomalyRows[0].duplicateDays[0].firstLine,5,'duplicate evidence mus
 assert.equal(anomalyRows[0].duplicateDays[0].line,5,'duplicate evidence must retain the repeated source line');
 assert.deepEqual(anomalyRows[0].invalidDays.map(x=>x.reason),['outside-month','below-range','above-range'],'invalid tokens must retain the reason they failed calendar validation');
 console.log('PASS: invalid and repeated day tokens remain visible with source-line evidence');
+const layoutFixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/importass_layout_synthetic.json'),'utf8'));
+const layoutRows=ctx.parseMonthlyImportassRows(layoutFixture);
+const layoutTotals=Object.fromEntries([...new Set(layoutRows.map(x=>x.company))].map(c=>[c,layoutRows.filter(x=>x.company===c).reduce((n,x)=>n+x.value,0)]));
+assert.equal(layoutRows.length,14,'multi-page layout fixture must produce 14 monthly rows');
+assert.equal(layoutRows.reduce((n,x)=>n+x.value,0),85,'multi-page layout fixture total must be 85');
+assert.deepEqual(layoutTotals,{'EMPRESA A':1,'EMPRESA B':17,'EMPRESA C':42,'EMPRESA D':25});
+assert(layoutRows.every(x=>x.page>=2&&x.page<=5&&x.line>=1&&x.dayLines.length>0&&x.days.length===x.value),'multi-page rows must preserve employer, page, line and day evidence');
+console.log('PASS: anonymized five-page Importass layout, 14 month rows and four employers');
 console.log('PASS: Importass parser fixture and evidence checks');
 
 const pdfTextStart=html.indexOf('function pdfText(key){');
