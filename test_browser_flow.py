@@ -60,7 +60,7 @@ with sync_playwright() as p:
         assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
         nav_labels = [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']]
-        assert nav_labels == ['الرئيسية','سجلاتي','مساحتي المهنية','المساعدات','العمل','مستقبلي المهني','الخدمات'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,words:typeof agroNavWords,nav:document.querySelector('#mainNavigation')?.innerText})"))
+        assert nav_labels == ['الرئيسية','سجلاتي','مساحتي المهنية','المساعدات','العمل','مستقبلي المهني','الخدمات'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,nav:document.querySelector('#mainNavigation')?.innerText,labels:[...document.querySelectorAll('#mainNavigation [data-nav] span')].map(e=>e.innerText)})"))
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
         assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
         arabic_dims = page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
