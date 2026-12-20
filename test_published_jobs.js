@@ -6,7 +6,7 @@ const script=fs.readFileSync(path.join(__dirname,'scripts/compact-jobs-cache.mjs
 const workflow=fs.readFileSync(path.join(__dirname,'.github/workflows/refresh-employment-cache.yml'),'utf8');
 for(const id of ['publishedJobsPanel','publishedJobsSector','publishedJobsProvince','publishedJobsQuery','publishedJobsResults','publishedJobsStatus','publishedJobsMore'])if(!html.includes(id))throw new Error('Missing published jobs UI: '+id);
 for(const label of ['Ofertas publicadas en España','عروض العمل المنشورة في إسبانيا','Published jobs in Spain','Offres publiées en Espagne'])if(!html.includes(label))throw new Error('Missing translation: '+label);
-if(!html.includes('tu-oportunidad-espana/jobs-cache/jobs_cache.json'))throw new Error('Missing original cache source');
+if(!workflow.includes('tu-oportunidad-espana/jobs-cache/jobs_cache.json'))throw new Error('Missing original cache source');
 if(!html.includes('jobs-live-cache/jobs-cache.json'))throw new Error('Missing compact cache branch');
 if(!Array.isArray(cache.jobs)||cache.jobs.length===0||cache.jobs.length>1200)throw new Error('Invalid compact cache size');
 for(const job of cache.jobs){if(!job.t||!job.u?.startsWith('https://'))throw new Error('Invalid listing record');}
