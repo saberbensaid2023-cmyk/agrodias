@@ -37,3 +37,24 @@ lang='en';if(localize('7 años de inscripción/cotización agraria según edad /
 lang='fr';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 ans d’inscription/cotisations agricoles selon l’âge')throw Error('Dynamic French age label failed');
 console.log('PASS all agricultural benefit labels resolve in Spanish, Arabic, English and French ('+labels.length+' labels)');
 console.log('PASS dynamic age-based registration label resolves in English and French');
+
+const monthlyStart=html.indexOf('function localizeMonthlyTask(');
+const monthlyEnd=html.indexOf('function renderMonthlyReview()',monthlyStart);
+if(monthlyStart<0||monthlyEnd<0)throw Error('Missing monthly task localizer');
+const localizeMonthly=Function(html.slice(monthlyStart,monthlyEnd)+';return localizeMonthlyTask')();
+const monthlyTasks=[
+ ['Añade los días que recuerdas','أضف الأيام التي تتذكرها','Add the days you remember','Ajoutez les jours dont vous vous souvenez'],
+ ['Añade Importass si ya tienes el informe','أضف بيانات Importass إذا كان التقرير متوفراً','Add Importass details if you have the report','Ajoutez les données Importass si vous avez le rapport'],
+ ['Añade los días de nómina si aparecen','أضف أيام كشف الراتب إن كانت مذكورة','Add the days shown on your payslip, if available','Ajoutez les jours indiqués sur votre fiche de paie, si disponibles'],
+ ['Anota la referencia o página de: Importass','أضف مرجع المصدر أو رقم الصفحة: Importass','Add the source reference or page for: Importass','Ajoutez la référence ou la page de : Importass'],
+ ['Fechas diarias aún no anotadas (opcional)','تواريخ الأيام غير مسجلة بعد (اختياري)','Daily dates have not been added yet (optional)','Les dates quotidiennes ne sont pas encore saisies (facultatif)'],
+ ['Comprueba las fechas: no coinciden con el total recordado','راجع التواريخ: لا تطابق العدد الذي تتذكره','Check the dates: they do not match the number of days remembered','Vérifiez les dates : elles ne correspondent pas au total mémorisé']
+];
+for(const [es,ar,en,fr] of monthlyTasks){
+ if(localizeMonthly(es,'es')!==es)throw Error('Spanish monthly task changed: '+es);
+ if(localizeMonthly(es,'ar')!==ar)throw Error('Arabic monthly task missing or incorrect: '+es);
+ if(localizeMonthly(es,'en')!==en)throw Error('English monthly task missing or incorrect: '+es);
+ if(localizeMonthly(es,'fr')!==fr)throw Error('French monthly task missing or incorrect: '+es);
+}
+console.log('PASS monthly review action tasks resolve in all four languages ('+monthlyTasks.length+' tasks)');
+
