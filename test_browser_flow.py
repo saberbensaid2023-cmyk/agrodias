@@ -2,6 +2,7 @@ from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
 import threading
+import zlib
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).parent
@@ -520,6 +521,101 @@ with sync_playwright() as p:
         assert 'AgroDias PDF test' in real_upload_text, real_upload_text
         assert page.locator('#copyPdfText').is_enabled()
         print('PASS: real PDF upload through the app UI and local PDF.js worker')
+
+        # Build a genuinely scanned, image-only PDF in-browser. It contains no
+        # selectable PDF text; only the real local Tesseract worker can read it.
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
+        image_payload = page.evaluate("""() => {
+          const width=1600,height=620,canvas=document.createElement('canvas');
+          canvas.width=width;canvas.height=height;
+          const ctx=canvas.getContext('2d',{willReadFrequently:true});
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+          ctx.fillStyle='#111';ctx.font='bold 58px Arial';ctx.textBaseline='top';
+          const lines=[
+            'JUSTIFICANTE DE JORNADAS REALES',
+            'RAZON SOCIAL: FINCA PRUEBA',
+            '2026',
+            'enero',
+            '1 2 3',
+            'NUMERO TOTAL DE JORNADAS PRESTADAS AL EMPRESARIO: 3'
+          ];
+          lines.forEach((line,i)=>ctx.fillText(line,55,35+i*92));
+          const rgba=ctx.getImageData(0,0,width,height).data;
+          const rgb=new Uint8Array(width*height*3);
+          for(let src=0,dst=0;src<rgba.length;src+=4){rgb[dst++]=rgba[src];rgb[dst++]=rgba[src+1];rgb[dst++]=rgba[src+2];}
+          let binary='';
+          for(let i=0;i<rgb.length;i+=0x8000)binary+=String.fromCharCode(...rgb.subarray(i,Math.min(i+0x8000,rgb.length)));
+          return {width,height,rgb:btoa(binary)};
+        }""")
+        raw_rgb = base64.b64decode(image_payload['rgb'])
+        assert len(raw_rgb) == image_payload['width'] * image_payload['height'] * 3
+        image_stream = zlib.compress(raw_rgb, 9)
+        image_object = (b'<< /Type /XObject /Subtype /Image /Width ' +
+                        str(image_payload['width']).encode() + b' /Height ' +
+                        str(image_payload['height']).encode() +
+                        b' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ' +
+                        str(len(image_stream)).encode() + b' >>\nstream\n' +
+                        image_stream + b'\nendstream')
+        page_stream = b'q 800 0 0 310 0 0 cm /Im0 Do Q'
+        objects = [
+            b'<< /Type /Catalog /Pages 2 0 R >>',
+            b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 800 310] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 6 0 R >>',
+            b'<< /Producer (AgroDias synthetic scanned-PDF test) >>',
+            image_object,
+            b'<< /Length ' + str(len(page_stream)).encode() + b' >>\nstream\n' + page_stream + b'\nendstream',
+        ]
+        scanned_pdf = b'%PDF-1.4\n'
+        offsets = [0]
+        for number, obj in enumerate(objects, start=1):
+            offsets.append(len(scanned_pdf))
+            scanned_pdf += str(number).encode() + b' 0 obj\n' + obj + b'\nendobj\n'
+        xref_offset = len(scanned_pdf)
+        scanned_pdf += b'xref\n0 7\n0000000000 65535 f \n'
+        for offset in offsets[1:]:
+            scanned_pdf += f'{offset:010d} 00000 n \n'.encode()
+        scanned_pdf += f'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n'.encode()
+
+        page.locator('#pdfFile').set_input_files({
+            'name': 'synthetic-scanned-importass.pdf',
+            'mimeType': 'application/pdf',
+            'buffer': scanned_pdf
+        })
+        page.wait_for_function(
+            "document.querySelector('#pdfStatus').innerText.includes('Lectura terminada')",
+            timeout=15000
+        )
+        # The PDF.js text layer must be empty: this is not a text-based fixture.
+        assert 'JUSTIFICANTE' not in page.locator('#pdfText').input_value()
+        assert page.locator('#runOcr').is_enabled()
+        # Explicitly choose Importass before OCR; OCR must refresh this analysis.
+        page.locator('#analyzeImportass').click()
+        page.locator('#runOcr').click()
+        try:
+            page.wait_for_function(
+                "document.querySelector('#pdfStatus').innerText.includes('OCR terminado')",
+                timeout=90000
+            )
+        except Exception:
+            print('SCANNED OCR DEBUG status:', page.locator('#pdfStatus').inner_text())
+            print('SCANNED OCR DEBUG text:', page.locator('#pdfText').input_value())
+            print('SCANNED OCR DEBUG candidates:', page.locator('#pdfCandidates').inner_text())
+            print('SCANNED OCR DEBUG JS errors:', errors)
+            raise
+        recognized_text = page.locator('#pdfText').input_value()
+        assert 'JORNADAS REALES' in recognized_text.upper(), recognized_text
+        assert 'FINCA PRUEBA' in recognized_text.upper(), recognized_text
+        assert 'ENERO' in recognized_text.upper(), recognized_text
+        # OCR-derived candidates must remain marked for original-document review.
+        page.wait_for_function(
+            "document.querySelector('#pdfCandidates').innerText.includes('Revisa cada dato en el PDF original.')",
+            timeout=5000
+        )
+        scanned_candidates = page.locator('#pdfCandidates').inner_text()
+        assert 'OCR' in scanned_candidates.upper() or 'Revisa cada dato en el PDF original.' in scanned_candidates
+        print('PASS: real Tesseract OCR on an image-only Importass PDF; OCR candidates are marked for manual review')
+
 
         # Separately verify the app's multi-step upload/extraction UI using a
         # deterministic mock so the UI test does not depend on parser output.
