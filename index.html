@@ -1919,11 +1919,11 @@ function initLocalDocumentVault(){
    files.value='';setStatus('vaultSaved');await renderVault();
   }catch{setStatus('vaultError');}
  });
+ const refreshLanguage=()=>{setStatus(currentStatusKey);if(vaultKey)renderVault();};
+ $('#language')?.addEventListener('change',refreshLanguage);
+ document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refreshLanguage));
 }
 initLocalDocumentVault();
-const refreshVaultLanguage=()=>{const vaultStatus=$('#vaultStatus');if(vaultStatus){const lang=$('#language').value;vaultStatus.textContent=(words[lang]||words.es).vaultLocked;} };
-$('#language')?.addEventListener('change',()=>{if(typeof refreshVaultLanguage==='function')refreshVaultLanguage();});
-document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{if(typeof refreshVaultLanguage==='function')refreshVaultLanguage();}));
 
 const agroPageGroups={
  worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
