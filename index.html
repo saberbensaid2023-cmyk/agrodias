@@ -1223,9 +1223,9 @@ $('#dailyLogForm').addEventListener('submit',e=>{
 });
 const agroNavWords={
 es:{home:'Inicio',daily:'Mi registro',worker:'Mi espacio laboral',benefits:'Ayudas',jobs:'Empleo',training:'Mi futuro laboral',services:'Servicios'},
-ar:{home:'الرئيسية',daily:'سجلّي اليومي',worker:'مساحتي المهنية',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني',services:'الخدمات الرسمية'},
-en:{home:'Home',daily:'My daily log',worker:'My work space',benefits:'Benefits',jobs:'Jobs',training:'Career path',services:'Official services'},
-fr:{home:'Accueil',daily:'Mon journal',worker:'Mon espace professionnel',benefits:'Aides',jobs:'Emploi',training:'Mon parcours',services:'Services officiels'}
+ar:{home:'الرئيسية',daily:'سجلاتي',worker:'مساحتي المهنية',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني',services:'الخدمات'},
+en:{home:'Home',daily:'My records',worker:'My work space',benefits:'Benefits',jobs:'Jobs',training:'My career',services:'Services'},
+fr:{home:'Accueil',daily:'Mes relevés',worker:'Mon espace professionnel',benefits:'Aides',jobs:'Emploi',training:'Mon avenir professionnel',services:'Services'}
 };
 function renderAgroNavigation(){
  const lang=$('#language')?.value||'es',words=agroNavWords[lang]||agroNavWords.es;
