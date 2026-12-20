@@ -383,6 +383,22 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   <div id="vaultList" class="audit-list" aria-live="polite"></div>
  </div>
 </section>
+<section class="card" id="cvBuilder" style="margin:14px 0">
+ <h2 data-i18n="cvTitle">Crea tu currículum</h2>
+ <p class="lead" data-i18n="cvLead">Prepara un CV sencillo usando tu historial laboral guardado en este dispositivo. Los datos del formulario no se envían ni se guardan automáticamente.</p>
+ <div class="formgrid">
+  <div class="field"><label for="cvFullName" data-i18n="cvNameLabel">Nombre completo</label><input id="cvFullName" maxlength="100" data-i18n-placeholder="cvNamePlaceholder" placeholder="Tu nombre"></div>
+  <div class="field"><label for="cvRole" data-i18n="cvRoleLabel">Puesto que buscas</label><input id="cvRole" maxlength="100" data-i18n-placeholder="cvRolePlaceholder" placeholder="Ej. Peón agrícola"></div>
+  <div class="field"><label for="cvContact" data-i18n="cvContactLabel">Teléfono o correo (opcional)</label><input id="cvContact" maxlength="120" data-i18n-placeholder="cvContactPlaceholder" placeholder="Teléfono o email"></div>
+  <div class="field"><label for="cvLocation" data-i18n="cvLocationLabel">Localidad (opcional)</label><input id="cvLocation" maxlength="80" data-i18n-placeholder="cvLocationPlaceholder" placeholder="Tu localidad"></div>
+  <div class="field full"><label for="cvSummary" data-i18n="cvSummaryLabel">Perfil profesional</label><textarea id="cvSummary" rows="3" maxlength="500" data-i18n-placeholder="cvSummaryPlaceholder" placeholder="Describe brevemente tu experiencia y lo que sabes hacer."></textarea></div>
+  <div class="field"><label for="cvSkills" data-i18n="cvSkillsLabel">Habilidades (una por línea)</label><textarea id="cvSkills" rows="4" maxlength="800" data-i18n-placeholder="cvSkillsPlaceholder" placeholder="Recolección&#10;Manipulado&#10;Trabajo en equipo"></textarea></div>
+  <div class="field"><label for="cvLanguages" data-i18n="cvLanguagesLabel">Idiomas (opcional)</label><textarea id="cvLanguages" rows="4" maxlength="300" data-i18n-placeholder="cvLanguagesPlaceholder" placeholder="Español, árabe, francés…"></textarea></div>
+ </div>
+ <div class="actions no-print"><button class="btn primary" id="generateCv" type="button" data-i18n="cvGenerate">Crear currículum</button><button class="btn outline" id="downloadCv" type="button" disabled data-i18n="cvDownload">Descargar CV para imprimir</button></div>
+ <div id="cvStatus" class="hint" role="status" aria-live="polite"></div>
+ <div id="cvPreview" class="source-trace hidden" aria-live="polite"></div>
+</section>
 <div id="primaryUploadMount"></div><section class="card document-compare-card" id="documentCompare"><div class="compare-hero-title"><span class="compare-icon">✓</span><div><h2 data-i18n="compare" >Comparar mis documentos</h2></div></div><p class="lead" data-i18n="uploadPdfs">Sube tus documentos PDF.</p><div class="source-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="source-card"><label for="compareVidaFile">1. <span data-i18n="lifeDoc">Vida Laboral</span></label><input id="compareVidaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareJornadasFile">2. <span data-i18n="realDays">Jornadas Reales</span></label><input id="compareJornadasFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareNominaFile">3. <span data-i18n="payslip">Nómina</span></label><input id="compareNominaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div></div><div class="actions no-print"><button class="btn primary" id="runDocumentComparison" type="button"><span data-i18n="compareNow">Comparar documentos</span></button><button class="btn outline" id="clearDocumentComparison" type="button"><span data-i18n="clearFiles">Limpiar</span></button></div><div id="comparisonStatus" class="hint" role="status" aria-live="polite"><span data-i18n="selectPdf">Selecciona tus PDF.</span></div><div id="comparisonResults" aria-live="polite"></div><p class="hint" data-i18n="privacyLocal">Los PDF se leen en tu dispositivo; no se envían ni se guardan.</p></section>
 <section class="card" id="professionalPassport" aria-live="polite" style="margin:14px 0">
  <div class="sectionhead"><div><h2><span data-i18n="passport">Mi pasaporte laboral</span></h2><p class="lead"><span data-i18n="passportLead">Tu historial resumido y las diferencias que conviene revisar.</span></p></div><button class="btn outline no-print" id="printProfessionalPassport" type="button"><span data-i18n="printPassport">Imprimir informe</span></button></div>
@@ -1925,8 +1941,61 @@ function initLocalDocumentVault(){
 }
 initLocalDocumentVault();
 
+
+Object.assign(words.es,{
+ cvTitle:"Crea tu currículum",cvLead:"Prepara un CV sencillo usando tu historial laboral guardado en este dispositivo. Los datos del formulario no se envían ni se guardan automáticamente.",
+ cvNameLabel:"Nombre completo",cvNamePlaceholder:"Tu nombre",cvRoleLabel:"Puesto que buscas",cvRolePlaceholder:"Ej. Peón agrícola",cvContactLabel:"Teléfono o correo (opcional)",cvContactPlaceholder:"Teléfono o email",cvLocationLabel:"Localidad (opcional)",cvLocationPlaceholder:"Tu localidad",
+ cvSummaryLabel:"Perfil profesional",cvSummaryPlaceholder:"Describe brevemente tu experiencia y lo que sabes hacer.",cvSkillsLabel:"Habilidades (una por línea)",cvSkillsPlaceholder:"Recolección\nManipulado\nTrabajo en equipo",cvLanguagesLabel:"Idiomas (opcional)",cvLanguagesPlaceholder:"Español, árabe, francés…",
+ cvGenerate:"Crear currículum",cvDownload:"Descargar CV para imprimir",cvNoName:"Escribe tu nombre para crear el currículum.",cvExperience:"Experiencia laboral registrada",cvSkills:"Habilidades",cvLanguages:"Idiomas",cvNoExperience:"Todavía no hay experiencia registrada en AgroDías. Puedes añadirla en tu historial laboral.",cvDays:"días anotados",cvSummaryFallback:"Trabajador agrícola con experiencia práctica. Perfil adaptable a las tareas y necesidades del puesto solicitado.",cvGenerated:"Currículum preparado. Revisa los datos antes de enviarlo.",cvGeneratedOn:"Generado el"
+});
+Object.assign(words.ar,{
+ cvTitle:"أنشئ سيرتك الذاتية",cvLead:"أنشئ سيرة ذاتية بسيطة باستخدام سجل العمل المحفوظ على هذا الجهاز. لا تُرسل بيانات النموذج ولا تُحفظ تلقائياً.",
+ cvNameLabel:"الاسم الكامل",cvNamePlaceholder:"اسمك",cvRoleLabel:"الوظيفة التي تبحث عنها",cvRolePlaceholder:"مثال: عامل زراعي",cvContactLabel:"الهاتف أو البريد (اختياري)",cvContactPlaceholder:"الهاتف أو البريد الإلكتروني",cvLocationLabel:"المدينة (اختياري)",cvLocationPlaceholder:"مدينتك",
+ cvSummaryLabel:"الملف المهني",cvSummaryPlaceholder:"صف باختصار خبرتك وما تستطيع القيام به.",cvSkillsLabel:"المهارات (كل مهارة في سطر)",cvSkillsPlaceholder:"الجني\nالتوضيب\nالعمل ضمن فريق",cvLanguagesLabel:"اللغات (اختياري)",cvLanguagesPlaceholder:"الإسبانية والعربية والفرنسية…",
+ cvGenerate:"إنشاء السيرة الذاتية",cvDownload:"تنزيل السيرة للطباعة",cvNoName:"اكتب اسمك لإنشاء السيرة الذاتية.",cvExperience:"الخبرة المهنية المسجلة",cvSkills:"المهارات",cvLanguages:"اللغات",cvNoExperience:"لا توجد خبرة مسجلة في AgroDías بعد. يمكنك إضافتها في سجلك المهني.",cvDays:"أيام مسجلة",cvSummaryFallback:"عامل زراعي لديه خبرة عملية، ويمكنه التكيف مع مهام ومتطلبات الوظيفة المطلوبة.",cvGenerated:"تم إعداد السيرة الذاتية. راجع المعلومات قبل إرسالها.",cvGeneratedOn:"تاريخ الإنشاء"
+});
+Object.assign(words.en,{
+ cvTitle:"Build your CV",cvLead:"Create a simple CV using work history stored on this device. Form details are not sent or saved automatically.",
+ cvNameLabel:"Full name",cvNamePlaceholder:"Your name",cvRoleLabel:"Target role",cvRolePlaceholder:"e.g. Farm worker",cvContactLabel:"Phone or email (optional)",cvContactPlaceholder:"Phone or email",cvLocationLabel:"Location (optional)",cvLocationPlaceholder:"Your town",
+ cvSummaryLabel:"Professional profile",cvSummaryPlaceholder:"Briefly describe your experience and what you can do.",cvSkillsLabel:"Skills (one per line)",cvSkillsPlaceholder:"Harvesting\nPacking\nTeamwork",cvLanguagesLabel:"Languages (optional)",cvLanguagesPlaceholder:"Spanish, Arabic, French…",
+ cvGenerate:"Create CV",cvDownload:"Download CV to print",cvNoName:"Enter your name to create the CV.",cvExperience:"Recorded work experience",cvSkills:"Skills",cvLanguages:"Languages",cvNoExperience:"No work experience has been recorded in AgroDías yet. You can add it to your work history.",cvDays:"recorded days",cvSummaryFallback:"Agricultural worker with practical experience and the ability to adapt to the tasks and needs of the target role.",cvGenerated:"CV prepared. Review the details before sending it.",cvGeneratedOn:"Generated on"
+});
+Object.assign(words.fr,{
+ cvTitle:"Créer votre CV",cvLead:"Créez un CV simple à partir de votre historique professionnel conservé sur cet appareil. Les données du formulaire ne sont ni envoyées ni enregistrées automatiquement.",
+ cvNameLabel:"Nom complet",cvNamePlaceholder:"Votre nom",cvRoleLabel:"Poste recherché",cvRolePlaceholder:"Ex. Ouvrier agricole",cvContactLabel:"Téléphone ou e-mail (facultatif)",cvContactPlaceholder:"Téléphone ou e-mail",cvLocationLabel:"Localité (facultatif)",cvLocationPlaceholder:"Votre localité",
+ cvSummaryLabel:"Profil professionnel",cvSummaryPlaceholder:"Décrivez brièvement votre expérience et vos compétences.",cvSkillsLabel:"Compétences (une par ligne)",cvSkillsPlaceholder:"Récolte\nConditionnement\nTravail en équipe",cvLanguagesLabel:"Langues (facultatif)",cvLanguagesPlaceholder:"Espagnol, arabe, français…",
+ cvGenerate:"Créer le CV",cvDownload:"Télécharger le CV à imprimer",cvNoName:"Saisissez votre nom pour créer le CV.",cvExperience:"Expérience professionnelle enregistrée",cvSkills:"Compétences",cvLanguages:"Langues",cvNoExperience:"Aucune expérience n’est encore enregistrée dans AgroDías. Vous pouvez l’ajouter à votre historique professionnel.",cvDays:"jours enregistrés",cvSummaryFallback:"Ouvrier agricole avec une expérience pratique et une capacité d’adaptation aux tâches et besoins du poste visé.",cvGenerated:"CV préparé. Vérifiez les informations avant de l’envoyer.",cvGeneratedOn:"Généré le"
+});
+function initCvBuilder(){
+ const preview=$('#cvPreview'),downloadButton=$('#downloadCv'),status=$('#cvStatus');
+ let lastHtml='',lastData=null;
+ const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const locale=lang=>({es:'es-ES',ar:'ar',en:'en-US',fr:'fr-FR'})[lang]||'es-ES';
+ const build=()=>{
+  const lang=$('#language').value,dict=words[lang]||words.es,name=$('#cvFullName').value.trim(),role=$('#cvRole').value.trim(),contact=$('#cvContact').value.trim(),location=$('#cvLocation').value.trim(),summary=$('#cvSummary').value.trim()||dict.cvSummaryFallback,skills=$('#cvSkills').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),languages=$('#cvLanguages').value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+  if(!name){preview.textContent=dict.cvNoName;preview.classList.remove('hidden');downloadButton.disabled=true;lastHtml='';return;}
+  const grouped=new Map();
+  records.filter(r=>r&&r.company&&monthIndex(r.month)!==null).forEach(r=>{const company=String(r.company).trim();if(!grouped.has(company))grouped.set(company,[]);grouped.get(company).push(r);});
+  const experiences=[...grouped.entries()].map(([company,items])=>{items.sort((a,b)=>a.month.localeCompare(b.month));const months=items.map(x=>monthLabel(monthIndex(x.month),locale(lang)));const days=items.reduce((sum,x)=>sum+(Number(x.worked)||0),0);return {company,months:months.join(' · '),days};});
+  const generated=new Date().toLocaleDateString(locale(lang));
+  const contactLine=[contact,location].filter(Boolean).join(' · ');
+  const expHtml=experiences.length?experiences.map(x=>'<article><h3>'+esc(x.company)+'</h3><p>'+esc(x.months)+' · '+x.days+' '+esc(dict.cvDays)+'</p></article>').join(''):'<p>'+esc(dict.cvNoExperience)+'</p>';
+  const listHtml=(items)=>items.length?'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+  const previewHtml='<div class="cv-sheet"><header><h2>'+esc(name)+'</h2><p class="cv-role">'+esc(role)+'</p><p>'+esc(contactLine)+'</p></header><section><h3>'+esc(dict.cvSummaryLabel)+'</h3><p>'+esc(summary)+'</p></section><section><h3>'+esc(dict.cvExperience)+'</h3>'+expHtml+'</section>'+(skills.length?'<section><h3>'+esc(dict.cvSkills)+'</h3>'+listHtml(skills)+'</section>':'')+(languages.length?'<section><h3>'+esc(dict.cvLanguages)+'</h3>'+listHtml(languages)+'</section>':'')+'<footer>'+esc(dict.cvGeneratedOn)+' '+esc(generated)+'</footer></div>';
+  preview.innerHTML=previewHtml;preview.classList.remove('hidden');status.textContent=dict.cvGenerated;
+  lastHtml='<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+' - CV</title><style>body{font-family:Arial,sans-serif;color:#24313b;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55}h1,h2,h3{color:#174b53}header{border-bottom:3px solid #267b70;padding-bottom:16px;margin-bottom:24px}.role{font-size:1.1rem;font-weight:bold}article{border-bottom:1px solid #ddd;padding:8px 0}footer{margin-top:30px;color:#777;font-size:.8rem}@media print{body{margin:0;max-width:none}}</style></head><body>'+previewHtml.replace('class="cv-role"','class="role"')+'<p><button onclick="window.print()">Print / Save as PDF</button></p></body></html>';
+  lastData={name,role};downloadButton.disabled=false;
+ };
+ $('#generateCv')?.addEventListener('click',build);
+ downloadButton?.addEventListener('click',()=>{if(lastHtml)download('AgroDias-CV.html',lastHtml,'text/html;charset=utf-8');});
+ const refresh=()=>{if(lastData)build();};
+ $('#language')?.addEventListener('change',refresh);
+ document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refresh));
+}
+initCvBuilder();
+
 const agroPageGroups={
- worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
+ worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','cvBuilder','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
  training:['careerSimulator'],
