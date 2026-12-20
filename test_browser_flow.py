@@ -366,7 +366,7 @@ with sync_playwright() as p:
         # Verify the payslip reader extracts common candidate amounts without
         # declaring the payroll correct or comparing it directly with Importass.
         page.locator('#documentCompare').evaluate("(el) => { const d=el.closest('details'); if(d)d.open=true; }")
-        sample_payslip = 'NOMINA\\nTOTAL DEVENGADO 1.250,00 €\\nTOTAL DEDUCCIONES 190,00 €\\nLIQUIDO TOTAL A PERCIBIR 1.060,00 €\\nIRPF 75,00 €\\nCONTINGENCIAS COMUNES 58,00 €'
+        sample_payslip = chr(10).join(['NOMINA','TOTAL DEVENGADO 1.250,00 €','TOTAL DEDUCCIONES 190,00 €','LIQUIDO TOTAL A PERCIBIR 1.060,00 €','IRPF 75,00 €','CONTINGENCIAS COMUNES 58,00 €'])
         page.evaluate("(text) => { document.querySelector('#pdfText').value=text; document.querySelector('#analyzePayslip').disabled=false; }", sample_payslip)
         payslip_expectations = {
             'es': {'title':'Lectura orientativa de nómina','gross':'Total devengado (antes de descuentos)','net':'Líquido a percibir'},
