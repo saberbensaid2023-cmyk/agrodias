@@ -44,6 +44,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 /* Real page navigation: existing tools are grouped into separate views. */
 .agro-page[hidden]{display:none!important}.agro-home-card{margin:14px 0}.agro-home-card>p{color:var(--muted)}.agro-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0}.agro-home-grid a{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-decoration:none}.agro-home-grid a:hover,.agro-home-grid a:focus-visible{border-color:var(--teal);background:#f8f1eb}.agro-home-grid strong{color:#334d5a}.agro-home-grid span{font-size:.82rem;color:var(--muted)}.main-nav a[aria-current="page"]{background:#eee5dc;border-color:var(--teal);color:#773f2e}@media(max-width:560px){.agro-home-grid{grid-template-columns:1fr}}
 
+.agro-news-list{display:grid;gap:10px;margin-top:14px}.agro-news-card{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;color:var(--ink);font:inherit;cursor:pointer}.agro-news-card:hover,.agro-news-card:focus-visible{border-color:var(--teal);background:#fbf7f2}.agro-news-card strong{display:block;margin-bottom:5px;color:#294a55}.agro-news-card span{font-size:.76rem;color:var(--muted)}.agro-news-article{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.agro-news-article h3{font-size:1.35rem;line-height:1.35}.agro-news-article p{white-space:pre-line}.agro-news-article .btn{display:inline-flex;align-items:center;margin-top:8px;text-decoration:none}
 /* Live multilingual Spain news ticker */
 .agro-news-ticker{display:flex;align-items:stretch;gap:0;margin:12px 0 16px;border:1px solid #d7e2e5;border-radius:12px;overflow:hidden;background:#102f3c;color:#fff;min-height:48px;box-shadow:0 5px 16px rgba(20,45,58,.10)}
 .agro-news-label{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:0 14px;background:#a94731;color:#fff;font-size:.78rem;font-weight:850;white-space:nowrap}
@@ -94,6 +95,12 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   <p class="hint" data-page-i18n="homeNote">AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.</p>
  </div>
 </section>
+<section class="agro-page" id="agroPageNews" hidden aria-labelledby="agroNewsPageTitle"><div class="card agro-home-card">
+<div class="sectionhead"><button class="btn soft" id="agroNewsBackHome" type="button">← Volver al inicio</button></div>
+<h2 id="agroNewsPageTitle">Noticias de España</h2><p id="agroNewsPageIntro" class="lead">Últimas noticias de España, con titulares y resúmenes en el idioma que has elegido.</p>
+<div id="agroNewsList" class="agro-news-list" aria-live="polite"></div>
+<article id="agroNewsArticle" class="agro-news-article" hidden><button class="btn soft" id="agroNewsBackList" type="button">← Volver a todas las noticias</button><p id="agroNewsArticleMeta" class="hint"></p><h3 id="agroNewsArticleTitle"></h3><p id="agroNewsArticleSummary"></p><a id="agroNewsSourceLink" class="btn outline" target="_blank" rel="noopener noreferrer">Leer en la fuente original</a></article>
+<p id="agroNewsPageStatus" class="hint" role="status"></p></div></section>
 <section class="agro-page" id="agroPageWorker" hidden></section>
 <section class="agro-page" id="agroPageBenefits" hidden></section>
 <section class="agro-page" id="agroPageJobs" hidden></section>
@@ -1342,7 +1349,7 @@ function applyAgroPageLanguage(){
  document.querySelectorAll('[data-page-i18n-aria]').forEach(el=>{const key=el.dataset.pageI18nAria,value=words[key]||ariaWords[key];if(value)el.setAttribute('aria-label',value);});
 }
 function showAgroPage(name,updateHash=true){
- const pageNames=['home','worker','benefits','jobs','training','services'];
+ const pageNames=['home','news','worker','benefits','jobs','training','services'];
  const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
  document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
@@ -1356,10 +1363,10 @@ function initAgroPages(){
  applyAgroPageLanguage();
  $('#language')?.addEventListener('change',applyAgroPageLanguage);
  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',applyAgroPageLanguage));
- const match=location.hash.match(/^#agroPage(Home|Worker|Benefits|Jobs|Training|Services)$/);
+ const match=location.hash.match(/^#agroPage(Home|News|Worker|Benefits|Jobs|Training|Services)$/);
  showAgroPage(match?match[1].toLowerCase():'home',false);
  window.addEventListener('hashchange',()=>{
-  const route=location.hash.match(/^#agroPage(Home|Worker|Benefits|Jobs|Training|Services)$/);
+  const route=location.hash.match(/^#agroPage(Home|News|Worker|Benefits|Jobs|Training|Services)$/);
   showAgroPage(route?route[1].toLowerCase():'home',false);
  });
 }
@@ -1389,81 +1396,40 @@ function openProfessionalReport(){
  const auditRows=audits.map(a=>'<tr><td>'+escHtml(a.action)+'</td><td>'+escHtml(a.company)+' · '+escHtml(a.month)+'</td><td>'+escHtml(new Date(a.at).toLocaleString(locale))+'</td></tr>').join('');
  const now=new Date().toLocaleString(locale);
  const html='<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+L.title+'</title><style>body{font:14px/1.55 system-ui,sans-serif;color:#202b36;margin:0;padding:28px;background:#fff}header{border-bottom:3px solid #27675e;padding-bottom:16px;margin-bottom:20px}h1{font-size:26px;margin:0;color:#194d4c}header p,.muted{color:#66737c}h2{font-size:18px;margin:24px 0 10px;color:#234d50}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat{border:1px solid #dce5e2;border-radius:10px;padding:12px}.stat b{display:block;font-size:23px;color:#205d56}.stat span{font-size:12px;color:#53636b}table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 18px}th,td{border:1px solid #dce3e5;padding:8px;text-align:start;vertical-align:top}th{background:#eef4f1}td div{margin-bottom:5px}.notice{border:1px solid #ead9b9;background:#fff9ed;padding:12px;border-radius:9px;margin-top:18px}.actions{display:flex;gap:8px;margin-bottom:18px}.actions button{padding:10px 14px;border:0;border-radius:8px;background:#245f58;color:white;font-weight:700;cursor:pointer}.actions button.secondary{background:#e8eeeb;color:#243f3a}@media(max-width:700px){body{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.tablewrap{overflow:auto}table{min-width:950px}}@media print{body{padding:0}.actions{display:none}header{break-after:avoid}section{break-inside:avoid}table{font-size:9pt}.tablewrap{overflow:visible}}</style></head><body><div class="actions"><button onclick="window.print()">'+L.print+'</button><button class="secondary" onclick="window.close()">'+L.close+'</button></div><header><h1>'+L.title+'</h1><p>'+L.subtitle+'</p><p>'+L.created+': '+escHtml(now)+' · '+L.generated+'</p></header><div class="stats"><div class="stat"><b>'+data.companies.length+'</b><span>'+L.companies+'</span></div><div class="stat"><b>'+data.records.length+'</b><span>'+L.months+'</span></div><div class="stat"><b>'+data.gaps.length+'</b><span>'+L.gaps+'</span></div><div class="stat"><b>'+reviews+'</b><span>'+L.reviews+'</span></div></div><section><h2>'+L.history+'</h2>'+(rows?'<div class="tablewrap"><table><thead><tr><th>'+L.company+'</th><th>'+L.month+'</th><th>'+L.you+'</th><th>'+L.official+'</th><th>'+L.payroll+'</th><th>'+L.status+'</th><th>'+L.refs+'</th><th>'+L.dates+'</th><th>'+L.notes+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>'+L.empty+'</p>')+'</section>'+gaps+(auditRows?'<section><h2>'+L.audit+'</h2><table><thead><tr><th>'+L.action+'</th><th>'+L.company+'</th><th>'+L.when+'</th></tr></thead><tbody>'+auditRows+'</tbody></table></section>':'')+'<div class="notice">'+L.disclaimer+'</div>
-<script>
-/* Live Spain headlines. Headlines are translated into the selected UI language.
-   News text is fetched from Google News RSS through RSS2JSON; translations use Google Translate's public web endpoint.
-   If either service is unavailable, the ticker shows a localized status rather than mixing languages. */
-(()=>{
- const track=document.getElementById('agroNewsTrack'),label=document.getElementById('agroNewsLabel'),status=document.getElementById('agroNewsStatus');
- if(!track||!label||!status)return;
- const copy={
-  es:{label:'ÚLTIMA HORA',loading:'Cargando las últimas noticias de España…',updating:'Actualizando',error:'No se pudieron cargar las noticias. Inténtalo más tarde.',empty:'No hay titulares disponibles ahora.',source:'Fuente',updated:'Actualizado'},
-  ar:{label:'آخر الأخبار',loading:'جارٍ تحميل آخر أخبار إسبانيا…',updating:'جارٍ التحديث',error:'تعذّر تحميل الأخبار حالياً. حاول لاحقاً.',empty:'لا توجد عناوين متاحة الآن.',source:'المصدر',updated:'آخر تحديث'},
-  en:{label:'BREAKING NEWS',loading:'Loading the latest news from Spain…',updating:'Updating',error:'News could not be loaded. Please try again later.',empty:'No headlines are available right now.',source:'Source',updated:'Updated'},
-  fr:{label:'DERNIÈRES INFOS',loading:'Chargement des dernières actualités d’Espagne…',updating:'Mise à jour',error:'Impossible de charger les actualités. Réessayez plus tard.',empty:'Aucun titre disponible pour le moment.',source:'Source',updated:'Mis à jour'}
- };
- let requestId=0,lastLang='';
- const currentLang=()=>['es','ar','en','fr'].includes(document.getElementById('language')?.value)?document.getElementById('language').value:'es';
- const setStatus=(text)=>{status.textContent=text};
- const safeUrl=(value)=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:null}catch{return null}};
- async function translateHeadline(text,lang){
-  if(lang==='es')return text;
-  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(lang)+'&dt=t&q='+encodeURIComponent(text);
-  const response=await fetch(url,{headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('translation unavailable');
-  const data=await response.json();
-  const translated=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||'').join('').trim():'';
-  if(!translated)throw new Error('empty translation');
-  return translated;
- }
- function renderItems(items,lang,request){
-  if(request!==requestId)return;
-  const words=copy[lang],fragment=document.createDocumentFragment();
-  const repeated=[...items,...items];
-  repeated.forEach((item,index)=>{
-   const a=document.createElement('a');a.textContent=item.title;
-   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
-   a.lang=lang;a.setAttribute('aria-label',item.title+' — '+item.source);
-   fragment.appendChild(a);
-  });
-  track.replaceChildren(fragment);
-  track.style.animationDuration=Math.max(48,items.length*11)+'s';
-  setStatus(words.updated+' · '+new Date().toLocaleTimeString(lang==='ar'?'ar':lang,{hour:'2-digit',minute:'2-digit'}));
- }
- async function loadNews(){
-  const request=++requestId,lang=currentLang(),words=copy[lang];
-  label.textContent=words.label;track.textContent=words.loading;setStatus(words.updating);
-  try{
-   const feed='https://news.google.com/rss?hl=es&gl=ES&ceid=ES:es';
-   const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);
-   const response=await fetch(api,{headers:{'Accept':'application/json'}});
-   if(!response.ok)throw new Error('news feed unavailable');
-   const data=await response.json();
-   if(data.status!=='ok'||!Array.isArray(data.items))throw new Error('invalid news feed');
-   const items=data.items.slice(0,7).map(item=>({title:String(item.title||'').trim(),url:safeUrl(item.link),source:String(item.author||'Google News').trim()})).filter(item=>item.title&&item.url);
-   if(!items.length)throw new Error('no headlines');
-   const translated=await Promise.all(items.map(async item=>({...item,title:await translateHeadline(item.title,lang)})));
-   if(request!==requestId)return;
-   renderItems(translated,lang,request);
-  }catch(error){
-   if(request!==requestId)return;
-   track.textContent=words.error;setStatus(words.empty);
-  }
- }
- window.refreshAgroNewsLanguage=()=>{
-  const lang=currentLang();
-  label.textContent=copy[lang].label;
-  if(lang!==lastLang){lastLang=lang;loadNews()}
- };
- window.refreshAgroNewsLanguage();
- window.setInterval(()=>loadNews(),30*60*1000);
-})();
-</script>
-
 </body></html>';
  const win=window.open('','_blank');
  if(!win){toast(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لإنشاء التقرير.':lang==='en'?'Allow pop-ups to create the report.':lang==='fr'?'Autorisez les fenêtres contextuelles pour créer le rapport.':'Permite las ventanas emergentes para crear el informe.');return}
  win.document.open();win.document.write(html);win.document.close();win.focus();
 }
 </script>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),track=$('agroNewsTrack'),label=$('agroNewsLabel'),status=$('agroNewsStatus'),list=$('agroNewsList'),article=$('agroNewsArticle');
+ if(!track||!label||!status||!list||!article)return;
+ const copy={
+ es:{label:'ÚLTIMA HORA',loading:'Cargando las últimas noticias de España…',updating:'Actualizando',error:'No se pudieron cargar o traducir las noticias. Inténtalo más tarde.',empty:'No hay titulares disponibles ahora.',page:'Noticias de España',intro:'Últimas noticias de España, con titulares y resúmenes en el idioma que has elegido.',backHome:'← Volver al inicio',backList:'← Volver a todas las noticias',source:'Leer en la fuente original',loadingArticle:'Preparando el resumen…',noSummary:'La fuente no ofrece un resumen para esta noticia.',updated:'Actualizado'},
+ ar:{label:'آخر الأخبار',loading:'جارٍ تحميل آخر أخبار إسبانيا…',updating:'جارٍ التحديث',error:'تعذّر تحميل الأخبار أو ترجمتها حالياً. حاول لاحقاً.',empty:'لا توجد عناوين متاحة الآن.',page:'أخبار إسبانيا',intro:'آخر أخبار إسبانيا، مع عناوين وملخصات باللغة التي اخترتها.',backHome:'← العودة إلى الرئيسية',backList:'← العودة إلى جميع الأخبار',source:'قراءة الخبر في المصدر الأصلي',loadingArticle:'جارٍ إعداد الملخص…',noSummary:'لا يقدم المصدر ملخصاً لهذا الخبر.',updated:'آخر تحديث'},
+ en:{label:'BREAKING NEWS',loading:'Loading the latest news from Spain…',updating:'Updating',error:'News could not be loaded or translated. Please try again later.',empty:'No headlines are available right now.',page:'Spain News',intro:'The latest news from Spain, with headlines and summaries in your selected language.',backHome:'← Back to home',backList:'← Back to all news',source:'Read at the original source',loadingArticle:'Preparing the summary…',noSummary:'The source does not provide a summary for this story.',updated:'Updated'},
+ fr:{label:'DERNIÈRES INFOS',loading:'Chargement des dernières actualités d’Espagne…',updating:'Mise à jour',error:'Impossible de charger ou de traduire les actualités. Réessayez plus tard.',empty:'Aucun titre disponible pour le moment.',page:'Actualités d’Espagne',intro:'Les dernières actualités d’Espagne, avec des titres et résumés dans la langue choisie.',backHome:'← Retour à l’accueil',backList:'← Retour à toutes les actualités',source:'Lire à la source originale',loadingArticle:'Préparation du résumé…',noSummary:'La source ne fournit pas de résumé pour cet article.',updated:'Mis à jour'}
+ };
+ let items=[],requestId=0,lastLang='';
+ const lang=()=>['es','ar','en','fr'].includes($('language')?.value)?$('language').value:'es',w=()=>copy[lang()];
+ const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch{return null}};
+ const plain=v=>new DOMParser().parseFromString(String(v||''),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,1200);
+ async function translate(v,l){if(!v||l==='es')return v;const u='https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl='+encodeURIComponent(l)+'&dt=t&q='+encodeURIComponent(v);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('translation failed');const d=await r.json(),t=Array.isArray(d?.[0])?d[0].map(x=>x?.[0]||'').join('').trim():'';if(!t)throw Error('empty translation');return t}
+ function date(v,l){const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString(l==='ar'?'ar':l+'-'+({es:'ES',en:'US',fr:'FR'}[l]),{dateStyle:'medium',timeStyle:'short'})}
+ function showList(){article.hidden=true;list.hidden=false;showAgroPage('news')}
+ async function openItem(item){const l=lang();showAgroPage('news');list.hidden=true;article.hidden=false;$('agroNewsArticleTitle').textContent=item.title;$('agroNewsArticleMeta').textContent=[item.source,date(item.date,l)].filter(Boolean).join(' · ');$('agroNewsArticleSummary').textContent=w().loadingArticle;const link=$('agroNewsSourceLink');link.href=item.url;link.textContent=w().source;try{const summary=item.description?await translate(item.description,l):w().noSummary;if(lang()===l)$('agroNewsArticleSummary').textContent=summary||w().noSummary}catch{if(lang()===l)$('agroNewsArticleSummary').textContent=w().error}}
+ function render(){const l=lang(),frag=document.createDocumentFragment();items.forEach(item=>{const btn=document.createElement('button');btn.type='button';btn.className='agro-news-card';btn.lang=l;const title=document.createElement('strong');title.textContent=item.title;const meta=document.createElement('span');meta.textContent=[item.source,date(item.date,l)].filter(Boolean).join(' · ');btn.append(title,meta);btn.addEventListener('click',()=>openItem(item));frag.append(btn)});list.replaceChildren(frag);$('agroNewsPageStatus').textContent=items.length?w().updated+' · '+date(new Date(),l):w().empty;
+ const ticker=document.createDocumentFragment();[...items,...items].forEach(item=>{const a=document.createElement('a');a.href='#agroPageNews';a.textContent=item.title;a.lang=l;a.addEventListener('click',e=>{e.preventDefault();openItem(item)});ticker.append(a)});track.replaceChildren(ticker);track.style.animationDuration=Math.max(48,items.length*11)+'s';status.textContent=w().updated+' · '+date(new Date(),l)}
+ async function load(){const id=++requestId,l=lang(),words=w();label.textContent=words.label;track.textContent=words.loading;status.textContent=words.updating;$('agroNewsPageTitle').textContent=words.page;$('agroNewsPageIntro').textContent=words.intro;$('agroNewsBackHome').textContent=words.backHome;$('agroNewsBackList').textContent=words.backList;$('agroNewsPageStatus').textContent=words.updating;
+ try{const feed='https://news.google.com/rss?hl=es&gl=ES&ceid=ES:es',url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed),response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('feed unavailable');const data=await response.json();if(data.status!=='ok'||!Array.isArray(data.items))throw Error('invalid feed');
+ const raw=data.items.slice(0,8).map(x=>{const url=safeUrl(x.link),title=plain(x.title),description=plain(x.description||x.content);let source=plain(x.author);if(!source&&url)source=new URL(url).hostname.replace(/^www\./,'');return{title,description,url,source:source||'Google News',date:x.pubDate||''}}).filter(x=>x.title&&x.url);if(!raw.length)throw Error('empty feed');const translated=await Promise.all(raw.map(async x=>({...x,title:await translate(x.title,l)})));if(id!==requestId)return;items=translated;render()}catch{if(id!==requestId)return;track.textContent=words.error;status.textContent=words.empty;$('agroNewsPageStatus').textContent=words.error}}
+ $('agroNewsBackHome').addEventListener('click',()=>showAgroPage('home'));$('agroNewsBackList').addEventListener('click',showList);
+ window.refreshAgroNewsLanguage=()=>{const l=lang();label.textContent=copy[l].label;if(l!==lastLang){lastLang=l;load()}};
+ window.refreshAgroNewsLanguage();window.setInterval(load,30*60*1000);
+})();
+</script>
+
 </body></html>
