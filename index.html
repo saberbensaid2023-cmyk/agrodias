@@ -1853,7 +1853,8 @@ function initLocalDocumentVault(){
  let dbPromise=null,vaultKey=null;
  const encoder=new TextEncoder(),decoder=new TextDecoder();
  const wordsNow=()=>words[$('#language').value]||words.es;
- const setStatus=key=>{status.textContent=wordsNow()[key]||words.es[key]||'';};
+ let currentStatusKey='vaultLocked';
+ const setStatus=key=>{currentStatusKey=key;status.textContent=wordsNow()[key]||words.es[key]||'';};
  const openDb=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{
   const request=indexedDB.open('agrodias_encrypted_vault_v1',1);
   request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});};
@@ -1883,7 +1884,7 @@ function initLocalDocumentVault(){
     if(docs.length){setStatus('vaultWrong');return;}
     const iv=randomBytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},candidate,encoder.encode('agrodias-vault-check-v1'));await putRecord('meta',{key:'verifier',iv:Array.from(iv),cipher});
    }
-   vaultKey=candidate;password.value='';panel.classList.remove('hidden');lock.disabled=false;setStatus('vaultReady');await renderVault();
+   vaultKey=candidate;password.value='';panel.classList.remove('hidden');lock.disabled=false;unlock.disabled=true;setStatus('vaultReady');await renderVault();
   }catch{setStatus('vaultError');}
  }
  async function renderVault(){
@@ -1903,14 +1904,14 @@ function initLocalDocumentVault(){
   }catch{setStatus('vaultError');}
  }
  unlock.addEventListener('click',unlockVault);
- lock.addEventListener('click',()=>{vaultKey=null;panel.classList.add('hidden');files.value='';list.replaceChildren();lock.disabled=true;setStatus('vaultLocked');});
+ lock.addEventListener('click',()=>{vaultKey=null;panel.classList.add('hidden');files.value='';list.replaceChildren();lock.disabled=true;unlock.disabled=false;setStatus('vaultLocked');});
  save.addEventListener('click',async()=>{
   if(!vaultKey)return;
   const selected=[...files.files];if(!selected.length)return;
   try{
+   if(selected.some(file=>file.size>10*1024*1024)){setStatus('vaultTooLarge');return;}
    const existing=await getAll('docs');if(existing.length+selected.length>20){setStatus('vaultLimit');return;}
    for(const file of selected){
-    if(file.size>10*1024*1024){setStatus('vaultTooLarge');return;}
     const fileCipher=await encrypt(await file.arrayBuffer());
     const metaCipher=await encrypt(encoder.encode(JSON.stringify({name:file.name,type:file.type,size:file.size})));
     await putRecord('docs',{id:crypto.randomUUID(),iv:fileCipher.iv,cipher:fileCipher.cipher,metaIv:metaCipher.iv,metaCipher:metaCipher.cipher,addedAt:Date.now()});
@@ -1920,6 +1921,9 @@ function initLocalDocumentVault(){
  });
 }
 initLocalDocumentVault();
+const refreshVaultLanguage=()=>{const vaultStatus=$('#vaultStatus');if(vaultStatus){const lang=$('#language').value;vaultStatus.textContent=(words[lang]||words.es).vaultLocked;} };
+$('#language')?.addEventListener('change',()=>{if(typeof refreshVaultLanguage==='function')refreshVaultLanguage();});
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{if(typeof refreshVaultLanguage==='function')refreshVaultLanguage();}));
 
 const agroPageGroups={
  worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
