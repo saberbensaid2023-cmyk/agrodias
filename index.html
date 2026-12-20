@@ -384,6 +384,19 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 </section>
 <section class="card" id="jobRadar" style="margin:14px 0">
  <div class="sectionhead"><div><h2><span data-i18n="jobTitle">Radar de empleo agrario</span></h2><p class="lead"><span data-i18n="jobLead">Acceso directo a ofertas y campañas oficiales.</span></p></div></div>
+ <div class="source-trace" id="jobSearchAssistant">
+  <h3 data-i18n="jobSearchTitle">Asistente de búsqueda de empleo</h3>
+  <p class="lead" data-i18n="jobSearchLead">Prepara tus criterios para buscar en los servicios oficiales. Puedes guardar tu búsqueda en este dispositivo.</p>
+  <div class="formgrid">
+   <div class="field"><label for="jobArea" data-i18n="jobAreaLabel">Provincia</label><select id="jobArea"><option value="any" data-i18n="jobAny">Cualquiera</option><option>Huelva</option><option>Sevilla</option><option>Cádiz</option><option>Almería</option><option>Córdoba</option><option>Granada</option><option>Jaén</option><option>Málaga</option></select></div>
+   <div class="field"><label for="jobTown" data-i18n="jobTownLabel">Municipio (opcional)</label><input id="jobTown" maxlength="60" data-i18n-placeholder="jobTownPlaceholder" placeholder="Ej. Moguer, Lepe, Cartaya"></div>
+   <div class="field"><label for="jobSector" data-i18n="jobTypeLabel">Tipo de trabajo</label><select id="jobSector"><option value="any" data-i18n="jobAny">Cualquiera</option><option value="strawberry" data-i18n="jobStrawberry">Fresa y frutos rojos</option><option value="citrus" data-i18n="jobCitrus">Cítricos y fruta</option><option value="greenhouse" data-i18n="jobGreenhouse">Invernadero</option><option value="packing" data-i18n="jobPacking">Manipulado y almacén</option><option value="general" data-i18n="jobGeneral">Peón agrícola</option><option value="tractor" data-i18n="jobTractor">Tractor y maquinaria</option><option value="maintenance" data-i18n="jobMaintenance">Mantenimiento y riego</option></select></div>
+   <div class="field"><label for="jobContract" data-i18n="jobContractLabel">Tipo de contrato</label><select id="jobContract"><option value="any" data-i18n="jobAny">Cualquiera</option><option value="seasonal" data-i18n="jobSeasonal">Campaña / temporal</option><option value="fixed" data-i18n="jobFixed">Fijo-discontinuo</option><option value="indefinite" data-i18n="jobIndefinite">Indefinido</option><option value="parttime" data-i18n="jobParttime">Jornada parcial</option></select></div>
+  </div>
+  <div class="actions no-print"><button class="btn primary" id="prepareJobSearch" type="button" data-i18n="jobSearchPrepare">Preparar búsqueda</button><button class="btn outline" id="saveJobSearch" type="button" data-i18n="jobSearchSave">Guardar criterios</button><button class="btn soft" id="copyJobSearch" type="button" data-i18n="jobSearchCopy">Copiar criterios</button></div>
+  <div id="jobSearchResult" class="insight" role="status" aria-live="polite" data-i18n="jobSearchEmpty">Elige tus criterios y pulsa «Preparar búsqueda».</div>
+  <p class="hint" data-i18n="jobSearchNoLive">Importante: esta versión no inventa ni muestra vacantes en directo. Te ayuda a preparar filtros y consultar los portales oficiales; comprueba siempre la fecha y las condiciones del anuncio.</p>
+ </div>
  <div class="actions no-print"><a class="btn primary" href="https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista" target="_blank" rel="noopener"><span data-i18n="saeButton">Ver ofertas SAE</span></a><a class="btn outline" href="https://ws054.juntadeandalucia.es/geawrk/welcome.do" target="_blank" rel="noopener"><span data-i18n="geaButton">Campañas GEA</span></a></div>
  <p class="hint" data-i18n="saeInfoFull">En SAE filtra por Huelva, municipio y ocupación agrícola; comprueba siempre la fecha límite y los requisitos. Para inscribirte normalmente necesitas demanda de empleo activa.</p>
  <p class="hint" data-i18n="geaInfoFull">GEA permite apuntarte voluntariamente a campañas agrícolas de Andalucía y otras comunidades; no exige estar inscrito como demandante.</p>
@@ -1509,6 +1522,57 @@ function renderAgroNavigation(){
 $('#language')?.addEventListener('change',renderAgroNavigation);
 document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',renderAgroNavigation));
 renderAgroNavigation();
+
+
+Object.assign(words.es,{
+ jobSearchTitle:"Asistente de búsqueda de empleo",jobSearchLead:"Prepara tus criterios para buscar en los servicios oficiales. Puedes guardar tu búsqueda en este dispositivo.",
+ jobAreaLabel:"Provincia",jobAny:"Cualquiera",jobTownLabel:"Municipio (opcional)",jobTownPlaceholder:"Ej. Moguer, Lepe, Cartaya",
+ jobTypeLabel:"Tipo de trabajo",jobStrawberry:"Fresa y frutos rojos",jobCitrus:"Cítricos y fruta",jobGreenhouse:"Invernadero",jobPacking:"Manipulado y almacén",jobGeneral:"Peón agrícola",jobTractor:"Tractor y maquinaria",jobMaintenance:"Mantenimiento y riego",
+ jobContractLabel:"Tipo de contrato",jobSeasonal:"Campaña / temporal",jobFixed:"Fijo-discontinuo",jobIndefinite:"Indefinido",jobParttime:"Jornada parcial",
+ jobSearchPrepare:"Preparar búsqueda",jobSearchSave:"Guardar criterios",jobSearchCopy:"Copiar criterios",jobSearchEmpty:"Elige tus criterios y pulsa «Preparar búsqueda».",
+ jobSearchNoLive:"Importante: esta versión no inventa ni muestra vacantes en directo. Te ayuda a preparar filtros y consultar los portales oficiales; comprueba siempre la fecha y las condiciones del anuncio.",
+ jobSearchPrepared:"Criterios preparados. Abre SAE o GEA y aplica estos filtros en el portal oficial.",jobSearchSaved:"Criterios guardados en este dispositivo.",jobSearchCopied:"Criterios copiados."
+});
+Object.assign(words.ar,{
+ jobSearchTitle:"مساعد البحث عن العمل",jobSearchLead:"حدّد شروط البحث في خدمات التوظيف الرسمية. يمكنك حفظ اختياراتك على هذا الجهاز.",
+ jobAreaLabel:"المقاطعة",jobAny:"أي مقاطعة",jobTownLabel:"البلدية (اختياري)",jobTownPlaceholder:"مثال: موغير أو ليبي أو كارتايا",
+ jobTypeLabel:"نوع العمل",jobStrawberry:"الفراولة والفواكه الحمراء",jobCitrus:"الحمضيات والفواكه",jobGreenhouse:"البيوت المحمية",jobPacking:"التوضيب والمستودعات",jobGeneral:"عامل زراعي",jobTractor:"الجرارات والآلات",jobMaintenance:"الصيانة والري",
+ jobContractLabel:"نوع العقد",jobSeasonal:"موسمي / مؤقت",jobFixed:"ثابت متقطع",jobIndefinite:"دائم",jobParttime:"دوام جزئي",
+ jobSearchPrepare:"إعداد البحث",jobSearchSave:"حفظ الاختيارات",jobSearchCopy:"نسخ الاختيارات",jobSearchEmpty:"اختر شروطك ثم اضغط «إعداد البحث».",
+ jobSearchNoLive:"مهم: هذه النسخة لا تختلق وظائف ولا تعرض شواغر مباشرة. تساعدك على إعداد شروط البحث والانتقال إلى المواقع الرسمية. تحقق دائماً من تاريخ الإعلان وشروطه.",
+ jobSearchPrepared:"تم إعداد شروط البحث. افتح SAE أو GEA وطبّق هذه الشروط في الموقع الرسمي.",jobSearchSaved:"حُفظت الاختيارات على هذا الجهاز.",jobSearchCopied:"تم نسخ شروط البحث."
+});
+Object.assign(words.en,{
+ jobSearchTitle:"Agricultural job search assistant",jobSearchLead:"Prepare filters for official employment services. Your search can be saved on this device.",
+ jobAreaLabel:"Province",jobAny:"Any",jobTownLabel:"Town (optional)",jobTownPlaceholder:"e.g. Moguer, Lepe, Cartaya",
+ jobTypeLabel:"Type of work",jobStrawberry:"Strawberries and berries",jobCitrus:"Citrus and fruit",jobGreenhouse:"Greenhouse",jobPacking:"Packing and warehouse",jobGeneral:"Farm worker",jobTractor:"Tractor and machinery",jobMaintenance:"Maintenance and irrigation",
+ jobContractLabel:"Contract type",jobSeasonal:"Seasonal / temporary",jobFixed:"Permanent seasonal",jobIndefinite:"Permanent",jobParttime:"Part-time",
+ jobSearchPrepare:"Prepare search",jobSearchSave:"Save filters",jobSearchCopy:"Copy filters",jobSearchEmpty:"Choose your filters and select “Prepare search”.",
+ jobSearchNoLive:"Important: this version does not invent or display live vacancies. It helps prepare filters and open official services. Always check the listing date and conditions.",
+ jobSearchPrepared:"Your filters are ready. Open SAE or GEA and apply them on the official portal.",jobSearchSaved:"Filters saved on this device.",jobSearchCopied:"Search filters copied."
+});
+Object.assign(words.fr,{
+ jobSearchTitle:"Assistant de recherche d’emploi agricole",jobSearchLead:"Préparez vos critères pour les services officiels. Votre recherche peut être enregistrée sur cet appareil.",
+ jobAreaLabel:"Province",jobAny:"Toutes",jobTownLabel:"Commune (facultatif)",jobTownPlaceholder:"Ex. Moguer, Lepe, Cartaya",
+ jobTypeLabel:"Type de travail",jobStrawberry:"Fraises et fruits rouges",jobCitrus:"Agrumes et fruits",jobGreenhouse:"Serre",jobPacking:"Conditionnement et entrepôt",jobGeneral:"Ouvrier agricole",jobTractor:"Tracteur et machines",jobMaintenance:"Maintenance et irrigation",
+ jobContractLabel:"Type de contrat",jobSeasonal:"Saisonnier / temporaire",jobFixed:"Permanent discontinu",jobIndefinite:"Permanent",jobParttime:"Temps partiel",
+ jobSearchPrepare:"Préparer la recherche",jobSearchSave:"Enregistrer les critères",jobSearchCopy:"Copier les critères",jobSearchEmpty:"Choisissez vos critères puis cliquez sur « Préparer la recherche ».",
+ jobSearchNoLive:"Important : cette version n’invente pas et n’affiche pas d’offres en direct. Elle aide à préparer les filtres et à consulter les services officiels. Vérifiez toujours la date et les conditions de l’annonce.",
+ jobSearchPrepared:"Vos critères sont prêts. Ouvrez SAE ou GEA et appliquez-les sur le portail officiel.",jobSearchSaved:"Critères enregistrés sur cet appareil.",jobSearchCopied:"Critères copiés."
+});
+function initJobSearchAssistant(){
+ const ids=['jobArea','jobTown','jobSector','jobContract'];
+ const read=()=>Object.fromEntries(ids.map(id=>[id,$('#'+id)?.value||'']));
+ const getText=id=>{const el=$('#'+id);return el?.selectedOptions?.[0]?.textContent?.trim()||''};
+ const summary=()=>[getText('jobArea'),$('#jobTown')?.value.trim(),getText('jobSector'),getText('jobContract')].filter(Boolean).join(' · ');
+ const result=$('#jobSearchResult');
+ const prepare=()=>{const value=summary();if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchPrepared+' '+value;return value};
+ try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(el&&typeof saved[id]==='string'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];});if(saved&&typeof saved.jobTown==='string')$('#jobTown').value=saved.jobTown;}catch{}
+ $('#prepareJobSearch')?.addEventListener('click',prepare);
+ $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
+ $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{await navigator.clipboard.writeText(value);if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{if(result)result.textContent=value;}});
+}
+initJobSearchAssistant();
 
 const agroPageGroups={
  worker:['primaryUploadMount','dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
