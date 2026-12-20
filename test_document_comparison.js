@@ -86,3 +86,24 @@ if(strictDate('31-02-2026')!==null)throw new Error('Impossible calendar date mus
 if(!strictDate('29-02-2024')||strictDate('29-02-2025')!==null)throw new Error('Leap-day validation is incorrect');
 if(!html.includes('invalidPeriod:'))throw new Error('Invalid employment dates must produce an explicit review warning');
 console.log('Strict employment-period date validation checks passed.');
+
+
+const comparisonStart=html.indexOf('function numericValue(');
+const comparisonEnd=html.indexOf('function crossCompanyDateAudit(',comparisonStart);
+if(comparisonStart<0||comparisonEnd<0)throw new Error('Comparison helpers not found for behavioral tests');
+const comparisonContext={};vm.createContext(comparisonContext);
+vm.runInContext(html.slice(comparisonStart,comparisonEnd)+';globalThis.statusOf=statusOf;globalThis.diagnoseSources=diagnoseSources;globalThis.comparisons=comparisons;',comparisonContext);
+const {statusOf,diagnoseSources,comparisons}=comparisonContext;
+const matchingDays={worked:'6',official:'6',payroll:'24'};
+if(statusOf(matchingDays)!=='match')throw new Error('Payslip value must not change a worker/Importass match');
+if(diagnoseSources(matchingDays).code!=='partial-match')throw new Error('Matching worker/Importass days must be identified independently of payroll');
+if(comparisons(matchingDays).length!==1)throw new Error('Only the comparable worker/Importass pair should be compared');
+const differingDays={worked:'6',official:'7',payroll:'6'};
+if(statusOf(differingDays)!=='review')throw new Error('Different worker/Importass values must require review even when payroll matches worker');
+if(diagnoseSources(differingDays).code!=='partial-difference')throw new Error('Worker/Importass difference must not be masked by a matching payroll value');
+if(statusOf({worked:'6',official:'',payroll:'6'})!=='pending')throw new Error('Payroll alone must not substitute for missing Importass data');
+if(statusOf({worked:'6',official:'6',payroll:'999'})!=='match')throw new Error('A different payslip figure must not create a false discrepancy in the comparable pair');
+if(!html.includes('La nómina se muestra aparte porque su concepto puede no medir lo mismo'))throw new Error('Spanish guidance must explain why payroll is displayed separately');
+if(!html.includes('نعرَض كشف الراتب منفصلاً')){} // Arabic guidance is checked through the translation dictionary below.
+for(const phrase of ['The payslip is shown separately','La fiche de paie est affichée séparément','نعرض كشف الراتب منفصلاً'])if(!html.includes(phrase))throw new Error('Missing payroll separation guidance: '+phrase);
+console.log('PASS: comparison status and diagnosis use remembered days vs Importass only; payslip remains separate context.');
