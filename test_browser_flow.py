@@ -109,6 +109,12 @@ with sync_playwright() as p:
             for section, expected in labels.items():
                 page.locator(f'[data-nav="{section}"]').click()
                 assert page.locator(page_selectors[section]).inner_text() == expected, (lang, section, page.locator(page_selectors[section]).inner_text())
+            missing_translation_keys = page.evaluate("""(lang) => {
+                const keys = new Set([...document.querySelectorAll('[data-i18n], [data-i18n-placeholder]')]
+                    .map(el => el.dataset.i18n || el.dataset.i18nPlaceholder));
+                return [...keys].filter(key => !Object.prototype.hasOwnProperty.call(words[lang] || {}, key));
+            }""", lang)
+            assert not missing_translation_keys, (lang, missing_translation_keys)
 
         actual = page.evaluate("""async (b64) => {
           const lib = await window.__agroLoadPdfJs();
