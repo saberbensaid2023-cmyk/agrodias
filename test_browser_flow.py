@@ -140,7 +140,7 @@ with sync_playwright() as p:
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
             page.locator('#runBenefitPrecheck').click()
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
-            assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message, errors, page.locator('#runBenefitPrecheck').is_visible(), page.locator('#benefitPrecheck').evaluate('(e)=>({page:e.closest(".agro-page")?.id,display:getComputedStyle(e).display})')))
+            assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message, errors, page.locator('#runBenefitPrecheck').is_visible(), page.locator('#benefitPrecheck').evaluate('(e)=>({page:e.closest(".agro-page")?.id,display:getComputedStyle(e).display})'))
             next_lang = {'es':'ar','ar':'en','en':'fr','fr':'es'}[lang]
             page.locator('[data-lang="' + next_lang + '"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=next_lang)
