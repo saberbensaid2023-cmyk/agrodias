@@ -238,6 +238,24 @@ with sync_playwright() as p:
             assert page.locator('#copyProductionPay').is_disabled()
         print('PASS: production-based pay calculator, decimal comma, validation, and no automatic saving')
 
+        # Verify the plain-language workers' rights guide and its official sources.
+        rights_titles = {
+            'es':'Guía sencilla de derechos laborales',
+            'ar':'دليل مبسط لحقوق العامل',
+            'en':'Simple guide to workers’ rights',
+            'fr':'Guide simple des droits des travailleurs',
+        }
+        for lang, title in rights_titles.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="worker"]').click()
+            assert page.locator('#workerRightsGuide [data-i18n="rightsTitle"]').inner_text() == title
+            assert page.locator('#workerRightsGuide details').count() == 6
+            assert page.locator('#workerRightsGuide a[data-i18n="rightsLawLink"]').get_attribute('href').startswith('https://www.boe.es/')
+            assert 'regcon' in page.locator('#workerRightsGuide a[data-i18n="rightsAgreementLink"]').get_attribute('href')
+            assert 'showTramites.action' in page.locator('#workerRightsGuide a[data-i18n="rightsComplaintLink"]').get_attribute('href')
+        print('PASS: agricultural workers rights guide is translated and links to official sources')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
