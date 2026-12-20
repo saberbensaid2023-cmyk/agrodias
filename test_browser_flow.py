@@ -200,6 +200,10 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
         page.locator('[data-nav="worker"]').click()
         page.locator('#analyzeImportass').click()
+        page.wait_for_timeout(500)
+        print('DEBUG Importass status:', page.locator('#pdfStatus').inner_text())
+        print('DEBUG Importass candidates:', page.locator('#pdfCandidates').inner_text())
+        print('DEBUG Importass extracted:', page.locator('#pdfText').input_value())
         page.wait_for_function("document.querySelector('#pdfCandidates').innerText.includes('Resumen extraído de Importass')", timeout=3000)
         importass_expectations = {
             'es': {'summary':'Resumen extraído de Importass','employer':'Empresa','month':'enero'},
