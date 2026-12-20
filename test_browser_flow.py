@@ -132,7 +132,7 @@ with sync_playwright() as p:
         # not only the navigation labels and home headline.
         page_labels = {
             'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Radar de empleo agrario','training':'Simulador de próximos meses','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'رادار فرص العمل الزراعي','training':'محاكي الأشهر القادمة','services':'الخدمات الرسمية للمواطنين'},
+            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'محاكي الأشهر القادمة','services':'الخدمات الرسمية للمواطنين'},
             'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Find agricultural work','training':'Work and benefits simulator','services':'Official citizen services'},
             'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Trouver un emploi agricole','training':'Simulateur d’activité et d’aides','services':'Services officiels aux citoyens'},
         }
