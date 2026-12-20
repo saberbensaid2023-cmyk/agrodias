@@ -1511,7 +1511,7 @@ function initDailyVoiceInput(){
    if(!transcript){status.textContent=w.voiceError;return;}
    const note=$('#dailyNote'),combined=[note.value.trim(),transcript].filter(Boolean).join(' — ');
    note.value=combined.slice(0,180);
-   const hoursMatch=transcript.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:h(?:oras?)?|hours?|heures?|ساعة|ساعات)\b?/i);
+   const hoursMatch=transcript.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:h(?:oras?)?|hours?|heures?|ساعة|ساعات)/i);
    if(hoursMatch&&!$('#dailyHours').value){
     const hours=Number(hoursMatch[1].replace(',','.'));
     if(Number.isFinite(hours)&&hours>0&&hours<=24)$('#dailyHours').value=String(hours);
