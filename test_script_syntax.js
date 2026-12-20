@@ -43,5 +43,5 @@ for(const marker of [
 ]){
  if(!html.includes(marker))throw new Error('Daily CSV export is not fully localized: '+marker);
 }
-if(html.includes("['date','company','worked','hours','agreed_amount_eur','payment_status','note']")||html.includes("x.worked?'yes':'no'"))throw new Error('English-only daily CSV export values remain');
+const dailyExportSection=html.split("$('#exportDailyLog').addEventListener('click',()=>{")[1]?.split("$('#language').addEventListener('change',renderDailyLog)")[0]||'';\nif(!html.includes("const dailyCsvFields=['date','company','worked','hours','agreed_amount_eur','payment_status','note']"))throw new Error('Daily CSV stable field schema is missing');\nif(dailyExportSection.includes("const rows=[['date','company','worked','hours','agreed_amount_eur','payment_status','note']")||dailyExportSection.includes("x.worked?'yes':'no'"))throw new Error('English-only daily CSV export values remain');
 console.log('PASS daily work log CSV headers and status values follow the selected language.');
