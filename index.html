@@ -907,7 +907,7 @@ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],
 const pdfInput=$('#pdfFile'),pdfOutput=$('#pdfText'),pdfStatus=$('#pdfStatus'),copyPdf=$('#copyPdfText'),runOcr=$('#runOcr'),analyzePdf=$('#analyzePdf'),analyzeImportass=$('#analyzeImportass'),analyzePayslip=$('#analyzePayslip'),exportImportass=$('#exportImportass'),candidateBox=$('#pdfCandidates');
 let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],pdfOcrPages=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null,lastAnalysisMode='none';
 const documentIntake=$('#documentIntake');
-function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;lastAnalysisMode='none';pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;analyzePayslip.disabled=true;analyzePayslip.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
+function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;lastAnalysisMode='none';pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;analyzePayslip.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
 $('#clearPdfText').addEventListener('click',clearPdf);
 copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent=pdfText('copied')}catch{pdfStatus.textContent=pdfText('copyFail')}});
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1494,7 +1494,7 @@ pdfInput.addEventListener('change',async()=>{
     lastPdfReadState={reports:reports.length,errors:errors.length,single,failures:errors.slice()};pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
     if(single&&last.text.trim())analyzeImportass.click();
   }catch(err){
-    extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
+    extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;analyzePayslip.disabled=true;
     lastPdfErrors=err.pdfErrors||[{file:'',key:err.pdfTextKey||'pdfReadError'}];lastPdfReadState={reports:0,errors:lastPdfErrors.length,single:false,failures:lastPdfErrors.slice()};renderPdfBatchResults();pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
   }
 });
