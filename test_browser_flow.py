@@ -49,10 +49,13 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
         # Mock the public news feed and translation endpoint so the news UI is
         # tested deterministically without depending on third-party availability.
-        page.route("https://api.rss2json.com/**", lambda route: route.fulfill(
-            status=200, content_type="application/json",
-            body='{"status":"ok","items":[{"title":"España aprueba una nueva medida para trabajadores agrícolas","description":"El Gobierno anuncia una nueva medida para el empleo agrícola en España.","link":"https://example.com/noticia-agricola","author":"Agro Noticias","pubDate":"2026-12-20 10:00:00"}]}'
-        ))
+        def mock_news_feed(route):
+            if "agricultura" in route.request.url:
+                body='{"status":"ok","items":[{"title":"Noticia agraria de prueba","description":"La agricultura en España recibe una nueva medida de apoyo.","link":"https://example.com/noticia-agraria","author":"Agro Noticias","pubDate":"2026-12-20 10:00:00"}]}'
+            else:
+                body='{"status":"ok","items":[{"title":"España aprueba una nueva medida para trabajadores agrícolas","description":"El Gobierno anuncia una nueva medida para el empleo agrícola en España.","link":"https://example.com/noticia-agricola","author":"Agro Noticias","pubDate":"2026-12-20 10:00:00"}]}'
+            route.fulfill(status=200, content_type="application/json", body=body)
+        page.route("https://api.rss2json.com/**", mock_news_feed)
         def mock_news_translation(route):
             request_url = route.request.url
             if "tl=ar" in request_url:
@@ -288,6 +291,12 @@ with sync_playwright() as p:
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
         page.wait_for_function("document.querySelector('#agroNewsArticleSummary').textContent.includes('Gobierno anuncia')", timeout=5000)
         assert 'Gobierno anuncia' in page.locator('#agroNewsArticleSummary').inner_text()
+        page.locator('#agroNewsBackList').click()
+        page.locator('[data-news-category="agriculture"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === 'Noticia agraria de prueba'", timeout=8000)
+        assert page.locator('[data-news-category="agriculture"]').get_attribute('aria-pressed') == 'true'
+        page.locator('[data-news-category="all"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
             ('en','English test headline','English test summary','BREAKING NEWS'),
@@ -297,6 +306,8 @@ with sync_playwright() as p:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
+            expected_category = {'ar':'الزراعة','en':'Agriculture','fr':'Agriculture'}[lang]
+            assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             page.locator('#agroNewsTrack a').first.focus()
             page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
