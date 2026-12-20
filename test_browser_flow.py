@@ -342,7 +342,7 @@ with sync_playwright() as p:
         page.locator('#cvContact').fill('alex@example.test')
         page.locator('#cvLocation').fill('Huelva')
         page.locator('#cvSummary').fill('Experienced agricultural worker.')
-        page.locator('#cvSkills').fill('Harvesting\\nPacking\\nTeamwork')
+        page.locator('#cvSkills').fill('Harvesting' + chr(10) + 'Packing' + chr(10) + 'Teamwork')
         page.locator('#cvLanguages').fill('Spanish, Arabic')
         page.locator('#generateCv').click()
         cv_text = page.locator('#cvPreview').inner_text()
