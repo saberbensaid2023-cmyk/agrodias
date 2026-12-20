@@ -205,6 +205,7 @@ with sync_playwright() as p:
         print('DEBUG Importass status:', page.locator('#pdfStatus').inner_text())
         print('DEBUG Importass candidates:', page.locator('#pdfCandidates').inner_text())
         print('DEBUG Importass internals:', page.evaluate('window.__agroPdfDebug()'))
+        print('DEBUG JS errors at analysis:', errors)
         print('DEBUG Importass extracted:', page.locator('#pdfText').input_value())
         page.wait_for_function("document.querySelector('#pdfCandidates').innerText.includes('Resumen extraído de Importass')", timeout=3000)
         importass_expectations = {
