@@ -5,7 +5,7 @@ const cache=JSON.parse(fs.readFileSync(path.join(__dirname,'jobs-cache.json'),'u
 const script=fs.readFileSync(path.join(__dirname,'scripts/compact-jobs-cache.mjs'),'utf8');
 const workflow=fs.readFileSync(path.join(__dirname,'.github/workflows/refresh-employment-cache.yml'),'utf8');
 for(const id of ['publishedJobsPanel','publishedJobsSector','publishedJobsProvince','publishedJobsQuery','publishedJobsResults','publishedJobsStatus','publishedJobsMore'])if(!html.includes(id))throw new Error('Missing published jobs UI: '+id);
-for(const label of ['Radar de oportunidades laborales','رادار فرص العمل','Job Opportunity Radar','Radar des opportunités d’emploi'])if(!html.includes(label))throw new Error('Missing translation: '+label);
+for(const label of ['Ofertas de empleo publicadas en España','عروض العمل المنشورة في إسبانيا','Published jobs in Spain','Offres d’emploi publiées en Espagne'])if(!html.includes(label))throw new Error('Missing translation: '+label);
 if(!workflow.includes('tu-oportunidad-espana/jobs-cache/jobs_cache.json'))throw new Error('Missing original cache source');
 if(!html.includes('jobs-live-cache/jobs-cache.json'))throw new Error('Missing compact cache branch');
 if(!Array.isArray(cache.jobs)||cache.jobs.length===0||cache.jobs.length>1200)throw new Error('Invalid compact cache size');
