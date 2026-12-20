@@ -21,7 +21,7 @@ const pdfTextStart=html.indexOf('function pdfText(key){');
 const pdfTextEnd=html.indexOf('function pdfTypeName(',pdfTextStart);
 assert(pdfTextStart>=0&&pdfTextEnd>pdfTextStart,'PDF translation dictionary must exist');
 const pdfTextSource=html.slice(pdfTextStart,pdfTextEnd);
-const pdfKeys=[...pdfTextSource.matchAll(/([A-Za-z_$][\\w$]*):\\{es:/g)].map(m=>m[1]);
+const pdfKeys=[...pdfTextSource.matchAll(/([A-Za-z_$][\w$]*):\{es:/g)].map(m=>m[1]);
 assert(pdfKeys.length>=140,'PDF result dictionary should retain broad translation coverage');
 for(const key of pdfKeys){
  const start=pdfTextSource.indexOf(key+':{es:');
