@@ -922,7 +922,7 @@ function summarizeMonthlyImportassRows(rows){
     const key=group.company.toLowerCase();
     if(!companies.has(key))companies.set(key,{company:group.company,total:0,monthsIncluded:0,excludedPeriods:0});
     const summary=companies.get(key);
-    if(group.rows.length!==1||group.rows.some(row=>Array.isArray(row.invalidDays)&&row.invalidDays.length)){
+    if(group.rows.length!==1||group.rows.some(row=>(Array.isArray(row.invalidDays)&&row.invalidDays.length)||(Array.isArray(row.duplicateDays)&&row.duplicateDays.length))){
       summary.excludedPeriods++;excludedPeriods++;continue;
     }
     summary.total+=Number(group.rows[0].value)||0;
@@ -951,10 +951,11 @@ function auditMonthlyImportassPageTotals(pages,rows){
     }
     const repeatedPeriod=[...periods.values()].some(count=>count>1);
     const invalidCalendarDays=pageRows.some(row=>Array.isArray(row.invalidDays)&&row.invalidDays.length>0);
+    const duplicateCalendarDays=pageRows.some(row=>Array.isArray(row.duplicateDays)&&row.duplicateDays.length>0);
     const monthlyTotal=pageRows.reduce((sum,row)=>sum+(Number(row.value)||0),0);
     let status='unassigned';
     if(pageRows.length&&company){
-      status=repeatedPeriod||invalidCalendarDays?'incomplete':monthlyTotal===officialTotal?'match':'mismatch';
+      status=repeatedPeriod||invalidCalendarDays||duplicateCalendarDays?'incomplete':monthlyTotal===officialTotal?'match':'mismatch';
     }
     results.push({page:pi+1,line:totalLine,company,officialTotal,monthlyTotal:pageRows.length?monthlyTotal:null,rowCount:pageRows.length,status});
   });
