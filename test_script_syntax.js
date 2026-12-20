@@ -68,3 +68,15 @@ for(const marker of [
  if(!html.includes(marker))throw new Error('Missing localized form placeholder wiring: '+marker);
 }
 console.log('PASS private-note, reference, daily-hours and daily-amount placeholders are localized in all four languages.');
+
+for(const marker of [
+ '<option value="unknown" data-daily="paidUnknown">',
+ '<option value="yes" data-daily="paidYes">',
+ '<option value="no" data-daily="paidNo">'
+]){
+ if(!html.includes(marker))throw new Error('Daily payment option is not localized: '+marker);
+}
+for(const label of ['paidYes:', 'paidNo:', 'paidUnknown:']){
+ if((html.match(new RegExp(label,'g'))||[]).length<4)throw new Error('Missing four-language daily payment translation: '+label);
+}
+console.log('PASS daily payment dropdown options use translated labels in all four languages.');
