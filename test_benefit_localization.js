@@ -58,3 +58,34 @@ for(const [es,ar,en,fr] of monthlyTasks){
 }
 console.log('PASS monthly review action tasks resolve in all four languages ('+monthlyTasks.length+' tasks)');
 
+const pdfTypeStart=html.indexOf('function pdfTypeName(');
+const pdfTypeEnd=html.indexOf('function pdfFieldName(',pdfTypeStart);
+if(pdfTypeStart<0||pdfTypeEnd<0)throw Error('Missing PDF type localizer');
+const pdfType=Function('$',html.slice(pdfTypeStart,pdfTypeEnd)+';return pdfTypeName')(fakeDollar);
+const pdfTypes=[
+ ['Vida laboral','الحياة المهنية','Employment history','Historique professionnel'],
+ ['Jornadas reales','أيام العمل الفعلية','Actual workdays','Journées réelles'],
+ ['Nómina','كشف الراتب','Payslip','Fiche de paie'],
+ ['Contrato','عقد العمل','Employment contract','Contrat de travail'],
+ ['No identificado','غير محدد','Unidentified','Non identifié']
+];
+for(const [es,ar,en,fr] of pdfTypes){
+ for(const [language,expected] of [['es',es],['ar',ar],['en',en],['fr',fr]]){
+  lang=language;
+  if(pdfType(es)!==expected)throw Error('PDF type localization failed for '+language+': '+es);
+  if(pdfType(ar)!==expected)throw Error('Previously saved translated PDF type failed for '+language+': '+ar);
+  if(pdfType(en)!==expected)throw Error('Previously saved translated PDF type failed for '+language+': '+en);
+  if(pdfType(fr)!==expected)throw Error('Previously saved translated PDF type failed for '+language+': '+fr);
+ }
+}
+console.log('PASS PDF document-history type labels re-localize across all four languages, including previously translated history entries');
+
+const pdfTextStart=html.indexOf('function pdfText(key)');
+const pdfTextEnd=html.indexOf('function classifyDocument(',pdfTextStart);
+if(pdfTextStart<0||pdfTextEnd<0)throw Error('Missing PDF text dictionary');
+const getPdfText=Function('$',html.slice(pdfTextStart,pdfTextEnd)+';return pdfText')(fakeDollar);
+for(const [language,expected] of [['es','páginas'],['ar','صفحات'],['en','pages'],['fr','pages']]){
+ lang=language;
+ if(getPdfText('pages')!==expected)throw Error('PDF history page-count label failed for '+language);
+}
+console.log('PASS PDF history page-count labels resolve in all four languages');
