@@ -329,7 +329,7 @@ with sync_playwright() as p:
             expected_motion = {
                 'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(0px)','translateX(50%)']},
                 'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']},
-                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)'}
+                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']}
             }[lang]
             assert ticker_motion['direction'] == expected_motion['direction'], (lang, ticker_motion)
             assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
