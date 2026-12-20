@@ -28,7 +28,7 @@ const jobs = source.jobs
   .slice(0, 1200)
   .map(j => ({
     t: j.title.slice(0, 180),
-    d: String(j.description || '').replace(/\\s+/g, ' ').slice(0, 420),
+    d: String(j.description || '').replace(/\s+/g, ' ').slice(0, 420),
     u: j.url,
     s: String(j.sector || '').slice(0, 100),
     p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
