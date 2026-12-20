@@ -321,6 +321,19 @@ with sync_playwright() as p:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
+            ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => ({
+                direction: getComputedStyle(el).direction,
+                animationName: getComputedStyle(el).animationName,
+                keyframes: el.getAnimations()[0]?.effect.getKeyframes().map(frame => frame.transform)
+            })""")
+            expected_motion = {
+                'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(0px)','translateX(50%)']},
+                'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']},
+                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)'}
+            }[lang]
+            assert ticker_motion['direction'] == expected_motion['direction'], (lang, ticker_motion)
+            assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
+            assert ticker_motion['keyframes'] == expected_motion['keyframes'], (lang, ticker_motion)
             expected_category = {'ar':'الزراعة','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             page.locator('#agroNewsTrack a').first.focus()
