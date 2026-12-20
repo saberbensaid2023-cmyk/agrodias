@@ -1038,7 +1038,7 @@ pdfInput.addEventListener('change',async()=>{
   const selected=Array.from(pdfInput.files||[]);if(!selected.length)return;clearPdf();
   if(selected.length>5){pdfStatus.textContent=pdfText('maxPdfFiles');return;}
   const total=selected.reduce((sum,f)=>sum+f.size,0);
-  if(total>50*1024*1024){pdfStatus.textContent='El conjunto supera 50 MB. Elige menos archivos. / مجموع الملفات أكبر من 50 ميغابايت.';return;}
+  if(total>50*1024*1024){pdfStatus.textContent=pdfText('pdfSizeLimit');return;}
   pdfStatus.textContent=pdfText('preparingPdf')+' '+selected.length+' '+pdfText('documents')+'…';
   try{
     await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;
