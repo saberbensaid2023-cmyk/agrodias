@@ -936,7 +936,7 @@ function auditMonthlyImportassPageTotals(pages,rows){
   pages.forEach((lines,pi)=>{
     let officialTotal=null,totalLine=null;
     for(let li=0;li<lines.length;li++){
-      const m=String(lines[li]).match(/n[uú]mero\\s+total\\s+de\\s+jornadas\\s+prestadas\\s+al\\s+empresario\\s*[:=]?\\s*(\\d{1,4})/i);
+      const m=String(lines[li]).match(/n[uú]mero\s+total\s+de\s+jornadas\s+prestadas\s+al\s+empresario\s*[:=]?\s*(\d{1,4})/i);
       if(m){officialTotal=Number(m[1]);totalLine=li+1;}
     }
     if(officialTotal===null)return;
