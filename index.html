@@ -1051,7 +1051,7 @@ pdfInput.addEventListener('change',async()=>{
         const pageCount=result.pages;
         renderDocumentIntake(result.lines);const detailHtml=documentIntake.innerHTML;
         const evidenceCount=extractDocumentEvidence(result.lines).length;
-        reports.push('<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(file.name)+'</strong><p class="compare-note">'+escPdf(pdfTypeName(classification.type))+' · '+pdfText('ocrConfidence')+': '+pdfText(classification.level)+' · '+pageCount+' '+pdfText('pages')+' · '+evidenceCount+' '+pdfText('candidateData')</p>'+detailHtml+'</section>');
+        reports.push('<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(file.name)+'</strong><p class="compare-note">'+escPdf(pdfTypeName(classification.type))+' · '+pdfText('ocrConfidence')+': '+pdfText(classification.level)+' · '+pageCount+' '+pdfText('pages')+' · '+evidenceCount+' '+pdfText('candidateData')+'</p>'+detailHtml+'</section>');
         history.push({name:file.name,type:classification.type,pages:pageCount,date:new Date().toISOString()});
       }catch(err){errors.push(file.name+': '+String(err.message||err));}
     }
