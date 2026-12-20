@@ -4,7 +4,7 @@ const html=fs.readFileSync(__dirname+'/index.html','utf8');
 function extract(name){
  const start=html.indexOf('function '+name+'(');if(start<0)throw Error('Missing '+name);
  const open=html.indexOf('{',start);let depth=0,quote=null,escape=false;
- for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
+ for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c==='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
  throw Error('Unclosed '+name);
 }
 const labels=[
