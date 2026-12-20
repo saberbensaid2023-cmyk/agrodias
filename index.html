@@ -1413,7 +1413,7 @@ async function loadTesseract(){
 }
 runOcr.addEventListener('click',async()=>{
   if(!currentPdfBytes||!window.pdfjsLib||runOcr.disabled)return;
-  runOcr.disabled=true;const originalLabel=runOcr.textContent;let worker=null,doc=null;
+  runOcr.disabled=true;const originalLabel=runOcr.textContent;const analysisModeBeforeOcr=lastAnalysisMode;let worker=null,doc=null;
   try{
     pdfStatus.textContent=pdfText('ocrPreparing');
     const Tesseract=await loadTesseract();
@@ -1433,6 +1433,7 @@ runOcr.addEventListener('click',async()=>{
     extractedPdfText=pdfPageLines.map((lines,i)=>'--- Página '+(i+1)+' ---\n'+(lines||[]).join('\n')).join('\n\n');pdfOutput.value=extractedPdfText;renderDocumentIntake(pdfPageLines);
     copyPdf.disabled=!extractedPdfText.trim();analyzePdf.disabled=!extractedPdfText.trim();analyzeImportass.disabled=!extractedPdfText.trim();analyzePayslip.disabled=!extractedPdfText.trim();
     pdfStatus.textContent=pdfText('ocrFinished')+' '+recognized+'. '+(doc.numPages>8?pdfText('ocrPageLimit')+' ':'')+pdfText('ocrReviewOriginal');
+    if(recognized>0&&(analysisModeBeforeOcr==='importass'||analysisModeBeforeOcr==='none'))analyzeImportass.click();
   }catch(err){pdfStatus.textContent=pdfText('ocrFailed')+' '+pdfText('ocrCheckAssets')}
   finally{if(worker){try{await worker.terminate()}catch{}}if(doc){try{await doc.destroy()}catch{}}runOcr.disabled=!currentPdfBytes;runOcr.textContent=originalLabel;}
 });
