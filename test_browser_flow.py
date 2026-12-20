@@ -59,17 +59,33 @@ with sync_playwright() as p:
             raise
         assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
+        assert page.locator('[data-nav="home"] span').inner_text() == 'الرئيسية'
+        assert page.locator('[data-nav="daily"] span').inner_text() == 'سجلاتي'
+        assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
+        assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
+        assert page.locator('[data-nav="home"] span').inner_text() == 'Home'
+        assert page.locator('[data-nav="daily"] span').inner_text() == 'My records'
+        assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
+        assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="fr"]').click()
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
+        assert page.locator('[data-nav="home"] span').inner_text() == 'Accueil'
+        assert page.locator('[data-nav="daily"] span').inner_text() == 'Mes relevés'
+        assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
+        assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
+        assert page.locator('[data-nav="home"] span').inner_text() == 'Inicio'
+        assert page.locator('[data-nav="daily"] span').inner_text() == 'Mi registro'
+        assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
+        assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
         actual = page.evaluate("""async (b64) => {
           const lib = await window.__agroLoadPdfJs();
