@@ -73,8 +73,17 @@ with sync_playwright() as p:
         def mock_weather(route):
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
+        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-20T10:00:00+00:00","src":"EURES"}]}'
+        page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
+                   lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
+        page.locator('#publishedJobsSector').select_option('agri')
+        page.locator('#publishedJobsProvince').select_option(label='Huelva')
+        page.locator('#publishedJobsApply').click()
+        assert page.locator('#publishedJobsResults article h4').count() == 1
+        assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').inner_text()
         page.locator('[data-lang="ar"]').click()
         try:
             page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
