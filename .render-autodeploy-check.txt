@@ -1,0 +1,2 @@
+Render automatic deployment connectivity check.
+Created 2026-12-20.
