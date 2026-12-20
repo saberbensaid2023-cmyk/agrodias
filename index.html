@@ -274,6 +274,18 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
   </div>
   <p class="hint" data-page-i18n="homeNote">AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.</p>
  </div>
+ <section class="card agro-home-card" id="agroWeather">
+  <div class="sectionhead"><div><h2 data-i18n="weatherTitle">Tiempo para planificar tu jornada</h2><p class="lead" data-i18n="weatherLead">Consulta las condiciones actuales de una provincia andaluza.</p></div></div>
+  <div class="formgrid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+   <div class="field"><label for="weatherArea" data-i18n="weatherAreaLabel">Provincia</label><select id="weatherArea"><option value="Huelva">Huelva</option><option value="Sevilla">Sevilla</option><option value="Cádiz">Cádiz</option><option value="Almería">Almería</option><option value="Córdoba">Córdoba</option><option value="Granada">Granada</option><option value="Jaén">Jaén</option><option value="Málaga">Málaga</option></select></div>
+   <button class="btn primary" id="refreshWeather" type="button" data-i18n="weatherRefresh">Actualizar tiempo</button>
+  </div>
+  <div id="weatherStatus" class="hint" role="status" aria-live="polite" data-i18n="weatherLoading">Cargando condiciones meteorológicas…</div>
+  <div id="weatherSummary" class="stats hidden" aria-live="polite"></div>
+  <div id="weatherRisk" class="insight hidden" role="status" aria-live="polite"></div>
+  <div class="actions no-print"><a class="btn outline" href="https://www.aemet.es/es/eltiempo/prediccion/avisos" target="_blank" rel="noopener noreferrer" data-i18n="weatherAemet">Consultar avisos oficiales de AEMET</a></div>
+  <p class="hint" data-i18n="weatherDisclaimer">Datos de Open-Meteo para la provincia seleccionada. No son avisos oficiales ni sustituyen las medidas de seguridad de la empresa; consulta AEMET.</p>
+ </section>
 </section>
 <section class="agro-page" id="agroPageNews" hidden aria-labelledby="agroNewsPageTitle"><div class="card agro-home-card">
 <div class="sectionhead"><button class="btn soft" id="agroNewsBackHome" type="button">← Volver al inicio</button></div>
@@ -1736,6 +1748,63 @@ Object.assign(words.fr,{
  rightsLawLink:"Statut des travailleurs · BOE",rightsAgreementLink:"Rechercher une convention collective · REGCON",rightsComplaintLink:"Déposer une plainte officielle · Inspection du travail",rightsMailboxLink:"Boîte d’information sur les irrégularités",
  rightsDisclaimer:"Guide général, pas un conseil juridique pour un cas individuel. Le salaire, les horaires et les autres conditions peuvent dépendre de la convention collective provinciale et du contrat. La boîte d’information n’est pas une plainte officielle. Vérifiez toujours les règles en vigueur."
 });
+
+
+Object.assign(words.es,{
+ weatherTitle:"Tiempo para planificar tu jornada",weatherLead:"Consulta las condiciones actuales de una provincia andaluza.",weatherAreaLabel:"Provincia",weatherRefresh:"Actualizar tiempo",weatherLoading:"Cargando condiciones meteorológicas…",weatherUnavailable:"No se pudo consultar el tiempo. Inténtalo de nuevo más tarde.",
+ weatherTemperature:"Temperatura",weatherFeels:"Sensación térmica",weatherHigh:"Máxima prevista",weatherRain:"Probabilidad de lluvia",weatherWind:"Viento",weatherCondition:"Condiciones",weatherAemet:"Consultar avisos oficiales de AEMET",
+ weatherDisclaimer:"Datos de Open-Meteo para la provincia seleccionada. No son avisos oficiales ni sustituyen las medidas de seguridad de la empresa; consulta AEMET.",
+ weatherClear:"Despejado",weatherCloudy:"Nuboso",weatherFog:"Niebla",weatherDrizzle:"Llovizna",weatherRainy:"Lluvia",weatherSnow:"Nieve",weatherStorm:"Tormenta",
+ weatherHeatRisk:"Sensación de calor elevada. Sigue las medidas de prevención, hidrátate y respeta las pausas indicadas.",weatherRainRisk:"Hay probabilidad elevada de lluvia. Comprueba las condiciones antes de desplazarte o trabajar al aire libre.",weatherWindRisk:"Viento fuerte previsto. Ten precaución con estructuras, maquinaria y tareas en altura.",weatherUvRisk:"Índice UV alto. Utiliza la protección solar indicada para tu puesto.",weatherNoRisk:"No se detectan los umbrales de aviso de esta herramienta. Esto no significa que el trabajo esté libre de riesgos."
+});
+Object.assign(words.ar,{
+ weatherTitle:"الطقس للتخطيط ليوم العمل",weatherLead:"اطّلع على الظروف الجوية الحالية في إحدى مقاطعات الأندلس.",weatherAreaLabel:"المقاطعة",weatherRefresh:"تحديث الطقس",weatherLoading:"جارٍ تحميل حالة الطقس…",weatherUnavailable:"تعذّر الحصول على حالة الطقس. حاول لاحقاً.",
+ weatherTemperature:"درجة الحرارة",weatherFeels:"الحرارة المحسوسة",weatherHigh:"العظمى المتوقعة",weatherRain:"احتمال المطر",weatherWind:"الرياح",weatherCondition:"الحالة",weatherAemet:"عرض تحذيرات AEMET الرسمية",
+ weatherDisclaimer:"بيانات Open-Meteo للمقاطعة المختارة. ليست تحذيرات رسمية ولا تعوّض إجراءات السلامة في الشركة؛ راجع AEMET.",
+ weatherClear:"صافٍ",weatherCloudy:"غائم جزئياً أو كلياً",weatherFog:"ضباب",weatherDrizzle:"رذاذ",weatherRainy:"مطر",weatherSnow:"ثلوج",weatherStorm:"عاصفة رعدية",
+ weatherHeatRisk:"الإحساس بالحرارة مرتفع. اتبع إجراءات الوقاية واشرب الماء واحترم فترات الراحة المحددة.",weatherRainRisk:"احتمال المطر مرتفع. تحقق من الظروف قبل التنقل أو العمل في الخارج.",weatherWindRisk:"توجد رياح قوية متوقعة. انتبه للهياكل والآلات والعمل في الأماكن المرتفعة.",weatherUvRisk:"مؤشر الأشعة فوق البنفسجية مرتفع. استخدم وسائل الحماية من الشمس المناسبة لعملك.",weatherNoRisk:"لم ترصد الأداة تجاوز عتبات التنبيه المحددة. هذا لا يعني أن العمل خالٍ من المخاطر."
+});
+Object.assign(words.en,{
+ weatherTitle:"Weather for planning your workday",weatherLead:"Check current conditions for an Andalusian province.",weatherAreaLabel:"Province",weatherRefresh:"Refresh weather",weatherLoading:"Loading weather conditions…",weatherUnavailable:"Weather could not be loaded. Please try again later.",
+ weatherTemperature:"Temperature",weatherFeels:"Feels like",weatherHigh:"Forecast high",weatherRain:"Chance of rain",weatherWind:"Wind",weatherCondition:"Conditions",weatherAemet:"Check official AEMET warnings",
+ weatherDisclaimer:"Open-Meteo data for the selected province. These are not official warnings and do not replace workplace safety measures; check AEMET.",
+ weatherClear:"Clear",weatherCloudy:"Cloudy",weatherFog:"Fog",weatherDrizzle:"Drizzle",weatherRainy:"Rain",weatherSnow:"Snow",weatherStorm:"Thunderstorm",
+ weatherHeatRisk:"High apparent heat. Follow prevention measures, drink water and take the breaks provided for your work.",weatherRainRisk:"High chance of rain. Check conditions before travelling or working outdoors.",weatherWindRisk:"Strong winds are forecast. Take care around structures, machinery and work at height.",weatherUvRisk:"High UV index. Use the sun protection required for your work.",weatherNoRisk:"This tool has not detected its alert thresholds. That does not mean the work is risk-free."
+});
+Object.assign(words.fr,{
+ weatherTitle:"Météo pour organiser votre journée",weatherLead:"Consultez les conditions actuelles d’une province andalouse.",weatherAreaLabel:"Province",weatherRefresh:"Actualiser la météo",weatherLoading:"Chargement des conditions météo…",weatherUnavailable:"La météo n’a pas pu être chargée. Réessayez plus tard.",
+ weatherTemperature:"Température",weatherFeels:"Température ressentie",weatherHigh:"Maximum prévu",weatherRain:"Risque de pluie",weatherWind:"Vent",weatherCondition:"Conditions",weatherAemet:"Consulter les alertes officielles AEMET",
+ weatherDisclaimer:"Données Open-Meteo pour la province sélectionnée. Ce ne sont pas des alertes officielles et elles ne remplacent pas les mesures de sécurité de l’employeur ; consultez AEMET.",
+ weatherClear:"Dégagé",weatherCloudy:"Nuageux",weatherFog:"Brouillard",weatherDrizzle:"Bruine",weatherRainy:"Pluie",weatherSnow:"Neige",weatherStorm:"Orage",
+ weatherHeatRisk:"La chaleur ressentie est élevée. Suivez les mesures de prévention, hydratez-vous et respectez les pauses prévues.",weatherRainRisk:"Le risque de pluie est élevé. Vérifiez les conditions avant de vous déplacer ou de travailler dehors.",weatherWindRisk:"Des vents forts sont prévus. Soyez prudent près des structures, des machines et lors du travail en hauteur.",weatherUvRisk:"L’indice UV est élevé. Utilisez la protection solaire adaptée à votre poste.",weatherNoRisk:"L’outil n’a pas détecté de dépassement de ses seuils. Cela ne signifie pas que le travail est sans risque."
+});
+function initAgroWeather(){
+ const coords={Huelva:[37.2614,-6.9447],Sevilla:[37.3891,-5.9845],Cádiz:[36.5271,-6.2886],Almería:[36.834,-2.4637],Córdoba:[37.8882,-4.7794],Granada:[37.1773,-3.5986],Jaén:[37.7796,-3.7849],Málaga:[36.7213,-4.4214]};
+ const status=$('#weatherStatus'),summary=$('#weatherSummary'),risk=$('#weatherRisk');
+ const conditionKey=code=>code===0?'weatherClear':[1,2,3].includes(code)?'weatherCloudy':[45,48].includes(code)?'weatherFog':[51,53,55,56,57].includes(code)?'weatherDrizzle':[61,63,65,66,67,80,81,82].includes(code)?'weatherRainy':[71,73,75,77,85,86].includes(code)?'weatherSnow':[95,96,99].includes(code)?'weatherStorm':'weatherCloudy';
+ async function load(){
+  const area=$('#weatherArea').value,[lat,lon]=coords[area]||coords.Huelva,lang=$('#language').value,dict=words[lang]||words.es;
+  status.textContent=dict.weatherLoading;summary.classList.add('hidden');risk.classList.add('hidden');
+  try{
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,precipitation_probability_max,uv_index_max&forecast_days=1&timezone=Europe%2FMadrid';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw Error('weather response');
+   const data=await response.json(),c=data.current,d=data.daily;
+   if(!c||!d||!Array.isArray(d.temperature_2m_max))throw Error('weather data');
+   const locale=({es:'es-ES',ar:'ar',en:'en-US',fr:'fr-FR'})[lang]||'es-ES',fmt=n=>new Intl.NumberFormat(locale,{maximumFractionDigits:0}).format(n);
+   const items=[[dict.weatherTemperature,fmt(c.temperature_2m)+' °C'],[dict.weatherFeels,fmt(c.apparent_temperature)+' °C'],[dict.weatherHigh,fmt(d.temperature_2m_max[0])+' °C'],[dict.weatherRain,fmt(d.precipitation_probability_max?.[0]??0)+' %'],[dict.weatherWind,fmt(c.wind_speed_10m)+' km/h']];
+   summary.replaceChildren();items.forEach(([label,value])=>{const el=document.createElement('div');el.className='stat';const b=document.createElement('b');b.textContent=value;const span=document.createElement('span');span.textContent=label;el.append(b,span);summary.append(el);});
+   const condition=document.createElement('div');condition.className='insight';condition.textContent=dict.weatherCondition+': '+dict[conditionKey(c.weather_code)];summary.append(condition);
+   summary.classList.remove('hidden');
+   const alerts=[];if(Number(c.apparent_temperature)>=35)alerts.push(dict.weatherHeatRisk);if(Number(d.precipitation_probability_max?.[0]??0)>=70)alerts.push(dict.weatherRainRisk);if(Number(c.wind_speed_10m)>=45)alerts.push(dict.weatherWindRisk);if(Number(d.uv_index_max?.[0]??0)>=8)alerts.push(dict.weatherUvRisk);
+   risk.textContent=alerts.length?alerts.join(' '):dict.weatherNoRisk;risk.classList.remove('hidden');
+   status.textContent=area+' · '+new Date(c.time).toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'});
+  }catch{status.textContent=dict.weatherUnavailable;}
+ }
+ $('#refreshWeather')?.addEventListener('click',load);
+ $('#language')?.addEventListener('change',()=>{if(summary&&!summary.classList.contains('hidden'))load();});
+ load();
+}
+initAgroWeather();
 
 const agroPageGroups={
  worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
