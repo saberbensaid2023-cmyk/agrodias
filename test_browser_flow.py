@@ -139,6 +139,39 @@ with sync_playwright() as p:
             }""", lang)
             assert not missing_translation_keys, (lang, missing_translation_keys)
 
+        # Exercise the new agricultural job-search assistant in all four languages.
+        job_search_expectations = {
+            'es': {'title':'Asistente de búsqueda de empleo','sector':'Fresa y frutos rojos','contract':'Fijo-discontinuo','prepared':'Criterios preparados.'},
+            'ar': {'title':'مساعد البحث عن العمل','sector':'الفراولة والفواكه الحمراء','contract':'ثابت متقطع','prepared':'تم إعداد شروط البحث.'},
+            'en': {'title':'Agricultural job search assistant','sector':'Strawberries and berries','contract':'Permanent seasonal','prepared':'Your filters are ready.'},
+            'fr': {'title':'Assistant de recherche d’emploi agricole','sector':'Fraises et fruits rouges','contract':'Permanent discontinu','prepared':'Vos critères sont prêts.'},
+        }
+        for lang, expected in job_search_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="jobs"]').click()
+            assert page.locator('#jobSearchAssistant [data-i18n="jobSearchTitle"]').inner_text() == expected['title']
+            page.locator('#jobArea').select_option('Huelva')
+            page.locator('#jobTown').fill('Moguer')
+            page.locator('#jobSector').select_option('strawberry')
+            page.locator('#jobContract').select_option('fixed')
+            page.locator('#prepareJobSearch').click()
+            result_text = page.locator('#jobSearchResult').inner_text()
+            assert expected['prepared'] in result_text and 'Huelva' in result_text and 'Moguer' in result_text, (lang, result_text)
+            assert expected['sector'] in result_text and expected['contract'] in result_text, (lang, result_text)
+            page.locator('#saveJobSearch').click()
+            saved_search = page.evaluate("JSON.parse(localStorage.getItem('agrodias_job_search_v1'))")
+            assert saved_search == {'jobArea':'Huelva','jobTown':'Moguer','jobSector':'strawberry','jobContract':'fixed'}, (lang, saved_search)
+        # Reload the page to ensure saved filters are restored without mixing languages.
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
+        page.locator('[data-nav="jobs"]').click()
+        assert page.locator('#jobArea').input_value() == 'Huelva'
+        assert page.locator('#jobTown').input_value() == 'Moguer'
+        assert page.locator('#jobSector').input_value() == 'strawberry'
+        assert page.locator('#jobContract').input_value() == 'fixed'
+        print('PASS: agricultural job-search filters, four-language UI, and local saved-search restore')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
