@@ -172,6 +172,7 @@ with sync_playwright() as p:
 
         # Separately verify the app's multi-step upload/extraction UI using a
         # deterministic mock so the UI test does not depend on parser output.
+        page.locator('[data-nav="worker"]').click()
         page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
         page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
         try:
@@ -198,7 +199,6 @@ with sync_playwright() as p:
         ]})}),destroy:async()=>{}})})};""")
         page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
-        page.locator('[data-nav="worker"]').click()
         page.locator('#analyzeImportass').click()
         page.wait_for_timeout(500)
         print('DEBUG Importass status:', page.locator('#pdfStatus').inner_text())
