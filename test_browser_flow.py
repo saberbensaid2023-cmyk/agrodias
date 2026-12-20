@@ -365,7 +365,7 @@ with sync_playwright() as p:
 
         # Verify the job-search assistant builds a location/sector-specific
         # search URL and exposes verified public employment portals.
-        page.locator('[data-nav="home"]').click()
+        page.locator('[data-nav="jobs"]').click()
         page.locator('#jobArea').select_option('Huelva')
         page.locator('#jobTown').fill('Moguer')
         page.locator('#jobSector').select_option('strawberry')
