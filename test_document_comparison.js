@@ -78,7 +78,7 @@ console.log('Localized payroll page references and comparison failure messages c
 
 const dateStart=html.indexOf('function parseComparisonDate(');
 if(dateStart<0)throw new Error('Strict employment-period date parser is missing');
-const dateEnd=html.indexOf('\\n',dateStart);
+const dateEnd=html.indexOf('\n',dateStart);
 const dateContext={};vm.createContext(dateContext);vm.runInContext(html.slice(dateStart,dateEnd)+';globalThis.parseComparisonDate=parseComparisonDate;',dateContext);
 const strictDate=dateContext.parseComparisonDate;
 if(!strictDate('31-01-2026')||strictDate('31-01-2026').getFullYear()!==2026)throw new Error('Valid employment date should be accepted');
