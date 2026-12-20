@@ -136,6 +136,7 @@ with sync_playwright() as p:
             page.locator('#runCareerSimulation').click()
             valid_message = page.locator('#careerSimulationResult').inner_text()
             assert '40' in valid_message and valid_message, (lang, valid_message)
+            page.locator('[data-nav="benefits"]').click()
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
             page.locator('#runBenefitPrecheck').click()
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
