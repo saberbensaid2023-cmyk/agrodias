@@ -382,6 +382,8 @@ with sync_playwright() as p:
             assert expected['title'] in candidate_text and expected['gross'] in candidate_text and expected['net'] in candidate_text, (lang, candidate_text)
             for amount in ['1.250,00','190,00','1.060,00','75,00','58,00']:
                 assert amount in candidate_text, (lang, amount, candidate_text)
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
         page.evaluate("() => { document.querySelector('#pdfText').value='Documento sin conceptos de nómina'; }")
         page.locator('#analyzePayslip').click()
         assert 'No se detectaron conceptos habituales' in page.locator('#pdfCandidates').inner_text()
