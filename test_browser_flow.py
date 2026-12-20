@@ -280,6 +280,7 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
+        page.locator('#agroNewsTrack a').first.focus()
         page.locator('#agroNewsTrack a').first.click()
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
@@ -295,7 +296,8 @@ with sync_playwright() as p:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
-            page.locator('#agroNewsTrack a').first.click()
+            page.locator('#agroNewsTrack a').first.focus()
+        page.locator('#agroNewsTrack a').first.click()
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
