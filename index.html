@@ -818,9 +818,9 @@ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],
 })[lang]||[];const q=v=>{let x=String(v??'');if(['=','+','-','@','\t','\r'].includes(x.charAt(0)))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};download('agrodias-registros.csv','\ufeff'+[header,...records.map(r=>[r.company,r.month,r.worked,r.official,r.payroll,(r.workDates||[]).join(' | '),r.sourceMeta?.worked?.kind||'',r.sourceMeta?.worked?.reference||'',r.sourceMeta?.official?.kind||'',r.sourceMeta?.official?.reference||'',r.sourceMeta?.payroll?.kind||'',r.sourceMeta?.payroll?.reference||'',r.notes])].map(row=>row.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('#backupBtn').onclick=()=>download('agrodias-copia.json',JSON.stringify({app:'AgroDias',version:6,exportedAt:new Date().toISOString(),records,auditTrail,dailyEntries},null,2),'application/json');$('#restoreBtn').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='AgroDias'||!Array.isArray(data.records)||!data.records.every(r=>r&&typeof r.company==='string'&&/^\d{4}-\d{2}$/.test(r.month)&&Number.isInteger(Number(r.worked))))throw Error();if(data.dailyEntries!==undefined&&(!Array.isArray(data.dailyEntries)||!data.dailyEntries.every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&isValidISODate(x.date)&&typeof x.company==='string'&&x.company.trim().length>0&&typeof x.worked==='boolean'&&['unknown','yes','no'].includes(x.paid)&&(x.hours===''||x.hours===undefined||(Number.isFinite(Number(x.hours))&&Number(x.hours)>=0&&Number(x.hours)<=24))&&(x.amount===''||x.amount===undefined||(Number.isFinite(Number(x.amount))&&Number(x.amount)>=0&&Number(x.amount)<=10000)))))throw Error();const lang=$('#language').value,importConfirm={es:'La importación sustituirá la lista actual. ¿Quieres continuar?',ar:'سيؤدي الاستيراد إلى استبدال القائمة الحالية. هل تريد المتابعة؟',en:'Import replaces the current list. Continue?',fr:'L’importation remplacera la liste actuelle. Voulez-vous continuer ?'}[lang];if(!confirm(importConfirm))return;const nextRecords=data.records.map(r=>({...r,workDates:Array.isArray(r.workDates)?r.workDates:[]})),nextAudit=Array.isArray(data.auditTrail)?data.auditTrail:[],includeDaily=Array.isArray(data.dailyEntries),nextDaily=includeDaily?data.dailyEntries.map(x=>({...x})):dailyEntries;if(!persistBackupRestore(nextRecords,nextAudit,nextDaily,includeDaily)){toast(t('storageFull'));return}if(includeDaily)renderDailyLog();render();toast(t('imported'))}catch{toast(t('badfile'))}finally{e.target.value=''}};$('#deleteAll').onclick=()=>{if(!records.length||!confirm(t('confirmall')))return;records=[];persist();render();resetForm();toast(t('deleted'))};$('#workDates').addEventListener('input',()=>{const month=$('#month').value;if(!month){$('#dateAudit').textContent='';return}const p=parseWorkDates($('#workDates').value,month);$('#dateAudit').textContent=p.ok?(p.dates.length===Number($('#worked').value)?t('dateOk'):t('dateMismatch')):t('dateInvalid')});$('#month').addEventListener('change',()=>$('#workDates').dispatchEvent(new Event('input')));$('#worked').addEventListener('input',()=>$('#workDates').dispatchEvent(new Event('input')));render();
 // PDF reader: local extraction and conservative, non-automatic candidate review.
 const pdfInput=$('#pdfFile'),pdfOutput=$('#pdfText'),pdfStatus=$('#pdfStatus'),copyPdf=$('#copyPdfText'),runOcr=$('#runOcr'),analyzePdf=$('#analyzePdf'),analyzeImportass=$('#analyzeImportass'),exportImportass=$('#exportImportass'),candidateBox=$('#pdfCandidates');
-let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null;
+let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],pdfOcrPages=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null;
 const documentIntake=$('#documentIntake');
-function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
+function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
 $('#clearPdfText').addEventListener('click',clearPdf);
 copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent=pdfText('copied')}catch{pdfStatus.textContent=pdfText('copyFail')}});
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1138,7 +1138,7 @@ function summarizeMonthlyImportassRows(rows){
     const key=group.company.toLowerCase();
     if(!companies.has(key))companies.set(key,{company:group.company,total:0,monthsIncluded:0,excludedPeriods:0});
     const summary=companies.get(key);
-    if(group.rows.length!==1||group.rows.some(row=>(Array.isArray(row.invalidDays)&&row.invalidDays.length)||(Array.isArray(row.duplicateDays)&&row.duplicateDays.length))){
+    if(group.rows.length!==1||group.rows.some(row=>row.ocrAssisted||(Array.isArray(row.invalidDays)&&row.invalidDays.length)||(Array.isArray(row.duplicateDays)&&row.duplicateDays.length))){
       summary.excludedPeriods++;excludedPeriods++;continue;
     }
     summary.total+=Number(group.rows[0].value)||0;
@@ -1147,7 +1147,7 @@ function summarizeMonthlyImportassRows(rows){
   const summaries=[...companies.values()];
   return {companies:summaries,total:summaries.reduce((sum,x)=>sum+x.total,0),excludedPeriods,unassignedRows:rows.filter(x=>!String(x.company||'').trim()).length};
 }
-function auditMonthlyImportassPageTotals(pages,rows){
+function auditMonthlyImportassPageTotals(pages,rows,ocrPages=[]){
   const results=[];
   pages.forEach((lines,pi)=>{
     let officialTotal=null,totalLine=null;
@@ -1172,13 +1172,13 @@ function auditMonthlyImportassPageTotals(pages,rows){
     }
     const repeatedPeriod=[...periods.values()].some(count=>count>1);
     const invalidCalendarDays=pageRows.some(row=>Array.isArray(row.invalidDays)&&row.invalidDays.length>0);
-    const duplicateCalendarDays=pageRows.some(row=>Array.isArray(row.duplicateDays)&&row.duplicateDays.length>0);
+    const duplicateCalendarDays=pageRows.some(row=>Array.isArray(row.duplicateDays)&&row.duplicateDays.length>0);\n    const ocrAssisted=ocrPages.includes(pi+1)||pageRows.some(row=>row.ocrAssisted);
     const monthlyTotal=pageRows.reduce((sum,row)=>sum+(Number(row.value)||0),0);
     let status='unassigned';
     if(pageRows.length&&company){
-      status=repeatedPeriod||invalidCalendarDays||duplicateCalendarDays?'incomplete':monthlyTotal===officialTotal?'match':'mismatch';
+      status=repeatedPeriod||invalidCalendarDays||duplicateCalendarDays||ocrAssisted?'incomplete':monthlyTotal===officialTotal?'match':'mismatch';
     }
-    results.push({page:pi+1,line:totalLine,company,officialTotal,monthlyTotal:pageRows.length?monthlyTotal:null,rowCount:pageRows.length,status});
+    results.push({page:pi+1,line:totalLine,company,officialTotal,monthlyTotal:pageRows.length?monthlyTotal:null,rowCount:pageRows.length,status,ocrAssisted});
   });
   return results;
 }
@@ -1231,10 +1231,10 @@ analyzeImportass.addEventListener('click',()=>{
     candidateBox.innerHTML='<div class="audit-entry"><strong>'+pdfText('blockedTitle')+' '+escPdf(pdfTypeName(gate.classification.type))+'</strong><p>'+pdfText('blockedDetail')+'</p><small>'+pdfText('typeDetected')+': '+escPdf(pdfTypeName(gate.classification.type))+' · '+pdfText('confidence')+': '+pdfText(gate.classification.level)+'</small></div>';
     return;
   }
-  const fields=parseImportassLines(pdfPageLines);lastImportassFields=fields;lastImportassChecks=auditImportassCandidates(fields);lastMonthlyRows=parseMonthlyImportassRows(pdfPageLines);exportImportass.disabled=!fields.length&&!lastMonthlyRows.length;
+  const fields=parseImportassLines(pdfPageLines);lastImportassFields=fields;lastImportassChecks=auditImportassCandidates(fields);lastMonthlyRows=parseMonthlyImportassRows(pdfPageLines).map(row=>({...row,ocrAssisted:pdfOcrPages[row.page-1]===true}));exportImportass.disabled=!fields.length&&!lastMonthlyRows.length;
   if(!fields.length&&!lastMonthlyRows.length){candidateBox.innerHTML='<div class="audit-empty">'+pdfText('noRecognizedImportass')+'</div>';return;}
   const monthlySummaryData=summarizeMonthlyImportassRows(lastMonthlyRows);
-  const pageTotalChecks=auditMonthlyImportassPageTotals(pdfPageLines,lastMonthlyRows);
+  const pageTotalChecks=auditMonthlyImportassPageTotals(pdfPageLines,lastMonthlyRows,pdfOcrPages.map((used,i)=>used?i+1:null).filter(Boolean));
   const pageTotalsPanel=pageTotalChecks.length?'<section class="audit-entry" style="margin:10px 0"><strong>'+pdfText('pageTotalsTitle')+'</strong><div class="audit-list" style="margin-top:8px">'+pageTotalChecks.map(x=>{const statusKey=x.status==='match'?'pageTotalMatch':x.status==='mismatch'?'pageTotalMismatch':x.status==='incomplete'?'pageTotalIncomplete':'pageTotalUnassigned';return '<article class="audit-entry"><strong>'+pdfText('page')+' '+x.page+' · '+escPdf(x.company||pdfText('unknown'))+' · '+pdfText(statusKey)+'</strong><p>'+pdfText('officialPageTotal')+': '+x.officialTotal+(x.monthlyTotal===null?'':' · '+pdfText('monthlyPageSum')+': '+x.monthlyTotal)+'</p><small>'+pdfText('line')+': '+x.line+'</small></article>';}).join('')+'</div></section>':'';
   const monthlyPanel=lastMonthlyRows.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">'+pdfText('monthlySummary')+'</h3><p class="compare-note">'+pdfText('monthlyIntro')+'</p><div class="tablewrap"><table><thead><tr><th>'+pdfText('employer')+'</th><th>'+pdfText('month')+'</th><th>'+pdfText('days')+'</th><th>'+pdfText('dates')+'</th><th>'+pdfText('source')+'</th><th></th></tr></thead><tbody>'+lastMonthlyRows.map((x,i)=>'<tr><td>'+escPdf(x.company||pdfText('unknown'))+'</td><td>'+escPdf(pdfMonthName(x.monthName))+' '+x.year+'</td><td><strong>'+x.value+'</strong></td><td>'+escPdf(x.days.join(', '))+(x.invalidDays?.length?'<small style="display:block;color:#a43f45">'+escPdf(pdfText('invalidCalendarDays'))+': '+escPdf(x.invalidDays.map(d=>d.day+' ('+pdfText('line')+' '+d.line+')').join(', '))+'</small>':'')+(x.duplicateDays?.length?'<small style="display:block;color:#946b21">'+escPdf(pdfText('duplicateCalendarDays'))+': '+escPdf(x.duplicateDays.map(d=>d.day+' ('+pdfText('line')+' '+d.line+'; '+pdfText('firstLine')+' '+d.firstLine+')').join(', '))+'</small>':'')+'</td><td>'+pdfText('page')+' '+x.page+'</td><td><button class="btn soft no-print" type="button" data-use-importass="'+i+'">'+pdfText('review')+'</button></td></tr>').join('')+'</tbody></table></div>'+pageTotalsPanel+'<div class="audit-list" style="margin-top:10px">'+monthlySummaryData.companies.map(x=>'<article class="audit-entry"><strong>'+escPdf(x.company)+'</strong><p>'+pdfText('monthlyTotal')+': '+x.total+' · '+pdfText('monthlyRowsLabel')+': '+x.monthsIncluded+'</p>'+(x.excludedPeriods?'<small>'+pdfText('monthlyExcluded')+': '+x.excludedPeriods+'</small>':'')+'</article>').join('')+(lastMonthlyRows.some(x=>!x.company)?'<p class="hint">'+pdfText('rowsWithoutEmployer')+'</p>':'')+'</div><p class="hint">'+pdfText('rowsTotal')+': '+lastMonthlyRows.length+' · '+pdfText('daysTotal')+': '+monthlySummaryData.total+(monthlySummaryData.excludedPeriods?' · '+pdfText('monthlyExcluded')+': '+monthlySummaryData.excludedPeriods:'')+'.</p></section>':'<p class="hint">'+pdfText('noReliableMonthly')+'</p>';
   const rows=fields.map((x,i)=>'<article class="audit-entry"><strong>'+escPdf(pdfFieldName(x.field))+': '+escPdf(x.value)+'</strong><small>'+pdfText('page')+' '+x.page+' · '+pdfText('line')+' '+x.line+' · '+escPdf(pdfEvidenceMethod(x.kind))+' · '+pdfText('confidenceLevel')+': '+pdfText(x.confidence)+'</small><p>'+pdfText('checkSource')+': '+escPdf(pdfPageLines[x.page-1]?.[x.line-1]||'')+'</p></article>').join('');
@@ -1296,7 +1296,7 @@ runOcr.addEventListener('click',async()=>{
       const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d',{willReadFrequently:false});
       await page.render({canvasContext:ctx,viewport}).promise;
       const result=await worker.recognize(canvas);const lines=(result.data.lines||[]).map(x=>String(x.text||'').trim()).filter(Boolean);
-      if(lines.length){const prior=pdfPageLines[n-1]||[];const merged=[...prior,...lines.filter(x=>!prior.some(y=>normPdf(y)===normPdf(x)))];pdfPageLines[n-1]=merged;pdfPageTexts[n-1]=merged.join(' ');recognized++;}
+      if(lines.length){pdfOcrPages[n-1]=true;const prior=pdfPageLines[n-1]||[];const merged=[...prior,...lines.filter(x=>!prior.some(y=>normPdf(y)===normPdf(x)))];pdfPageLines[n-1]=merged;pdfPageTexts[n-1]=merged.join(' ');recognized++;}
       canvas.width=1;canvas.height=1;
     }
     extractedPdfText=pdfPageLines.map((lines,i)=>'--- Página '+(i+1)+' ---\n'+(lines||[]).join('\n')).join('\n\n');pdfOutput.value=extractedPdfText;renderDocumentIntake(pdfPageLines);
@@ -1354,7 +1354,7 @@ pdfInput.addEventListener('change',async()=>{
       }catch(err){errors.push({file:file.name,key:err.pdfTextKey||'pdfReadError'});}
     }
     if(!reports.length){const error=makePdfError('noPdfRead');error.pdfErrors=errors;throw error;}
-    pdfPageLines=last.lines;pdfPageTexts=last.lines.map(x=>x.join(' '));currentPdfBytes=selected.length===1?last.bytes:null;
+    pdfPageLines=last.lines;pdfPageTexts=last.lines.map(x=>x.join(' '));pdfOcrPages=last.lines.map(()=>false);currentPdfBytes=selected.length===1?last.bytes:null;
     // Exporta el texto real, separado por nombre de archivo; nunca mezcla páginas entre documentos.
     extractedPdfText=textExports.map(item=>'===== '+item.name+' =====\n'+item.text).join('\n\n');
     pdfOutput.value=extractedPdfText;
@@ -1365,7 +1365,7 @@ pdfInput.addEventListener('change',async()=>{
     lastPdfReadState={reports:reports.length,errors:errors.length,single,failures:errors.slice()};pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
     if(single&&last.text.trim())analyzeImportass.click();
   }catch(err){
-    extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
+    extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
     lastPdfErrors=err.pdfErrors||[{file:'',key:err.pdfTextKey||'pdfReadError'}];lastPdfReadState={reports:0,errors:lastPdfErrors.length,single:false,failures:lastPdfErrors.slice()};renderPdfBatchResults();pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
   }
 });
