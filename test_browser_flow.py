@@ -198,6 +198,7 @@ with sync_playwright() as p:
         ]})}),destroy:async()=>{}})})};""")
         page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
+        page.locator('[data-nav="worker"]').click()
         page.locator('#analyzeImportass').click()
         page.wait_for_function("document.querySelector('#pdfCandidates').innerText.includes('Resumen extraído de Importass')", timeout=3000)
         importass_expectations = {
