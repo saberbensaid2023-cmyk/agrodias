@@ -53,3 +53,15 @@ for(const x of navigationRequired){if(!html.includes(x))throw new Error('Missing
 const pageNavigationChecks=['id="agroPages"','id="agroPageHome"','id="agroPageWorker"','id="agroPageBenefits"','id="agroPageJobs"','id="agroPageTraining"','const agroPageGroups=','function showAgroPage','function initAgroPages','data-open-page="worker"','data-page-i18n="welcome"','aria-current="page"','function applyAgroPageLanguage'];for(const x of pageNavigationChecks){if(!html.includes(x))throw new Error('Missing multi-page navigation requirement: '+x);}for(const id of ['dailyWorkLog','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage','benefitPrecheck','jobRadar','emailAlerts','careerSimulator'])if(!html.includes("'"+id+"'"))throw new Error('Missing page grouping for '+id);console.log('Separate AgroDías page navigation checks passed.');
 
 const citizenServicesChecks=['id="agroPageServices"','data-nav="services"','services:[]','const agroServicesWords=','servicesTitle:','importassDesc:','sepeDesc:','taxDesc:','folderDesc:','saeDesc:','ssDesc:','https://portal.seg-social.gob.es/wps/portal/importass/importass/inicio','https://www.sepe.es/HomeSepe','https://sede.agenciatributaria.gob.es/','https://carpetaciudadana.gob.es/','https://www.juntadeandalucia.es/organismos/sae.html'];for(const x of citizenServicesChecks){if(!html.includes(x))throw new Error('Missing official citizen service requirement: '+x);}console.log('Official citizen services page checks passed.');
+
+const dynamicComparisonChecks=[
+ "let comparisonHasResult=false,comparisonBusy=false;",
+ "window.__agroComparisonRefresh=()=>{if(comparisonHasResult&&!comparisonBusy&&slots.some(x=>byId(x.id).files?.[0]))run.click()};",
+ "if(window.__agroComparisonRefresh)window.__agroComparisonRefresh()",
+ "comparisonHasResult=true;comparisonBusy=true;",
+ "comparisonHasResult=false;comparisonBusy=false;",
+ "if(comparisonHasResult&&$('#language').value!==l)run.click();"
+];
+for(const x of dynamicComparisonChecks)if(!html.includes(x))throw new Error('Document comparison results must refresh in the selected language: '+x);
+console.log('Document comparison result localization refresh checks passed.');
+
