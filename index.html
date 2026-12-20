@@ -1658,8 +1658,8 @@ function initProductionPayCalculator(){
  const parse=value=>{const normalized=String(value||'').trim().replace(/\s/g,'').replace(',','.');if(!/^(?:\d+)(?:\.\d{1,3})?$/.test(normalized))return null;const n=Number(normalized);return Number.isFinite(n)&&n>0&&n<=100000?n:null;};
  $('#calculateProductionPay')?.addEventListener('click',()=>{
   const q=parse(quantity.value),r=parse(rate.value);
-  if(q===null||r===null){calculated=null;copy.disabled=true;result.textContent=(words[$('#language').value]||words.es).productionInvalid;return;}
-  calculated=Math.round(q*r*100)/100;
+  if(q===null||r===null){calculated=null;copy.disabled=true;delete result.dataset.amount;result.textContent=(words[$('#language').value]||words.es).productionInvalid;return;}
+  calculated=Math.round(q*r*100)/100;result.dataset.amount=calculated.toFixed(2);
   const lang=$('#language').value,locale=({es:'es-ES',ar:'ar',en:'en-US',fr:'fr-FR'})[lang]||'es-ES';
   result.textContent=(words[lang]||words.es).productionResult+' '+new Intl.NumberFormat(locale,{style:'currency',currency:'EUR'}).format(calculated)+' ('+q+' × '+r.toLocaleString(locale)+' €)';
   copy.disabled=false;
