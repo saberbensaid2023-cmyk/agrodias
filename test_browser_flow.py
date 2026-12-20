@@ -186,6 +186,30 @@ with sync_playwright() as p:
         assert 'AgroDias PDF test' in actual['text'], actual
         print('PASS: real PDF.js 4.2.67 module and local worker extract a PDF')
 
+        # Exercise the actual app upload path with a valid PDF and the real
+        # local PDF.js worker (not the mocked parser used by later parser tests).
+        page.locator('[data-nav="worker"]').click()
+        page.locator('#pdfFile').set_input_files({
+            'name': 'real-pdf-upload.pdf',
+            'mimeType': 'application/pdf',
+            'buffer': pdf
+        })
+        try:
+            page.wait_for_function(
+                "document.querySelector('#pdfText').value.includes('AgroDias PDF test')",
+                timeout=10000
+            )
+        except Exception:
+            print('REAL PDF UPLOAD DEBUG errors:', errors)
+            print('REAL PDF UPLOAD DEBUG status:', page.locator('#pdfStatus').inner_text())
+            print('REAL PDF UPLOAD DEBUG text:', page.locator('#pdfText').input_value())
+            raise
+        real_upload_text = page.locator('#pdfText').input_value()
+        assert 'Página 1' in real_upload_text, real_upload_text
+        assert 'AgroDias PDF test' in real_upload_text, real_upload_text
+        assert page.locator('#copyPdfText').is_enabled()
+        print('PASS: real PDF upload through the app UI and local PDF.js worker')
+
         # Separately verify the app's multi-step upload/extraction UI using a
         # deterministic mock so the UI test does not depend on parser output.
         page.locator('[data-nav="worker"]').click()
