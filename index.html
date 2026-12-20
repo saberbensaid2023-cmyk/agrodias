@@ -969,6 +969,7 @@ analyzeImportass.addEventListener('click',()=>{
   });
 });
 window.__agroPdfRefresh=()=>{if(pdfPageLines.length)renderDocumentIntake(pdfPageLines);if(lastImportassAnalyzed)analyzeImportass.click();};
+window.__agroPdfDebug=()=>({pageLines:pdfPageLines.length,analyzed:lastImportassAnalyzed,buttonDisabled:analyzeImportass.disabled,buttonConnected:analyzeImportass.isConnected,candidateConnected:candidateBox.isConnected,inputConnected:pdfInput.isConnected,candidateHtml:candidateBox.innerHTML});
 candidateBox.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-jornada]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyJornada);pdfStatus.textContent='Cifra copiada; revísala antes de usarla. / تم نسخ الرقم؛ راجعه قبل استعماله.'}catch{pdfStatus.textContent='No se pudo copiar la cifra. / تعذر نسخ الرقم.'}});
 // OCR is opt-in and strictly local. Runtime assets are provisioned by scripts/prepare-assets.mjs.
 let tesseractLoadPromise=null;
