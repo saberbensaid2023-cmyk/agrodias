@@ -47,3 +47,24 @@ const dailyExportSection=html.split("$('#exportDailyLog').addEventListener('clic
 if(!html.includes("const dailyCsvFields=['date','company','worked','hours','agreed_amount_eur','payment_status','note']"))throw new Error('Daily CSV stable field schema is missing');
 if(dailyExportSection.includes("const rows=[['date','company','worked','hours','agreed_amount_eur','payment_status','note']")||dailyExportSection.includes("x.worked?'yes':'no'"))throw new Error('English-only daily CSV export values remain');
 console.log('PASS daily work log CSV headers and status values follow the selected language.');
+
+const remainingPlaceholders={
+ es:['Ej. Pendiente revisar la última semana','Ej. 7,5','Ej. 55'],
+ ar:['مثال: مراجعة الأسبوع الأخير','مثال: 7.5','مثال: 55'],
+ en:['e.g. Check the last week','e.g. 7.5','e.g. 55'],
+ fr:['Ex. Vérifier la dernière semaine','Ex. 7,5','Ex. 55']
+};
+for(const [locale,labels] of Object.entries(remainingPlaceholders)){
+ for(const label of labels){
+  if(!html.includes(label))throw new Error('Missing '+locale+' translated placeholder: '+label);
+ }
+}
+for(const marker of [
+ 'data-i18n-placeholder="notesPlaceholder"',
+ 'data-i18n-placeholder="optionalPlaceholder"',
+ 'data-daily-placeholder="hoursExample"',
+ 'data-daily-placeholder="amountExample"'
+]){
+ if(!html.includes(marker))throw new Error('Missing localized form placeholder wiring: '+marker);
+}
+console.log('PASS private-note, reference, daily-hours and daily-amount placeholders are localized in all four languages.');
