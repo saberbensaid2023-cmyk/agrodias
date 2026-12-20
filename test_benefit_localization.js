@@ -81,7 +81,7 @@ for(const [es,ar,en,fr] of pdfTypes){
 console.log('PASS PDF document-history type labels re-localize across all four languages, including previously translated history entries');
 
 const pdfTextStart=html.indexOf('function pdfText(key)');
-const pdfTextEnd=html.indexOf('function classifyDocument(',pdfTextStart);
+const pdfTextEnd=html.indexOf('function pdfTypeName(',pdfTextStart);
 if(pdfTextStart<0||pdfTextEnd<0)throw Error('Missing PDF text dictionary');
 const getPdfText=Function('$',html.slice(pdfTextStart,pdfTextEnd)+';return pdfText')(fakeDollar);
 for(const [language,expected] of [['es','páginas'],['ar','صفحات'],['en','pages'],['fr','pages']]){
