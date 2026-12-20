@@ -47,6 +47,25 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
+        # Mock the public news feed and translation endpoint so the news UI is
+        # tested deterministically without depending on third-party availability.
+        page.route("https://api.rss2json.com/**", lambda route: route.fulfill(
+            status=200, content_type="application/json",
+            body='{"status":"ok","items":[{"title":"España aprueba una nueva medida para trabajadores agrícolas","description":"El Gobierno anuncia una nueva medida para el empleo agrícola en España.","link":"https://example.com/noticia-agricola","author":"Agro Noticias","pubDate":"2026-12-20 10:00:00"}]}'
+        ))
+        def mock_news_translation(route):
+            request_url = route.request.url
+            if "tl=ar" in request_url:
+                headline, summary = "عنوان عربي تجريبي", "ملخص عربي تجريبي"
+            elif "tl=en" in request_url:
+                headline, summary = "English test headline", "English test summary"
+            else:
+                headline, summary = "Titre français de test", "Résumé français de test"
+            is_summary = "Gobierno" in request_url or "empleo" in request_url
+            translated = summary if is_summary else headline
+            route.fulfill(status=200, content_type="application/json",
+                          body='[[["' + translated + '","texto",null,null]],null,"es"]')
+        page.route("https://translate.googleapis.com/**", mock_news_translation)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.locator('[data-lang="ar"]').click()
@@ -257,6 +276,31 @@ with sync_playwright() as p:
             assert expected['month'] in result_text, (lang, result_text)
             status_text = page.locator('#pdfStatus').inner_text()
             assert expected['status'] in status_text, (lang, status_text)
+        # Verify live-news ticker, translated titles/summaries, and the in-app article page.
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
+        assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
+        page.locator('#agroNewsTrack a').first.click()
+        page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
+        assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
+        assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
+        assert 'Gobierno anuncia' in page.locator('#agroNewsArticleSummary').inner_text()
+        for lang, headline, summary, label in [
+            ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
+            ('en','English test headline','English test summary','BREAKING NEWS'),
+            ('fr','Titre français de test','Résumé français de test','DERNIÈRES INFOS')
+        ]:
+            page.locator('#agroNewsBackList').click()
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
+            assert page.locator('#agroNewsLabel').inner_text() == label
+            page.locator('#agroNewsTrack a').first.click()
+            page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
+            assert page.locator('#agroNewsArticleTitle').inner_text() == headline
+            assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
+        page.locator('#agroNewsBackHome').click()
+        page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
+        print('PASS: Spain news ticker, four-language translation, and in-app article details')
         assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
