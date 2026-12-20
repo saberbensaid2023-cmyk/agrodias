@@ -22,3 +22,26 @@ for(const marker of ['data-page-i18n-aria="chooseLanguage"','data-page-i18n-aria
  if(!html.includes(marker))throw new Error('Missing localized accessibility wiring: '+marker);
 }
 console.log('PASS: language controls, OCR selector and ad-region accessible labels are localized in all four languages.');
+
+const dailyCsvLabels={
+ es:['Fecha','Empresa / finca','Trabajo realizado','Horas','Importe acordado (€)','Estado del pago','Nota'],
+ ar:['التاريخ','الشركة / المزرعة','العمل المنجز','الساعات','المبلغ المتفق عليه (€)','حالة الدفع','ملاحظة'],
+ en:['Date','Employer / farm','Work performed','Hours','Agreed amount (€)','Payment status','Note'],
+ fr:['Date','Employeur / exploitation','Travail effectué','Heures','Montant convenu (€)','Statut du paiement','Note']
+};
+for(const [locale,labels] of Object.entries(dailyCsvLabels)){
+ for(const label of labels){
+  if(!html.includes("'"+label+"'"))throw new Error('Missing '+locale+' daily CSV label: '+label);
+ }
+}
+for(const marker of [
+ "const dailyCsvWords={",
+ "const csv=dailyCsvWords[$('#language').value]||dailyCsvWords.es;",
+ "const rows=[csv.headers",
+ "x.worked?w.yes:w.no",
+ "x.paid==='yes'?w.paidYes:x.paid==='no'?w.paidNo:w.paidUnknown"
+]){
+ if(!html.includes(marker))throw new Error('Daily CSV export is not fully localized: '+marker);
+}
+if(html.includes("['date','company','worked','hours','agreed_amount_eur','payment_status','note']")||html.includes("x.worked?'yes':'no'"))throw new Error('English-only daily CSV export values remain');
+console.log('PASS daily work log CSV headers and status values follow the selected language.');
