@@ -187,6 +187,8 @@ with sync_playwright() as p:
 
         # Analyze a realistic monthly Importass fixture and verify that the
         # generated results are re-rendered in all four languages.
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
         page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[
           {str:'JUSTIFICANTE DE JORNADAS REALES',transform:[1,0,0,1,40,760]},
           {str:'RAZON SOCIAL: TEST AGRARIA',transform:[1,0,0,1,40,740]},
