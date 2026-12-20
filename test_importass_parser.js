@@ -51,3 +51,17 @@ for(const marker of [
 ])assert(html.includes(marker),'PDF results must refresh/localize after language changes: '+marker);
 console.log('PASS: all '+pdfKeys.length+' PDF/Importass result labels have four-language translations and dynamic refresh wiring');
 
+for(const key of ['invalidPdf','pdfFileTooLarge','pdfTooManyPages','pdfReadError','noPdfRead'])assert(pdfKeys.includes(key),'PDF failure message must be localized: '+key);
+for(const marker of [
+ "function makePdfError(key)",
+ "function pdfErrorText(error)",
+ "error.pdfTextKey=key",
+ "lastPdfErrors.map(pdfErrorText).join('<br>')",
+ "state.failures?.length",
+ "failures:errors.slice()",
+ "error.pdfErrors=errors"
+])assert(html.includes(marker),'PDF read errors must be retained as language-independent keys: '+marker);
+assert(!html.includes("lastPdfErrors.map(escPdf).join('<br>')"),'Stored PDF errors must not be rendered as frozen-language text');
+console.log('PASS: PDF read and file-validation errors are re-rendered from translation keys after language changes');
+
+
