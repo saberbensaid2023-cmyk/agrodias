@@ -302,7 +302,8 @@ with sync_playwright() as p:
             ('en','English test headline','English test summary','BREAKING NEWS'),
             ('fr','Titre français de test','Résumé français de test','DERNIÈRES INFOS')
         ]:
-            page.locator('#agroNewsBackList').click()
+            if page.locator('#agroNewsArticle').is_visible():
+                page.locator('#agroNewsBackList').click()
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
