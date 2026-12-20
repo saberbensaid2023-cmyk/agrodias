@@ -120,7 +120,7 @@ with sync_playwright() as p:
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
             'ar': {'invalid':'أدخل من شهر إلى 24 شهراً', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'invalid':'Enter 1 to 24 months', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the details to see which requirements are missing.'},
+            'en': {'invalid':'Enter 1 to 24 months', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
             'fr': {'invalid':'Saisissez de 1 à 24 mois', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Complétez les informations pour voir les conditions manquantes.'},
         }
         for lang, expected in dynamic_expectations.items():
