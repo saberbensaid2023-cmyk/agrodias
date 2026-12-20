@@ -1305,7 +1305,7 @@ function parsePayslipCandidates(text){
   {key:'payslipIrpf',pattern:/\bIRPF\b|retenci[oó]n.*IRPF/i},
   {key:'payslipSocial',pattern:/contingencias\s+comunes|desempleo|formaci[oó]n\s+profesional|cotizaci[oó]n.*(?:trabajador|comunes)/i}
  ];
- const findMoney=line=>{const values=String(line||'').match(/(?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:[,.]\d{2})?/g);return values?.length?values[values.length-1].replace(/\s/g,''):null;};
+ const findMoney=line=>{const source=String(line||'');const values=[...source.matchAll(/(?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:[,.]\d{2})?/g)].filter(match=>source.slice(match.index+match[0].length).trimStart()[0]!=='%');return values.length?values[values.length-1][0].replace(/\s/g,''):null;};
  const found=[];
  for(const rule of rules){
   for(let i=0;i<lines.length;i++){
