@@ -100,7 +100,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
    <div class="field"><label for="dailyNote" data-daily="note">Nota (opcional)</label><input id="dailyNote" maxlength="180" data-daily-placeholder="notePlaceholder" placeholder="Tarea, turno o incidencia"></div>
    <div class="field"><label for="dailyHours" data-daily="hours">Horas trabajadas (opcional)</label><input id="dailyHours" type="number" min="0" max="24" step="0.25" inputmode="decimal" data-daily-placeholder="hoursExample" placeholder="Ej. 7,5"></div>
    <div class="field"><label for="dailyAmount" data-daily="amount">Importe acordado (€)</label><input id="dailyAmount" type="number" min="0" max="10000" step="0.01" inputmode="decimal" data-daily-placeholder="amountExample" placeholder="Ej. 55"></div>
-   <div class="field"><label for="dailyPaid" data-daily="paid">¿Te lo han pagado?</label><select id="dailyPaid"><option value="unknown">No lo he indicado</option><option value="yes">Sí, pagado</option><option value="no">No, pendiente</option></select></div>
+   <div class="field"><label for="dailyPaid" data-daily="paid">¿Te lo han pagado?</label><select id="dailyPaid"><option value="unknown" data-daily="paidUnknown">No lo he indicado</option><option value="yes" data-daily="paidYes">Sí, pagado</option><option value="no" data-daily="paidNo">No, pendiente</option></select></div>
   </div>
   <label style="display:flex;align-items:center;gap:9px;margin:10px 0"><input id="dailyWorked" type="checkbox" checked style="width:auto" ><span data-daily="worked">Hoy trabajé en esta empresa</span></label>
   <div class="actions no-print"><button class="btn primary" type="submit" data-daily="save">Guardar mi día</button></div>
