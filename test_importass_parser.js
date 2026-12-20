@@ -15,7 +15,13 @@ if(!process.argv[2]){
   assert(rows.every(r=>r.page>=1&&r.line>=1&&r.days.length===r.value),'each row must preserve page, line and day evidence');
 }
 console.log(JSON.stringify({fixture:path.basename(fixture),pages:pages.length,monthlyRows:rows.length,totalJornadas:total,companyTotals:totals,rows:rows.map(r=>({company:r.company,period:`${r.year}-${String(r.month).padStart(2,'0')}`,count:r.value,days:r.days,sourcePage:r.page,sourceLine:r.line}))},null,2));
-console.log('PASS: Importass parser fixture and evidence checks');
+const anomalyRows=ctx.parseMonthlyImportassRows([['Razón social','FINCA PRUEBA','2024','febrero','1 2 2 29 30 0 32']]);
+assert.equal(anomalyRows.length,1,'anomalous month must remain visible');
+assert.equal(anomalyRows[0].value,3,'count distinct valid calendar days only');
+assert.deepEqual(anomalyRows[0].days,[1,2,29],'valid leap-year days must be preserved');
+assert.deepEqual(anomalyRows[0].invalidDays.map(x=>x.day),[30,0,32],'invalid calendar tokens must remain as evidence');
+assert.deepEqual(anomalyRows[0].duplicateDays.map(x=>x.day),[2],'repeated day tokens must be recorded rather than silently discarded');
+console.log('PASS: invalid and repeated day tokens remain visible with source-line evidence');\nconsole.log('PASS: Importass parser fixture and evidence checks');
 
 const pdfTextStart=html.indexOf('function pdfText(key){');
 const pdfTextEnd=html.indexOf('function pdfTypeName(',pdfTextStart);
