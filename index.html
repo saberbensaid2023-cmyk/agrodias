@@ -1801,7 +1801,7 @@ function initAgroWeather(){
   }catch{status.textContent=dict.weatherUnavailable;}
  }
  $('#refreshWeather')?.addEventListener('click',load);
- $('#language')?.addEventListener('change',()=>{if(summary&&!summary.classList.contains('hidden'))load();});
+ $('#language')?.addEventListener('change',()=>{if(summary&&!summary.classList.contains('hidden'))load();});document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{if(summary&&!summary.classList.contains('hidden'))load();}));
  load();
 }
 initAgroWeather();
