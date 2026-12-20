@@ -157,15 +157,15 @@ with sync_playwright() as p:
 
         # Verify PDF/OCR/history strings are translated as complete single-language messages.
         pdf_ui_expectations = {
-            'es': {'ocr':'Preparando OCR local', 'history':'Todavía no has revisado documentos', 'copy':'Copiar cifra'},
-            'ar': {'ocr':'جارٍ إعداد التعرّف الضوئي محلياً', 'history':'لم تراجع أي وثيقة بعد', 'copy':'نسخ الرقم'},
-            'en': {'ocr':'Preparing local OCR', 'history':'You have not reviewed any documents', 'copy':'Copy figure'},
-            'fr': {'ocr':'Préparation de l’OCR local', 'history':'Vous n’avez encore consulté aucun document', 'copy':'Copier le chiffre'},
+            'es': {'ocr':'Preparando OCR local', 'history':'Todavía no has revisado documentos', 'copy':'Copiar cifra', 'csv':'Valor candidato', 'save':'No se pudo guardar.'},
+            'ar': {'ocr':'جارٍ إعداد التعرّف الضوئي محلياً', 'history':'لم تراجع أي وثيقة بعد', 'copy':'نسخ الرقم', 'csv':'القيمة المرشحة', 'save':'تعذّر الحفظ.'},
+            'en': {'ocr':'Preparing local OCR', 'history':'You have not reviewed any documents', 'copy':'Copy figure', 'csv':'Candidate value', 'save':'Could not save.'},
+            'fr': {'ocr':'Préparation de l’OCR local', 'history':'Vous n’avez encore consulté aucun document', 'copy':'Copier le chiffre', 'csv':'Valeur candidate', 'save':'Impossible d’enregistrer.'},
         }
         for lang, expected in pdf_ui_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            messages = page.evaluate("() => ({ocr:pdfText('ocrPreparing'),history:pdfText('historyEmpty'),copy:pdfText('copyFigure')})")
+            messages = page.evaluate("() => ({ocr:pdfText('ocrPreparing'),history:pdfText('historyEmpty'),copy:pdfText('copyFigure'),csv:pdfText('csvCandidateValue'),save:(dailyWords[document.querySelector('#language').value]||dailyWords.es).saveFailed})")
             for key, fragment in expected.items():
                 assert fragment in messages[key], (lang, key, messages[key])
             assert not (' / ' in messages['ocr'] or ' / ' in messages['history']), (lang, messages)
