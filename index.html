@@ -58,8 +58,8 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .agro-news-track a:before{content:"•";color:#f3b35f;margin-inline-end:9px}
 .agro-news-status{padding:0 14px;display:flex;align-items:center;color:#e5edf0;font-size:.76rem;white-space:nowrap}
 @keyframes agroNewsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-[dir=rtl] .agro-news-track{animation-name:agroNewsScrollRtl}
-@keyframes agroNewsScrollRtl{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+[dir=rtl] .agro-news-track{direction:rtl;animation-name:agroNewsScrollRtl}
+@keyframes agroNewsScrollRtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media(max-width:560px){.agro-news-ticker{min-height:44px}.agro-news-label{padding:0 9px;font-size:.7rem}.agro-news-status{display:none}.agro-news-track{gap:22px;padding-inline:12px}.agro-news-track a{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.agro-news-track{animation:none;white-space:normal;flex-wrap:wrap;width:auto;padding:8px 12px}.agro-news-viewport{overflow:visible}}
 </style>
