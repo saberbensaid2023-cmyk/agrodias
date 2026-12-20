@@ -363,6 +363,31 @@ with sync_playwright() as p:
         assert 'Alex Demo' not in page.evaluate('JSON.stringify(localStorage)')
         print('PASS: multilingual CV builder, work-history import, HTML escaping and printable export')
 
+        # Verify the payslip reader extracts common candidate amounts without
+        # declaring the payroll correct or comparing it directly with Importass.
+        page.locator('#documentCompare').evaluate("(el) => { const d=el.closest('details'); if(d)d.open=true; }")
+        sample_payslip = 'NOMINA\\nTOTAL DEVENGADO 1.250,00 €\\nTOTAL DEDUCCIONES 190,00 €\\nLIQUIDO TOTAL A PERCIBIR 1.060,00 €\\nIRPF 75,00 €\\nCONTINGENCIAS COMUNES 58,00 €'
+        page.evaluate("(text) => { document.querySelector('#pdfText').value=text; document.querySelector('#analyzePayslip').disabled=false; }", sample_payslip)
+        payslip_expectations = {
+            'es': {'title':'Lectura orientativa de nómina','gross':'Total devengado (antes de descuentos)','net':'Líquido a percibir'},
+            'ar': {'title':'قراءة إرشادية لكشف الراتب','gross':'إجمالي المستحقات قبل الاقتطاعات','net':'صافي المبلغ المستحق'},
+            'en': {'title':'Payslip reading guide','gross':'Total earnings before deductions','net':'Net amount to receive'},
+            'fr': {'title':'Lecture indicative de la fiche de paie','gross':'Total brut avant retenues','net':'Net à payer'},
+        }
+        for lang, expected in payslip_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('#analyzePayslip').click()
+            candidate_text = page.locator('#pdfCandidates').inner_text()
+            assert expected['title'] in candidate_text and expected['gross'] in candidate_text and expected['net'] in candidate_text, (lang, candidate_text)
+            for amount in ['1.250,00','190,00','1.060,00','75,00','58,00']:
+                assert amount in candidate_text, (lang, amount, candidate_text)
+        page.evaluate("() => { document.querySelector('#pdfText').value='Documento sin conceptos de nómina'; }")
+        page.locator('#analyzePayslip').click()
+        assert 'No se detectaron conceptos habituales' in page.locator('#pdfCandidates').inner_text()
+        page.locator('#clearPdfText').click()
+        print('PASS: payslip candidate extraction, four-language explanations and cautious disclaimer')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
