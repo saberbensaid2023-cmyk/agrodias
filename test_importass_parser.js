@@ -15,6 +15,10 @@ if(!process.argv[2]){
   assert(rows.every(r=>r.page>=1&&r.line>=1&&r.days.length===r.value),'each row must preserve page, line and day evidence');
 }
 console.log(JSON.stringify({fixture:path.basename(fixture),pages:pages.length,monthlyRows:rows.length,totalJornadas:total,companyTotals:totals,rows:rows.map(r=>({company:r.company,period:`${r.year}-${String(r.month).padStart(2,'0')}`,count:r.value,days:r.days,sourcePage:r.page,sourceLine:r.line}))},null,2));
+const numericCompanyRows=ctx.parseMonthlyImportassRows([['Razón social','2026','enero','1 2']]);
+assert.equal(numericCompanyRows[0].company,null,'a year immediately after the company label must not become an employer name');
+const explicitNumericNameRows=ctx.parseMonthlyImportassRows([['Razón social: FINCA 2026 SL','2026','enero','1 2']]);
+assert.equal(explicitNumericNameRows[0].company,'FINCA 2026 SL','explicit employer names containing digits must remain intact');
 const anomalyRows=ctx.parseMonthlyImportassRows([['Razón social','FINCA PRUEBA','2024','febrero','1 2 2 29 30 0 32']]);
 assert.equal(anomalyRows.length,1,'anomalous month must remain visible');
 assert.equal(anomalyRows[0].value,3,'count distinct valid calendar days only');
