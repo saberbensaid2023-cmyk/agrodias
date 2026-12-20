@@ -62,6 +62,11 @@ with sync_playwright() as p:
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['الرئيسية','سجلاتي','مساحتي المهنية','المساعدات','العمل','مستقبلي المهني','الخدمات']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
         assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
+        arabic_dims = page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+        assert arabic_dims['client'] == arabic_dims['scroll'], arabic_dims
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'")
+        assert page.locator('[data-nav="home"] span').inner_text() == 'الرئيسية'
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
