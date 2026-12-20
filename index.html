@@ -367,6 +367,22 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  </div>
  <p class="hint" data-i18n="rightsDisclaimer">Guía general, no asesoramiento jurídico para un caso concreto. El salario, la jornada y otras condiciones pueden depender del convenio provincial y del contrato. El buzón informativo no es lo mismo que una denuncia formal. Comprueba siempre la norma vigente.</p>
 </section>
+<section class="card" id="documentVault" style="margin:14px 0">
+ <h2 data-i18n="vaultTitle">Caja fuerte de documentos</h2>
+ <p class="lead" data-i18n="vaultLead">Guarda documentos cifrados en este dispositivo. No se envían a AgroDías.</p>
+ <p class="hint" data-i18n="vaultWarning">La contraseña no se guarda. Si la olvidas, no podremos recuperar los documentos. Usa una frase larga y guárdala en un lugar seguro.</p>
+ <div class="formgrid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+  <div class="field"><label for="vaultPassword" data-i18n="vaultPasswordLabel">Contraseña de la caja fuerte</label><input id="vaultPassword" type="password" minlength="8" maxlength="128" autocomplete="off" data-i18n-placeholder="vaultPasswordPlaceholder" placeholder="Al menos 8 caracteres"></div>
+  <button class="btn primary" id="vaultUnlock" type="button" data-i18n="vaultUnlock">Crear o abrir caja fuerte</button>
+ </div>
+ <div class="actions no-print"><button class="btn soft" id="vaultLock" type="button" disabled data-i18n="vaultLock">Bloquear</button></div>
+ <p id="vaultStatus" class="hint" role="status" aria-live="polite" data-i18n="vaultLocked">La caja fuerte está bloqueada.</p>
+ <div id="vaultPanel" class="hidden">
+  <div class="field"><label for="vaultFiles" data-i18n="vaultFilesLabel">Añadir documentos (PDF, JPG o PNG)</label><input id="vaultFiles" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></div>
+  <div class="actions no-print"><button class="btn primary" id="vaultSave" type="button" data-i18n="vaultSave">Cifrar y guardar</button></div>
+  <div id="vaultList" class="audit-list" aria-live="polite"></div>
+ </div>
+</section>
 <div id="primaryUploadMount"></div><section class="card document-compare-card" id="documentCompare"><div class="compare-hero-title"><span class="compare-icon">✓</span><div><h2 data-i18n="compare" >Comparar mis documentos</h2></div></div><p class="lead" data-i18n="uploadPdfs">Sube tus documentos PDF.</p><div class="source-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><div class="source-card"><label for="compareVidaFile">1. <span data-i18n="lifeDoc">Vida Laboral</span></label><input id="compareVidaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareJornadasFile">2. <span data-i18n="realDays">Jornadas Reales</span></label><input id="compareJornadasFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div><div class="source-card"><label for="compareNominaFile">3. <span data-i18n="payslip">Nómina</span></label><input id="compareNominaFile" type="file" accept="application/pdf,.pdf"><div class="source-evidence" data-i18n="optional">Opcional</div></div></div><div class="actions no-print"><button class="btn primary" id="runDocumentComparison" type="button"><span data-i18n="compareNow">Comparar documentos</span></button><button class="btn outline" id="clearDocumentComparison" type="button"><span data-i18n="clearFiles">Limpiar</span></button></div><div id="comparisonStatus" class="hint" role="status" aria-live="polite"><span data-i18n="selectPdf">Selecciona tus PDF.</span></div><div id="comparisonResults" aria-live="polite"></div><p class="hint" data-i18n="privacyLocal">Los PDF se leen en tu dispositivo; no se envían ni se guardan.</p></section>
 <section class="card" id="professionalPassport" aria-live="polite" style="margin:14px 0">
  <div class="sectionhead"><div><h2><span data-i18n="passport">Mi pasaporte laboral</span></h2><p class="lead"><span data-i18n="passportLead">Tu historial resumido y las diferencias que conviene revisar.</span></p></div><button class="btn outline no-print" id="printProfessionalPassport" type="button"><span data-i18n="printPassport">Imprimir informe</span></button></div>
@@ -1806,8 +1822,107 @@ function initAgroWeather(){
 }
 initAgroWeather();
 
+
+Object.assign(words.es,{
+ vaultTitle:"Caja fuerte de documentos",vaultLead:"Guarda documentos cifrados en este dispositivo. No se envían a AgroDías.",
+ vaultWarning:"La contraseña no se guarda. Si la olvidas, no podremos recuperar los documentos. Usa una frase larga y guárdala en un lugar seguro.",
+ vaultPasswordLabel:"Contraseña de la caja fuerte",vaultPasswordPlaceholder:"Al menos 8 caracteres",vaultUnlock:"Crear o abrir caja fuerte",vaultLock:"Bloquear",vaultLocked:"La caja fuerte está bloqueada.",
+ vaultFilesLabel:"Añadir documentos (PDF, JPG o PNG)",vaultSave:"Cifrar y guardar",vaultReady:"Caja fuerte abierta en este dispositivo.",vaultWeak:"Escribe una contraseña de al menos 8 caracteres.",vaultWrong:"La contraseña no es correcta o la caja fuerte no se puede abrir.",vaultUnsupported:"Este navegador no permite el cifrado local necesario.",vaultSaved:"Documento cifrado y guardado.",vaultEmpty:"Todavía no hay documentos guardados.",vaultTooLarge:"Cada archivo debe ocupar 10 MB o menos.",vaultLimit:"La caja fuerte admite hasta 20 documentos.",vaultError:"No se pudo completar la operación. Comprueba el espacio disponible e inténtalo de nuevo.",vaultDownload:"Descargar",vaultDelete:"Eliminar",vaultDeleted:"Documento eliminado."
+});
+Object.assign(words.ar,{
+ vaultTitle:"خزنة الوثائق المشفّرة",vaultLead:"احفظ الوثائق مشفّرة على هذا الجهاز. لا تُرسل إلى AgroDías.",
+ vaultWarning:"لا تُحفظ كلمة المرور. إذا نسيتها فلن نستطيع استعادة الوثائق. استخدم عبارة طويلة واحتفظ بها في مكان آمن.",
+ vaultPasswordLabel:"كلمة مرور الخزنة",vaultPasswordPlaceholder:"8 أحرف على الأقل",vaultUnlock:"إنشاء الخزنة أو فتحها",vaultLock:"قفل",vaultLocked:"الخزنة مقفلة.",
+ vaultFilesLabel:"إضافة وثائق (PDF أو JPG أو PNG)",vaultSave:"تشفير وحفظ",vaultReady:"الخزنة مفتوحة على هذا الجهاز.",vaultWeak:"أدخل كلمة مرور لا تقل عن 8 أحرف.",vaultWrong:"كلمة المرور غير صحيحة أو تعذّر فتح الخزنة.",vaultUnsupported:"هذا المتصفح لا يدعم التشفير المحلي المطلوب.",vaultSaved:"تم تشفير الوثيقة وحفظها.",vaultEmpty:"لا توجد وثائق محفوظة بعد.",vaultTooLarge:"يجب ألا يتجاوز حجم كل ملف 10 ميغابايت.",vaultLimit:"تستوعب الخزنة 20 وثيقة كحد أقصى.",vaultError:"تعذّر إكمال العملية. تحقق من المساحة المتاحة وحاول مجدداً.",vaultDownload:"تنزيل",vaultDelete:"حذف",vaultDeleted:"تم حذف الوثيقة."
+});
+Object.assign(words.en,{
+ vaultTitle:"Encrypted document vault",vaultLead:"Store encrypted documents on this device. They are not sent to AgroDías.",
+ vaultWarning:"Your password is not stored. If you forget it, we cannot recover the documents. Use a long passphrase and keep it somewhere safe.",
+ vaultPasswordLabel:"Vault passphrase",vaultPasswordPlaceholder:"At least 8 characters",vaultUnlock:"Create or unlock vault",vaultLock:"Lock",vaultLocked:"The vault is locked.",
+ vaultFilesLabel:"Add documents (PDF, JPG or PNG)",vaultSave:"Encrypt and save",vaultReady:"Vault unlocked on this device.",vaultWeak:"Enter a passphrase of at least 8 characters.",vaultWrong:"The passphrase is incorrect or the vault cannot be opened.",vaultUnsupported:"This browser does not support the required local encryption.",vaultSaved:"Document encrypted and saved.",vaultEmpty:"No documents saved yet.",vaultTooLarge:"Each file must be 10 MB or smaller.",vaultLimit:"The vault supports up to 20 documents.",vaultError:"The operation could not be completed. Check available storage and try again.",vaultDownload:"Download",vaultDelete:"Delete",vaultDeleted:"Document deleted."
+});
+Object.assign(words.fr,{
+ vaultTitle:"Coffre-fort de documents chiffrés",vaultLead:"Stockez des documents chiffrés sur cet appareil. Ils ne sont pas envoyés à AgroDías.",
+ vaultWarning:"Votre mot de passe n’est pas enregistré. Si vous l’oubliez, nous ne pourrons pas récupérer les documents. Utilisez une longue phrase secrète et conservez-la en lieu sûr.",
+ vaultPasswordLabel:"Phrase secrète du coffre-fort",vaultPasswordPlaceholder:"Au moins 8 caractères",vaultUnlock:"Créer ou ouvrir le coffre-fort",vaultLock:"Verrouiller",vaultLocked:"Le coffre-fort est verrouillé.",
+ vaultFilesLabel:"Ajouter des documents (PDF, JPG ou PNG)",vaultSave:"Chiffrer et enregistrer",vaultReady:"Coffre-fort ouvert sur cet appareil.",vaultWeak:"Saisissez une phrase secrète d’au moins 8 caractères.",vaultWrong:"La phrase secrète est incorrecte ou le coffre-fort ne peut pas être ouvert.",vaultUnsupported:"Ce navigateur ne prend pas en charge le chiffrement local requis.",vaultSaved:"Document chiffré et enregistré.",vaultEmpty:"Aucun document enregistré pour le moment.",vaultTooLarge:"Chaque fichier doit faire 10 Mo ou moins.",vaultLimit:"Le coffre-fort accepte jusqu’à 20 documents.",vaultError:"L’opération n’a pas pu aboutir. Vérifiez l’espace disponible et réessayez.",vaultDownload:"Télécharger",vaultDelete:"Supprimer",vaultDeleted:"Document supprimé."
+});
+function initLocalDocumentVault(){
+ const panel=$('#vaultPanel'),status=$('#vaultStatus'),password=$('#vaultPassword'),files=$('#vaultFiles'),list=$('#vaultList'),unlock=$('#vaultUnlock'),lock=$('#vaultLock'),save=$('#vaultSave');
+ if(!panel||!status)return;
+ let dbPromise=null,vaultKey=null;
+ const encoder=new TextEncoder(),decoder=new TextDecoder();
+ const wordsNow=()=>words[$('#language').value]||words.es;
+ const setStatus=key=>{status.textContent=wordsNow()[key]||words.es[key]||'';};
+ const openDb=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('agrodias_encrypted_vault_v1',1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ }));
+ const getRecord=async(store,key)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly'),req=tx.objectStore(store).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});};
+ const getAll=async(store)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly'),req=tx.objectStore(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});};
+ const putRecord=async(store,value)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('transaction aborted'));});};
+ const deleteRecord=async(store,key)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('transaction aborted'));});};
+ const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
+ const derive=async(pass,salt)=>{const material=await crypto.subtle.importKey('raw',encoder.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);};
+ const encrypt=async(data)=>{const iv=randomBytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,data);return {iv:Array.from(iv),cipher};};
+ const decrypt=async(record,ivKey='iv',cipherKey='cipher')=>crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(record[ivKey])},vaultKey,record[cipherKey]);
+ async function unlockVault(){
+  const pass=password.value;
+  if(pass.length<8){setStatus('vaultWeak');return;}
+  if(!window.crypto?.subtle||!window.indexedDB){setStatus('vaultUnsupported');return;}
+  try{
+   const db=await openDb(),meta=await getRecord('meta','salt'),docs=await getAll('docs');
+   let salt;
+   if(meta)salt=new Uint8Array(meta.value);else{if(docs.length){setStatus('vaultWrong');return;}salt=randomBytes(16);await putRecord('meta',{key:'salt',value:Array.from(salt)});}
+   const candidate=await derive(pass,salt),verifier=await getRecord('meta','verifier');
+   if(verifier){
+    try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(verifier.iv)},candidate,verifier.cipher);if(decoder.decode(plain)!=='agrodias-vault-check-v1')throw Error('wrong key');}
+    catch{setStatus('vaultWrong');return;}
+   }else{
+    if(docs.length){setStatus('vaultWrong');return;}
+    const iv=randomBytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},candidate,encoder.encode('agrodias-vault-check-v1'));await putRecord('meta',{key:'verifier',iv:Array.from(iv),cipher});
+   }
+   vaultKey=candidate;password.value='';panel.classList.remove('hidden');lock.disabled=false;setStatus('vaultReady');await renderVault();
+  }catch{setStatus('vaultError');}
+ }
+ async function renderVault(){
+  list.replaceChildren();if(!vaultKey)return;
+  try{
+   const docs=await getAll('docs');
+   if(!docs.length){const p=document.createElement('p');p.className='hint';p.textContent=wordsNow().vaultEmpty;list.append(p);return;}
+   for(const record of docs.sort((a,b)=>b.addedAt-a.addedAt)){
+    let meta;try{meta=JSON.parse(decoder.decode(await decrypt(record,'metaIv','metaCipher')));}catch{continue;}
+    const row=document.createElement('article');row.className='audit-entry';row.style.display='flex';row.style.alignItems='center';row.style.justifyContent='space-between';row.style.gap='10px';
+    const info=document.createElement('div'),name=document.createElement('strong'),small=document.createElement('small');name.textContent=meta.name;small.textContent=(meta.size/1024/1024).toFixed(2)+' MB';info.append(name,document.createElement('br'),small);
+    const actions=document.createElement('div');actions.className='rowactions';
+    const download=document.createElement('button');download.type='button';download.className='mini';download.textContent=wordsNow().vaultDownload;download.addEventListener('click',async()=>{try{const bytes=await decrypt(record);const blob=new Blob([bytes],{type:meta.type||'application/octet-stream'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=meta.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setStatus('vaultError');}});
+    const remove=document.createElement('button');remove.type='button';remove.className='mini delete';remove.textContent=wordsNow().vaultDelete;remove.addEventListener('click',async()=>{if(!confirm(wordsNow().vaultDelete+'?'))return;try{await deleteRecord('docs',record.id);setStatus('vaultDeleted');await renderVault();}catch{setStatus('vaultError');}});
+    actions.append(download,remove);row.append(info,actions);list.append(row);
+   }
+  }catch{setStatus('vaultError');}
+ }
+ unlock.addEventListener('click',unlockVault);
+ lock.addEventListener('click',()=>{vaultKey=null;panel.classList.add('hidden');files.value='';list.replaceChildren();lock.disabled=true;setStatus('vaultLocked');});
+ save.addEventListener('click',async()=>{
+  if(!vaultKey)return;
+  const selected=[...files.files];if(!selected.length)return;
+  try{
+   const existing=await getAll('docs');if(existing.length+selected.length>20){setStatus('vaultLimit');return;}
+   for(const file of selected){
+    if(file.size>10*1024*1024){setStatus('vaultTooLarge');return;}
+    const fileCipher=await encrypt(await file.arrayBuffer());
+    const metaCipher=await encrypt(encoder.encode(JSON.stringify({name:file.name,type:file.type,size:file.size})));
+    await putRecord('docs',{id:crypto.randomUUID(),iv:fileCipher.iv,cipher:fileCipher.cipher,metaIv:metaCipher.iv,metaCipher:metaCipher.cipher,addedAt:Date.now()});
+   }
+   files.value='';setStatus('vaultSaved');await renderVault();
+  }catch{setStatus('vaultError');}
+ });
+}
+initLocalDocumentVault();
+
 const agroPageGroups={
- worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
+ worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
  training:['careerSimulator'],
