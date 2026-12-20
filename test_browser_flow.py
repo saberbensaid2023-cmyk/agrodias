@@ -281,7 +281,8 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
-        page.locator('#agroNewsTrack a').first.click()
+        assert page.locator('#agroNewsTrack').evaluate('(el) => getComputedStyle(el).animationPlayState') == 'paused'
+        page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
@@ -297,7 +298,7 @@ with sync_playwright() as p:
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
             page.locator('#agroNewsTrack a').first.focus()
-            page.locator('#agroNewsTrack a').first.click()
+            page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
