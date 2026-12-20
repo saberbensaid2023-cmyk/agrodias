@@ -421,6 +421,9 @@ with sync_playwright() as p:
         page.evaluate("() => { document.querySelector('#pdfText').value='Documento sin conceptos de nómina'; }")
         page.locator('#analyzePayslip').click()
         assert 'No se detectaron conceptos habituales' in page.locator('#pdfCandidates').inner_text()
+        page.evaluate("() => { document.querySelector('#pdfText').value='CONTINGENCIAS COMUNES 4,70%'; }")
+        page.locator('#analyzePayslip').click()
+        assert 'No se detectaron conceptos habituales' in page.locator('#pdfCandidates').inner_text(), 'A percentage must not be presented as a euro amount'
         page.locator('#clearPdfText').click()
         print('PASS: payslip candidate extraction, four-language explanations and cautious disclaimer')
 
