@@ -12,7 +12,7 @@ const checks=[
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
  ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\),isEvalSupported:false\}\)/.test(html)],
  ['OCR is explicitly user-triggered',/id="runOcr"/.test(html)&&/runOcr\.addEventListener\('click'/.test(html)],
- ['services page supports direct links on refresh',/agroPage\(Home\|Worker\|Benefits\|Jobs\|Training\|Services\)/.test(html)],
+ ['services page supports direct links on refresh',/agroPage\(Home\|News\|Worker\|Benefits\|Jobs\|Training\|Services\)/.test(html)],
  ['browser back and forward update the active page',/window\.addEventListener\('hashchange'/.test(html)&&/location\.hash='#agroPage'/.test(html)],
  ['main navigation has translations for all four languages',/data-page-i18n="homeNav"/.test(html)&&/homeNav:'Inicio'/.test(html)&&/homeNav:'الرئيسية'/.test(html)&&/homeNav:'Home'/.test(html)&&/homeNav:'Accueil'/.test(html)],
  ['language indicator names all four languages in every locale',/trust3:'◎ Cuatro idiomas'/.test(html)&&/trust3:'◎ أربع لغات'/.test(html)&&/trust3:"◎ Four languages"/.test(html)&&/trust3:"◎ Quatre langues"/.test(html)]
