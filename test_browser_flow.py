@@ -184,6 +184,34 @@ with sync_playwright() as p:
         assert 'Página 1' in page.locator('#pdfText').input_value()
         assert '52' in page.locator('#pdfText').input_value()
         assert page.locator('#copyPdfText').is_enabled()
+
+        # Analyze a realistic monthly Importass fixture and verify that the
+        # generated results are re-rendered in all four languages.
+        page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[
+          {str:'JUSTIFICANTE DE JORNADAS REALES',transform:[1,0,0,1,40,760]},
+          {str:'RAZON SOCIAL: TEST AGRARIA',transform:[1,0,0,1,40,740]},
+          {str:'2026',transform:[1,0,0,1,40,700]},
+          {str:'enero',transform:[1,0,0,1,40,680]},
+          {str:'1 2 3',transform:[1,0,0,1,40,660]}
+        ]})}),destroy:async()=>{}})})};""")
+        page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
+        page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
+        page.locator('#analyzeImportass').click()
+        page.wait_for_function("document.querySelector('#pdfCandidates').innerText.includes('Resumen extraído de Importass')", timeout=3000)
+        importass_expectations = {
+            'es': {'summary':'Resumen extraído de Importass','employer':'Empresa','month':'enero'},
+            'ar': {'summary':'ملخص مستخرج من Importass','employer':'الشركة','month':'يناير'},
+            'en': {'summary':'Summary extracted from Importass','employer':'Employer','month':'January'},
+            'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier'},
+        }
+        for lang, expected in importass_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            result_text = page.locator('#pdfCandidates').inner_text()
+            assert expected['summary'] in result_text, (lang, result_text)
+            assert expected['employer'] in result_text, (lang, result_text)
+            assert expected['month'] in result_text, (lang, result_text)
+        assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
         assert not errors, errors
