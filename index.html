@@ -739,7 +739,7 @@ function parseImportassLines(pages){
   };
   const clean=v=>v.replace(/^[:\-\s]+|[;|]+$/g,'').trim();
   const labelOnly=/^(empresa|raz[oó]n social|nombre de la empresa|periodo|per[ií]odo|a[nñ]o|mes|jornadas reales(?: trabajadas)?|total de jornadas reales|fecha de alta|fecha de baja|alta|baja)\s*[:\-]?$/i;
-  const dateOK=v=>{const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(!m)return false;const d=+m[1],mo=+m[2],y=+m[3];return d>=1&&d<=31&&mo>=1&&mo<=12&&y>=1900&&y<=2100;};
+  const dateOK=v=>{const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(!m)return false;const d=+m[1],mo=+m[2],rawYear=+m[3],y=rawYear<100?rawYear+(rawYear<50?2000:1900):rawYear;if(y<1900||y>2100||mo<1||mo>12||d<1)return false;const parsed=new Date(Date.UTC(y,mo-1,d));return parsed.getUTCFullYear()===y&&parsed.getUTCMonth()===mo-1&&parsed.getUTCDate()===d;};
   pages.forEach((lines,pi)=>{
     const cleanLines=lines.map(x=>String(x).replace(/\s+/g,' ').trim());
     cleanLines.forEach((raw,li)=>{
