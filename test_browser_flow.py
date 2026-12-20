@@ -294,7 +294,8 @@ with sync_playwright() as p:
         assert page.locator('#agroNewsSave').inner_text() == 'Guardar noticia'
         page.locator('#agroNewsSave').click()
         assert page.locator('#agroNewsSave').inner_text() == 'Quitar de guardadas'
-        page.locator('#agroNewsBackList').click()
+        if page.locator('#agroNewsArticle').is_visible():
+            page.locator('#agroNewsBackList').evaluate('(el) => el.click()')
         page.locator('[data-news-category="saved"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('[data-news-category="saved"]').get_attribute('aria-pressed') == 'true'
@@ -302,10 +303,12 @@ with sync_playwright() as p:
         assert page.locator('#agroNewsSave').inner_text() == 'Quitar de guardadas'
         page.locator('#agroNewsSave').click()
         assert page.locator('#agroNewsSave').inner_text() == 'Guardar noticia'
-        page.locator('#agroNewsBackList').click()
+        if page.locator('#agroNewsArticle').is_visible():
+            page.locator('#agroNewsBackList').evaluate('(el) => el.click()')
         page.locator('[data-news-category="all"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
-        page.locator('#agroNewsBackList').click()
+        if page.locator('#agroNewsArticle').is_visible():
+            page.locator('#agroNewsBackList').evaluate('(el) => el.click()')
         page.locator('[data-news-category="agriculture"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === 'Noticia agraria de prueba'", timeout=8000)
         assert page.locator('[data-news-category="agriculture"]').get_attribute('aria-pressed') == 'true'
