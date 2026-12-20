@@ -68,7 +68,7 @@ console.log('Document comparison result localization refresh checks passed.');
 
 for(const marker of [
  "safe(x.file)+' · '+w.page+' '+x.page",
- "const reference='Importass · '+j.page;",
+ "const reference='Importass · '+w.page+' '+j.page;",
  "}catch(err){status.textContent=w.error;}"
 ])if(!html.includes(marker))throw new Error('Missing localized comparison result behavior: '+marker);
 if(html.includes("safe(x.file)+' · pág. '+x.page"))throw new Error('Hard-coded Spanish payroll page label remains');
