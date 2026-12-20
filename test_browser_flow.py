@@ -313,6 +313,10 @@ with sync_playwright() as p:
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
+        # Switching language while an article is open must translate the detail too.
+        page.locator('[data-lang="ar"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsArticleTitle').textContent === 'عنوان عربي تجريبي' && document.querySelector('#agroNewsArticleSummary').textContent === 'ملخص عربي تجريبي'", timeout=8000)
+        assert page.locator('html').get_attribute('dir') == 'rtl'
         page.locator('#agroNewsBackHome').click()
         page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
         print('PASS: Spain news ticker, four-language translation, and in-app article details')
