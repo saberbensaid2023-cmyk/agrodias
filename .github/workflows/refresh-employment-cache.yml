@@ -1,0 +1,32 @@
+name: Refresh employment listings from Tu Oportunidad España
+on:
+  schedule:
+    - cron: "15 0,6,12,18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: agrodias-employment-cache
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download public source cache
+        run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
+      - name: Compact and validate listings
+        run: node scripts/compact-jobs-cache.mjs source-jobs-cache.json jobs-cache.json
+      - name: Publish cache on a separate branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan jobs-live-cache
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          git add jobs-cache.json
+          git commit -m "Refresh compact employment listings"
+          git push --force origin jobs-live-cache
