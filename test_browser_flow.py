@@ -116,6 +116,35 @@ with sync_playwright() as p:
             }""", lang)
             assert not missing_translation_keys, (lang, missing_translation_keys)
 
+        # Exercise dynamic simulator and benefit-guidance messages in all four languages.
+        dynamic_expectations = {
+            'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'invalid':'أدخل من شهر إلى 24 شهراً', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'invalid':'Enter 1 to 24 months', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the details to see which requirements are missing.'},
+            'fr': {'invalid':'Saisissez de 1 à 24 mois', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Complétez les informations pour voir les conditions manquantes.'},
+        }
+        for lang, expected in dynamic_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="training"]').click()
+            page.locator('#simMonths').fill('0')
+            page.locator('#simDays').fill('20')
+            page.locator('#runCareerSimulation').click()
+            invalid_message = page.locator('#careerSimulationResult').inner_text()
+            assert expected['invalid'] in invalid_message, (lang, invalid_message)
+            page.locator('#simMonths').fill('2')
+            page.locator('#runCareerSimulation').click()
+            valid_message = page.locator('#careerSimulationResult').inner_text()
+            assert '40' in valid_message and valid_message, (lang, valid_message)
+            page.locator('[data-nav="benefits"]').click()
+            page.locator('#runBenefitPrecheck').click()
+            benefit_message = page.locator('#benefitPrecheckResult').inner_text()
+            assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message)
+            page.locator('#clearBenefitPrecheck').click()
+            cleared_message = page.locator('#benefitPrecheckResult').inner_text()
+            assert cleared_message == expected['empty'], (lang, cleared_message)
+            assert '<span' not in cleared_message, (lang, cleared_message)
+
         actual = page.evaluate("""async (b64) => {
           const lib = await window.__agroLoadPdfJs();
           const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
