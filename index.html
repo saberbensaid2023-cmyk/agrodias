@@ -827,7 +827,7 @@ function parseMonthlyImportassRows(pages){
         if(!candidate){
           for(let j=li+1;j<Math.min(li+5,clean.length);j++){
             const next=clean[j];
-            if(next&&!/^(?:c[oó]digo|datos|otros datos|\d{6,})/i.test(next)&&!/^\d{1,2}-\d{1,2}-\d{4}$/.test(next)){
+            if(next&&/[A-Za-zÁÉÍÓÚÑ]/i.test(next)&&!isMonth(next)&&!/^(?:19|20)\d{2}$/.test(next)&&!/^\d+$/.test(next)&&!/^(?:c[oó]digo|datos|otros datos|a[nñ]o|mes|periodo|per[ií]odo|total|justificante|n[uú]mero)/i.test(next)&&!/^\d{1,2}-\d{1,2}-\d{4}$/.test(next)){
               candidate=next.replace(/\s+0\d{8,}.*$/,'').trim();break;
             }
           }
