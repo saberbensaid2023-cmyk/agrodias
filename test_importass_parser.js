@@ -16,3 +16,39 @@ if(!process.argv[2]){
 }
 console.log(JSON.stringify({fixture:path.basename(fixture),pages:pages.length,monthlyRows:rows.length,totalJornadas:total,companyTotals:totals,rows:rows.map(r=>({company:r.company,period:`${r.year}-${String(r.month).padStart(2,'0')}`,count:r.value,days:r.days,sourcePage:r.page,sourceLine:r.line}))},null,2));
 console.log('PASS: Importass parser fixture and evidence checks');
+
+const pdfTextStart=html.indexOf('function pdfText(key){');
+const pdfTextEnd=html.indexOf('function pdfTypeName(',pdfTextStart);
+assert(pdfTextStart>=0&&pdfTextEnd>pdfTextStart,'PDF translation dictionary must exist');
+const pdfTextSource=html.slice(pdfTextStart,pdfTextEnd);
+const pdfKeys=[...pdfTextSource.matchAll(/([A-Za-z_$][\\w$]*):\\{es:/g)].map(m=>m[1]);
+assert(pdfKeys.length>=140,'PDF result dictionary should retain broad translation coverage');
+for(const key of pdfKeys){
+ const start=pdfTextSource.indexOf(key+':{es:');
+ const end=pdfTextSource.indexOf('}',start);
+ const entry=pdfTextSource.slice(start,end+1);
+ for(const locale of ['ar:','en:','fr:'])assert(entry.includes(locale),'PDF dictionary key '+key+' is missing '+locale);
+}
+const languageStub={value:'es'};
+const pdfText=Function('
+,pdfTextSource+';return pdfText')(()=>languageStub);
+const expectedPdfText={
+ es:{consistency:'Control de coherencia',monthlySummary:'Resumen extraído de Importass',noConflicts:'Sin contradicciones detectables'},
+ ar:{consistency:'فحص الاتساق',monthlySummary:'ملخص مستخرج من Importass',noConflicts:'لم تُكتشف تناقضات'},
+ en:{consistency:'Consistency check',monthlySummary:'Summary extracted from Importass',noConflicts:'No detectable contradictions'},
+ fr:{consistency:'Contrôle de cohérence',monthlySummary:'Résumé extrait d’Importass',noConflicts:'Aucune contradiction détectée'}
+};
+for(const [locale,items] of Object.entries(expectedPdfText)){
+ languageStub.value=locale;
+ for(const [key,value] of Object.entries(items))assert.equal(pdfText(key),value,locale+' PDF result translation: '+key);
+}
+for(const marker of [
+ "if(window.__agroPdfRefresh)window.__agroPdfRefresh()",
+ "window.__agroPdfRefresh=()=>{if(lastPdfDocuments.length)renderPdfBatchResults();if(lastImportassAnalyzed)analyzeImportass.click();if(lastPdfReadState)pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);}",
+ "function renderImportassChecks(checks)",
+ "function pdfFieldName(name)",
+ "function pdfMonthName(name)",
+ "function pdfEvidenceMethod(kind)"
+])assert(html.includes(marker),'PDF results must refresh/localize after language changes: '+marker);
+console.log('PASS: all '+pdfKeys.length+' PDF/Importass result labels have four-language translations and dynamic refresh wiring');
+
