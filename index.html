@@ -1718,8 +1718,10 @@ function initJobSearchAssistant(){
  const getText=id=>{const el=$('#'+id);return el?.selectedOptions?.[0]?.textContent?.trim()||''};
  const summary=()=>[getText('jobArea'),$('#jobTown')?.value.trim(),getText('jobSector'),getText('jobContract')].filter(Boolean).join(' · ');
  const result=$('#jobSearchResult'),webBox=$('#jobSearchWeb'),webLink=$('#jobSearchWebLink');
+ let lastStatus='empty';
  const prepare=()=>{
   const lang=$('#language').value,dict=words[lang]||words.es,value=summary();
+  lastStatus='prepared';
   const sectorTerms={strawberry:'fresa frutos rojos recolección',citrus:'cítricos fruta recolección',greenhouse:'invernadero agricultura',packing:'manipulado almacén envasado',general:'peón agrícola campo',tractor:'tractor maquinaria agrícola',maintenance:'mantenimiento riego agrícola',any:'empleo agrícola'};
   const contractTerms={seasonal:'campaña temporal',fixed:'fijo discontinuo',indefinite:'contrato indefinido',parttime:'jornada parcial',any:''};
   const query=[sectorTerms[$('#jobSector').value]||'empleo agrícola',$('#jobTown').value.trim(),$('#jobArea').value!=='any'?getText('jobArea'):'Andalucía',contractTerms[$('#jobContract').value]||'','oferta empleo'].filter(Boolean).join(' ');
@@ -1730,9 +1732,11 @@ function initJobSearchAssistant(){
  };
  try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(!el||typeof saved[id]!=='string')return;if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];else if(id==='jobTown')el.value=saved[id].slice(0,60);});}catch{}
  $('#prepareJobSearch')?.addEventListener('click',prepare);
- $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
- $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw new Error('clipboard unavailable');if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let copied=false;try{copied=document.execCommand('copy')}catch{}area.remove();if(result)result.textContent=copied?(words[$('#language').value]||words.es).jobSearchCopied:value;}});
- $('#language')?.addEventListener('change',()=>{if(webBox&&!webBox.classList.contains('hidden')&&webLink){const query=new URL(webLink.href).searchParams.get('q');if(query)webLink.href='https://www.google.com/search?q='+encodeURIComponent(query);}});
+ $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));lastStatus='saved';if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
+ $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw new Error('clipboard unavailable');lastStatus='copied';if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let copied=false;try{copied=document.execCommand('copy')}catch{}area.remove();if(result)result.textContent=copied?(words[$('#language').value]||words.es).jobSearchCopied:value;}});
+ const refreshLanguage=()=>{const dict=words[$('#language').value]||words.es;if(lastStatus==='prepared')prepare();else if(result&&lastStatus==='saved')result.textContent=dict.jobSearchSaved;else if(result&&lastStatus==='copied')result.textContent=dict.jobSearchCopied;};
+ $('#language')?.addEventListener('change',refreshLanguage);
+ document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refreshLanguage));
 }
 initJobSearchAssistant();
 
