@@ -1567,10 +1567,10 @@ function initJobSearchAssistant(){
  const summary=()=>[getText('jobArea'),$('#jobTown')?.value.trim(),getText('jobSector'),getText('jobContract')].filter(Boolean).join(' · ');
  const result=$('#jobSearchResult');
  const prepare=()=>{const value=summary();if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchPrepared+' '+value;return value};
- try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(el&&typeof saved[id]==='string'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];});if(saved&&typeof saved.jobTown==='string')$('#jobTown').value=saved.jobTown;}catch{}
+ try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(!el||typeof saved[id]!=='string')return;if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];else if(id==='jobTown')el.value=saved[id].slice(0,60);});}catch{}
  $('#prepareJobSearch')?.addEventListener('click',prepare);
  $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
- $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{await navigator.clipboard.writeText(value);if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{if(result)result.textContent=value;}});
+ $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw new Error('clipboard unavailable');if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let copied=false;try{copied=document.execCommand('copy')}catch{}area.remove();if(result)result.textContent=copied?(words[$('#language').value]||words.es).jobSearchCopied:value;}});
 }
 initJobSearchAssistant();
 
