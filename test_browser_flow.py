@@ -209,6 +209,35 @@ with sync_playwright() as p:
             }[lang])
         print('PASS: multilingual voice dictation fills a reviewable note and hours without auto-saving')
 
+        # Exercise the production-rate calculator: decimal commas, validation,
+        # four-language labels, and explicit transfer into the daily log only.
+        production_titles = {
+            'es':'Calculadora de pago por producción',
+            'ar':'حاسبة الأجر حسب الإنتاج',
+            'en':'Production-based pay calculator',
+            'fr':'Calculateur de rémunération à la production',
+        }
+        for lang, title in production_titles.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="worker"]').click()
+            assert page.locator('#productionPayCalculator [data-i18n="productionTitle"]').inner_text() == title
+            page.locator('#productionQuantity').fill('35')
+            page.locator('#productionUnit').select_option('box')
+            page.locator('#productionRate').fill('1,20')
+            before_entries = page.evaluate('dailyEntries.length')
+            page.locator('#calculateProductionPay').click()
+            assert page.locator('#productionPayResult').get_attribute('data-amount') == '42.00'
+            assert page.locator('#copyProductionPay').is_enabled()
+            page.locator('#copyProductionPay').click()
+            assert page.locator('#dailyAmount').input_value() == '42.00'
+            assert page.evaluate('dailyEntries.length') == before_entries, 'Calculator must not save a daily entry automatically'
+            page.locator('#productionRate').fill('0')
+            page.locator('#calculateProductionPay').click()
+            assert page.locator('#productionPayResult').get_attribute('data-amount') is None
+            assert page.locator('#copyProductionPay').is_disabled()
+        print('PASS: production-based pay calculator, decimal comma, validation, and no automatic saving')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
