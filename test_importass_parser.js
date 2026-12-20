@@ -78,3 +78,13 @@ console.log('PASS: storage-full and OCR failure messages remain in the selected 
 
 assert(html.includes("importConfirm={es:'La importación sustituirá la lista actual. ¿Quieres continuar?',ar:'سيؤدي الاستيراد إلى استبدال القائمة الحالية. هل تريد المتابعة؟',en:'Import replaces the current list. Continue?',fr:'L’importation remplacera la liste actuelle. Voulez-vous continuer ?'}[lang]"),'Restore confirmation must follow the selected language');
 console.log('PASS: restore confirmation is localized in all four languages');
+
+const csvHeaderTranslations=[
+ "es:['Empresa','Mes','Días recordados'",
+ "ar:['الشركة','الشهر','الأيام التي تتذكرها'",
+ "en:['Employer','Month','Remembered days'",
+ "fr:['Employeur','Mois','Jours mémorisés'"
+];
+for(const marker of csvHeaderTranslations)assert(html.includes(marker),'CSV export headers must be translated: '+marker);
+assert(html.includes("const lang=$('#language').value,header=({"),'CSV export must use the active interface language');
+console.log('PASS: CSV export headers are localized in all four languages');
