@@ -30,8 +30,7 @@ for(const key of pdfKeys){
  for(const locale of ['ar:','en:','fr:'])assert(entry.includes(locale),'PDF dictionary key '+key+' is missing '+locale);
 }
 const languageStub={value:'es'};
-const pdfText=Function('
-,pdfTextSource+';return pdfText')(()=>languageStub);
+const pdfContext={};pdfContext.$=()=>languageStub;const pdfText=vm.runInNewContext(pdfTextSource+';pdfText',pdfContext);
 const expectedPdfText={
  es:{consistency:'Control de coherencia',monthlySummary:'Resumen extraído de Importass',noConflicts:'Sin contradicciones detectables'},
  ar:{consistency:'فحص الاتساق',monthlySummary:'ملخص مستخرج من Importass',noConflicts:'لم تُكتشف تناقضات'},
