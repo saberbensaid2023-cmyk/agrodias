@@ -16,6 +16,8 @@ const checks=[
  ['browser back and forward update the active page',/window\.addEventListener\('hashchange'/.test(html)&&/location\.hash='#agroPage'/.test(html)],
  ['main navigation has translations for all four languages',/data-page-i18n="homeNav"/.test(html)&&/homeNav:'Inicio'/.test(html)&&/homeNav:'الرئيسية'/.test(html)&&/homeNav:'Home'/.test(html)&&/homeNav:'Accueil'/.test(html)],
  ['language indicator names all four languages in every locale',/trust3:'◎ Cuatro idiomas'/.test(html)&&/trust3:'◎ أربع لغات'/.test(html)&&/trust3:"◎ Four languages"/.test(html)&&/trust3:"◎ Quatre langues"/.test(html)]
+,
+ ['every visible page translation key exists in all four locales',(()=>{const keys=[...new Set([...html.matchAll(/data-page-i18n="([^"]+)"/g)].map(m=>m[1]))];const pageStart=html.indexOf('const agroPageWords={'),servicesStart=html.indexOf('const agroServicesWords={'),servicesEnd=html.indexOf('function applyAgroPageLanguage',servicesStart);if(pageStart<0||servicesStart<0||servicesEnd<0)return false;const sections=[html.slice(pageStart,servicesStart),html.slice(servicesStart,servicesEnd)];const dictionaries=sections.flatMap(section=>['es','ar','en','fr'].map(lang=>{const match=section.match(new RegExp('(?:^|[,\\n])\\s*'+lang+':\\{([^}]*)\\}'));return match?match[1]:'';}));return dictionaries.length===8&&dictionaries.every(dict=>keys.every(key=>new RegExp('\\b'+key+':').test(dict)));})()]
 ];
 let failed=0; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++;}
 console.log(`\n${checks.length-failed}/${checks.length} static mobile checks passed`);
