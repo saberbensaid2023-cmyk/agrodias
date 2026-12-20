@@ -88,6 +88,28 @@ with sync_playwright() as p:
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
         assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
+        # Verify that the main content inside every section changes language,
+        # not only the navigation labels and home headline.
+        page_labels = {
+            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Radar de empleo agrario','training':'Simulador de próximos meses','services':'Servicios oficiales para ciudadanos'},
+            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'رادار فرص العمل الزراعي','training':'محاكي الأشهر القادمة','services':'الخدمات الرسمية للمواطنين'},
+            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits guide','jobs':'Agricultural jobs radar','training':'Coming-months simulator','services':'Official citizen services'},
+            'fr': {'worker':'Comparer mes documents','benefits':'Guide des aides agricoles','jobs':'Radar des emplois agricoles','training':'Simulateur des prochains mois','services':'Services officiels aux citoyens'},
+        }
+        page_selectors = {
+            'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
+            'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
+            'jobs':'#agroPageJobs #jobRadar [data-i18n="jobTitle"]',
+            'training':'#agroPageTraining #careerSimulator [data-i18n="careerSim"]',
+            'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
+        }
+        for lang, labels in page_labels.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            for section, expected in labels.items():
+                page.locator(f'[data-nav="{section}"]').click()
+                assert page.locator(page_selectors[section]).inner_text() == expected, (lang, section, page.locator(page_selectors[section]).inner_text())
+
         actual = page.evaluate("""async (b64) => {
           const lib = await window.__agroLoadPdfJs();
           const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
