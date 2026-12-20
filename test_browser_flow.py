@@ -260,6 +260,7 @@ with sync_playwright() as p:
         print('PASS: agricultural workers rights guide is translated and links to official sources')
 
         # Verify live weather data is fetched for the selected province and translated.
+        page.locator('[data-nav="home"]').click()
         page.wait_for_function("!document.querySelector('#weatherSummary').classList.contains('hidden')", timeout=8000)
         weather_expectations = {
             'es': {'title':'Tiempo para planificar tu jornada','risk':'Sensación de calor elevada.'},
