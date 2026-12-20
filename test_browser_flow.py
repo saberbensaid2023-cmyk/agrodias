@@ -159,7 +159,7 @@ with sync_playwright() as p:
         pdf_ui_expectations = {
             'es': {'ocr':'Preparando OCR local', 'history':'Todavía no has revisado documentos', 'copy':'Copiar cifra'},
             'ar': {'ocr':'جارٍ إعداد التعرّف الضوئي محلياً', 'history':'لم تراجع أي وثيقة بعد', 'copy':'نسخ الرقم'},
-            'en': {'ocr':'Preparing local OCR', 'history:'You have not reviewed any documents', 'copy':'Copy figure'},
+            'en': {'ocr':'Preparing local OCR', 'history':'You have not reviewed any documents', 'copy':'Copy figure'},
             'fr': {'ocr':'Préparation de l’OCR local', 'history':'Vous n’avez encore consulté aucun document', 'copy':'Copier le chiffre'},
         }
         for lang, expected in pdf_ui_expectations.items():
