@@ -608,9 +608,9 @@ $('#print').onclick=()=>window.print();
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('#csv').onclick=()=>{const header=['Empresa','Mes','Dias recordados','Importass','Nomina','Fechas registradas','Origen dias propios','Referencia dias propios','Origen Importass','Referencia Importass','Origen nomina','Referencia nomina','Nota'];const q=v=>'"'+String(v??'').replaceAll('"','""')+'"';download('agrodias-registros.csv','\ufeff'+[header,...records.map(r=>[r.company,r.month,r.worked,r.official,r.payroll,(r.workDates||[]).join(' | '),r.sourceMeta?.worked?.kind||'',r.sourceMeta?.worked?.reference||'',r.sourceMeta?.official?.kind||'',r.sourceMeta?.official?.reference||'',r.sourceMeta?.payroll?.kind||'',r.sourceMeta?.payroll?.reference||'',r.notes])].map(row=>row.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('#backupBtn').onclick=()=>download('agrodias-copia.json',JSON.stringify({app:'AgroDias',version:5,exportedAt:new Date().toISOString(),records,auditTrail},null,2),'application/json');$('#restoreBtn').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='AgroDias'||!Array.isArray(data.records)||!data.records.every(r=>r&&typeof r.company==='string'&&/^\d{4}-\d{2}$/.test(r.month)&&Number.isInteger(Number(r.worked))))throw Error();if(!confirm('Import replaces the current list. Continue?'))return;records=data.records.map(r=>({...r,workDates:Array.isArray(r.workDates)?r.workDates:[]}));auditTrail=Array.isArray(data.auditTrail)?data.auditTrail:[];localStorage.setItem('agrodias_audit_v1',JSON.stringify(auditTrail));persist();render();toast(t('imported'))}catch{toast(t('badfile'))}finally{e.target.value=''}};$('#deleteAll').onclick=()=>{if(!records.length||!confirm(t('confirmall')))return;records=[];persist();render();resetForm();toast(t('deleted'))};$('#workDates').addEventListener('input',()=>{const month=$('#month').value;if(!month){$('#dateAudit').textContent='';return}const p=parseWorkDates($('#workDates').value,month);$('#dateAudit').textContent=p.ok?(p.dates.length===Number($('#worked').value)?t('dateOk'):t('dateMismatch')):t('dateInvalid')});$('#month').addEventListener('change',()=>$('#workDates').dispatchEvent(new Event('input')));$('#worked').addEventListener('input',()=>$('#workDates').dispatchEvent(new Event('input')));render();
 // PDF reader: local extraction and conservative, non-automatic candidate review.
 const pdfInput=$('#pdfFile'),pdfOutput=$('#pdfText'),pdfStatus=$('#pdfStatus'),copyPdf=$('#copyPdfText'),runOcr=$('#runOcr'),analyzePdf=$('#analyzePdf'),analyzeImportass=$('#analyzeImportass'),exportImportass=$('#exportImportass'),candidateBox=$('#pdfCandidates');
-let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false;
+let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null;
 const documentIntake=$('#documentIntake');
-function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
+function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
 $('#clearPdfText').addEventListener('click',clearPdf);
 copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent=pdfText('copied')}catch{pdfStatus.textContent=pdfText('copyFail')}});
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -713,6 +713,17 @@ function renderDocumentIntake(pages){
  const lifePanel=lifeRows.length?'<section class="compare-box" style="margin:12px 0"><h3 class="compare-title">'+pdfText('lifePeriods')+'</h3><p class="compare-note">'+pdfText('lifeDays')+'</p><div class="audit-list">'+lifeRows.map(x=>'<article class="audit-entry"><strong>'+escPdf(x.company)+'</strong><p>'+escPdf(pdfLifeStatusName(x.tipo))+'</p><small>'+pdfText('altaLabel')+': '+escPdf(x.alta)+' · '+pdfText('effectLabel')+': '+escPdf(x.efectoAlta)+' · '+pdfText('bajaLabel')+': '+escPdf(x.baja||pdfText('inProgress'))+' · '+pdfText('daysLife')+': '+x.diasVidaLaboral+'</small><p>'+pdfText('source')+': '+pdfText('page')+' '+x.page+', '+pdfText('line')+' '+x.line+' — '+escPdf(x.raw)+'</p></article>').join('')+'</div></section>':'<p class="hint">'+pdfText('noLifePeriods')+'</p>';
  target.innerHTML='<strong>'+pdfText('probable')+': '+escPdf(pdfTypeName(c.type))+' · '+pdfText('confidence')+' '+level+'</strong><p class="compare-note">'+escPdf(reason)+'</p><p class="hint">'+pdfText('candidateNote')+'</p>'+(c.type==='Vida laboral'?lifePanel:'')+'<div class="audit-list">'+rows+'</div>';
  return {classification:c,evidence:fields};
+}
+function pdfDocumentWord(count){const l=$('#language').value;const words={es:count===1?'documento':'documentos',ar:count===1?'وثيقة':'وثائق',en:count===1?'document':'documents',fr:count===1?'document':'documents'};return words[l]||words.es}
+function pdfReadStatusText(state){return pdfText('readFinished')+': '+state.reports+' '+pdfDocumentWord(state.reports)+'. '+(state.errors?state.errors+' '+pdfText('filesCouldNotRead')+' ':'')+(state.single?pdfText('canRunOcr')+' ':pdfText('singleFileAnalysis')+' ')+pdfText('pdfNotSaved')}
+function renderPdfBatchResults(){
+  const reports=lastPdfDocuments.map(doc=>{
+    renderDocumentIntake(doc.lines);
+    const detailHtml=documentIntake.innerHTML;
+    const evidenceCount=extractDocumentEvidence(doc.lines).length;
+    return '<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(doc.name)+'</strong><p class="compare-note">'+escPdf(pdfTypeName(doc.classification.type))+' · '+pdfText('ocrConfidence')+': '+pdfText(doc.classification.level)+' · '+doc.pages+' '+pdfText('pages')+' · '+evidenceCount+' '+pdfText('candidateData')+'</p>'+detailHtml+'</section>';
+  });
+  documentIntake.innerHTML='<strong>'+pdfText('documentResult')+' '+reports.length+' '+pdfDocumentWord(reports.length)+'</strong><p class="compare-note">'+pdfText('classifiedSeparately')+'</p>'+reports.join('')+(lastPdfErrors.length?'<p class="hint">'+pdfText('filesNotProcessed')+': '+lastPdfErrors.map(escPdf).join('<br>')+'</p>':'');
 }
 function findJornadaCandidates(pages){
   const found=[];
@@ -972,8 +983,8 @@ analyzeImportass.addEventListener('click',()=>{
     pdfStatus.textContent=pdfText('formReady');
   });
 });
-window.__agroPdfRefresh=()=>{if(pdfPageLines.length)renderDocumentIntake(pdfPageLines);if(lastImportassAnalyzed)analyzeImportass.click();};
-window.__agroPdfDebug=()=>{try{return {pageLines:pdfPageLines,analyzed:lastImportassAnalyzed,buttonDisabled:analyzeImportass.disabled,buttonConnected:analyzeImportass.isConnected,candidateConnected:candidateBox.isConnected,inputConnected:pdfInput.isConnected,gate:importassAnalysisGate(pdfPageLines),fields:parseImportassLines(pdfPageLines),monthly:parseMonthlyImportassRows(pdfPageLines),candidateHtml:candidateBox.innerHTML}}catch(e){return {debugError:String(e),stack:e.stack,candidateHtml:candidateBox.innerHTML}}};
+window.__agroPdfRefresh=()=>{if(lastPdfDocuments.length)renderPdfBatchResults();if(lastImportassAnalyzed)analyzeImportass.click();if(lastPdfReadState)pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);};
+
 candidateBox.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-jornada]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copyJornada);pdfStatus.textContent='Cifra copiada; revísala antes de usarla. / تم نسخ الرقم؛ راجعه قبل استعماله.'}catch{pdfStatus.textContent='No se pudo copiar la cifra. / تعذر نسخ الرقم.'}});
 // OCR is opt-in and strictly local. Runtime assets are provisioned by scripts/prepare-assets.mjs.
 let tesseractLoadPromise=null;
@@ -1044,7 +1055,7 @@ pdfInput.addEventListener('change',async()=>{
   if(selected.length>5){pdfStatus.textContent=pdfText('maxPdfFiles');return;}
   const total=selected.reduce((sum,f)=>sum+f.size,0);
   if(total>50*1024*1024){pdfStatus.textContent=pdfText('pdfSizeLimit');return;}
-  pdfStatus.textContent=pdfText('preparingPdf')+' '+selected.length+' '+pdfText('documents')+'…';
+  pdfStatus.textContent=pdfText('preparingPdf')+' '+selected.length+' '+pdfDocumentWord(selected.length)+'…';
   try{
     await window.__agroLoadPdfJs();pdfjsLib.GlobalWorkerOptions.workerSrc=window.__agroPdfJsWorker;
     const reports=[],history=[],errors=[],textExports=[];let last=null;
@@ -1056,7 +1067,7 @@ pdfInput.addEventListener('change',async()=>{
         const pageCount=result.pages;
         renderDocumentIntake(result.lines);const detailHtml=documentIntake.innerHTML;
         const evidenceCount=extractDocumentEvidence(result.lines).length;
-        reports.push('<section class="compare-box" style="margin:10px 0"><strong>'+escPdf(file.name)+'</strong><p class="compare-note">'+escPdf(pdfTypeName(classification.type))+' · '+pdfText('ocrConfidence')+': '+pdfText(classification.level)+' · '+pageCount+' '+pdfText('pages')+' · '+evidenceCount+' '+pdfText('candidateData')+'</p>'+detailHtml+'</section>');
+        reports.push(file.name);lastPdfDocuments.push({name:file.name,lines:result.lines,classification,pages:pageCount});
         history.push({name:file.name,type:classification.type,pages:pageCount,date:new Date().toISOString()});
       }catch(err){errors.push(file.name+': '+String(err.message||err));}
     }
@@ -1065,11 +1076,11 @@ pdfInput.addEventListener('change',async()=>{
     // Exporta el texto real, separado por nombre de archivo; nunca mezcla páginas entre documentos.
     extractedPdfText=textExports.map(item=>'===== '+item.name+' =====\n'+item.text).join('\n\n');
     pdfOutput.value=extractedPdfText;
-    documentIntake.innerHTML='<strong>'+pdfText('documentResult')+' '+reports.length+' '+pdfText('documents')+'</strong><p class="compare-note">'+pdfText('classifiedSeparately')+'</p>'+reports.join('')+(errors.length?'<p class="hint">'+pdfText('filesNotProcessed')+': '+errors.map(escPdf).join('<br>')+'</p>':'');
+    lastPdfErrors=errors.slice();renderPdfBatchResults();
     saveDocumentHistory(history);
     const single=selected.length===1&&history.length===1;
     runOcr.disabled=!single;copyPdf.disabled=!extractedPdfText.trim();analyzePdf.disabled=!single;analyzeImportass.disabled=!single;exportImportass.disabled=true;
-    pdfStatus.textContent=pdfText('readFinished')+': '+reports.length+' '+pdfText('documents')+'. '+(errors.length?errors.length+' '+pdfText('filesCouldNotRead')+' ':'')+(single?pdfText('canRunOcr')+' ':pdfText('singleFileAnalysis')+' ')+pdfText('pdfNotSaved');
+    lastPdfReadState={reports:reports.length,errors:errors.length,single};pdfStatus.textContent=pdfReadStatusText(lastPdfReadState);
     if(single&&last.text.trim())analyzeImportass.click();
   }catch(err){
     extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];currentPdfBytes=null;pdfOutput.value='';copyPdf.disabled=true;runOcr.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;
