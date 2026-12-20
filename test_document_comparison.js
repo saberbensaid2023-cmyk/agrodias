@@ -7,6 +7,29 @@ console.log('Importass form reference localization checks passed.');
 for(const x of ['data-i18n="sourceReport"','data-i18n="sourceManual"','data-i18n="sourcePayslip"','data-i18n-placeholder="sourceOfficialPlaceholder"','data-i18n-placeholder="sourcePayrollPlaceholder"','sourceOfficialPlaceholder=','sourcePayrollPlaceholder='])if(!html.includes(x))throw new Error('Missing localized evidence source control: '+x);
 console.log('Evidence source selectors and placeholders localization checks passed.');
 
+const evidenceDictionaryChecks=[
+ "words.es.sourceOfficialPlaceholder='Ej. Informe, pág. 2'",
+ "words.es.sourcePayrollPlaceholder='Ej. Nómina, pág. 1'",
+ "words.es.sourceReport='Informe Importass'",
+ "words.es.sourceManual='Introducido manualmente'",
+ "words.es.sourcePayslip='Nómina'",
+ "words.ar.sourceOfficialPlaceholder='مثال: تقرير Importass، الصفحة 2'",
+ "words.ar.sourcePayrollPlaceholder='مثال: كشف الراتب، الصفحة 1'",
+ "words.ar.sourceReport='تقرير Importass'",
+ "words.ar.sourceManual='إدخال يدوي'",
+ "words.ar.sourcePayslip='كشف الراتب'",
+ "sourceOfficialPlaceholder:lang==='en'?'e.g. Importass report, page 2':'ex. rapport Importass, page 2'",
+ "sourcePayrollPlaceholder:lang==='en'?'e.g. payslip, page 1':'ex. fiche de paie, page 1'",
+ "sourceReport:lang==='en'?'Importass report':'Rapport Importass'",
+ "sourceManual:lang==='en'?'Entered manually':'Saisie manuelle'",
+ "sourcePayslip:lang==='en'?'Payslip':'Fiche de paie'"
+];
+for(const x of evidenceDictionaryChecks)if(!html.includes(x))throw new Error('Missing or incomplete evidence-source translation: '+x);
+if(!html.includes("const keys=[['sourceSelf','sourcePersonal'],['sourceReport','sourceManual'],['sourcePayslip','sourceManual']]"))throw new Error('Evidence-source select options must be refreshed when the language changes');
+if(!html.includes("document.querySelectorAll('[data-i18n-placeholder]')"))throw new Error('Localized evidence placeholders must refresh when the language changes');
+console.log('Evidence-source labels, option text and placeholders are defined for all four languages and refresh on language changes.');
+
+
 const languageChecks=['data-lang="es"','data-lang="ar"','data-lang="en"','data-lang="fr"','value="en"','value="fr"','agrodias_language_v1','function applyLanguage()','document.documentElement.dir=l===\'ar\'?\'rtl\':\'ltr\'','words.en','words.fr','fr-FR','en-US','data-i18n="passport"','data-i18n="compare"'];for(const x of languageChecks){if(!html.includes(x))throw new Error('Missing four-language requirement: '+x);}if(!html.includes('localStorage.setItem(\'agrodias_language_v1\',l)'))throw new Error('Selected language must persist');console.log('Four-language selector and persistence checks passed.');
 
 const fourLanguageCoverage1=['data-i18n="nextStep"','data-i18n="careerSim"','data-i18n="benefitTitle"','data-i18n="benefitIntroFull"','data-i18n="qFiveYears"','data-i18n="workerSeasonal"','data-i18n="jobTitle"','data-i18n="saeInfoFull"','data-i18n="emailInfoFull"','data-i18n="advancedPdf"','data-i18n="pdfPrivacy"','function localizeBenefitLabel','function timelineSummaryText','function renderProfessionalPassport','function renderActionCenter','Your current record shows','Votre relevé actuel indique'];for(const x of fourLanguageCoverage1){if(!html.includes(x))throw new Error('Missing four-language coverage: '+x);}console.log('Four-language main tools and dynamic summaries checks passed.');
