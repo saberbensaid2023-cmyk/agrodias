@@ -1208,7 +1208,8 @@ $('#exportDailyLog').addEventListener('click',()=>{
  if(!dailyEntries.length){$('#dailyLogStatus').textContent=w.exportEmpty;return}
  const cell=v=>{let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
  const csv=dailyCsvWords[$('#language').value]||dailyCsvWords.es;
-  const rows=[csv.headers,...dailyEntries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.company,x.worked?w.yes:w.no,x.hours??'',x.amount??'',x.paid==='yes'?w.paidYes:x.paid==='no'?w.paidNo:w.paidUnknown,x.note||''])];
+  const dailyCsvFields=['date','company','worked','hours','agreed_amount_eur','payment_status','note'];
+  const rows=[csv.headers,...dailyEntries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const values={date:x.date,company:x.company,worked:x.worked?w.yes:w.no,hours:x.hours??'',agreed_amount_eur:x.amount??'',payment_status:x.paid==='yes'?w.paidYes:x.paid==='no'?w.paidNo:w.paidUnknown,note:x.note||''};return dailyCsvFields.map(key=>values[key])})];
  download('agrodias-daily-log.csv','\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 });
 
