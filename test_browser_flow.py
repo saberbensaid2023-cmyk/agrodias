@@ -178,7 +178,7 @@ with sync_playwright() as p:
         try:
             page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=5000)
         except Exception:
-                print('DEBUG errors:', errors)
+            print('DEBUG errors:', errors)
             print('DEBUG text:', page.locator('#pdfText').input_value())
             raise
         assert 'Página 1' in page.locator('#pdfText').input_value()
