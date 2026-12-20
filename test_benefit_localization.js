@@ -38,5 +38,5 @@ for(const label of labels){
 }
 lang='en';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 years of agricultural registration/contributions according to age')throw Error('Dynamic English age label failed');
 lang='fr';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 ans d’inscription/cotisations agricoles selon l’âge')throw Error('Dynamic French age label failed');
-console.log('PASS all ${labels.length} agricultural benefit labels resolve in Spanish, Arabic, English and French');
+console.log('PASS all agricultural benefit labels resolve in Spanish, Arabic, English and French ('+labels.length+' labels)');
 console.log('PASS dynamic age-based registration label resolves in English and French');
