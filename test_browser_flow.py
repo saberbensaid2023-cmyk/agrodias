@@ -78,6 +78,7 @@ with sync_playwright() as p:
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        page.locator('[data-nav="jobs"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
         page.locator('#publishedJobsSector').select_option('agri')
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
