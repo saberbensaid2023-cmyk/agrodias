@@ -155,6 +155,21 @@ with sync_playwright() as p:
             assert cleared_message == expected['empty'], (lang, cleared_message)
             assert '<span' not in cleared_message, (lang, cleared_message)
 
+        # Verify PDF/OCR/history strings are translated as complete single-language messages.
+        pdf_ui_expectations = {
+            'es': {'ocr':'Preparando OCR local', 'history':'Todavía no has revisado documentos', 'copy':'Copiar cifra'},
+            'ar': {'ocr':'جارٍ إعداد التعرّف الضوئي محلياً', 'history':'لم تراجع أي وثيقة بعد', 'copy':'نسخ الرقم'},
+            'en': {'ocr':'Preparing local OCR', 'history:'You have not reviewed any documents', 'copy':'Copy figure'},
+            'fr': {'ocr':'Préparation de l’OCR local', 'history':'Vous n’avez encore consulté aucun document', 'copy':'Copier le chiffre'},
+        }
+        for lang, expected in pdf_ui_expectations.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            messages = page.evaluate("() => ({ocr:pdfText('ocrPreparing'),history:pdfText('historyEmpty'),copy:pdfText('copyFigure')})")
+            for key, fragment in expected.items():
+                assert fragment in messages[key], (lang, key, messages[key])
+            assert not (' / ' in messages['ocr'] or ' / ' in messages['history']), (lang, messages)
+
         actual = page.evaluate("""async (b64) => {
           const lib = await window.__agroLoadPdfJs();
           const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
