@@ -80,6 +80,9 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.locator('[data-nav="jobs"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
+        assert page.locator('#publishedJobsProvince option').count() == 53
+        assert page.locator('#publishedJobsProvince option').filter(has_text='Madrid').count() == 1
+        assert page.locator('#publishedJobsProvince option').filter(has_text='Barcelona').count() == 1
         page.locator('#publishedJobsSector').select_option('agri')
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         page.locator('#publishedJobsApply').click()
