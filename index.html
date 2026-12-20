@@ -691,6 +691,9 @@ noLifePeriods:{es:'No se pudieron reconstruir periodos de Vida Laboral con segur
 probable:{es:'Tipo probable',ar:'النوع المرجّح',en:'Likely type',fr:'Type probable'},
 confidence:{es:'Confianza',ar:'الثقة',en:'Confidence',fr:'Confiance'},
 page:{es:'Página',ar:'الصفحة',en:'Page',fr:'Page'},
+ pageShort:{es:'pág.',ar:'صفحة',en:'p.',fr:'p.'},
+ lines:{es:'líneas',ar:'أسطر',en:'lines',fr:'lignes'},
+
 line:{es:'Línea',ar:'السطر',en:'Line',fr:'Ligne'},
 indicative:{es:'orientativa',ar:'إرشادية',en:'indicative',fr:'indicative'},
 source:{es:'Fuente',ar:'المصدر',en:'Source',fr:'Source'},
@@ -968,7 +971,7 @@ analyzeImportass.addEventListener('click',()=>{
   candidateBox.querySelectorAll('[data-use-importass]').forEach(button=>button.addEventListener('click',()=>{
     const row=lastMonthlyRows[Number(button.dataset.useImportass)];if(!row)return;
     const month=String(row.year)+'-'+String(row.month).padStart(2,'0');
-    $('#company').value=row.company||'';$('#month').value=month;$('#official').value=String(row.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · pág. '+row.page+', líneas '+row.dayLines.join(', ');
+    $('#company').value=row.company||'';$('#month').value=month;$('#official').value=String(row.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · '+pdfText('pageShort')+' '+row.page+', '+pdfText('lines')+' '+row.dayLines.join(', ');
     $('#workDates').value='';$('#worked').value='';$('#dateAudit').textContent=pdfText('verifyBeforeSave');
     document.querySelector('#entryForm').scrollIntoView({behavior:'smooth',block:'start'});$('#worked').focus();
     pdfStatus.textContent=pdfText('readyRow')+': '+row.company+' · '+pdfMonthName(row.monthName)+' '+row.year+' · '+row.value+' '+pdfText('days')+'. '+pdfText('notSaved');
@@ -978,7 +981,7 @@ analyzeImportass.addEventListener('click',()=>{
     const ci=Number($('#stageCompany').value),ji=Number($('#stageJornada').value),month=$('#stageMonth').value;
     if(!month){pdfStatus.textContent=pdfText('selectMonth');$('#stageMonth').focus();return;}
     const company=companyFields[ci],jornada=jornadaFields[ji];if(!company||!jornada)return;
-    $('#company').value=company.value;$('#month').value=month;$('#official').value=String(jornada.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · pág. '+jornada.page+', línea '+jornada.line;
+    $('#company').value=company.value;$('#month').value=month;$('#official').value=String(jornada.value);$('#sourceOfficial').value='official';$('#refOfficial').value='Importass · '+pdfText('pageShort')+' '+jornada.page+', '+pdfText('line')+' '+jornada.line;
     $('#dateAudit').textContent=pdfText('verifyBeforeSave');
     document.querySelector('#entryForm').scrollIntoView({behavior:'smooth',block:'start'});$('#worked').focus();
     pdfStatus.textContent=pdfText('formReady');
