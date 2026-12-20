@@ -905,9 +905,9 @@ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],
 })[lang]||[];const q=v=>{let x=String(v??'');if(['=','+','-','@','\t','\r'].includes(x.charAt(0)))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};download('agrodias-registros.csv','\ufeff'+[header,...records.map(r=>[r.company,r.month,r.worked,r.official,r.payroll,(r.workDates||[]).join(' | '),r.sourceMeta?.worked?.kind||'',r.sourceMeta?.worked?.reference||'',r.sourceMeta?.official?.kind||'',r.sourceMeta?.official?.reference||'',r.sourceMeta?.payroll?.kind||'',r.sourceMeta?.payroll?.reference||'',r.notes])].map(row=>row.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};$('#backupBtn').onclick=()=>download('agrodias-copia.json',JSON.stringify({app:'AgroDias',version:6,exportedAt:new Date().toISOString(),records,auditTrail,dailyEntries},null,2),'application/json');$('#restoreBtn').onclick=()=>$('#restoreFile').click();$('#restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='AgroDias'||!Array.isArray(data.records)||!data.records.every(r=>r&&typeof r.company==='string'&&/^\d{4}-\d{2}$/.test(r.month)&&Number.isInteger(Number(r.worked))))throw Error();if(data.dailyEntries!==undefined&&(!Array.isArray(data.dailyEntries)||!data.dailyEntries.every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&isValidISODate(x.date)&&typeof x.company==='string'&&x.company.trim().length>0&&typeof x.worked==='boolean'&&['unknown','yes','no'].includes(x.paid)&&(x.hours===''||x.hours===undefined||(Number.isFinite(Number(x.hours))&&Number(x.hours)>=0&&Number(x.hours)<=24))&&(x.amount===''||x.amount===undefined||(Number.isFinite(Number(x.amount))&&Number(x.amount)>=0&&Number(x.amount)<=10000)))))throw Error();const lang=$('#language').value,importConfirm={es:'La importación sustituirá la lista actual. ¿Quieres continuar?',ar:'سيؤدي الاستيراد إلى استبدال القائمة الحالية. هل تريد المتابعة؟',en:'Import replaces the current list. Continue?',fr:'L’importation remplacera la liste actuelle. Voulez-vous continuer ?'}[lang];if(!confirm(importConfirm))return;const nextRecords=data.records.map(r=>({...r,workDates:Array.isArray(r.workDates)?r.workDates:[]})),nextAudit=Array.isArray(data.auditTrail)?data.auditTrail:[],includeDaily=Array.isArray(data.dailyEntries),nextDaily=includeDaily?data.dailyEntries.map(x=>({...x})):dailyEntries;if(!persistBackupRestore(nextRecords,nextAudit,nextDaily,includeDaily)){toast(t('storageFull'));return}if(includeDaily)renderDailyLog();render();toast(t('imported'))}catch{toast(t('badfile'))}finally{e.target.value=''}};$('#deleteAll').onclick=()=>{if(!records.length||!confirm(t('confirmall')))return;records=[];persist();render();resetForm();toast(t('deleted'))};$('#workDates').addEventListener('input',()=>{const month=$('#month').value;if(!month){$('#dateAudit').textContent='';return}const p=parseWorkDates($('#workDates').value,month);$('#dateAudit').textContent=p.ok?(p.dates.length===Number($('#worked').value)?t('dateOk'):t('dateMismatch')):t('dateInvalid')});$('#month').addEventListener('change',()=>$('#workDates').dispatchEvent(new Event('input')));$('#worked').addEventListener('input',()=>$('#workDates').dispatchEvent(new Event('input')));render();
 // PDF reader: local extraction and conservative, non-automatic candidate review.
 const pdfInput=$('#pdfFile'),pdfOutput=$('#pdfText'),pdfStatus=$('#pdfStatus'),copyPdf=$('#copyPdfText'),runOcr=$('#runOcr'),analyzePdf=$('#analyzePdf'),analyzeImportass=$('#analyzeImportass'),analyzePayslip=$('#analyzePayslip'),exportImportass=$('#exportImportass'),candidateBox=$('#pdfCandidates');
-let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],pdfOcrPages=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null;
+let extractedPdfText='',pdfPageTexts=[],pdfPageLines=[],pdfOcrPages=[],lastImportassFields=[],lastImportassChecks=[],lastMonthlyRows=[],currentPdfBytes=null,lastImportassAnalyzed=false,lastPdfDocuments=[],lastPdfErrors=[],lastPdfReadState=null,lastAnalysisMode='none';
 const documentIntake=$('#documentIntake');
-function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;analyzePayslip.disabled=true;analyzePayslip.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
+function clearPdf(){extractedPdfText='';pdfPageTexts=[];pdfPageLines=[];pdfOcrPages=[];lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];currentPdfBytes=null;lastImportassAnalyzed=false;lastPdfDocuments=[];lastPdfErrors=[];lastPdfReadState=null;lastAnalysisMode='none';pdfOutput.value='';pdfInput.value='';runOcr.disabled=true;copyPdf.disabled=true;analyzePdf.disabled=true;analyzeImportass.disabled=true;analyzePayslip.disabled=true;analyzePayslip.disabled=true;exportImportass.disabled=true;candidateBox.innerHTML='';documentIntake.innerHTML='<strong>'+pdfText('docTitle')+'</strong><p class="compare-note">'+pdfText('loadPdf')+'</p>';pdfStatus.textContent=pdfText('cleared')}
 $('#clearPdfText').addEventListener('click',clearPdf);
 copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await navigator.clipboard.writeText(extractedPdfText);pdfStatus.textContent=pdfText('copied')}catch{pdfStatus.textContent=pdfText('copyFail')}});
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1294,6 +1294,47 @@ function renderImportassChecks(checks){
   const labels={error:pdfText('priority'),warning:pdfText('ambiguity'),info:pdfText('information')};
   return '<section class="audit-entry" style="border-left:4px solid #8799a5;margin:12px 0"><strong>'+pdfText('consistency')+'</strong><div class="audit-list" style="margin-top:8px">'+checks.map(c=>'<article class="audit-entry"><strong>'+escPdf(labels[c.level]+' · '+c.title)+'</strong><p>'+escPdf(c.detail)+'</p><small>'+pdfText('pageLabel')+': '+escPdf(c.pages)+'</small></article>').join('')+'</div></section>';
 }
+
+function parsePayslipCandidates(text){
+ const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const rules=[
+  {key:'payslipGross',pattern:/total\s+(?:devengad[oa]s?|percepciones|bruto)|total\s+remuneraci[oó]n/i},
+  {key:'payslipDeductions',pattern:/total\s+deducciones|deducciones\s+totales/i},
+  {key:'payslipNet',pattern:/l[ií]quido.*(?:percibir|cobrar)|total\s+l[ií]quido|neto.*(?:percibir|cobrar)/i},
+  {key:'payslipIrpf',pattern:/\bIRPF\b|retenci[oó]n.*IRPF/i},
+  {key:'payslipSocial',pattern:/contingencias\s+comunes|desempleo|formaci[oó]n\s+profesional|cotizaci[oó]n.*(?:trabajador|comunes)/i}
+ ];
+ const findMoney=line=>{const values=String(line||'').match(/(?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:[,.]\d{2})?/g);return values?.length?values[values.length-1].replace(/\s/g,''):null;};
+ const found=[];
+ for(const rule of rules){
+  for(let i=0;i<lines.length;i++){
+   if(!rule.pattern.test(lines[i]))continue;
+   let amount=findMoney(lines[i]),snippet=lines[i];
+   if(!amount&&lines[i+1]){amount=findMoney(lines[i+1]);if(amount)snippet+=' · '+lines[i+1];}
+   if(amount){found.push({key:rule.key,amount,snippet});break;}
+  }
+ }
+ return found;
+}
+analyzePayslip.addEventListener('click',()=>{
+ lastAnalysisMode='payslip';
+ const lang=$('#language').value,dict=words[lang]||words.es,candidates=parsePayslipCandidates(pdfOutput.value||extractedPdfText);
+ if(!candidates.length){
+  candidateBox.innerHTML='<div class="audit-empty">'+escPdf(dict.payslipNoCandidates)+'</div><p class="hint">'+escPdf(dict.payslipReviewNote)+'</p>';
+  return;
+ }
+ const cards=candidates.map(x=>'<article class="audit-entry"><strong>'+escPdf(dict[x.key])+' · '+escPdf(x.amount)+' €</strong><p>'+escPdf(x.snippet)+'</p><button class="btn soft no-print" type="button" data-copy-payslip="'+escPdf(x.amount)+'">'+escPdf(dict.payslipCopy)+'</button></article>').join('');
+ candidateBox.innerHTML='<section><strong>'+escPdf(dict.payslipTitle)+'</strong><div class="audit-list" style="margin-top:8px">'+cards+'</div><p class="hint">'+escPdf(dict.payslipReviewNote)+'</p><p class="hint">'+escPdf(dict.payslipDisclaimer)+'</p></section>';
+});
+candidateBox.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-copy-payslip]');if(!button)return;
+ try{await navigator.clipboard.writeText(button.dataset.copyPayslip);pdfStatus.textContent=(words[$('#language').value]||words.es).payslipCopied;}
+ catch{pdfStatus.textContent=button.dataset.copyPayslip;}
+});
+const refreshPdfAnalysisLanguage=()=>{if(lastAnalysisMode==='payslip')analyzePayslip.click();else if(lastAnalysisMode==='importass')analyzeImportass.click();};
+$('#language')?.addEventListener('change',refreshPdfAnalysisLanguage);
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refreshPdfAnalysisLanguage));
+
 function csvCell(v){let value=String(v??'');if(['=','+','-','@','\t','\r'].includes(value.charAt(0)))value="'"+value;return '"'+value.split('"').join('""')+'"'}
 exportImportass.addEventListener('click',()=>{
   if(!lastImportassFields.length&&!lastMonthlyRows.length)return;
@@ -1312,7 +1353,7 @@ analyzePdf.addEventListener('click',()=>{
   candidateBox.innerHTML='<strong>'+pdfText('jornadaReviewTitle')+'</strong><div class="audit-list" style="margin-top:8px">'+items.map(x=>'<article class="audit-entry"><strong>'+pdfText('possibleFigure')+': '+x.value+' · '+pdfText('page')+' '+x.page+'</strong><p>'+escPdf(x.snippet)+'</p><button class="btn soft no-print" type="button" data-copy-jornada="'+x.value+'">'+pdfText('copyFigure')+'</button></article>').join('')+'</div><p class="hint">'+pdfText('jornadaReviewNote')+'</p>';
 });
 analyzeImportass.addEventListener('click',()=>{
-  lastImportassAnalyzed=true;
+  lastAnalysisMode='importass';lastImportassAnalyzed=true;
   const gate=importassAnalysisGate(pdfPageLines);
   if(gate.blocked){
     lastImportassFields=[];lastImportassChecks=[];lastMonthlyRows=[];exportImportass.disabled=true;
@@ -1993,6 +2034,24 @@ function initCvBuilder(){
  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refresh));
 }
 initCvBuilder();
+
+
+Object.assign(words.es,{
+ analyzePayslip:"Explicar conceptos de nómina",payslipTitle:"Lectura orientativa de nómina",payslipGross:"Total devengado (antes de descuentos)",payslipDeductions:"Total de deducciones",payslipNet:"Líquido a percibir",payslipIrpf:"Retención de IRPF",payslipSocial:"Cotizaciones de Seguridad Social",payslipCopy:"Copiar cifra",payslipCopied:"Cifra copiada.",
+ payslipNoCandidates:"No se detectaron conceptos habituales de nómina. El formato puede ser diferente; revisa el documento original.",payslipReviewNote:"Se muestran cifras cercanas a etiquetas habituales. El diseño de las nóminas cambia entre empresas y programas.",payslipDisclaimer:"Esta lectura no confirma que la nómina sea correcta ni que exista una deuda. No compara el salario con los días de Importass, porque son datos distintos."
+});
+Object.assign(words.ar,{
+ analyzePayslip:"شرح بنود كشف الراتب",payslipTitle:"قراءة إرشادية لكشف الراتب",payslipGross:"إجمالي المستحقات قبل الاقتطاعات",payslipDeductions:"إجمالي الاقتطاعات",payslipNet:"صافي المبلغ المستحق",payslipIrpf:"اقتطاع ضريبة الدخل IRPF",payslipSocial:"اشتراكات الضمان الاجتماعي",payslipCopy:"نسخ الرقم",payslipCopied:"تم نسخ الرقم.",
+ payslipNoCandidates:"لم يتم العثور على بنود راتب مألوفة. قد يكون تنسيق الوثيقة مختلفاً؛ راجع الملف الأصلي.",payslipReviewNote:"نعرض الأرقام القريبة من تسميات شائعة. تختلف كشوف الرواتب بين الشركات والبرامج.",payslipDisclaimer:"هذه القراءة لا تؤكد صحة كشف الراتب ولا تثبت وجود دين. ولا تقارن الأجر بأيام Importass لأنهما بيانات مختلفة."
+});
+Object.assign(words.en,{
+ analyzePayslip:"Explain payslip items",payslipTitle:"Payslip reading guide",payslipGross:"Total earnings before deductions",payslipDeductions:"Total deductions",payslipNet:"Net amount to receive",payslipIrpf:"IRPF income-tax withholding",payslipSocial:"Social Security contributions",payslipCopy:"Copy amount",payslipCopied:"Amount copied.",
+ payslipNoCandidates:"No common payslip labels were detected. The layout may be different; check the original document.",payslipReviewNote:"The tool shows figures found near common labels. Payslip layouts vary between employers and software.",payslipDisclaimer:"This reading does not confirm that the payslip is correct or that money is owed. It does not compare pay with Importass days because they measure different things."
+});
+Object.assign(words.fr,{
+ analyzePayslip:"Expliquer les éléments de la fiche de paie",payslipTitle:"Lecture indicative de la fiche de paie",payslipGross:"Total brut avant retenues",payslipDeductions:"Total des retenues",payslipNet:"Net à payer",payslipIrpf:"Retenue d’impôt IRPF",payslipSocial:"Cotisations de Sécurité sociale",payslipCopy:"Copier le montant",payslipCopied:"Montant copié.",
+ payslipNoCandidates:"Aucun intitulé courant de fiche de paie n’a été détecté. La présentation peut être différente ; vérifiez le document original.",payslipReviewNote:"L’outil affiche les montants trouvés près d’intitulés courants. La présentation varie selon les employeurs et les logiciels.",payslipDisclaimer:"Cette lecture ne confirme pas que la fiche de paie est correcte ni qu’une somme est due. Elle ne compare pas le salaire aux jours Importass, car il s’agit de données différentes."
+});
 
 const agroPageGroups={
  worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','cvBuilder','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
