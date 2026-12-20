@@ -458,21 +458,6 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 </section>
 <section class="card" id="jobRadar" style="margin:14px 0">
  <div class="sectionhead"><div><h2><span data-i18n="jobTitle">Radar de empleo agrario</span></h2><p class="lead"><span data-i18n="jobLead">Acceso directo a ofertas y campañas oficiales.</span></p></div></div>
- <div class="source-trace" id="jobSearchAssistant">
-  <h3 data-i18n="jobSearchTitle">Asistente de búsqueda de empleo</h3>
-  <p class="lead" data-i18n="jobSearchLead">Prepara tus criterios para buscar en los servicios oficiales. Puedes guardar tu búsqueda en este dispositivo.</p>
-  <div class="formgrid">
-   <div class="field"><label for="jobArea" data-i18n="jobAreaLabel">Provincia</label><select id="jobArea"><option value="any" data-i18n="jobAny">Cualquiera</option><option>Huelva</option><option>Sevilla</option><option>Cádiz</option><option>Almería</option><option>Córdoba</option><option>Granada</option><option>Jaén</option><option>Málaga</option></select></div>
-   <div class="field"><label for="jobTown" data-i18n="jobTownLabel">Municipio (opcional)</label><input id="jobTown" maxlength="60" data-i18n-placeholder="jobTownPlaceholder" placeholder="Ej. Moguer, Lepe, Cartaya"></div>
-   <div class="field"><label for="jobSector" data-i18n="jobTypeLabel">Tipo de trabajo</label><select id="jobSector"><option value="any" data-i18n="jobAny">Cualquiera</option><option value="strawberry" data-i18n="jobStrawberry">Fresa y frutos rojos</option><option value="citrus" data-i18n="jobCitrus">Cítricos y fruta</option><option value="greenhouse" data-i18n="jobGreenhouse">Invernadero</option><option value="packing" data-i18n="jobPacking">Manipulado y almacén</option><option value="general" data-i18n="jobGeneral">Peón agrícola</option><option value="tractor" data-i18n="jobTractor">Tractor y maquinaria</option><option value="maintenance" data-i18n="jobMaintenance">Mantenimiento y riego</option></select></div>
-   <div class="field"><label for="jobContract" data-i18n="jobContractLabel">Tipo de contrato</label><select id="jobContract"><option value="any" data-i18n="jobAny">Cualquiera</option><option value="seasonal" data-i18n="jobSeasonal">Campaña / temporal</option><option value="fixed" data-i18n="jobFixed">Fijo-discontinuo</option><option value="indefinite" data-i18n="jobIndefinite">Indefinido</option><option value="parttime" data-i18n="jobParttime">Jornada parcial</option></select></div>
-  </div>
-  <div class="actions no-print"><button class="btn primary" id="prepareJobSearch" type="button" data-i18n="jobSearchPrepare">Preparar búsqueda</button><button class="btn outline" id="saveJobSearch" type="button" data-i18n="jobSearchSave">Guardar criterios</button><button class="btn soft" id="copyJobSearch" type="button" data-i18n="jobSearchCopy">Copiar criterios</button></div>
-  <div id="jobSearchResult" class="insight" role="status" aria-live="polite" data-i18n="jobSearchEmpty">Elige tus criterios y pulsa «Preparar búsqueda».</div>
-  <div id="jobSearchWeb" class="actions no-print hidden"><a id="jobSearchWebLink" class="btn primary" href="https://www.google.com/search" target="_blank" rel="noopener" data-i18n="jobSearchWebButton">Buscar estas ofertas en la web</a></div>
-  <p class="hint" data-i18n="jobSearchPrivacy">Tus filtros se guardan en este dispositivo. Al pulsar la búsqueda web, los términos se envían a Google; cada portal aplica su propia política de privacidad.</p>
-  <p class="hint" data-i18n="jobSearchNoLive">Importante: esta versión no inventa ni muestra vacantes en directo. Te ayuda a preparar filtros y consultar los portales oficiales; comprueba siempre la fecha y las condiciones del anuncio.</p>
- </div>
  <div class="source-trace" id="publishedJobsPanel" style="margin-top:16px">
   <h3 id="publishedJobsTitle">Ofertas publicadas en España</h3>
   <p class="lead" id="publishedJobsIntro">Anuncios recopilados de EURES y del Portal Único de Empleo. Abre siempre la fuente original para confirmar que siguen disponibles.</p>
@@ -1728,33 +1713,7 @@ Object.assign(words.fr,{
  jobSearchNoLive:"Important : cette version n’invente pas et n’affiche pas d’offres en direct. Elle aide à préparer les filtres et à consulter les services officiels. Vérifiez toujours la date et les conditions de l’annonce.",
  jobSearchPrepared:"Vos critères sont prêts. Ouvrez SAE, GEA ou Empléate et appliquez-les sur le portail officiel.",jobSearchQuery:"Recherche suggérée",jobSearchPrivacy:"Vos critères sont enregistrés sur cet appareil. En cliquant sur la recherche web, les termes sont envoyés à Google ; chaque portail applique sa propre politique de confidentialité.",jobSearchWebButton:"Rechercher ces emplois sur le web",empleateButton:"Portail Empléate",nationalJobsButton:"Offres d’emploi publiques",euresButton:"Emploi en Europe (EURES)",jobSearchSaved:"Critères enregistrés sur cet appareil.",jobSearchCopied:"Critères copiés."
 });
-function initJobSearchAssistant(){
- const ids=['jobArea','jobTown','jobSector','jobContract'];
- const read=()=>Object.fromEntries(ids.map(id=>[id,$('#'+id)?.value||'']));
- const getText=id=>{const el=$('#'+id);return el?.selectedOptions?.[0]?.textContent?.trim()||''};
- const summary=()=>[getText('jobArea'),$('#jobTown')?.value.trim(),getText('jobSector'),getText('jobContract')].filter(Boolean).join(' · ');
- const result=$('#jobSearchResult'),webBox=$('#jobSearchWeb'),webLink=$('#jobSearchWebLink');
- let lastStatus='empty';
- const prepare=()=>{
-  const lang=$('#language').value,dict=words[lang]||words.es,value=summary();
-  lastStatus='prepared';
-  const sectorTerms={strawberry:'fresa frutos rojos recolección',citrus:'cítricos fruta recolección',greenhouse:'invernadero agricultura',packing:'manipulado almacén envasado',general:'peón agrícola campo',tractor:'tractor maquinaria agrícola',maintenance:'mantenimiento riego agrícola',any:'empleo agrícola'};
-  const contractTerms={seasonal:'campaña temporal',fixed:'fijo discontinuo',indefinite:'contrato indefinido',parttime:'jornada parcial',any:''};
-  const query=[sectorTerms[$('#jobSector').value]||'empleo agrícola',$('#jobTown').value.trim(),$('#jobArea').value!=='any'?getText('jobArea'):'Andalucía',contractTerms[$('#jobContract').value]||'','oferta empleo'].filter(Boolean).join(' ');
-  if(webLink)webLink.href='https://www.google.com/search?q='+encodeURIComponent(query);
-  if(webBox)webBox.classList.remove('hidden');
-  if(result)result.textContent=dict.jobSearchPrepared+' '+value+' · '+dict.jobSearchQuery+': '+query;
-  return value+' · '+dict.jobSearchQuery+': '+query;
- };
- try{const saved=JSON.parse(localStorage.getItem('agrodias_job_search_v1')||'null');if(saved&&typeof saved==='object')ids.forEach(id=>{const el=$('#'+id);if(!el||typeof saved[id]!=='string')return;if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===saved[id]))el.value=saved[id];else if(id==='jobTown')el.value=saved[id].slice(0,60);});}catch{}
- $('#prepareJobSearch')?.addEventListener('click',prepare);
- $('#saveJobSearch')?.addEventListener('click',()=>{try{localStorage.setItem('agrodias_job_search_v1',JSON.stringify({...read(),jobTown:$('#jobTown').value.trim()}));lastStatus='saved';if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchSaved;}catch{if(result)result.textContent='';}});
- $('#copyJobSearch')?.addEventListener('click',async()=>{const value=prepare();try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw new Error('clipboard unavailable');lastStatus='copied';if(result)result.textContent=(words[$('#language').value]||words.es).jobSearchCopied;}catch{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let copied=false;try{copied=document.execCommand('copy')}catch{}area.remove();if(result)result.textContent=copied?(words[$('#language').value]||words.es).jobSearchCopied:value;}});
- const refreshLanguage=()=>{const dict=words[$('#language').value]||words.es;if(lastStatus==='prepared')prepare();else if(result&&lastStatus==='saved')result.textContent=dict.jobSearchSaved;else if(result&&lastStatus==='copied')result.textContent=dict.jobSearchCopied;};
- $('#language')?.addEventListener('change',refreshLanguage);
- document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refreshLanguage));
-}
-initJobSearchAssistant();
+try{localStorage.removeItem('agrodias_job_search_v1')}catch{}
 function initPublishedJobs(){
  const root=document.getElementById('publishedJobsPanel');if(!root)return;
  const L={
