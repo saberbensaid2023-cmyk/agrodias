@@ -1,4 +1,11 @@
-# AgroDías 2.21 — interfaz en cuatro idiomas
+# AgroDías 2.22 — interfaz en cuatro idiomas
+
+## Novedades 2.22
+- Caja fuerte de documentos cifrada en el dispositivo: los archivos se cifran antes de guardarse en IndexedDB; la contraseña no se almacena y no existe recuperación si se pierde.
+- Creador de CV en cuatro idiomas: combina la experiencia del historial laboral con los datos que la persona introduce, permite revisar el resultado y descargar una página HTML imprimible. Los datos del formulario no se guardan automáticamente.
+- Lector orientativo de nóminas: identifica importes cercanos a etiquetas habituales (bruto, deducciones, neto, IRPF y cotizaciones). Excluye porcentajes aislados para no presentarlos como euros; no valida la nómina ni calcula deudas.
+- Asistente de búsqueda ampliado: enlaces a SAE, GEA, Empléate, el Sistema Nacional de Empleo y EURES; crea una búsqueda web con provincia, municipio, sector y contrato; guarda criterios solo en el dispositivo. Al abrir la búsqueda externa, los términos se envían a Google.
+- Pruebas de navegador para los flujos de CV, bóveda local, lector de nóminas y búsqueda de empleo en cuatro idiomas.
 
 ## Novedades 2.21
 - Selector de idioma visible en la parte superior: español, árabe, inglés y francés. La selección se conserva en el navegador; el árabe usa dirección RTL y los otros idiomas LTR.
