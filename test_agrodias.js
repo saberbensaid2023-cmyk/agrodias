@@ -54,7 +54,7 @@ test('parses pipe-separated row',()=>eq(rows(['marzo | 2026 | 17 | jornadas real
 test('accepts setiembre spelling',()=>eq(rows(['setiembre 2025 4 jornadas reales'])[0]?.month,9));
 test('accepts zero days',()=>eq(rows(['abril 2026 0 jornadas reales'])[0]?.value,0));
 test('accepts 31 days in a 31-day month',()=>eq(rows(['mayo 2026 31 jornadas reales'])[0]?.value,31));
-test('flags impossible calendar days in monthly calendar layout without counting them',()=>{const r=parseMonthlyImportassRows([['2026','febrero','1 2 3 31']])[0];eq([r.value,r.days,r.invalidDays],[3,[1,2,3],[{day:31,line:3}]]);});
+test('flags impossible calendar days in monthly calendar layout without counting them',()=>{const r=parseMonthlyImportassRows([['2026','febrero','1 2 3 31']])[0];eq([r.value,r.days,r.invalidDays],[3,[1,2,3],[{day:31,line:3,reason:'outside-month'}]]);});
 test('parses numeric month/year slash format',()=>eq([rows(['03/2026 17 jornadas reales'])[0]?.month,rows(['03/2026 17 jornadas reales'])[0]?.year],[3,2026]));
 test('parses numeric month/year dash format',()=>eq(rows(['11-2025 4 jornadas reales'])[0]?.value,4));
 test('parses value before numeric month/year',()=>eq([rows(['9 jornadas reales 02/2026'])[0]?.value,rows(['9 jornadas reales 02/2026'])[0]?.month],[9,2]));
