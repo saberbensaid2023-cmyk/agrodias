@@ -938,7 +938,7 @@ function renderImportassChecks(checks){
   const labels={error:pdfText('priority'),warning:pdfText('ambiguity'),info:pdfText('information')};
   return '<section class="audit-entry" style="border-left:4px solid #8799a5;margin:12px 0"><strong>'+pdfText('consistency')+'</strong><div class="audit-list" style="margin-top:8px">'+checks.map(c=>'<article class="audit-entry"><strong>'+escPdf(labels[c.level]+' · '+c.title)+'</strong><p>'+escPdf(c.detail)+'</p><small>'+pdfText('pageLabel')+': '+escPdf(c.pages)+'</small></article>').join('')+'</div></section>';
 }
-function csvCell(v){let value=String(v??'');if(['=','+','-','@','\t','\r'].includes(value.charAt(0)))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
+function csvCell(v){let value=String(v??'');if(['=','+','-','@','\t','\r'].includes(value.charAt(0)))value="'"+value;return '"'+value.split('"').join('""')+'"'}
 exportImportass.addEventListener('click',()=>{
   if(!lastImportassFields.length&&!lastMonthlyRows.length)return;
   const rows=[[pdfText('csvField'),pdfText('csvCandidateValue'),pdfText('csvCompanyOnPage'),pdfText('pageLabel'),pdfText('csvLine'),pdfText('csvDetectionMethod'),pdfText('csvConfidence'),pdfText('csvSourceText'),pdfText('csvConsistency')]];
