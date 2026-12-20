@@ -395,6 +395,7 @@ with sync_playwright() as p:
         assert page.locator('a[href*="saempleo.es/geawrk/welcome.do"]').count() == 1
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es'")
+        page.locator('[data-nav="worker"]').click()
         print('PASS: tailored agricultural job search, saved filters, four-language button and public portals')
 
         # Verify the payslip reader extracts common candidate amounts without
