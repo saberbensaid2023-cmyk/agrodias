@@ -65,3 +65,13 @@ assert(!html.includes("lastPdfErrors.map(escPdf).join('<br>')"),'Stored PDF erro
 console.log('PASS: PDF read and file-validation errors are re-rendered from translation keys after language changes');
 
 
+
+for(const [locale,expected] of Object.entries({
+ es:'El almacenamiento está lleno. Descarga una copia de seguridad y elimina registros antiguos.',
+ ar:'مساحة التخزين ممتلئة. نزّل نسخة احتياطية واحذف السجلات القديمة.',
+ en:'Storage is full. Download a backup and remove old records.',
+ fr:'Le stockage est saturé. Téléchargez une sauvegarde et supprimez d’anciens relevés.'
+}))assert(html.includes(locale+":'"+expected+"'")||html.includes(locale+":'"+expected.replaceAll("'","\\'")+"'"),'Storage-full message must be localized: '+locale);
+assert(html.includes("toast(t('storageFull'))"),'Storage-full fallback must use the active language');
+assert(html.includes("catch(err){pdfStatus.textContent=pdfText('ocrFailed')+' '+pdfText('ocrCheckAssets')}"),'OCR errors must not append untranslated browser exception text');
+console.log('PASS: storage-full and OCR failure messages remain in the selected UI language');
