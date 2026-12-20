@@ -178,8 +178,7 @@ with sync_playwright() as p:
         try:
             page.wait_for_function("document.querySelector('#pdfText').value.includes('INFORME DE VIDA LABORAL')", timeout=5000)
         except Exception:
-            print('DEBUG status:', page.locator('#pdfStatus').inner_text())
-            print('DEBUG errors:', errors)
+                print('DEBUG errors:', errors)
             print('DEBUG text:', page.locator('#pdfText').input_value())
             raise
         assert 'Página 1' in page.locator('#pdfText').input_value()
@@ -207,7 +206,7 @@ with sync_playwright() as p:
             'es': {'summary':'Resumen extraído de Importass','employer':'Empresa','month':'enero','status':'Lectura terminada: 1 documento.'},
             'ar': {'summary':'ملخص مستخرج من Importass','employer':'الشركة','month':'يناير','status':'اكتملت القراءة: 1 وثيقة.'},
             'en': {'summary':'Summary extracted from Importass','employer':'Employer','month':'January','status':'Reading complete: 1 document.'},
-            'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier','status':'Lecture termin'},
+            'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier','status':'Lecture terminée: 1 document.'},
         }
         for lang, expected in importass_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
