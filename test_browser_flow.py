@@ -291,6 +291,20 @@ with sync_playwright() as p:
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
         page.wait_for_function("document.querySelector('#agroNewsArticleSummary').textContent.includes('Gobierno anuncia')", timeout=5000)
         assert 'Gobierno anuncia' in page.locator('#agroNewsArticleSummary').inner_text()
+        assert page.locator('#agroNewsSave').inner_text() == 'Guardar noticia'
+        page.locator('#agroNewsSave').click()
+        assert page.locator('#agroNewsSave').inner_text() == 'Quitar de guardadas'
+        page.locator('#agroNewsBackList').click()
+        page.locator('[data-news-category="saved"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
+        assert page.locator('[data-news-category="saved"]').get_attribute('aria-pressed') == 'true'
+        page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
+        assert page.locator('#agroNewsSave').inner_text() == 'Quitar de guardadas'
+        page.locator('#agroNewsSave').click()
+        assert page.locator('#agroNewsSave').inner_text() == 'Guardar noticia'
+        page.locator('#agroNewsBackList').click()
+        page.locator('[data-news-category="all"]').click()
+        page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         page.locator('#agroNewsBackList').click()
         page.locator('[data-news-category="agriculture"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === 'Noticia agraria de prueba'", timeout=8000)
