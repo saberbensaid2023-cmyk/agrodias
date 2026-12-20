@@ -1,12 +1,6 @@
 'use strict';
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
-function extract(name){
- const start=html.indexOf('function '+name+'(');if(start<0)throw Error('Missing '+name);
- const open=html.indexOf('{',start);let depth=0,quote=null,escape=false;
- for(let i=open;i<html.length;i++){const c=html[i];if(quote){if(escape){escape=false;continue}if(c==='\\\\'){escape=true;continue}if(c===quote)quote=null;continue}if(c==="'"||c==='"'||c==='`'){quote=c;continue}if(c==='{')depth++;if(c==='}'&&--depth===0)return html.slice(start,i+1)}
- throw Error('Unclosed '+name);
-}
 const labels=[
 'Condición de eventual agrario o fijo discontinuo al cesar la campaña / صفة عامل زراعي موسمي أو ثابت متقطع عند توقف الموسم',
 'Residencia en Andalucía / الإقامة في الأندلس',
@@ -31,19 +25,7 @@ const fakeDollar=selector=>({value:lang});
 const localizerStart=html.indexOf('const benefitLabelTranslations=');
 const localizerEnd=html.indexOf('function runBenefitPrecheck()',localizerStart);
 if(localizerStart<0||localizerEnd<0)throw Error('Missing benefit translation dictionary or localizer');
-const localize=Function('
-for(const label of labels){
- const spanish=label.split(' / ')[0];
- lang='es';if(localize(label)!==spanish)throw Error('Spanish label changed: '+spanish);
- lang='ar';const ar=localize(label);if(ar===spanish||!ar)throw Error('Arabic fallback/missing translation: '+spanish);
- lang='en';const en=localize(label);if(en===spanish||!en)throw Error('English fallback/missing translation: '+spanish);
- lang='fr';const fr=localize(label);if(fr===spanish||!fr)throw Error('French fallback/missing translation: '+spanish);
-}
-lang='en';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 years of agricultural registration/contributions according to age')throw Error('Dynamic English age label failed');
-lang='fr';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 ans d’inscription/cotisations agricoles selon l’âge')throw Error('Dynamic French age label failed');
-console.log('PASS all agricultural benefit labels resolve in Spanish, Arabic, English and French ('+labels.length+' labels)');
-console.log('PASS dynamic age-based registration label resolves in English and French');
-,html.slice(localizerStart,localizerEnd)+';return localizeBenefitLabel')(fakeDollar);
+const localize=Function('$',html.slice(localizerStart,localizerEnd)+';return localizeBenefitLabel')(fakeDollar);
 for(const label of labels){
  const spanish=label.split(' / ')[0];
  lang='es';if(localize(label)!==spanish)throw Error('Spanish label changed: '+spanish);
