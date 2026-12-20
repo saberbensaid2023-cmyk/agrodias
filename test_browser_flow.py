@@ -279,6 +279,47 @@ with sync_playwright() as p:
         assert page.locator('#weatherRisk').inner_text()
         print('PASS: Andalusia weather panel fetches selected province data and translates risk guidance')
 
+        # Verify the encrypted local document vault: create, save, lock, reject a
+        # wrong passphrase, unlock, download and delete without server upload.
+        vault_titles = {
+            'es':'Caja fuerte de documentos',
+            'ar':'خزنة الوثائق المشفّرة',
+            'en':'Encrypted document vault',
+            'fr':'Coffre-fort de documents chiffrés',
+        }
+        for lang, title in vault_titles.items():
+            page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
+            page.locator('[data-nav="worker"]').click()
+            assert page.locator('#documentVault [data-i18n="vaultTitle"]').inner_text() == title
+        page.locator('[data-lang="en"]').click()
+        page.wait_for_function("document.documentElement.lang === 'en'")
+        page.locator('#vaultPassword').fill('StrongVaultPass123!')
+        page.locator('#vaultUnlock').click()
+        page.wait_for_function("!document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
+        assert page.locator('#vaultPassword').input_value() == ''
+        page.locator('#vaultFiles').set_input_files({'name':'vault-test.pdf','mimeType':'application/pdf','buffer':pdf})
+        page.locator('#vaultSave').click()
+        page.wait_for_function("document.querySelector('#vaultList').innerText.includes('vault-test.pdf')", timeout=10000)
+        page.locator('#vaultLock').click()
+        page.wait_for_function("document.querySelector('#vaultPanel').classList.contains('hidden')")
+        page.locator('#vaultPassword').fill('WrongVaultPass123!')
+        page.locator('#vaultUnlock').click()
+        page.wait_for_function("document.querySelector('#vaultStatus').textContent.includes('passphrase is incorrect')", timeout=10000)
+        assert page.locator('#vaultPanel').is_hidden()
+        page.locator('#vaultPassword').fill('StrongVaultPass123!')
+        page.locator('#vaultUnlock').click()
+        page.wait_for_function("!document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
+        assert 'vault-test.pdf' in page.locator('#vaultList').inner_text()
+        with page.expect_download() as vault_download:
+            page.locator('#vaultList button').first.click()
+        assert vault_download.value.suggested_filename == 'vault-test.pdf'
+        page.on('dialog', lambda dialog: dialog.accept())
+        page.locator('#vaultList button').nth(1).click()
+        page.wait_for_function("document.querySelector('#vaultList').innerText.includes('No documents saved yet.')", timeout=10000)
+        page.locator('#vaultLock').click()
+        print('PASS: encrypted local document vault, wrong-password rejection, download and delete')
+
         # Exercise dynamic simulator and benefit-guidance messages in all four languages.
         dynamic_expectations = {
             'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
