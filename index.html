@@ -498,10 +498,10 @@ function runBenefitPrecheck(){
  lines.push(outcome('Subsidio agrario',subsidyBlockers,subsidyUnknown));
  lines.push(outcome('Renta agraria',rentaNo,rentaUnknown));
  const summaries={es:['Comprobaciones positivas generales: '+yes.length+'. Datos pendientes: '+unknown.length+'.','Revisa: certificado de jornadas reales, vida laboral/SEASS, empadronamiento histórico, inscripción como demandante e ingresos de la unidad familiar.'],ar:['الشروط العامة المؤكدة: '+yes.length+'، والبيانات الناقصة: '+unknown.length+'.','راجع شهادة الأيام والحياة المهنية/SEASS والتسجيل البلدي التاريخي وطلب العمل ودخل الأسرة.'],en:['Positive general checks: '+yes.length+'. Pending items: '+unknown.length+'.','Review: actual-workday certificate, employment history/SEASS, historical municipal registration, jobseeker registration and household income.'],fr:['Vérifications générales positives : '+yes.length+'. Éléments en attente : '+unknown.length+'.','À vérifier : certificat des journées réelles, historique professionnel/SEASS, inscription municipale historique, inscription comme demandeur d’emploi et revenus du foyer.']}[l];lines.push(...summaries);
- $('#benefitPrecheckResult').textContent=lines.join(' ');
+ $('#benefitPrecheckResult').textContent=lines.join(' ');$('#benefitPrecheckResult').dataset.hasResult='true';
 }
 $('#runBenefitPrecheck')?.addEventListener('click',runBenefitPrecheck);
-$('#clearBenefitPrecheck')?.addEventListener('click',()=>{$('#benefitPrecheck').querySelectorAll('input').forEach(x=>x.value='');$('#benefitPrecheck').querySelectorAll('select').forEach(x=>x.value='unknown');$('#benefitPrecheckResult').textContent=t('benefitResultEmpty')});
+$('#clearBenefitPrecheck')?.addEventListener('click',()=>{$('#benefitPrecheck').querySelectorAll('input').forEach(x=>x.value='');$('#benefitPrecheck').querySelectorAll('select').forEach(x=>x.value='unknown');$('#benefitPrecheckResult').textContent=t('benefitResultEmpty');$('#benefitPrecheckResult').dataset.hasResult='false'});
 function runCareerSimulation(){
  const months=Number($('#simMonths').value),days=Number($('#simDays').value),out=$('#careerSimulationResult'),lang=$('#language')?.value||'es';
  if(!Number.isInteger(months)||months<1||months>24||!Number.isInteger(days)||days<1||days>31){out.textContent=({es:'Introduce de 1 a 24 meses y de 1 a 31 días por mes.',ar:'أدخل من شهر إلى 24 شهراً ومن يوم إلى 31 يوماً.',en:'Enter 1 to 24 months and 1 to 31 days per month.',fr:'Saisissez de 1 à 24 mois et de 1 à 31 jours par mois.'})[lang];return}
@@ -511,9 +511,12 @@ function runCareerSimulation(){
  ar:'حسب سجلك الحالي: '+worked+' يوم عمل أدخلته أنت، و'+official+' يوم حسب Importass، و'+payroll+' يوم حسب كشوف الرواتب. إذا عملت '+months+' أشهر إضافية بمعدل '+days+' يوماً، فستضيف افتراضياً '+extra+' يوماً إلى السيناريو، وليس إلى سجلك الحقيقي.',
  en:'Your current record shows '+worked+' days entered by you, '+official+' according to Importass and '+payroll+' according to payslips. Working '+months+' additional months at '+days+' days per month would add '+extra+' hypothetical days to this scenario, not to your real history.',
  fr:'Votre relevé actuel indique '+worked+' jours saisis par vous, '+official+' selon Importass et '+payroll+' selon les fiches de paie. Travailler '+months+' mois supplémentaires à raison de '+days+' jours par mois ajouterait '+extra+' jours hypothétiques au scénario, et non à votre historique réel.'
- };out.textContent=messages[lang];
+ };out.textContent=messages[lang];out.dataset.hasResult='true';
 }
 $('#runCareerSimulation')?.addEventListener('click',runCareerSimulation);
+function refreshDynamicResults(){if($('#benefitPrecheckResult')?.dataset.hasResult==='true')runBenefitPrecheck();if($('#careerSimulationResult')?.dataset.hasResult==='true')runCareerSimulation()}
+$('#language')?.addEventListener('change',refreshDynamicResults);
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',refreshDynamicResults));
 function renderProfessionalPassport(){
  const data=buildWorkerTimeline(records),reviews=records.filter(r=>statusOf(r)==='review'),pending=records.filter(r=>statusOf(r)==='pending'),lang=$('#language').value;
  $('#passportCompanies').textContent=data.companies.length;$('#passportMonths').textContent=data.months.length;$('#passportReviews').textContent=reviews.length;$('#passportGaps').textContent=data.gaps.length;
