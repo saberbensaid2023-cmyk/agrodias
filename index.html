@@ -43,10 +43,33 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 
 /* Real page navigation: existing tools are grouped into separate views. */
 .agro-page[hidden]{display:none!important}.agro-home-card{margin:14px 0}.agro-home-card>p{color:var(--muted)}.agro-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0}.agro-home-grid a{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);text-decoration:none}.agro-home-grid a:hover,.agro-home-grid a:focus-visible{border-color:var(--teal);background:#f8f1eb}.agro-home-grid strong{color:#334d5a}.agro-home-grid span{font-size:.82rem;color:var(--muted)}.main-nav a[aria-current="page"]{background:#eee5dc;border-color:var(--teal);color:#773f2e}@media(max-width:560px){.agro-home-grid{grid-template-columns:1fr}}
+
+/* Live multilingual Spain news ticker */
+.agro-news-ticker{display:flex;align-items:stretch;gap:0;margin:12px 0 16px;border:1px solid #d7e2e5;border-radius:12px;overflow:hidden;background:#102f3c;color:#fff;min-height:48px;box-shadow:0 5px 16px rgba(20,45,58,.10)}
+.agro-news-label{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:0 14px;background:#a94731;color:#fff;font-size:.78rem;font-weight:850;white-space:nowrap}
+.agro-news-label:before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.17)}
+.agro-news-viewport{display:flex;align-items:center;min-width:0;overflow:hidden;flex:1}
+.agro-news-track{display:flex;align-items:center;gap:30px;width:max-content;padding:0 18px;white-space:nowrap;animation:agroNewsScroll 70s linear infinite}
+.agro-news-track:hover{animation-play-state:paused}
+.agro-news-track a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:650}
+.agro-news-track a:hover,.agro-news-track a:focus-visible{text-decoration:underline}
+.agro-news-track a:before{content:"•";color:#f3b35f;margin-inline-end:9px}
+.agro-news-status{padding:0 14px;display:flex;align-items:center;color:#e5edf0;font-size:.76rem;white-space:nowrap}
+@keyframes agroNewsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir=rtl] .agro-news-track{animation-name:agroNewsScrollRtl}
+@keyframes agroNewsScrollRtl{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:560px){.agro-news-ticker{min-height:44px}.agro-news-label{padding:0 9px;font-size:.7rem}.agro-news-status{display:none}.agro-news-track{gap:22px;padding-inline:12px}.agro-news-track a{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.agro-news-track{animation:none;white-space:normal;flex-wrap:wrap;width:auto;padding:8px 12px}.agro-news-viewport{overflow:visible}}
 </style>
 </head>
 <body><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" data-page-i18n-aria="languageLabel" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTA GRATUITA PARA TRABAJADORES AGRARIOS</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button></div></header>
+<section class="agro-news-ticker no-print" id="agroNewsTicker" aria-label="Latest news from Spain">
+ <div class="agro-news-label" id="agroNewsLabel">ÚLTIMA HORA</div>
+ <div class="agro-news-viewport"><div class="agro-news-track" id="agroNewsTrack"><span id="agroNewsLoading">Cargando las últimas noticias de España…</span></div></div>
+ <div class="agro-news-status" id="agroNewsStatus" aria-live="polite">Actualizando</div>
+</section>
+
 <nav class="main-nav no-print" id="mainNavigation" aria-label="Navegación principal" data-page-i18n-aria="navLabel">
 <a href="#agroPageHome" data-nav="home">⌂ <span data-page-i18n="homeNav">Inicio</span></a>
 <a href="#agroPageWorker" data-nav="daily">▣ <span data-page-i18n="dailyNav">Mi registro</span></a>
@@ -585,7 +608,7 @@ function resetForm(){editingId=null;$('#entryForm').reset();$('#sourceWorked').v
 $('#entryForm').addEventListener('submit',e=>{e.preventDefault();const company=$('#company').value.trim(),month=$('#month').value,worked=$('#worked').value,official=$('#official').value,payroll=$('#payroll').value;if(!company||!month||worked==='')return;const parsedDates=parseWorkDates($('#workDates').value,month);if(!parsedDates.ok){toast(t('dateInvalid'));return;}const max=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();if(+worked>max||(official!==''&&+official>max)||(payroll!==''&&+payroll>max)){toast(t('monthinvalid'));return}const r={id:editingId||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),company,month,worked,official,payroll,workDates:parsedDates.dates,notes:$('#notes').value.trim(),sourceMeta:{worked:{kind:$('#sourceWorked').value,reference:$('#refWorked').value.trim()},official:{kind:$('#sourceOfficial').value,reference:$('#refOfficial').value.trim()},payroll:{kind:$('#sourcePayroll').value,reference:$('#refPayroll').value.trim()}}};let idx=editingId?records.findIndex(x=>x.id===editingId):records.findIndex(x=>x.company.toLocaleLowerCase()===company.toLocaleLowerCase()&&x.month===month);if(idx>=0){r.id=records[idx].id;const before=records[idx];records[idx]=r;addAudit('update',r,before)}else{records.push(r);addAudit('create',r)}persist();render();resetForm();toast(editingId?t('updated'):t('saved'))});
 $('#rows').addEventListener('click',e=>{const xb=e.target.closest('[data-details]'),eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-delete]');if(xb){expandedId=expandedId===xb.dataset.details?null:xb.dataset.details;render();return}if(eb){const r=records.find(x=>x.id===eb.dataset.edit);if(!r)return;editingId=r.id;['company','month','worked','official','payroll','notes'].forEach(k=>$('#'+k).value=r[k]??'');$('#sourceWorked').value=r.sourceMeta?.worked?.kind||'self';$('#refWorked').value=r.sourceMeta?.worked?.reference||'';$('#sourceOfficial').value=r.sourceMeta?.official?.kind||'official';$('#refOfficial').value=r.sourceMeta?.official?.reference||'';$('#sourcePayroll').value=r.sourceMeta?.payroll?.kind||'payroll';$('#refPayroll').value=r.sourceMeta?.payroll?.reference||'';$('#workDates').value=(r.workDates||[]).join('\n');$('#saveBtn').textContent=t('update');$('#cancelEdit').classList.remove('hidden');$('#company').focus();window.scrollTo({top:0,behavior:'smooth'})}if(db){if(!confirm(t('confirm')))return;const removed=records.find(x=>x.id===db.dataset.delete);if(removed)addAudit('delete',removed);records=records.filter(x=>x.id!==db.dataset.delete);persist();render();if(editingId===db.dataset.delete)resetForm();toast(t('deleted'))}});
 $('#runCalendarCheck').onclick=renderCalendarAudit;
-$('#clearAudit').onclick=()=>{const l=$('#language').value,msg={es:'¿Borrar el historial de cambios?',ar:'هل تريد مسح سجل التغييرات؟',en:'Clear the change history?',fr:'Effacer l’historique des modifications ?'}[l];if(!auditTrail.length||!confirm(msg))return;auditTrail=[];localStorage.removeItem('agrodias_audit_v1');renderAudit()};$('#clearForm').onclick=resetForm;$('#cancelEdit').onclick=()=>{resetForm();toast(t('cancelled'))};$('#search').addEventListener('input',render);$('#statusFilter').addEventListener('change',render);function applyLanguage(){const l=$('#language').value;const dict=words[l]||words.es;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('agrodias_language_v1',l)}catch{}document.querySelectorAll('[data-i18n]').forEach(el=>{const value=dict[el.dataset.i18n]||words.es[el.dataset.i18n];if(value)el.textContent=value});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const value=dict[el.dataset.i18nPlaceholder]||words.es[el.dataset.i18nPlaceholder];if(value)el.placeholder=value});const labels=['sourceWorked','sourceOfficial','sourcePayroll'];const keys=[['sourceSelf','sourcePersonal'],['sourceReport','sourceManual'],['sourcePayslip','sourceManual']];labels.forEach((id,i)=>{const select=$('#'+id);if(select)keys[i].forEach((key,j)=>{if(select.options[j])select.options[j].text=dict[key]||words.es[key]||select.options[j].text})});const save=$('#saveBtn');if(save)save.textContent=t(editingId?'update':'save');document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));document.title='AgroDías — '+(dict.headline||words.es.headline);const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=dict.intro||words.es.intro;if(typeof renderAgroNavigation==='function')renderAgroNavigation();if(typeof applyAgroPageLanguage==='function')applyAgroPageLanguage();if(typeof refreshEasyModeLabel==='function')refreshEasyModeLabel();render();refreshDynamicResults();if(window.__agroComparisonRefresh)window.__agroComparisonRefresh();if(window.__agroPdfRefresh)window.__agroPdfRefresh()}$('#language').onchange=applyLanguage;document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{$('#language').value=b.dataset.lang;applyLanguage()}));try{const savedLanguage=localStorage.getItem('agrodias_language_v1');if(savedLanguage&&words[savedLanguage])$('#language').value=savedLanguage}catch{};
+$('#clearAudit').onclick=()=>{const l=$('#language').value,msg={es:'¿Borrar el historial de cambios?',ar:'هل تريد مسح سجل التغييرات؟',en:'Clear the change history?',fr:'Effacer l’historique des modifications ?'}[l];if(!auditTrail.length||!confirm(msg))return;auditTrail=[];localStorage.removeItem('agrodias_audit_v1');renderAudit()};$('#clearForm').onclick=resetForm;$('#cancelEdit').onclick=()=>{resetForm();toast(t('cancelled'))};$('#search').addEventListener('input',render);$('#statusFilter').addEventListener('change',render);function applyLanguage(){const l=$('#language').value;const dict=words[l]||words.es;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('agrodias_language_v1',l)}catch{}document.querySelectorAll('[data-i18n]').forEach(el=>{const value=dict[el.dataset.i18n]||words.es[el.dataset.i18n];if(value)el.textContent=value});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const value=dict[el.dataset.i18nPlaceholder]||words.es[el.dataset.i18nPlaceholder];if(value)el.placeholder=value});const labels=['sourceWorked','sourceOfficial','sourcePayroll'];const keys=[['sourceSelf','sourcePersonal'],['sourceReport','sourceManual'],['sourcePayslip','sourceManual']];labels.forEach((id,i)=>{const select=$('#'+id);if(select)keys[i].forEach((key,j)=>{if(select.options[j])select.options[j].text=dict[key]||words.es[key]||select.options[j].text})});const save=$('#saveBtn');if(save)save.textContent=t(editingId?'update':'save');document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));document.title='AgroDías — '+(dict.headline||words.es.headline);const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=dict.intro||words.es.intro;if(typeof renderAgroNavigation==='function')renderAgroNavigation();if(typeof applyAgroPageLanguage==='function')applyAgroPageLanguage();if(typeof refreshEasyModeLabel==='function')refreshEasyModeLabel();render();refreshDynamicResults();if(window.__agroComparisonRefresh)window.__agroComparisonRefresh();if(window.__agroPdfRefresh)window.__agroPdfRefresh();if(window.refreshAgroNewsLanguage)window.refreshAgroNewsLanguage()}$('#language').onchange=applyLanguage;document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{$('#language').value=b.dataset.lang;applyLanguage()}));try{const savedLanguage=localStorage.getItem('agrodias_language_v1');if(savedLanguage&&words[savedLanguage])$('#language').value=savedLanguage}catch{};
 const easyModeBtn=$('#easyModeBtn'),readGuideBtn=$('#readGuideBtn');
 const EASY_MODE_KEY='agrodias_easy_reading_v1';
 try{const savedEasyMode=localStorage.getItem(EASY_MODE_KEY)==='true';document.body.classList.toggle('easy-reading',savedEasyMode);easyModeBtn.setAttribute('aria-pressed',String(savedEasyMode));}catch{}
@@ -1365,7 +1388,79 @@ function openProfessionalReport(){
  const audits=Array.isArray(auditTrail)?auditTrail.slice(0,20):[];
  const auditRows=audits.map(a=>'<tr><td>'+escHtml(a.action)+'</td><td>'+escHtml(a.company)+' · '+escHtml(a.month)+'</td><td>'+escHtml(new Date(a.at).toLocaleString(locale))+'</td></tr>').join('');
  const now=new Date().toLocaleString(locale);
- const html='<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+L.title+'</title><style>body{font:14px/1.55 system-ui,sans-serif;color:#202b36;margin:0;padding:28px;background:#fff}header{border-bottom:3px solid #27675e;padding-bottom:16px;margin-bottom:20px}h1{font-size:26px;margin:0;color:#194d4c}header p,.muted{color:#66737c}h2{font-size:18px;margin:24px 0 10px;color:#234d50}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat{border:1px solid #dce5e2;border-radius:10px;padding:12px}.stat b{display:block;font-size:23px;color:#205d56}.stat span{font-size:12px;color:#53636b}table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 18px}th,td{border:1px solid #dce3e5;padding:8px;text-align:start;vertical-align:top}th{background:#eef4f1}td div{margin-bottom:5px}.notice{border:1px solid #ead9b9;background:#fff9ed;padding:12px;border-radius:9px;margin-top:18px}.actions{display:flex;gap:8px;margin-bottom:18px}.actions button{padding:10px 14px;border:0;border-radius:8px;background:#245f58;color:white;font-weight:700;cursor:pointer}.actions button.secondary{background:#e8eeeb;color:#243f3a}@media(max-width:700px){body{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.tablewrap{overflow:auto}table{min-width:950px}}@media print{body{padding:0}.actions{display:none}header{break-after:avoid}section{break-inside:avoid}table{font-size:9pt}.tablewrap{overflow:visible}}</style></head><body><div class="actions"><button onclick="window.print()">'+L.print+'</button><button class="secondary" onclick="window.close()">'+L.close+'</button></div><header><h1>'+L.title+'</h1><p>'+L.subtitle+'</p><p>'+L.created+': '+escHtml(now)+' · '+L.generated+'</p></header><div class="stats"><div class="stat"><b>'+data.companies.length+'</b><span>'+L.companies+'</span></div><div class="stat"><b>'+data.records.length+'</b><span>'+L.months+'</span></div><div class="stat"><b>'+data.gaps.length+'</b><span>'+L.gaps+'</span></div><div class="stat"><b>'+reviews+'</b><span>'+L.reviews+'</span></div></div><section><h2>'+L.history+'</h2>'+(rows?'<div class="tablewrap"><table><thead><tr><th>'+L.company+'</th><th>'+L.month+'</th><th>'+L.you+'</th><th>'+L.official+'</th><th>'+L.payroll+'</th><th>'+L.status+'</th><th>'+L.refs+'</th><th>'+L.dates+'</th><th>'+L.notes+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>'+L.empty+'</p>')+'</section>'+gaps+(auditRows?'<section><h2>'+L.audit+'</h2><table><thead><tr><th>'+L.action+'</th><th>'+L.company+'</th><th>'+L.when+'</th></tr></thead><tbody>'+auditRows+'</tbody></table></section>':'')+'<div class="notice">'+L.disclaimer+'</div></body></html>';
+ const html='<!doctype html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+L.title+'</title><style>body{font:14px/1.55 system-ui,sans-serif;color:#202b36;margin:0;padding:28px;background:#fff}header{border-bottom:3px solid #27675e;padding-bottom:16px;margin-bottom:20px}h1{font-size:26px;margin:0;color:#194d4c}header p,.muted{color:#66737c}h2{font-size:18px;margin:24px 0 10px;color:#234d50}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat{border:1px solid #dce5e2;border-radius:10px;padding:12px}.stat b{display:block;font-size:23px;color:#205d56}.stat span{font-size:12px;color:#53636b}table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 18px}th,td{border:1px solid #dce3e5;padding:8px;text-align:start;vertical-align:top}th{background:#eef4f1}td div{margin-bottom:5px}.notice{border:1px solid #ead9b9;background:#fff9ed;padding:12px;border-radius:9px;margin-top:18px}.actions{display:flex;gap:8px;margin-bottom:18px}.actions button{padding:10px 14px;border:0;border-radius:8px;background:#245f58;color:white;font-weight:700;cursor:pointer}.actions button.secondary{background:#e8eeeb;color:#243f3a}@media(max-width:700px){body{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.tablewrap{overflow:auto}table{min-width:950px}}@media print{body{padding:0}.actions{display:none}header{break-after:avoid}section{break-inside:avoid}table{font-size:9pt}.tablewrap{overflow:visible}}</style></head><body><div class="actions"><button onclick="window.print()">'+L.print+'</button><button class="secondary" onclick="window.close()">'+L.close+'</button></div><header><h1>'+L.title+'</h1><p>'+L.subtitle+'</p><p>'+L.created+': '+escHtml(now)+' · '+L.generated+'</p></header><div class="stats"><div class="stat"><b>'+data.companies.length+'</b><span>'+L.companies+'</span></div><div class="stat"><b>'+data.records.length+'</b><span>'+L.months+'</span></div><div class="stat"><b>'+data.gaps.length+'</b><span>'+L.gaps+'</span></div><div class="stat"><b>'+reviews+'</b><span>'+L.reviews+'</span></div></div><section><h2>'+L.history+'</h2>'+(rows?'<div class="tablewrap"><table><thead><tr><th>'+L.company+'</th><th>'+L.month+'</th><th>'+L.you+'</th><th>'+L.official+'</th><th>'+L.payroll+'</th><th>'+L.status+'</th><th>'+L.refs+'</th><th>'+L.dates+'</th><th>'+L.notes+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>'+L.empty+'</p>')+'</section>'+gaps+(auditRows?'<section><h2>'+L.audit+'</h2><table><thead><tr><th>'+L.action+'</th><th>'+L.company+'</th><th>'+L.when+'</th></tr></thead><tbody>'+auditRows+'</tbody></table></section>':'')+'<div class="notice">'+L.disclaimer+'</div>
+<script>
+/* Live Spain headlines. Headlines are translated into the selected UI language.
+   News text is fetched from Google News RSS through RSS2JSON; translations use Google Translate's public web endpoint.
+   If either service is unavailable, the ticker shows a localized status rather than mixing languages. */
+(()=>{
+ const track=document.getElementById('agroNewsTrack'),label=document.getElementById('agroNewsLabel'),status=document.getElementById('agroNewsStatus');
+ if(!track||!label||!status)return;
+ const copy={
+  es:{label:'ÚLTIMA HORA',loading:'Cargando las últimas noticias de España…',updating:'Actualizando',error:'No se pudieron cargar las noticias. Inténtalo más tarde.',empty:'No hay titulares disponibles ahora.',source:'Fuente',updated:'Actualizado'},
+  ar:{label:'آخر الأخبار',loading:'جارٍ تحميل آخر أخبار إسبانيا…',updating:'جارٍ التحديث',error:'تعذّر تحميل الأخبار حالياً. حاول لاحقاً.',empty:'لا توجد عناوين متاحة الآن.',source:'المصدر',updated:'آخر تحديث'},
+  en:{label:'BREAKING NEWS',loading:'Loading the latest news from Spain…',updating:'Updating',error:'News could not be loaded. Please try again later.',empty:'No headlines are available right now.',source:'Source',updated:'Updated'},
+  fr:{label:'DERNIÈRES INFOS',loading:'Chargement des dernières actualités d’Espagne…',updating:'Mise à jour',error:'Impossible de charger les actualités. Réessayez plus tard.',empty:'Aucun titre disponible pour le moment.',source:'Source',updated:'Mis à jour'}
+ };
+ let requestId=0,lastLang='';
+ const currentLang=()=>['es','ar','en','fr'].includes(document.getElementById('language')?.value)?document.getElementById('language').value:'es';
+ const setStatus=(text)=>{status.textContent=text};
+ const safeUrl=(value)=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:null}catch{return null}};
+ async function translateHeadline(text,lang){
+  if(lang==='es')return text;
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(lang)+'&dt=t&q='+encodeURIComponent(text);
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('translation unavailable');
+  const data=await response.json();
+  const translated=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||'').join('').trim():'';
+  if(!translated)throw new Error('empty translation');
+  return translated;
+ }
+ function renderItems(items,lang,request){
+  if(request!==requestId)return;
+  const words=copy[lang],fragment=document.createDocumentFragment();
+  const repeated=[...items,...items];
+  repeated.forEach((item,index)=>{
+   const a=document.createElement('a');a.textContent=item.title;
+   a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+   a.lang=lang;a.setAttribute('aria-label',item.title+' — '+item.source);
+   fragment.appendChild(a);
+  });
+  track.replaceChildren(fragment);
+  track.style.animationDuration=Math.max(48,items.length*11)+'s';
+  setStatus(words.updated+' · '+new Date().toLocaleTimeString(lang==='ar'?'ar':lang,{hour:'2-digit',minute:'2-digit'}));
+ }
+ async function loadNews(){
+  const request=++requestId,lang=currentLang(),words=copy[lang];
+  label.textContent=words.label;track.textContent=words.loading;setStatus(words.updating);
+  try{
+   const feed='https://news.google.com/rss?hl=es&gl=ES&ceid=ES:es';
+   const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed);
+   const response=await fetch(api,{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('news feed unavailable');
+   const data=await response.json();
+   if(data.status!=='ok'||!Array.isArray(data.items))throw new Error('invalid news feed');
+   const items=data.items.slice(0,7).map(item=>({title:String(item.title||'').trim(),url:safeUrl(item.link),source:String(item.author||'Google News').trim()})).filter(item=>item.title&&item.url);
+   if(!items.length)throw new Error('no headlines');
+   const translated=await Promise.all(items.map(async item=>({...item,title:await translateHeadline(item.title,lang)})));
+   if(request!==requestId)return;
+   renderItems(translated,lang,request);
+  }catch(error){
+   if(request!==requestId)return;
+   track.textContent=words.error;setStatus(words.empty);
+  }
+ }
+ window.refreshAgroNewsLanguage=()=>{
+  const lang=currentLang();
+  label.textContent=copy[lang].label;
+  if(lang!==lastLang){lastLang=lang;loadNews()}
+ };
+ window.refreshAgroNewsLanguage();
+ window.setInterval(()=>loadNews(),30*60*1000);
+})();
+</script>
+
+</body></html>';
  const win=window.open('','_blank');
  if(!win){toast(lang==='ar'?'اسمح بفتح النوافذ المنبثقة لإنشاء التقرير.':lang==='en'?'Allow pop-ups to create the report.':lang==='fr'?'Autorisez les fenêtres contextuelles pour créer le rapport.':'Permite las ventanas emergentes para crear el informe.');return}
  win.document.open();win.document.write(html);win.document.close();win.focus();
