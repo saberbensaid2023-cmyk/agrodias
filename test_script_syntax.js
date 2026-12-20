@@ -14,7 +14,7 @@ const accessibilityLabels={
 };
 for(const [locale,labels] of Object.entries(accessibilityLabels)){
  for(const [key,value] of Object.entries(labels)){
-  const marker=key+':'+JSON.stringify(value);
+  const marker=key+":'"+value+"'";
   if(!html.includes(marker))throw new Error('Missing '+locale+' accessibility label: '+key);
  }
 }
