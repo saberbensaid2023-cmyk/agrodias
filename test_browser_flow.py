@@ -377,6 +377,12 @@ with sync_playwright() as p:
         job_query = parse_qs(urlparse(job_url).query).get('q',[''])[0]
         for term in ['fresa','Moguer','Huelva','campaña temporal','oferta empleo']:
             assert term.lower() in job_query.lower(), (term, job_query)
+        page.locator('[data-lang="ar"]').click()
+        page.wait_for_function("document.documentElement.lang === 'ar'")
+        assert page.locator('#jobSearchResult').inner_text().startswith('تم إعداد شروط البحث.'), page.locator('#jobSearchResult').inner_text()
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
+        assert page.locator('#jobSearchResult').inner_text().startswith('Criterios preparados.'), page.locator('#jobSearchResult').inner_text()
         page.locator('#saveJobSearch').click()
         saved_job = page.evaluate("JSON.parse(localStorage.getItem('agrodias_job_search_v1'))")
         assert saved_job == {'jobArea':'Huelva','jobTown':'Moguer','jobSector':'strawberry','jobContract':'seasonal'}, saved_job
