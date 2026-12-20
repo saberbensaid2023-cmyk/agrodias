@@ -65,3 +65,13 @@ const dynamicComparisonChecks=[
 for(const x of dynamicComparisonChecks)if(!html.includes(x))throw new Error('Document comparison results must refresh in the selected language: '+x);
 console.log('Document comparison result localization refresh checks passed.');
 
+
+for(const marker of [
+ "safe(x.file)+' · '+w.page+' '+x.page",
+ "const reference='Importass · '+j.page;",
+ "}catch(err){status.textContent=w.error;}"
+])if(!html.includes(marker))throw new Error('Missing localized comparison result behavior: '+marker);
+if(html.includes("safe(x.file)+' · pág. '+x.page"))throw new Error('Hard-coded Spanish payroll page label remains');
+if(html.includes("Justificante Jornadas Reales · pág. '"))throw new Error('Hard-coded Spanish generated evidence reference remains');
+if(html.includes("status.textContent=w.error+': '+String(err.message||err)"))throw new Error('Raw browser exception still leaks into localized comparison UI');
+console.log('Localized payroll page references and comparison failure messages checks passed.');
