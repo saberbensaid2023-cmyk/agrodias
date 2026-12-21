@@ -32,6 +32,7 @@ try {
     jobs: [
       job('a-new', 'Ávila', 1),
       job('a-second', 'Ávila', 2),
+      job('a-third', 'Ávila', 2.5),
       job('b', 'Illes Balears', 3),
       job('c', 'Las Palmas', 4),
       job('national', '', 5),
@@ -45,7 +46,8 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
-  assert.equal(result.job_count, 6);
+  assert.equal(result.job_count, 7);
+  assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
