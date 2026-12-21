@@ -43,7 +43,7 @@ try {
   ], { stdio: 'pipe' });
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
-  assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas'].sort());
+  assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
   assert.equal(result.job_count, 6);
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
