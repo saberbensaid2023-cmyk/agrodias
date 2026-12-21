@@ -1527,16 +1527,17 @@ renderDocumentHistory();
   return translated.join('\\n');
  }
  async function readPdf(file){
-  await window.__agroLoadPdfJs();const doc=await window.pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  await window.__agroLoadPdfJs();
+  const extracted=await extractOnePdf(file);
+  if(extracted.text.trim())return extracted.text;
+  const doc=await pdfjsLib.getDocument({data:extracted.bytes.slice(0),isEvalSupported:false}).promise;
   if(doc.numPages>5){await doc.destroy();throw Error('pdf page limit');}
   const pages=[];let worker=null;
   try{
    for(let n=1;n<=doc.numPages;n++){
-    const page=await doc.getPage(n),content=await page.getTextContent(),line=content.items.map(x=>x.str||'').join(' ').trim();
-    if(line.length>0){pages.push(line);continue;}
-    if(!worker){const T=await loadTesseract();worker=await T.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/'});}
-    const base=page.getViewport({scale:1}),scale=Math.min(1.6,2200/Math.max(base.width,base.height)),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+    const page=await doc.getPage(n),base=page.getViewport({scale:1}),scale=Math.min(1.6,2200/Math.max(base.width,base.height)),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    if(!worker){const T=await loadTesseract();worker=await T.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/'});}
     const result=await worker.recognize(canvas);pages.push((result.data.text||'').trim());canvas.width=1;canvas.height=1;
    }
   }finally{if(worker)try{await worker.terminate()}catch{};await doc.destroy();}
