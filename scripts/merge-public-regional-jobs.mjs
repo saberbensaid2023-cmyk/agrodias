@@ -91,7 +91,19 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  merged=mergeOne(merged,{name:ARAGON_NAME,label:ARAGON_LABEL,payload:payloads?.aragonPayload,mapper:mapAragonBoeOffers,now,previousCache,fetchError:payloads?.aragonError,scope:'Convocatorias BOE en España identificadas por el conjunto de datos de Aragón Open Data; no es un registro nacional exhaustivo',license:'CC BY 4.0',attribution:'Gobierno de Aragón Open Data',updateFrequency:'daily ETL'});
  return merged;
 }
-async function fetchJson(url){const response=await fetch(url,{headers:{Accept:'application/json','User-Agent':'AgroDias-EmploymentData/1.0'},signal:AbortSignal.timeout(25000)});if(!response.ok)throw new Error('HTTP '+response.status);return response.json();}
+async function fetchJson(url,attempts=2){
+ let lastError;
+ for(let attempt=1;attempt<=attempts;attempt++){
+  try{
+   const response=await fetch(url,{headers:{Accept:'application/json','User-Agent':'AgroDias-EmploymentData/1.0'},signal:AbortSignal.timeout(25000)});
+   if(!response.ok){const error=new Error('HTTP '+response.status);if(response.status<500||attempt===attempts)throw error;lastError=error;}
+   else return await response.json();
+  }catch(error){lastError=error;if(attempt===attempts)throw error;}
+  console.log('EMPLOYMENT_FEED_RETRY',new URL(url).hostname,'attempt='+attempt,'reason='+String(lastError?.message||lastError).slice(0,120));
+  await new Promise(resolve=>setTimeout(resolve,750*attempt));
+ }
+ throw lastError||new Error('Employment feed failed');
+}
 async function main(){
  const [input,output,previousPath]=process.argv.slice(2);if(!input||!output)throw new Error('Usage: node merge-public-regional-jobs.mjs input.json output.json [previous-cache.json]');
  const source=JSON.parse(fs.readFileSync(input,'utf8'));let previousCache=null;if(previousPath&&fs.existsSync(previousPath)){try{previousCache=JSON.parse(fs.readFileSync(previousPath,'utf8'));}catch{}}

@@ -30,50 +30,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Probe additional official Catalonia job datasets (read-only)
-        continue-on-error: true
-        run: |
-          node --input-type=module <<'NODE'
-          const probes = [
-            { name: 'SOC_FEINA_ACTIVA_XML', url: 'https://feinaactiva.gencat.cat/api/offers/offers-xml', type: 'xml' },
-            { name: 'GENERALITAT_TEMPORARY_JOBS_JSON', url: 'https://analisi.transparenciacatalunya.cat/resource/qwjc-9xp7.json?$limit=100&$order=data_inici_publicacio%20DESC', type: 'json' }
-          ];
-          for (const probe of probes) {
-            const started = Date.now();
-            try {
-              const response = await fetch(probe.url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': probe.type === 'xml' ? 'application/xml,text/xml' : 'application/json' } });
-              const body = await response.text();
-              console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'));
-              if (!response.ok) { if (probe.name.startsWith('ANDALUSIA_PUBLIC_JOBS_SEARCH')) console.log(probe.name + '_ERROR_BODY', body.slice(0, 1800).replace(/\\s+/g, ' ')); continue; }
-              if (probe.type === 'json') {
-                const rows = JSON.parse(body);
-                console.log(probe.name + '_ROWS', Array.isArray(rows) ? rows.length : 'not-array');
-                if (Array.isArray(rows) && rows[0]) {
-                  console.log(probe.name + '_FIELDS', Object.keys(rows[0]).sort().join(','));
-                  console.log(probe.name + '_TERRITORIES', [...new Set(rows.map(row => row.ambit_territorial).filter(Boolean))].sort().join(' | '));
-                  console.log(probe.name + '_DATE_RANGE', JSON.stringify({ oldest: rows.map(row => row.data_inici_publicacio).filter(Boolean).sort()[0], newest: rows.map(row => row.data_inici_publicacio).filter(Boolean).sort().at(-1) }));
-                  for (const row of rows.slice(0, 5)) {
-                    console.log(probe.name + '_SAMPLE', JSON.stringify({
-                      title: row.descripcio_lloc,
-                      territory: row.ambit_territorial,
-                      published: row.data_inici_publicacio,
-                      deadline: row.data_fi_publicacio,
-                      url: row.oferta
-                    }));
-                  }
-                }
-              } else {
-                const tags = [...body.matchAll(/<([A-Za-z_][\w:.-]*)\b/g)].slice(0, 30).map(match => match[1]);
-                const dates = [...new Set(body.match(/\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4}/g) || [])].slice(0, 10);
-                console.log(probe.name + '_XML_TAGS', [...new Set(tags)].join(','));
-                console.log(probe.name + '_DATES', dates.join(','));
-                console.log(probe.name + '_PREVIEW', body.slice(0, 1000).replace(/\s+/g, ' '));
-              }
-            } catch (error) {
-              console.log(probe.name + '_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
-            }
-          }
-          NODE
       - name: Download public source cache
         run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
       - name: Download previous compact cache for safe fallback
@@ -84,88 +40,28 @@ jobs:
             printf '{"jobs":[]}' > previous-jobs-cache.json
             echo "No previous cache available; continuing without fallback"
           fi
-      - name: Probe additional employment data sources (read-only)
-        continue-on-error: true
-        run: |
-          node --input-type=module <<'NODE'
-          const probes = [
-            { name: 'PUBLIC_EMPLOYMENT_OFFERS', url: 'https://alertapublica.es/api/ofertas.json', kind: 'json', key: 'ofertas' },
-            { name: 'PUBLIC_EMPLOYMENT_NEWS', url: 'https://alertapublica.es/api/novedades.json', kind: 'json', key: 'novedades' },
-            { name: 'MURCIA_SEF_ACTIVE_OFFERS', url: 'https://sefapps.carm.es/sefApps/rest/ofertas/ofertas', kind: 'json' },
-            { name: 'LANBIDE_ACTIVE_OFFERS', url: 'https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON', kind: 'json' },
-            { name: 'LANBIDE_ACTIVE_OFFERS_JSONP', url: 'https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON?callback=agroDiasCallback', kind: 'jsonp' },
-            { name: 'XUNTA_GALICIA_OFFERS_RSS', url: 'https://abertos.xunta.gal/catalogo/economia-empresa-emprego/-/dataset/0042/ofertas-emprego/001/descarga-directa-ficheiro.rss', kind: 'xml' },
-            { name: 'XUNTA_GALICIA_SEARCH_PORTAL', url: 'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia', kind: 'html' },
-            { name: 'ANDALUSIA_PUBLIC_JOBS_OPENAPI', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/openapi.json', kind: 'json' },
-            { name: 'ANDALUSIA_PUBLIC_JOBS_COUNT', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/count', kind: 'json' },
-            { name: 'ANDALUSIA_PUBLIC_JOBS_SEARCH_SCHEMA', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/search', kind: 'json' },
-            { name: 'ARAGON_PUBLIC_JOBS_OPEN', url: 'https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json', kind: 'json' },
-            { name: 'SNE_RSS_HTTP_REDIRECT', url: 'http://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml', kind: 'raw', redirect: 'manual' },
-            { name: 'SNE_RSS_WWW_HOST', url: 'https://www.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml', kind: 'raw' }
-          ];
-          for (const probe of probes) {
-            const started = Date.now();
-            try {
-              const response = await fetch(probe.url, { redirect: probe.redirect || 'follow', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': probe.kind === 'xml' ? 'application/rss+xml,application/xml,text/xml' : probe.kind === 'html' ? 'text/html' : 'application/json' } });
-              const body = await response.text();
-              console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'), 'location=' + (response.headers.get('location') || ''));
-              if (!response.ok) continue;
-              if (probe.kind === 'raw') { console.log(probe.name + '_PREVIEW', body.slice(0, 500).replace(/\s+/g, ' ')); continue; }
-              if (probe.kind === 'html') {
-                const title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, ' ').trim() || '';
-                const links = [...body.matchAll(/href=["']([^"']+)["']/gi)].slice(0, 12).map(m => m[1]);
-                console.log(probe.name + '_TITLE', title, 'FORMS', (body.match(/<form\b/gi) || []).length, 'LINKS', JSON.stringify(links));
-                continue;
-              }
-              if (probe.kind === 'xml') {
-                const items = [...body.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0, 3).map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 500));
-                console.log(probe.name + '_ITEMS', (body.match(/<item\b/gi) || []).length, 'PREVIEW', JSON.stringify(items));
-                continue;
-              }
-              let parsed;
-              if (probe.kind === 'jsonp') {
-                const match = body.match(/^[^(]*\(([\s\S]*)\)\s*;?\s*$/);
-                if (!match) throw new Error('JSONP callback wrapper not found');
-                parsed = JSON.parse(match[1]);
-              } else parsed = JSON.parse(body);
-              let rows = Array.isArray(parsed) ? parsed : (probe.key && Array.isArray(parsed?.[probe.key]) ? parsed[probe.key] : []);
-              if (!rows.length && parsed && typeof parsed === 'object') {
-                const arrayKey = Object.keys(parsed).find(key => Array.isArray(parsed[key]));
-                if (arrayKey) rows = parsed[arrayKey];
-              }
-              console.log(probe.name + '_COUNT', rows.length, 'TOP_KEYS', Object.keys(parsed || {}).slice(0, 25).join(','));
-              if (probe.name === 'ANDALUSIA_PUBLIC_JOBS_OPENAPI') {
-                console.log(probe.name + '_PATHS', JSON.stringify(Object.keys(parsed.paths || {})).slice(0, 4000));
-                const details = {};
-                for (const path of ['/api/v0/job-offering-public-sector/all','/api/v0/job-offering-public-sector/search','/api/v0/job-offering-public-sector/count']) {
-                  const item = parsed.paths?.[path] || {};
-                  details[path] = Object.fromEntries(Object.entries(item).map(([method, operation]) => [method, { parameters: operation.parameters || [], requestBody: operation.requestBody || null, responses: operation.responses || {} }]));
-                }
-                console.log(probe.name + '_OPERATIONS', JSON.stringify(details).slice(0, 10000));
-              } else if (rows[0]) {
-                console.log(probe.name + '_ROW_KEYS', Object.keys(rows[0]).sort().join(','));
-                console.log(probe.name + '_SAMPLES', JSON.stringify(rows.slice(0, 3)).slice(0, 5000));
-              }
-            } catch (error) {
-              console.log(probe.name + '_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
-            }
-          }
-          NODE
       - name: Preflight official SNE national portal
         id: sne-preflight
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const url = 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?CA=01&modo=inicio';
-          let reachable = false;
-          try {
-            const response = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
-            const html = await response.text();
-            reachable = response.ok && /busquedaOfertasForm/i.test(html);
-            console.log('SNE_PREFLIGHT', response.status, 'reachable=' + reachable, 'bytes=' + html.length);
-          } catch (error) {
-            console.log('SNE_PREFLIGHT_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 160));
+          let reachable = false, lastError = null;
+          for (let attempt = 1; attempt <= 2 && !reachable; attempt++) {
+            try {
+              const response = await fetch(url, { signal: AbortSignal.timeout(25000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
+              const html = await response.text();
+              reachable = response.ok && /busquedaOfertasForm/i.test(html);
+              console.log('SNE_PREFLIGHT_ATTEMPT', attempt, response.status, 'reachable=' + reachable, 'bytes=' + html.length);
+              if (!reachable && response.status >= 500 && attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000));
+              else if (!reachable) break;
+            } catch (error) {
+              lastError = error;
+              console.log('SNE_PREFLIGHT_ATTEMPT_ERROR', attempt, error.cause?.code || error.name, String(error.message || error).slice(0, 160));
+              if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000));
+            }
           }
+          if (!reachable && lastError) console.log('SNE_PREFLIGHT_ERROR', lastError.cause?.code || lastError.name, String(lastError.message || lastError).slice(0, 160));
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\n');
           NODE
       - name: Merge official SNE island employment listings
