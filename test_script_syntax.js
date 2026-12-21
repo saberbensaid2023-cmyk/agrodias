@@ -1,10 +1,16 @@
 const fs=require('fs');
 const vm=require('vm');
 const html=fs.readFileSync('index.html','utf8');
-const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).filter(code=>code.trim());
+const scriptBlocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+const jsonLdBlocks=scriptBlocks.filter(match=>/type=["']application\/ld\+json["']/i.test(match[1]));
+const scripts=scriptBlocks.filter(match=>!/type=["']application\/ld\+json["']/i.test(match[1])).map(match=>match[2]).filter(code=>code.trim());
 if(!scripts.length)throw new Error('No inline scripts found');
 scripts.forEach((code,index)=>{try{new vm.Script(code,{filename:'index.html:inline-script-'+(index+1)})}catch(error){throw new Error('Inline script '+(index+1)+' has invalid JavaScript: '+error.stack)}});
-console.log(scripts.length+' inline scripts passed JavaScript syntax checks.');
+for(const [index,match] of jsonLdBlocks.entries()){
+ try{const data=JSON.parse(match[2]);if(!data||typeof data!=='object'||!data['@type'])throw new Error('JSON-LD has no @type');}
+ catch(error){throw new Error('JSON-LD block '+(index+1)+' is invalid: '+error.message);}
+}
+console.log(scripts.length+' inline scripts passed JavaScript syntax checks; '+jsonLdBlocks.length+' JSON-LD blocks passed JSON validation.');
 
 const accessibilityLabels={
  es:{chooseLanguage:'Elegir idioma',languageLabel:'Idioma',ocrLanguageLabel:'Idioma del documento',adLabel:'Espacio publicitario'},
