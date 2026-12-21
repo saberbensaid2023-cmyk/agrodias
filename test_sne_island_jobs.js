@@ -48,10 +48,13 @@ assert.equal(balearic.deadline, '2026-12-25T23:59:59.000Z');
 
 const andalucia = REGIONS.find(region => region.code === '01');
 const aragon = REGIONS.find(region => region.code === '02');
+const laRioja = REGIONS.find(region => region.code === '17');
 const andaluciaHtml = balearicHtml.replace('042026004754','012026053570').replace('BALEARS (ILLES)','HUELVA').replace('MAHON(HUELVA)','LEPE(HUELVA)');
 const aragonHtml = balearicHtml.replace('042026004754','022026000123').replace('BALEARS (ILLES)','ZARAGOZA').replace('MAHON(BALEARS (ILLES))','ZARAGOZA(ZARAGOZA)');
 assert.deepEqual(parseSNEOfferHtml(andaluciaHtml, andalucia, now)?.province_hits, ['Huelva']);
 assert.deepEqual(parseSNEOfferHtml(aragonHtml, aragon, now)?.province_hits, ['Zaragoza']);
+const riojaHtml = balearicHtml.replace('042026004754','172026000799').replace('BALEARS (ILLES)','RIOJA (LA)');
+assert.deepEqual(parseSNEOfferHtml(riojaHtml, laRioja, now)?.province_hits, ['La Rioja']);
 
 const canary = parseSNEOfferHtml(canaryHtml, canaries, now);
 assert.ok(canary);
@@ -125,5 +128,14 @@ const expiredFallback = mergeSNEIslandData(
 );
 assert.equal(expiredFallback.jobs.length, 0);
 assert.equal(expiredFallback.supplemental_sources[0].status, 'error');
+
+const noRecentOffers = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [], source_errors: [], supplemental_sources: [] },
+  [{ region: laRioja, jobs: [], recordsReceived: 20, detailFailures: 0 }],
+  now
+);
+assert.equal(noRecentOffers.supplemental_sources[0].status, 'no_recent_offers');
+assert.equal(noRecentOffers.supplemental_sources[0].valid_recent_records, 0);
+assert.equal(noRecentOffers.successful_sources, 22);
 
 console.log('PASS national SNE parser, 19 region codes, 52 exact province mappings, expiry filtering, stable links and merge metadata');
