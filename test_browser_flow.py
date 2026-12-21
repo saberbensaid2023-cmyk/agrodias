@@ -481,38 +481,30 @@ with sync_playwright() as p:
         page.locator('#clearPdfText').click()
         print('PASS: payslip candidate extraction, four-language explanations and cautious disclaimer')
 
-        # Exercise dynamic simulator and benefit-guidance messages in all four languages.
+        # Exercise the replacement vocational-training finder and benefit guidance in all four languages.
         dynamic_expectations = {
-            'es': {'invalid':'Introduce de 1 a 24 meses', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
-            'ar': {'invalid':'أدخل من شهر إلى 24 شهراً', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'invalid':'Enter 1 to 24 months', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
-            'fr': {'invalid':'Saisissez de 1 à 24 mois', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
+            'es': {'training':'Busca formación profesional cerca de ti', 'centers':'Buscar centros en toda Andalucía', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'training':'Find vocational training near you', 'centers':'Find training centres across Andalusia', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
+            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'centers':'Rechercher des centres dans toute l’Andalousie', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('[data-nav="training"]').click()
-            page.locator('#simMonths').fill('0')
-            page.locator('#simDays').fill('20')
-            page.locator('#runCareerSimulation').click()
-            invalid_message = page.locator('#careerSimulationResult').inner_text()
-            assert expected['invalid'] in invalid_message, (lang, invalid_message)
-            page.locator('#simMonths').fill('2')
-            page.locator('#runCareerSimulation').click()
-            valid_message = page.locator('#careerSimulationResult').inner_text()
-            assert '40' in valid_message and valid_message, (lang, valid_message)
+            assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
+            assert expected['centers'] in page.locator('#officialCenters').inner_text()
+            assert page.locator('#officialCenters').get_attribute('href').endswith('buscador-de-centros-y-entidades')
             page.locator('[data-nav="benefits"]').click()
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
             page.locator('#runBenefitPrecheck').click()
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
-            assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message, errors, page.locator('#runBenefitPrecheck').is_visible(), page.locator('#benefitPrecheck').evaluate('(e)=>({page:e.closest(".agro-page")?.id,display:getComputedStyle(e).display})'))
+            assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message)
             next_lang = {'es':'ar','ar':'en','en':'fr','fr':'es'}[lang]
             page.locator('[data-lang="' + next_lang + '"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=next_lang)
             switched_message = page.locator('#benefitPrecheckResult').inner_text()
-            switched_simulation = page.locator('#careerSimulationResult').inner_text()
             assert dynamic_expectations[next_lang]['sub'] in switched_message, (next_lang, switched_message)
-            assert '40' in switched_simulation, (next_lang, switched_simulation)
             page.locator('[data-lang="' + lang + '"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('#clearBenefitPrecheck').click()
