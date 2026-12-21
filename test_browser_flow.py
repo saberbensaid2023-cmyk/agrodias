@@ -317,7 +317,7 @@ with sync_playwright() as p:
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('[data-nav="jobs"]').click()
             assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
-            assert page.locator('#publishedJobsSector option').count() == 15
+            assert page.locator('#publishedJobsSector option').count() == 16
             assert page.locator('#publishedJobsProvince option').count() == 53
             assert page.locator('#jobSearchAssistant').count() == 0
             assert page.locator('#jobArea, #jobTown, #jobSector, #jobContract, #prepareJobSearch, #saveJobSearch').count() == 0
