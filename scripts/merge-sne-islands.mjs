@@ -76,7 +76,7 @@ export function parseSNEOfferHtml(html, region, now = new Date()) {
     province_hits: [province],
     checked_at: now.toISOString(),
     availability: 'source_listed_not_confirmed',
-    source: SOURCE_LABEL
+    source: region.sector
   };
 }
 async function request(url, options = {}, timeout = 25000) {
