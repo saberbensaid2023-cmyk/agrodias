@@ -28,6 +28,10 @@ export const REGIONS = [
 ].map(region => ({ ...region, provinceMap: makeProvinceMap(region.provinces), sector: 'SNE — ' + region.name }));
 const MAX_PER_REGION = 20;
 const MAX_AGE_DAYS = 30;
+
+export function makeSkippedSNEResults(reason = 'SNE portal preflight failed; regional requests skipped') {
+  return REGIONS.map(region => ({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: reason }));
+}
 const USER_AGENT = 'AgroDiasPublicJobs/1.0 (+https://agrodias.onrender.com)';
 
 function decodeEntities(value) {
@@ -255,9 +259,14 @@ async function main() {
   if (previousPath && fs.existsSync(previousPath)) { try { previousCache = JSON.parse(fs.readFileSync(previousPath, 'utf8')); } catch { previousCache = { jobs: [] }; } }
   const now = new Date();
   const results = [];
-  for (const region of REGIONS) {
-    try { results.push({ region, ...(await fetchRegion(region, now)) }); }
-    catch (error) { results.push({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }); }
+  if (process.env.SNE_SKIP_FETCH === 'true') {
+    results.push(...makeSkippedSNEResults());
+    console.warn('SNE portal preflight failed; skipped 19 regional requests and will use only eligible previous-cache fallback records');
+  } else {
+    for (const region of REGIONS) {
+      try { results.push({ region, ...(await fetchRegion(region, now)) }); }
+      catch (error) { results.push({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }); }
+    }
   }
   const merged = mergeSNEIslandData(source, results, now, previousCache);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
