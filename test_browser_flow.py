@@ -112,7 +112,7 @@ with sync_playwright() as p:
         assert page.locator('#understandSummary').is_visible()
         page.locator('#understandConsent').check()
         page.locator('[data-lang="ar"]').click()
-        page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('اختبار وثيقة')", timeout=10000)
+        page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('وثيقة تجريبية')", timeout=10000)
         assert 'افهم وثيقتك' in page.locator('#understandTitle').inner_text()
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es'")
