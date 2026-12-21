@@ -46,6 +46,7 @@ try {
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
   assert.equal(result.job_count, 6);
+  assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
