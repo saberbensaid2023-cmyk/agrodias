@@ -72,7 +72,9 @@ with sync_playwright() as p:
             else:
                 headline, summary = "Titre français de test", "Résumé français de test"
                 job_title, job_description = "Ouvrier agricole de test", "Offre d’emploi agricole à Huelva."
-            if "Peón agrícola de prueba" in query:
+            if "AgroDias PDF test" in query:
+                translated = "اختبار وثيقة"
+            elif "Peón agrícola de prueba" in query:
                 translated = job_title
             elif "Oferta de trabajo agrícola" in query:
                 translated = job_description
@@ -90,6 +92,22 @@ with sync_playwright() as p:
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
+        page.locator('#understandFile').set_input_files({
+            'name': 'understand.pdf',
+            'mimeType': 'application/pdf',
+            "buffer": base64.b64decode(pdf_b64)
+        })
+        page.locator('#understandRun').click()
+        page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('AgroDias PDF test')", timeout=10000)
+        assert page.locator('#understandSummary').is_visible()
+        page.locator('#understandConsent').check()
+        page.locator('[data-lang="ar"]').click()
+        page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('اختبار وثيقة')", timeout=10000)
+        assert 'افهم وثيقتك' in page.locator('#understandTitle').inner_text()
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
+
         page.locator('[data-nav="jobs"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
         assert page.locator('#publishedJobsProvince option').count() == 53
