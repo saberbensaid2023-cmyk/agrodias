@@ -2,10 +2,30 @@ import fs from 'node:fs';
 
 const BASE = 'https://www.sistemanacionalempleo.es';
 const SOURCE_LABEL = 'Sistema Nacional de Empleo (SNE)';
+function makeProvinceMap(entries) {
+  return new Map(entries.flatMap(([canonical, aliases = []]) => [canonical, ...aliases].map(name => [normalize(name), canonical])));
+}
 const REGIONS = [
-  { code: '04', name: 'Illes Balears', provinceMap: new Map([['balears illes','Illes Balears'],['illes balears','Illes Balears']]), sector: 'SNE — Illes Balears' },
-  { code: '05', name: 'Canarias', provinceMap: new Map([['palmas las','Las Palmas'],['santa cruz de tenerife','Santa Cruz de Tenerife']]), sector: 'SNE — Canarias' }
-];
+  { code: '01', name: 'Andalucía', provinces: [['Almería',['Almeria']],['Cádiz',['Cadiz']],['Córdoba',['Cordoba']],['Granada',[]],['Huelva',[]],['Jaén',['Jaen']],['Málaga',['Malaga']],['Sevilla',[]]] },
+  { code: '02', name: 'Aragón', provinces: [['Huesca',[]],['Teruel',[]],['Zaragoza',[]]] },
+  { code: '03', name: 'Asturias', provinces: [['Asturias',['Principado de Asturias']]] },
+  { code: '04', name: 'Illes Balears', provinces: [['Illes Balears',['Balears (Illes)','Balears Illes']]] },
+  { code: '05', name: 'Canarias', provinces: [['Las Palmas',['Palmas (Las)','Palmas Las']],['Santa Cruz de Tenerife',[]]] },
+  { code: '06', name: 'Cantabria', provinces: [['Cantabria',[]]] },
+  { code: '07', name: 'Castilla-La Mancha', provinces: [['Albacete',[]],['Ciudad Real',[]],['Cuenca',[]],['Guadalajara',[]],['Toledo',[]]] },
+  { code: '08', name: 'Castilla y León', provinces: [['Ávila',['Avila']],['Burgos',[]],['León',['Leon']],['Palencia',[]],['Salamanca',[]],['Segovia',[]],['Soria',[]],['Valladolid',[]],['Zamora',[]]] },
+  { code: '09', name: 'Cataluña', provinces: [['Barcelona',[]],['Girona',['Gerona']],['Lleida',['Lerida']],['Tarragona',[]]] },
+  { code: '10', name: 'Comunidad Valenciana', provinces: [['Alicante',['Alacant']],['Castellón',['Castello']],['Valencia',['València']]] },
+  { code: '11', name: 'Extremadura', provinces: [['Badajoz',[]],['Cáceres',['Caceres']]] },
+  { code: '12', name: 'Galicia', provinces: [['A Coruña',['Coruña (A)','Coruna A']],['Lugo',[]],['Ourense',['Orense']],['Pontevedra',[]]] },
+  { code: '13', name: 'Comunidad de Madrid', provinces: [['Madrid',[]]] },
+  { code: '14', name: 'Región de Murcia', provinces: [['Murcia',[]]] },
+  { code: '15', name: 'Comunidad Foral de Navarra', provinces: [['Navarra',['Nafarroa']]] },
+  { code: '16', name: 'País Vasco', provinces: [['Álava',['Araba','Araba/Álava']],['Bizkaia',['Vizcaya']],['Gipuzkoa',['Guipúzcoa','Guipuzcoa']]] },
+  { code: '17', name: 'La Rioja', provinces: [['La Rioja',[]]] },
+  { code: '18', name: 'Ceuta', provinces: [['Ceuta',[]]] },
+  { code: '19', name: 'Melilla', provinces: [['Melilla',[]]] }
+].map(region => ({ ...region, provinceMap: makeProvinceMap(region.provinces), sector: 'SNE — ' + region.name }));
 const MAX_PER_REGION = 20;
 const MAX_AGE_DAYS = 30;
 const USER_AGENT = 'AgroDiasPublicJobs/1.0 (+https://agrodias.onrender.com)';
@@ -57,7 +77,7 @@ export function parseSNEOfferHtml(html, region, now = new Date()) {
   const start = isoDate(startRaw);
   const end = isoDate(endRaw);
   const province = region.provinceMap.get(normalize(provinceRaw));
-  if (!id || !title || !start || !end || !province) return null;
+  if (!/^\\d{12}$/.test(id) || !title || !start || !end || !province) return null;
   const today = now.toISOString().slice(0, 10);
   const cutoff = new Date(now.getTime() - MAX_AGE_DAYS * 86400000).toISOString().slice(0, 10);
   if (start < cutoff || start > today || end < today) return null;
@@ -220,7 +240,7 @@ export function mergeSNEIslandData(source, results, now = new Date(), previousCa
   return {
     ...source,
     jobs,
-    source_count: (Number(source.source_count) || 0) + REGIONS.length,
+    source_count: (Number(source.source_count) || 0) + results.length,
     successful_sources: (Number(source.successful_sources) || 0) + successCount,
     source_errors: errors,
     supplemental_sources: [...oldMeta, ...metas]
@@ -241,6 +261,6 @@ async function main() {
   const merged = mergeSNEIslandData(source, results, now, previousCache);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
   for (const item of results) console.log('SNE ' + item.region.name + ': ' + (item.error ? 'ERROR ' + item.error : item.jobs.length + '/' + item.recordsReceived + ' recent offers; detail failures ' + item.detailFailures));
-  if (!results.some(item => item.jobs.length)) console.warn('SNE yielded no accepted island offers; primary cache remains intact');
+  if (!results.some(item => item.jobs.length)) console.warn('SNE yielded no accepted offers; primary cache remains intact');
 }
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) await main();
