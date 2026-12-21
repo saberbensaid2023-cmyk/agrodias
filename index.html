@@ -964,9 +964,10 @@ function renderWorkJourney(){
 function navigateWorkJourney(target){
  if(target==='report'){openProfessionalReport();return;}
  const el=document.getElementById(target);if(!el)return;
- const reveal=(node)=>{for(let parent=node;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS'){parent.open=true;parent.setAttribute('open','');}}};
- reveal(el);if(target==='understandDocument')reveal(document.getElementById('pdfReader'));
- el.scrollIntoView({behavior:'smooth',block:'center'});
+ const page=el.closest('.agro-page');
+ if(page?.hidden&&typeof showAgroPage==='function')showAgroPage('worker');
+ if(target==='understandDocument')document.getElementById('pdfReader')?.scrollIntoView({behavior:'smooth',block:'center'});
+ else el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
 }
 document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
