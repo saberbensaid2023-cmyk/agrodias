@@ -44,7 +44,7 @@ jobs:
               const response = await fetch(probe.url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': probe.type === 'xml' ? 'application/xml,text/xml' : 'application/json' } });
               const body = await response.text();
               console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'));
-              if (!response.ok) continue;
+              if (!response.ok) { if (probe.name.startsWith('ANDALUSIA_PUBLIC_JOBS_SEARCH')) console.log(probe.name + '_ERROR_BODY', body.slice(0, 1800).replace(/\\s+/g, ' ')); continue; }
               if (probe.type === 'json') {
                 const rows = JSON.parse(body);
                 console.log(probe.name + '_ROWS', Array.isArray(rows) ? rows.length : 'not-array');
@@ -97,7 +97,8 @@ jobs:
             { name: 'XUNTA_GALICIA_OFFERS_RSS', url: 'https://abertos.xunta.gal/catalogo/economia-empresa-emprego/-/dataset/0042/ofertas-emprego/001/descarga-directa-ficheiro.rss', kind: 'xml' },
             { name: 'XUNTA_GALICIA_SEARCH_PORTAL', url: 'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia', kind: 'html' },
             { name: 'ANDALUSIA_PUBLIC_JOBS_OPENAPI', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/openapi.json', kind: 'json' },
-            { name: 'ANDALUSIA_PUBLIC_JOBS_DATA', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/all?format=json', kind: 'json' },
+            { name: 'ANDALUSIA_PUBLIC_JOBS_COUNT', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/count', kind: 'json' },
+            { name: 'ANDALUSIA_PUBLIC_JOBS_SEARCH_SCHEMA', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/search', kind: 'json' },
             { name: 'ARAGON_PUBLIC_JOBS_OPEN', url: 'https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json', kind: 'json' },
             { name: 'SNE_RSS_HTTP_REDIRECT', url: 'http://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml', kind: 'raw', redirect: 'manual' },
             { name: 'SNE_RSS_WWW_HOST', url: 'https://www.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml', kind: 'raw' }
@@ -135,6 +136,12 @@ jobs:
               console.log(probe.name + '_COUNT', rows.length, 'TOP_KEYS', Object.keys(parsed || {}).slice(0, 25).join(','));
               if (probe.name === 'ANDALUSIA_PUBLIC_JOBS_OPENAPI') {
                 console.log(probe.name + '_PATHS', JSON.stringify(Object.keys(parsed.paths || {})).slice(0, 4000));
+                const details = {};
+                for (const path of ['/api/v0/job-offering-public-sector/all','/api/v0/job-offering-public-sector/search','/api/v0/job-offering-public-sector/count']) {
+                  const item = parsed.paths?.[path] || {};
+                  details[path] = Object.fromEntries(Object.entries(item).map(([method, operation]) => [method, { parameters: operation.parameters || [], requestBody: operation.requestBody || null, responses: operation.responses || {} }]));
+                }
+                console.log(probe.name + '_OPERATIONS', JSON.stringify(details).slice(0, 10000));
               } else if (rows[0]) {
                 console.log(probe.name + '_ROW_KEYS', Object.keys(rows[0]).sort().join(','));
                 console.log(probe.name + '_SAMPLES', JSON.stringify(rows.slice(0, 3)).slice(0, 5000));
