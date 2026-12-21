@@ -8,7 +8,7 @@ const checks=[
  ['CSS rule separators are real line breaks',!/\\n\.(?:timeline-list|document-compare-card|language-switch|main-nav)\b/.test(html)],
  ['PDF size is capped at 20 MB',/file\.size>20\*1024\*1024/.test(html)],
  ['PDF.js is loaded as a local ES module',/import\(['"]\.\/vendor\/pdfjs\/pdf\.min\.mjs['"]\)/.test(html)],
- ['PDF.js disables eval for untrusted PDFs',(html.match(/pdfjsLib\.getDocument\(\{data:[^}]*isEvalSupported:false\}\)/g)||[]).length===2],
+  ['every PDF.js document load disables eval for untrusted PDFs',(()=>{const calls=html.match(/pdfjsLib\\.getDocument\\(\\{[^}]*\\}\\)/g)||[];return calls.length>=2&&calls.every(call=>/isEvalSupported:false/.test(call));})()],
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
  ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\),isEvalSupported:false\}\)/.test(html)],
  ['OCR is explicitly user-triggered',/id="runOcr"/.test(html)&&/runOcr\.addEventListener\('click'/.test(html)],
