@@ -946,7 +946,7 @@ function renderWorkJourney(){
 document.querySelector('#workJourneySteps')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-journey-target]');if(!button)return;const target=button.dataset.journeyTarget;
  if(target==='report'){openProfessionalReport();return;}
- const el=document.getElementById(target);if(!el)return;for(let parent=el.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}el.scrollIntoView({behavior:'smooth',block:'center'});
+ const el=document.getElementById(target);if(!el)return;const reveal=(node)=>{for(let parent=node;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}};reveal(el);if(target==='understandDocument')reveal(document.getElementById('pdfReader'));el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
 });
 document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
