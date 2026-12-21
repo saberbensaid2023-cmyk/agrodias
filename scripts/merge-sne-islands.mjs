@@ -149,7 +149,40 @@ async function fetchRegion(region, now) {
     throw new Error(stage + ': ' + String(error.message || error).slice(0, 140) + cause);
   }
 }
-export function mergeSNEIslandData(source, results, now = new Date()) {
+function previousJobsForRegion(previousCache, region, now = new Date()) {
+  const cutoff = new Date(now.getTime() - MAX_AGE_DAYS * 86400000).getTime();
+  const today = now.toISOString().slice(0, 10);
+  const fallbackWithoutDeadlineCutoff = new Date(now.getTime() - 2 * 86400000).getTime();
+  return (Array.isArray(previousCache?.jobs) ? previousCache.jobs : []).flatMap(job => {
+    if (job?.s !== region.sector || !Array.isArray(job.p) || !job.p.some(p => region.provinceMap.has(normalize(p)))) return [];
+    const id = String(job.u || '').match(/[?&]id=(\d+)/)?.[1] || '';
+    if (!id || id.slice(0, 2) !== region.code) return [];
+    const published = Date.parse(job.date || '');
+    if (!Number.isFinite(published) || published < cutoff || published > now.getTime() + 86400000) return [];
+    const deadlineRaw = String(job.end || '').trim();
+    if (deadlineRaw) {
+      const deadline = Date.parse(deadlineRaw);
+      if (!Number.isFinite(deadline) || new Date(deadline).toISOString().slice(0, 10) < today) return [];
+    } else if (published < fallbackWithoutDeadlineCutoff) {
+      return [];
+    }
+    const province = job.p.find(p => region.provinceMap.has(normalize(p)));
+    return [{
+      id,
+      title: String(job.t || '').slice(0, 240),
+      description: String(job.d || '').slice(0, 1400),
+      url: String(job.u),
+      sector: region.sector,
+      published: job.date,
+      deadline: deadlineRaw,
+      province_hits: [region.provinceMap.get(normalize(province))],
+      checked_at: now.toISOString(),
+      availability: 'source_listed_not_confirmed',
+      source: region.sector
+    }];
+  }).filter(job => job.title && job.url);
+}
+export function mergeSNEIslandData(source, results, now = new Date(), previousCache = { jobs: [] }) {
   if (!source || !Array.isArray(source.jobs)) throw new TypeError('Primary cache has no jobs array');
   const jobs = [...source.jobs];
   const existing = new Set(jobs.map(job => String(job.url || '').match(/[?&]id=(\d+)/)?.[1]).filter(Boolean));
@@ -158,7 +191,10 @@ export function mergeSNEIslandData(source, results, now = new Date()) {
   let successCount = 0;
   for (const item of results) {
     const region = item.region;
-    const accepted = (item.jobs || []).filter(job => {
+    const freshJobs = item.jobs || [];
+    const fallbackJobs = (item.error || item.detailFailures) ? previousJobsForRegion(previousCache, region, now) : [];
+    const combined = [...freshJobs, ...fallbackJobs];
+    const accepted = combined.filter(job => {
       if (existing.has(job.id)) return false;
       existing.add(job.id);
       return true;
@@ -168,9 +204,10 @@ export function mergeSNEIslandData(source, results, now = new Date()) {
     if (item.error) errors.push({ sector: 'SNE — ' + region.name, error: 'SourceError', detail: String(item.error).slice(0, 180) });
     metas.push({
       name: 'SNE — ' + region.name,
-      status: item.error ? 'error' : item.detailFailures ? 'partial' : 'success',
+      status: item.error ? (accepted.length ? 'stale_fallback' : 'error') : item.detailFailures ? (fallbackJobs.length ? 'partial_with_fallback' : 'partial') : 'success',
       records_received: Number(item.recordsReceived) || 0,
       recent_records_accepted: accepted.length,
+      stale_records_reused: accepted.filter(job => fallbackJobs.some(old => old.id === job.id)).length,
       detail_failures: Number(item.detailFailures) || 0,
       job_source_label: region.sector,
       checked_at: now.toISOString(),
@@ -190,16 +227,18 @@ export function mergeSNEIslandData(source, results, now = new Date()) {
   };
 }
 async function main() {
-  const [input, output] = process.argv.slice(2);
-  if (!input || !output) throw new Error('Usage: node merge-sne-islands.mjs input.json output.json');
+  const [input, output, previousPath] = process.argv.slice(2);
+  if (!input || !output) throw new Error('Usage: node merge-sne-islands.mjs input.json output.json [previous-cache.json]');
   const source = JSON.parse(fs.readFileSync(input, 'utf8'));
+  let previousCache = { jobs: [] };
+  if (previousPath && fs.existsSync(previousPath)) { try { previousCache = JSON.parse(fs.readFileSync(previousPath, 'utf8')); } catch { previousCache = { jobs: [] }; } }
   const now = new Date();
   const results = [];
   for (const region of REGIONS) {
     try { results.push({ region, ...(await fetchRegion(region, now)) }); }
     catch (error) { results.push({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }); }
   }
-  const merged = mergeSNEIslandData(source, results, now);
+  const merged = mergeSNEIslandData(source, results, now, previousCache);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
   for (const item of results) console.log('SNE ' + item.region.name + ': ' + (item.error ? 'ERROR ' + item.error : item.jobs.length + '/' + item.recordsReceived + ' recent offers; detail failures ' + item.detailFailures));
   if (!results.some(item => item.jobs.length)) console.warn('SNE yielded no accepted island offers; primary cache remains intact');
