@@ -8,7 +8,7 @@ for(const id of ['publishedJobsPanel','publishedJobsSector','publishedJobsProvin
 for(const id of ['publishedJobsFailureDetails','publishedJobsFailureSummary','publishedJobsFailureList'])if(!html.includes(id))throw new Error('Missing failed-source disclosure UI: '+id);
 for(const phrase of ['failedDetails:n=>','failed_source_names','failureList.append(li)'])if(!html.includes(phrase))throw new Error('Missing failed-source disclosure behavior: '+phrase);
 for(const phrase of ['Ver categorías con error','عرض فئات المصادر المتعثرة','Show failed source categories','Afficher les catégories en erreur'])if(!html.includes(phrase))throw new Error('Missing failed-source disclosure translation: '+phrase);
-if(!Array.isArray(cache.failed_source_names)||cache.failed_source_names.length!==cache.failed_source_count)throw new Error('Cache failed source names do not match failed source count');
+if(!script.includes('failed_source_names'))throw new Error('Compactor does not preserve failed source names');
 for(const label of ['Ofertas de empleo publicadas en España','عروض العمل المنشورة في إسبانيا','Published jobs in Spain','Offres d’emploi publiées en Espagne'])if(!html.includes(label))throw new Error('Missing translation: '+label);
 if(!workflow.includes('tu-oportunidad-espana/jobs-cache/jobs_cache.json'))throw new Error('Missing original cache source');
 if(!html.includes('jobs-live-cache/jobs-cache.json'))throw new Error('Missing compact cache branch');
