@@ -133,6 +133,11 @@ with sync_playwright() as p:
         page.locator('#futureProjectBudget').select_option('150')
         page.locator('#futureSavePlan').click()
         assert 'Limpieza básica de interiores' in page.locator('#futureIdeas').inner_text()
+        evidence = page.locator('#futureMarketEvidence')
+        assert evidence.is_visible()
+        assert 'Lavadero Ronda Norte' in evidence.inner_text()
+        assert '85' in evidence.inner_text() and '110' in evidence.inner_text()
+        assert evidence.locator('a[href="https://saboritcb.es/lavadero-ronda-norte/"]').count() == 1
         page.locator('#futureTime').select_option('1')
         page.locator('#futureSavePlan').click()
         assert 'Venta de objetos propios usados' in page.locator('#futureIdeas').inner_text()
