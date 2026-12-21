@@ -423,6 +423,11 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
  <div id="actionCenterList" style="display:grid;gap:9px;margin-top:10px"></div>
  <p class="hint"><span data-i18n="actionCaveat">Un aviso no demuestra que falte un día de trabajo ni que exista un derecho pendiente.</span></p>
 </section>
+<section class="card" id="workJourney" style="margin:14px 0">
+ <div class="sectionhead"><div><h2 id="workJourneyTitle">Mi historia laboral, paso a paso</h2><p class="lead" id="workJourneyLead">Un recorrido para ordenar tus datos, revisar documentos y preparar tu informe.</p></div><span class="status pending" id="workJourneyState">0/4</span></div>
+ <div id="workJourneySteps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px"></div>
+ <p class="hint" id="workJourneyCaveat">Las indicaciones son orientativas. Comprueba siempre los documentos originales; AgroDías no emite certificados oficiales ni determina derechos.</p>
+</section>
 <section class="card training-finder" id="trainingFinder" style="margin:14px 0">
 <div class="sectionhead"><div><h2 data-training="title">Busca formación profesional en toda España</h2><p class="lead" data-training="lead">Busca formación y centros autorizados en toda España. Comprueba después si hay cursos abiertos, requisitos y ayudas.</p></div></div>
 <div class="formgrid training-form">
@@ -922,7 +927,28 @@ function renderActionCenter(){
  $('#actionCenterSummary').textContent=summaries[lang];
  const go={es:'Ir a esta tarea',ar:'انتقل إلى هذه المهمة',en:'Go to this task',fr:'Accéder à cette tâche'}[lang];
  $('#actionCenterList').innerHTML=tasks.slice(0,5).map((x,i)=>'<article class="audit-entry"><strong>'+esc((i+1)+'. '+titleText(x))+'</strong><small>'+esc(detailText(x))+'</small><button class="btn outline no-print" type="button" data-action-target="'+esc(x.target)+'">'+go+' →</button></article>').join('');
+ renderWorkJourney();
 }
+function renderWorkJourney(){
+ const lang=$('#language')?.value||'es',count=records.length,review=records.filter(r=>statusOf(r)==='review').length;
+ const copy={
+ es:{title:'Mi historia laboral, paso a paso',lead:'Un recorrido para ordenar tus datos, revisar documentos y preparar tu informe.',caveat:'Las indicaciones son orientativas. Comprueba siempre los documentos originales; AgroDías no emite certificados oficiales ni determina derechos.',steps:[['1. Registra tu trabajo','Añade o actualiza los meses y las empresas en las que has trabajado.','Añadir registro','entryForm'],['2. Compara tus documentos','Contrasta Vida Laboral, jornadas reales y nóminas sin mezclar conceptos.','Comparar documentos','documentCompare'],['3. Entiende una carta o documento','Lee una imagen o PDF, revisa las pistas encontradas y pregunta solo sobre el texto.','Entender documento','understandDocument'],['4. Prepara tu informe','Genera un resumen personal con fuentes, diferencias y referencias.','Preparar informe','report']]},
+ ar:{title:'قصتي المهنية خطوة بخطوة',lead:'مسار لترتيب بياناتك ومراجعة وثائقك وإعداد تقريرك.',caveat:'الإرشادات توجيهية. تحقق دائماً من الوثائق الأصلية؛ AgroDías لا يصدر شهادات رسمية ولا يحدد الحقوق.',steps:[['1. سجّل عملك','أضف الأشهر والشركات التي عملت لديها أو حدّث بياناتها.','إضافة سجل','entryForm'],['2. قارن وثائقك','قارن بيان الحياة المهنية وأيام العمل وكشوف الراتب دون خلط المفاهيم.','مقارنة الوثائق','documentCompare'],['3. افهم رسالة أو وثيقة','اقرأ صورة أو PDF وراجع المؤشرات واسأل عن النص فقط.','افهم الوثيقة','understandDocument'],['4. أعد تقريرك','أنشئ ملخصاً شخصياً يتضمن المصادر والاختلافات والمراجع.','إعداد التقرير','report']]},
+ en:{title:'My work story, step by step',lead:'A guided path to organize your records, review documents and prepare a report.',caveat:'Guidance only. Always check original documents; AgroDías does not issue official certificates or determine entitlements.',steps:[['1. Record your work','Add or update the months and employers you worked for.','Add a record','entryForm'],['2. Compare your documents','Compare employment history, actual workdays and payslips without mixing concepts.','Compare documents','documentCompare'],['3. Understand a letter or document','Read an image or PDF, review detected clues and ask questions grounded in its text.','Understand document','understandDocument'],['4. Prepare your report','Create a personal summary with sources, differences and references.','Prepare report','report']]},
+ fr:{title:'Mon parcours professionnel, étape par étape',lead:'Un parcours guidé pour organiser vos données, vérifier vos documents et préparer un rapport.',caveat:'Informations indicatives. Vérifiez toujours les documents originaux ; AgroDías ne délivre pas de certificats officiels et ne détermine pas les droits.',steps:[['1. Enregistrez votre travail','Ajoutez ou actualisez les mois et les entreprises pour lesquelles vous avez travaillé.','Ajouter un relevé','entryForm'],['2. Comparez vos documents','Comparez vie professionnelle, journées réelles et fiches de paie sans confondre les notions.','Comparer les documents','documentCompare'],['3. Comprenez un courrier ou document','Lisez une image ou un PDF, vérifiez les indices et posez des questions fondées sur le texte.','Comprendre le document','understandDocument'],['4. Préparez votre rapport','Créez un résumé personnel avec sources, différences et références.','Préparer le rapport','report']]}
+ }[lang]||null;
+ if(!copy)return;
+ $('#workJourneyTitle').textContent=copy.title;$('#workJourneyLead').textContent=copy.lead;$('#workJourneyCaveat').textContent=copy.caveat;
+ const state=lang==='ar'?(count?'بدأت':'ابدأ'):lang==='en'?(count?'Started':'Start'):lang==='fr'?(count?'Commencé':'Commencer'):(count?'En marcha':'Empieza');
+ $('#workJourneyState').textContent=count?'1/4': '0/4';
+ $('#workJourneySteps').innerHTML=copy.steps.map((x,i)=>{const done=i===0&&count>0;const disabled=i===3&&!count;const status=done?(lang==='ar'?'تم':lang==='en'?'Recorded':lang==='fr'?'Enregistré':'Registrado'):disabled?(lang==='ar'?'أضف سجلاً أولاً':lang==='en'?'Add a record first':lang==='fr'?'Ajoutez d’abord un relevé':'Añade un registro primero'):state;return '<article class="audit-entry"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small><small>'+esc(status)+'</small><button class="btn outline no-print" type="button" data-journey-target="'+esc(x[3])+'" '+(disabled?'disabled':'')+'>'+esc(x[2])+' →</button></article>'}).join('');
+}
+document.querySelector('#workJourneySteps')?.addEventListener('click',e=>{
+ const button=e.target.closest('[data-journey-target]');if(!button)return;const target=button.dataset.journeyTarget;
+ if(target==='report'){openProfessionalReport();return;}
+ const el=document.getElementById(target);if(!el)return;const details=el.closest('details');if(details)details.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});
+ if(target==='entryForm')$('#company')?.focus({preventScroll:true});
+});
 document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-action-target]');if(!button)return;
  const target=button.dataset.actionTarget;
