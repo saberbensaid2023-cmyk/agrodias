@@ -959,16 +959,16 @@ function renderWorkJourney(){
  const state=lang==='ar'?(count?'بدأت':'ابدأ'):lang==='en'?(count?'Started':'Start'):lang==='fr'?(count?'Commencé':'Commencer'):(count?'En marcha':'Empieza');
  $('#workJourneyState').textContent=count?'1/4': '0/4';
  $('#workJourneySteps').innerHTML=copy.steps.map((x,i)=>{const done=i===0&&count>0;const disabled=i===3&&!count;const status=done?(lang==='ar'?'تم':lang==='en'?'Recorded':lang==='fr'?'Enregistré':'Registrado'):disabled?(lang==='ar'?'أضف سجلاً أولاً':lang==='en'?'Add a record first':lang==='fr'?'Ajoutez d’abord un relevé':'Añade un registro primero'):state;return '<article class="audit-entry"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small><small>'+esc(status)+'</small><button class="btn outline no-print" type="button" data-journey-target="'+esc(x[3])+'" '+(disabled?'disabled':'')+'>'+esc(x[2])+' →</button></article>'}).join('');
+ $('#workJourneySteps').querySelectorAll('[data-journey-target]').forEach(button=>button.addEventListener('click',()=>navigateWorkJourney(button.dataset.journeyTarget)));
 }
-document.addEventListener('click',e=>{
- const button=e.target.closest?.('[data-journey-target]');if(!button)return;const target=button.dataset.journeyTarget;
+function navigateWorkJourney(target){
  if(target==='report'){openProfessionalReport();return;}
  const el=document.getElementById(target);if(!el)return;
  const reveal=(node)=>{for(let parent=node;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS'){parent.open=true;parent.setAttribute('open','');}}};
  reveal(el);if(target==='understandDocument')reveal(document.getElementById('pdfReader'));
  el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
-},true);
+}
 document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
  const button=e.target.closest('[data-action-target]');if(!button)return;
  const target=button.dataset.actionTarget;
