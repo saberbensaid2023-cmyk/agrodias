@@ -483,20 +483,20 @@ with sync_playwright() as p:
 
         # Exercise the replacement vocational-training finder and benefit guidance in all four languages.
         dynamic_expectations = {
-            'es': {'training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia todavía está integrada solo para Huelva.', 'centers':'Buscar centros en toda Andalucía', 'download':'Descargar listado oficial (Excel)', 'program':'Consultar programas de Empleo y Formación', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
-            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة متاح حالياً لمقاطعة هويلفا فقط.', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'download':'تنزيل القائمة الرسمية (Excel)', 'program':'راجع برامج التكوين والتشغيل', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'training':'Find vocational training near you', 'notIntegrated':'Local radius search is currently integrated for Huelva only.', 'centers':'Find training centres across Andalusia', 'download':'Download official directory (Excel)', 'program':'View Employment and Training programmes', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
-            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon est actuellement intégrée uniquement pour Huelva.', 'centers':'Rechercher des centres dans toute l’Andalousie', 'download':'Télécharger le répertoire officiel (Excel)', 'program':'Voir les programmes Emploi et Formation', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
+            'es': {'training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia solo contiene centros verificados de Huelva.', 'centers':'Buscar centros en toda Andalucía', 'download':'Descargar listado oficial (Excel)', 'program':'Consultar programas de Empleo y Formación', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة يحتوي حالياً على مراكز هويلفا المتحقق منها فقط.', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'download':'تنزيل القائمة الرسمية (Excel)', 'program':'راجع برامج التكوين والتشغيل', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'training':'Find vocational training near you', 'notIntegrated':'Local radius search currently contains verified Huelva centres only.', 'centers':'Find training centres across Andalusia', 'download':'Download official directory (Excel)', 'program':'View Employment and Training programmes', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
+            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon ne contient que les centres vérifiés de Huelva.', 'centers':'Rechercher des centres dans toute l’Andalousie', 'download':'Télécharger le répertoire officiel (Excel)', 'program':'Voir les programmes Emploi et Formation', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('[data-nav="training"]').click()
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
-            page.locator('#trainingProvince').select_option('Sevilla')
+            page.locator('#trainingProvince').select_option('Barcelona')
             assert expected['notIntegrated'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled()
-            assert 'provincias=57' not in page.locator('#officialCourses').get_attribute('href')
+            assert 'todofp.es/catalogos-registros-sistema-fp.html' in page.locator('#officialCourses').get_attribute('href')
             page.locator('#trainingProvince').select_option('Huelva')
             assert not page.locator('#trainingCity').is_disabled() and not page.locator('#trainingRadius').is_disabled()
             assert 'provincias=57' in page.locator('#officialCourses').get_attribute('href')
