@@ -5,7 +5,7 @@ const SOURCE_LABEL = 'Sistema Nacional de Empleo (SNE)';
 function makeProvinceMap(entries) {
   return new Map(entries.flatMap(([canonical, aliases = []]) => [canonical, ...aliases].map(name => [normalize(name), canonical])));
 }
-const REGIONS = [
+export const REGIONS = [
   { code: '01', name: 'Andalucía', provinces: [['Almería',['Almeria']],['Cádiz',['Cadiz']],['Córdoba',['Cordoba']],['Granada',[]],['Huelva',[]],['Jaén',['Jaen']],['Málaga',['Malaga']],['Sevilla',[]]] },
   { code: '02', name: 'Aragón', provinces: [['Huesca',[]],['Teruel',[]],['Zaragoza',[]]] },
   { code: '03', name: 'Asturias', provinces: [['Asturias',['Principado de Asturias']]] },
@@ -77,7 +77,7 @@ export function parseSNEOfferHtml(html, region, now = new Date()) {
   const start = isoDate(startRaw);
   const end = isoDate(endRaw);
   const province = region.provinceMap.get(normalize(provinceRaw));
-  if (!/^\\d{12}$/.test(id) || !title || !start || !end || !province) return null;
+  if (!/^\d{12}$/.test(id) || !title || !start || !end || !province) return null;
   const today = now.toISOString().slice(0, 10);
   const cutoff = new Date(now.getTime() - MAX_AGE_DAYS * 86400000).toISOString().slice(0, 10);
   if (start < cutoff || start > today || end < today) return null;
@@ -139,7 +139,7 @@ async function fetchRegion(region, now) {
     let parsed;
     try { parsed = new URL(href, BASE); } catch { continue; }
     const id = parsed.searchParams.get('id') || '';
-    if (!/^0[45]20\d{8}$/.test(id) || id.slice(0, 2) !== region.code || seen.has(id)) continue;
+    if (!/^\d{12}$/.test(id) || id.slice(0, 2) !== region.code || seen.has(id)) continue;
     seen.add(id);
     unique.push(id);
     if (unique.length >= MAX_PER_REGION) break;
