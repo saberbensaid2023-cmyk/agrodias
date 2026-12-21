@@ -26,6 +26,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Diagnose official SNE RSS connectivity (read-only)
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          import dns from 'node:dns/promises';
+          const host = 'bnde.sistemanacionalempleo.es';
+          try {
+            const addresses = await dns.lookup(host, { all: true });
+            console.log('RSS_DNS_OK', JSON.stringify(addresses));
+          } catch (error) {
+            console.log('RSS_DNS_ERROR', error.code || error.name, error.message);
+          }
+          const urls = [
+            'https://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml',
+            'https://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Agricultura_Jardineria_Alimentacion.xml'
+          ];
+          for (const url of urls) {
+            const started = Date.now();
+            try {
+              const response = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'AgroDias-RSS-Diagnostic/1.0', 'Accept': 'application/rss+xml, application/xml, text/xml' } });
+              const body = await response.text();
+              console.log('RSS_HTTP_RESULT', response.status, 'ms=' + (Date.now() - started), 'bytes=' + Buffer.byteLength(body), 'content-type=' + (response.headers.get('content-type') || 'unknown'));
+            } catch (error) {
+              console.log('RSS_FETCH_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
+            }
+          }
+          NODE
       - name: Download public source cache
         run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
       - name: Download previous compact cache for safe fallback
