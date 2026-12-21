@@ -10,21 +10,21 @@ for (const url of urls) {
   const formMatches = [...html.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)];
   const searchForm = formMatches.find(match => /busquedaOfertasForm/i.test(match[1]));
   const formFields = searchForm ? [...searchForm[2].matchAll(/<(?:input|select|textarea)\b([^>]*)>/gi)].slice(0, 80).map(field => ({ name: field[1].match(/\bname\s*=\s*["']([^"']+)/i)?.[1] || '', value: field[1].match(/\bvalue\s*=\s*["']([^"']*)/i)?.[1] || '', type: field[1].match(/\btype\s*=\s*["']([^"']*)/i)?.[1] || '' })) : [];
-  const detailLinks = [...html.matchAll(/href\s*=\s*["']([^"']*detalleOferta\.do[^"']*)["']/gi)].slice(0, 12).map(m => m[1].replace(/&amp;/g, '&'));
+  const detailLinks = [...html.matchAll(/href\s*=\s*["']([^"']*detalleOferta\.do[^"']*)["']/gi)].map(m => m[1].replace(/&amp;/g, '&'));
   const cookie = (response.headers.get('set-cookie') || '').split(';')[0];
-  let detail = null;
-  if (detailLinks[0]) {
-    const detailUrl = new URL(detailLinks[0], url).href;
-    const d = await fetch(detailUrl, { headers: { 'User-Agent': 'AgroDiasPublicJobsResearch/1.0 (+https://agrodias.onrender.com)', 'Accept': 'text/html,application/xhtml+xml', ...(cookie ? { Cookie: cookie } : {}), Referer: response.url }, signal: AbortSignal.timeout(25000) });
-    const detailHtml = stripHtml(decodeHtml(await d.arrayBuffer()));
-    const parsedUrl = new URL(detailUrl);
+  const field = name => formFields.find(x => x.name === name)?.value || '';
+  const formAction = new URL(searchForm?.[1].match(/action\s*=\s*["']([^"']+)/i)?.[1] || '/OfertaDifusionWEB/busquedaOfertas.do?modo=continuar', url);
+  const postBody = new URLSearchParams({ idFlujo: field('idFlujo'), CA: field('CA'), palabraBusqueda: '', sectorProfesional: '', botonNavegacion: 'Enviar' });
+  const postResponse = await fetch(formAction, { method: 'POST', body: postBody, headers: { 'User-Agent': 'AgroDiasPublicJobsResearch/1.0 (+https://agrodias.onrender.com)', 'Accept': 'text/html,application/xhtml+xml', 'Content-Type': 'application/x-www-form-urlencoded', Referer: response.url, ...(cookie ? { Cookie: cookie } : {}) }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+  const postHtml = decodeHtml(await postResponse.arrayBuffer());
+  const postLinks = [...postHtml.matchAll(/href\s*=\s*["']([^"']*detalleOferta\.do[^"']*)["']/gi)].map(m => m[1].replace(/&amp;/g, '&'));
+  const detailUrl = detailLinks[0] ? new URL(detailLinks[0], url) : null;
+  let stable = null;
+  if (detailUrl) {
     const stableUrl = new URL('/OfertaDifusionWEB/detalleOferta.do', url);
-    stableUrl.searchParams.set('modo', 'inicio');
-    stableUrl.searchParams.set('id', parsedUrl.searchParams.get('id') || '');
-    stableUrl.searchParams.set('CA', parsedUrl.searchParams.get('CA') || '');
-    const stableResponse = await fetch(stableUrl, { headers: { 'User-Agent': 'AgroDiasPublicJobsResearch/1.0 (+https://agrodias.onrender.com)', 'Accept': 'text/html,application/xhtml+xml', Referer: response.url }, signal: AbortSignal.timeout(25000) });
-    const stableText = stripHtml(decodeHtml(await stableResponse.arrayBuffer()));
-    detail = { status: d.status, bytes: detailHtml.length, sample: detailHtml.slice(0, 2200), hasOfferId: /Datos de la oferta número/i.test(detailHtml), hasProvince: /Provincia:/i.test(detailHtml), stableUrl: stableUrl.href, stableStatus: stableResponse.status, stableHasOfferId: /Datos de la oferta número/i.test(stableText), stableSample: stableText.slice(0, 500) };
+    stableUrl.searchParams.set('modo', 'inicio'); stableUrl.searchParams.set('id', detailUrl.searchParams.get('id') || ''); stableUrl.searchParams.set('CA', detailUrl.searchParams.get('CA') || '');
+    const d = await fetch(stableUrl, { headers: { 'User-Agent': 'AgroDiasPublicJobsResearch/1.0 (+https://agrodias.onrender.com)', Referer: response.url }, signal: AbortSignal.timeout(25000) });
+    stable = { url: stableUrl.href, status: d.status, text: stripHtml(decodeHtml(await d.arrayBuffer())).slice(0, 1400) };
   }
-  console.log(JSON.stringify({ url, status: response.status, finalUrl: response.url, contentType: response.headers.get('content-type'), bytes: Buffer.byteLength(html), searchFormAttrs: searchForm?.[1] || '', formFields, detailLinks, detail, pageText: stripHtml(html).slice(-1800) }));
+  console.log(JSON.stringify({ url, status: response.status, formAction: formAction.href, formFields, latestDetailLinks: detailLinks.length, latestFirst: detailLinks.slice(0, 2), postStatus: postResponse.status, postFinalUrl: postResponse.url, postBytes: Buffer.byteLength(postHtml), postDetailLinks: postLinks.length, postSample: stripHtml(postHtml).slice(-1800), stable }));
 }
