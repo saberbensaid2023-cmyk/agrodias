@@ -23,7 +23,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 # Build a tiny valid PDF with one text line for the real PDF.js worker check.
-stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba) Tj ET'
+stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba. Presentar antes del 31/12/2026. Total 125,50 EUR.) Tj ET'
 objects = [
     b'<< /Type /Catalog /Pages 2 0 R >>',
     b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -110,6 +110,10 @@ with sync_playwright() as p:
             print('UNDERSTAND DEBUG exception:', page.evaluate('window.__agroUnderstandError || null'))
             raise
         assert page.locator('#understandSummary').is_visible()
+        findings = page.locator('#understandFindingsText').inner_text()
+        assert '31/12/2026' in findings, findings
+        assert '125,50 EUR' in findings, findings
+        assert 'Presentar antes' in findings, findings
         page.locator('#understandConsent').check()
         page.locator('[data-lang="ar"]').click()
         page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('وثيقة تجريبية')", timeout=10000)
