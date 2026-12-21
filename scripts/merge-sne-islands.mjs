@@ -89,6 +89,8 @@ function getAttr(source, name) {
   return source.match(new RegExp("\\b" + name + "\\s*=\\s*(['\\x22])(.*?)\\1", "i"))?.[2] || '';
 }
 async function fetchRegion(region, now) {
+  let stage = 'GET search page';
+  try {
   const pageUrl = BASE + '/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
   const page = await request(pageUrl);
   const forms = [...page.html.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)];
@@ -103,6 +105,7 @@ async function fetchRegion(region, now) {
   const actionUrl = new URL(action, pageUrl);
   const body = new URLSearchParams({ idFlujo: value('idFlujo'), CA: value('CA') || region.code, palabraBusqueda: '', sectorProfesional: '', botonNavegacion: 'Enviar' });
   const cookie = (page.response.headers.get('set-cookie') || '').split(';')[0];
+  stage = 'POST all-offers form';
   const posted = await request(actionUrl.href, {
     method: 'POST',
     body,
@@ -141,6 +144,10 @@ async function fetchRegion(region, now) {
     jobs.push(...results.filter(Boolean));
   }
   return { jobs, recordsReceived: unique.length, detailFailures };
+  } catch (error) {
+    const cause = error?.cause?.code ? ' (' + error.cause.code + ')' : '';
+    throw new Error(stage + ': ' + String(error.message || error).slice(0, 140) + cause);
+  }
 }
 export function mergeSNEIslandData(source, results, now = new Date()) {
   if (!source || !Array.isArray(source.jobs)) throw new TypeError('Primary cache has no jobs array');
@@ -187,10 +194,11 @@ async function main() {
   if (!input || !output) throw new Error('Usage: node merge-sne-islands.mjs input.json output.json');
   const source = JSON.parse(fs.readFileSync(input, 'utf8'));
   const now = new Date();
-  const results = await Promise.all(REGIONS.map(async region => {
-    try { return { region, ...(await fetchRegion(region, now)) }; }
-    catch (error) { return { region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }; }
-  }));
+  const results = [];
+  for (const region of REGIONS) {
+    try { results.push({ region, ...(await fetchRegion(region, now)) }); }
+    catch (error) { results.push({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }); }
+  }
   const merged = mergeSNEIslandData(source, results, now);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
   for (const item of results) console.log('SNE ' + item.region.name + ': ' + (item.error ? 'ERROR ' + item.error : item.jobs.length + '/' + item.recordsReceived + ' recent offers; detail failures ' + item.detailFailures));
