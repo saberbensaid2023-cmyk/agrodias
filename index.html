@@ -964,6 +964,7 @@ function renderWorkJourney(){
 function navigateWorkJourney(target){
  if(target==='report'){openProfessionalReport();return;}
  const el=document.getElementById(target);if(!el)return;
+ if(['entryForm','documentCompare','understandDocument'].includes(target)&&typeof showAgroPage==='function')showAgroPage('worker');
  const page=el.closest('.agro-page');
  if(page?.hidden&&typeof showAgroPage==='function')showAgroPage('worker');
  if(target==='understandDocument')document.getElementById('pdfReader')?.scrollIntoView({behavior:'smooth',block:'center'});
