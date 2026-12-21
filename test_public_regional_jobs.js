@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://official.example/job/1',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -25,15 +25,29 @@ assert.equal(murciaJobs.length,1);
 assert.deepEqual(murciaJobs[0].province_hits,['Murcia']);
 assert.match(murciaJobs[0].description,/Funciones de formación/);
 assert.equal(murciaJobs[0].deadline,'2027-01-10T23:59:00.000Z');
+const aragonRows=[
+{fuente:'BOE',estado:'Abierta',fecha_publicacion:'19/12/2026',fecha_inicio_presentacion:'20/12/2026',fecha_fin_presentacion:'20/01/2027',denominacion:'Agente de policía local',organo_convocante:'ADMINISTRACIÓN LOCAL',num_plazas_detectado:6,titulo:'Resolución del Ayuntamiento de Sant Vicent del Raspeig/San Vicente del Raspeig (Alicante/Alacant), referente a la convocatoria.',enlace:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',grupo:'C1',escala:'Administración especial',tipo:'Libre+Interna',plazo:'veinte días hábiles'},
+{fuente:'BOE',estado:'Cerrada',fecha_publicacion:'19/12/2026',fecha_fin_presentacion:'20/01/2027',denominacion:'Closed',titulo:'(Madrid)',enlace:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26598'},
+{fuente:'BOE',estado:'Abierta',fecha_publicacion:'01/11/2026',fecha_fin_presentacion:'20/01/2027',denominacion:'Stale',titulo:'(Madrid)',enlace:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26599'},
+{fuente:'BOE',estado:'Abierta',fecha_publicacion:'19/12/2026',fecha_fin_presentacion:'20/12/2026',denominacion:'Expired',titulo:'(Madrid)',enlace:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26600'},
+{fuente:'BOA',estado:'Abierta',fecha_publicacion:'19/12/2026',fecha_fin_presentacion:'20/01/2027',denominacion:'Regional BOA',titulo:'(Zaragoza)',enlace:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26601'},
+{fuente:'BOE',estado:'Abierta',fecha_publicacion:'19/12/2026',fecha_fin_presentacion:'20/01/2027',denominacion:'Bad URL',titulo:'(Madrid)',enlace:'https://evil.example/diario_boe/txt.php?id=BOE-A-2026-26602'}
+];
+const aragonJobs=mapAragonBoeOffers(aragonRows,now);
+assert.equal(aragonJobs.length,1);
+assert.deepEqual(aragonJobs[0].province_hits,['Alicante']);
+assert.match(aragonJobs[0].description,/comprueba el texto oficial en el BOE/);
+assert.equal(aragonJobs[0].source,'Aragón Open Data / BOE · CC BY 4.0');
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
-const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows},now);
-assert.equal(merged.source_count,12);
-assert.equal(merged.successful_sources,10);
-assert.equal(merged.jobs.length,3);
-assert.equal(merged.supplemental_sources.length,2);
+const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
+assert.equal(merged.source_count,13);
+assert.equal(merged.successful_sources,11);
+assert.equal(merged.jobs.length,4);
+assert.equal(merged.supplemental_sources.length,3);
 assert.equal(merged.supplemental_sources[0].recent_records_accepted,2);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
-const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
+assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
+const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows,aragonError:'timeout'},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').status,'stale_fallback');
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').stale_records_reused,1);
 assert.equal(fallback.jobs.length,2);

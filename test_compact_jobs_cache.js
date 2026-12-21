@@ -36,7 +36,8 @@ try {
       job('b', 'Illes Balears', 3),
       job('c', 'Las Palmas', 4),
       job('national', '', 5),
-      { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(now - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' }
+      { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(now - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
+      { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], published: new Date(now - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' }
     ]
   };
   fs.writeFileSync(input, JSON.stringify(source));
@@ -46,7 +47,7 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
-  assert.equal(result.job_count, 7);
+  assert.equal(result.job_count, 8);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
@@ -54,6 +55,7 @@ try {
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
   assert.equal(result.jobs[0].t, 'Vacante a-new');
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
+  assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
   assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
   console.log('PASS employment cache preserves province coverage before recency fill');
 } finally {
