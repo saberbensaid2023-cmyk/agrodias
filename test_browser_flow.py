@@ -23,7 +23,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 # Build a tiny valid PDF with one text line for the real PDF.js worker check.
-stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF test) Tj ET'
+stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba) Tj ET'
 objects = [
     b'<< /Type /Catalog /Pages 2 0 R >>',
     b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -72,8 +72,8 @@ with sync_playwright() as p:
             else:
                 headline, summary = "Titre français de test", "Résumé français de test"
                 job_title, job_description = "Ouvrier agricole de test", "Offre d’emploi agricole à Huelva."
-            if "AgroDias PDF test" in query:
-                translated = "اختبار وثيقة"
+            if "AgroDias PDF prueba" in query:
+                translated = "وثيقة تجريبية"
             elif "Peón agrícola de prueba" in query:
                 translated = job_title
             elif "Oferta de trabajo agrícola" in query:
@@ -102,7 +102,7 @@ with sync_playwright() as p:
         })
         page.locator('#understandRun').click()
         try:
-            page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('AgroDias PDF test')", timeout=10000)
+            page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('AgroDias PDF prueba')", timeout=10000)
         except Exception:
             print('UNDERSTAND DEBUG status:', page.locator('#understandStatus').inner_text())
             print('UNDERSTAND DEBUG summary:', page.locator('#understandSummaryText').inner_text())
@@ -524,7 +524,7 @@ with sync_playwright() as p:
         }""", pdf_b64)
         assert actual['version'] == '4.2.67', actual
         assert actual['worker'].endswith('pdf.worker.min.mjs'), actual
-        assert 'AgroDias PDF test' in actual['text'], actual
+        assert 'AgroDias PDF prueba' in actual['text'], actual
         print('PASS: real PDF.js 4.2.67 module and local worker extract a PDF')
 
         # Exercise the actual app upload path with a valid PDF and the real
@@ -537,7 +537,7 @@ with sync_playwright() as p:
         })
         try:
             page.wait_for_function(
-                "document.querySelector('#pdfText').value.includes('AgroDias PDF test')",
+                "document.querySelector('#pdfText').value.includes('AgroDias PDF prueba')",
                 timeout=10000
             )
         except Exception:
@@ -547,7 +547,7 @@ with sync_playwright() as p:
             raise
         real_upload_text = page.locator('#pdfText').input_value()
         assert 'Página 1' in real_upload_text, real_upload_text
-        assert 'AgroDias PDF test' in real_upload_text, real_upload_text
+        assert 'AgroDias PDF prueba' in real_upload_text, real_upload_text
         assert page.locator('#copyPdfText').is_enabled()
         print('PASS: real PDF upload through the app UI and local PDF.js worker')
 
