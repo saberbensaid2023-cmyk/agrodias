@@ -1537,7 +1537,7 @@ renderDocumentHistory();
   return (found.length?found.map(x=>x.label+':\n“'+x.quote+'”').join('\n\n'):labels.none)+'\n\n'+labels.note;
  }
  function answerFromDocument(question){
-  const q=String(question||'').toLocaleLowerCase();
+  const q=String(question||'').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
   const askAction=/(que debo|que tengo que|que hacer|what should|what do i need|what must|que dois-je|que dois je|que faut-il|ماذا يجب|ما المطلوب|ماذا علي)/i.test(q);
   const askDate=/(cuando|fecha|plazo|deadline|when|date|echeance|échéance|متى|التاريخ|الموعد|الأجل|المهلة)/i.test(q);
   const askAmount=/(cuanto|importe|cantidad|amount|how much|montant|combien|كم|المبلغ|القيمة)/i.test(q);
