@@ -190,10 +190,10 @@ with sync_playwright() as p:
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia todavía está integrada solo para Huelva.''services':'Servicios oficiales para ciudadanos'},
-            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة متاح حالياً لمقاطعة هويلفا فقط.''services':'الخدمات الرسمية للمواطنين'},
-            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training near you', 'notIntegrated':'Local radius search is currently integrated for Huelva only.''services':'Official citizen services'},
-            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon est actuellement intégrée uniquement pour Huelva.''services':'Services officiels aux citoyens'},
+            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia todavía está integrada solo para Huelva.','services':'Servicios oficiales para ciudadanos'},
+            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة متاح حالياً لمقاطعة هويلفا فقط.','services':'الخدمات الرسمية للمواطنين'},
+            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training near you', 'notIntegrated':'Local radius search is currently integrated for Huelva only.','services':'Official citizen services'},
+            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon est actuellement intégrée uniquement pour Huelva.','services':'Services officiels aux citoyens'},
         }
         page_selectors = {
             'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
