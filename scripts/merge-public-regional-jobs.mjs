@@ -3,10 +3,10 @@ const PUBLIC_NAME='Empleo Público Abierto (España)',PUBLIC_LABEL='Empleo Públ
 const MURCIA_NAME='SEF Región de Murcia',MURCIA_LABEL='SEF / Servicio Regional de Empleo y Formación de Murcia';
 const ARAGON_NAME='Aragón Open Data — BOE ofertas abiertas',ARAGON_LABEL='Aragón Open Data / BOE · CC BY 4.0';
 const PROVINCE_BY_INE=new Map([['01','Álava'],['02','Albacete'],['03','Alicante'],['04','Almería'],['05','Ávila'],['06','Badajoz'],['07','Illes Balears'],['08','Barcelona'],['09','Burgos'],['10','Cáceres'],['11','Cádiz'],['12','Castellón'],['13','Ciudad Real'],['14','Córdoba'],['15','A Coruña'],['16','Cuenca'],['17','Girona'],['18','Granada'],['19','Guadalajara'],['20','Gipuzkoa'],['21','Huelva'],['22','Huesca'],['23','Jaén'],['24','León'],['25','Lleida'],['26','La Rioja'],['27','Lugo'],['28','Madrid'],['29','Málaga'],['30','Murcia'],['31','Navarra'],['32','Ourense'],['33','Asturias'],['34','Palencia'],['35','Las Palmas'],['36','Pontevedra'],['37','Salamanca'],['38','Santa Cruz de Tenerife'],['39','Cantabria'],['40','Segovia'],['41','Sevilla'],['42','Soria'],['43','Tarragona'],['44','Teruel'],['45','Toledo'],['46','Valencia'],['47','Valladolid'],['48','Bizkaia'],['49','Zamora'],['50','Zaragoza'],['51','Ceuta'],['52','Melilla']]);
-function normalizeProvince(value){return String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');}
+function normalizeProvince(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');}
 const PROVINCE_ALIASES=new Map([...PROVINCE_BY_INE.values()].map(name=>[normalizeProvince(name),name]));
 for(const [alias,name] of [['alicante/alacant','Alicante'],['alacant','Alicante'],['a coruna','A Coruña'],['la coruna','A Coruña'],['araba/alava','Álava'],['alava/araba','Álava'],['bizkaia/vizcaya','Bizkaia'],['gipuzkoa/guipuzcoa','Gipuzkoa'],['castellon/castello','Castellón'],['illes balears/islas baleares','Illes Balears'],['islas baleares','Illes Balears'],['valencia/valencia','Valencia']])PROVINCE_ALIASES.set(normalizeProvince(alias),name);
-function provinceFromBoeTitle(title){for(const match of String(title??'').matchAll(/\\(([^()]*)\\)/g)){const province=PROVINCE_ALIASES.get(normalizeProvince(match[1]));if(province)return province;}return '';}
+function provinceFromBoeTitle(title){for(const match of String(title??'').matchAll(/\(([^()]*)\)/g)){const province=PROVINCE_ALIASES.get(normalizeProvince(match[1]));if(province)return province;}return '';}
 function parseIsoDate(value){const raw=String(value??'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return '';const d=new Date(raw+'T12:00:00.000Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===raw?raw:'';}
 function parseDmy(value){const m=String(value??'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?parseIsoDate(m[3]+'-'+m[2]+'-'+m[1]):'';}
 function cleanText(value){return String(value??'').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|div|li|h\d)>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)).replace(/\s+/g,' ').trim();}
@@ -56,10 +56,10 @@ export function mapAragonBoeOffers(rows,now=new Date(),maxAgeDays=30){
   if(!row||row.fuente!=='BOE'||row.estado!=='Abierta')continue;
   const title=cleanText(row.denominacion||row.titulo||''),noticeTitle=String(row.titulo||''),published=parseDmy(row.fecha_publicacion),deadline=parseDmy(row.fecha_fin_presentacion),start=row.fecha_inicio_presentacion?parseDmy(row.fecha_inicio_presentacion):'';
   if(!title||!published||published<cutoff||published>today||!deadline||deadline<today||(row.fecha_inicio_presentacion&&!start)||(start&&start>today))continue;
-  const url=safeHttps(row.enlace,'www.boe.es',/^\\/diario_boe\\/txt\\.php$/);
+  const url=safeHttps(row.enlace,'www.boe.es',/^\/diario_boe\/txt\.php$/);
   if(!url)continue;
   let noticeId='';try{noticeId=new URL(url).searchParams.get('id')||'';}catch{}
-  if(!/^BOE-A-\\d{4}-\\d+$/.test(noticeId))continue;
+  if(!/^BOE-A-\d{4}-\d+$/.test(noticeId))continue;
   const province=provinceFromBoeTitle(noticeTitle),organism=cleanText(row.organo_convocante),places=row.num_plazas_detectado!=null?String(row.num_plazas_detectado):'',group=cleanText(row.grupo),scale=cleanText(row.escala),type=cleanText(row.tipo),term=cleanText(row.plazo);
   const description=[organism?'Organismo: '+organism:'',places?'Plazas detectadas: '+places:'',group?'Grupo: '+group:'',scale?'Escala: '+scale:'',type?'Sistema: '+type:'',term?'Plazo: '+term:'','Convocatoria extraída automáticamente; comprueba el texto oficial en el BOE.','Publicación original: '+url].filter(Boolean).join(' · ').slice(0,1500);
   if(seen.has(noticeId))continue;seen.add(noticeId);
