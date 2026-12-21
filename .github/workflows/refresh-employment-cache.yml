@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Download public source cache
         run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
+      - name: Inspect official SNE island job search pages
+        run: node scripts/probe-sne-portal.mjs
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-jobs-cache.json source-with-ecyl.json
       - name: Compact and validate listings
