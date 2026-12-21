@@ -57,11 +57,11 @@ jobs:
                   }
                 }
               } else {
-                const tags = [...body.matchAll(/<([A-Za-z_][\\w:.-]*)\\b/g)].slice(0, 30).map(match => match[1]);
-                const dates = [...new Set(body.match(/\\d{4}-\\d{2}-\\d{2}|\\d{2}\\/\\d{2}\\/\\d{4}/g) || [])].slice(0, 10);
+                const tags = [...body.matchAll(/<([A-Za-z_][\w:.-]*)\b/g)].slice(0, 30).map(match => match[1]);
+                const dates = [...new Set(body.match(/\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4}/g) || [])].slice(0, 10);
                 console.log(probe.name + '_XML_TAGS', [...new Set(tags)].join(','));
                 console.log(probe.name + '_DATES', dates.join(','));
-                console.log(probe.name + '_PREVIEW', body.slice(0, 1000).replace(/\\s+/g, ' '));
+                console.log(probe.name + '_PREVIEW', body.slice(0, 1000).replace(/\s+/g, ' '));
               }
             } catch (error) {
               console.log(probe.name + '_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
