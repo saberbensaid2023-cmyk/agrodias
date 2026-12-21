@@ -1533,7 +1533,7 @@ renderDocumentHistory();
   try{
    for(let n=1;n<=doc.numPages;n++){
     const page=await doc.getPage(n),content=await page.getTextContent(),line=content.items.map(x=>x.str||'').join(' ').trim();
-    if(line.length>20){pages.push(line);continue;}
+    if(line.length>0){pages.push(line);continue;}
     if(!worker){const T=await loadTesseract();worker=await T.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/'});}
     const base=page.getViewport({scale:1}),scale=Math.min(1.6,2200/Math.max(base.width,base.height)),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
