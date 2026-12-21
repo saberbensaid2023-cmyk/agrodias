@@ -25,6 +25,8 @@ const checks=[
  ['SoftwareApplication structured data is valid JSON-LD',(()=>{const m=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);if(!m)return false;try{const data=JSON.parse(m[1]);return data['@type']==='SoftwareApplication'&&data.name==='AgroDías'&&data.url==='https://agrodias.onrender.com/';}catch{return false;}})()],
  ['robots.txt allows crawling and advertises the sitemap',(()=>{try{const robots=fs.readFileSync(__dirname+'/public/robots.txt','utf8');return /User-agent:\s*\*/.test(robots)&&/Allow:\s*\//.test(robots)&&/Sitemap:\s*https:\/\/agrodias\.onrender\.com\/sitemap\.xml/.test(robots);}catch{return false;}})()],
  ['XML sitemap includes the canonical home URL',(()=>{try{const sitemap=fs.readFileSync(__dirname+'/public/sitemap.xml','utf8');return /<urlset/.test(sitemap)&&/<loc>https:\/\/agrodias\.onrender\.com\/<\/loc>/.test(sitemap);}catch{return false;}})()]
+ ,
+ ['five useful Spanish SEO landing pages are present and linked in the sitemap',(()=>{try{const slugs=['registro-jornadas-trabajo-agricola','comparar-dias-importass','entender-documentos-laborales','ofertas-empleo-espana','formacion-profesional-espana'];const sitemap=fs.readFileSync(__dirname+'/public/sitemap.xml','utf8');return slugs.every(slug=>{const page=fs.readFileSync(__dirname+'/public/'+slug+'/index.html','utf8');return page.includes('<h1>')&&page.includes('rel="canonical"')&&page.includes('name="description"')&&page.includes('href="/#agroPage')&&sitemap.includes('https://agrodias.onrender.com/'+slug+'/');});}catch{return false;}})()]
 ];
 let failed=0; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++;}
 console.log(`\n${checks.length-failed}/${checks.length} static mobile checks passed`);
