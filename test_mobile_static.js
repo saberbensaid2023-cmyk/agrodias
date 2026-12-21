@@ -19,6 +19,12 @@ const checks=[
 ,
  ['language button changes also refresh page navigation and services text',/if\(typeof applyAgroPageLanguage==='function'\)applyAgroPageLanguage\(\)/.test(html)&&/document\.querySelectorAll\('\[data-lang\]'\)/.test(html)],
  ['every visible page translation key exists in all four locales',(()=>{const keys=[...new Set([...html.matchAll(/data-page-i18n="([^"]+)"/g)].map(m=>m[1]))];const pageStart=html.indexOf('const agroPageWords={'),servicesStart=html.indexOf('const agroServicesWords={'),servicesEnd=html.indexOf('function applyAgroPageLanguage',servicesStart);if(pageStart<0||servicesStart<0||servicesEnd<0)return false;const sections=[html.slice(pageStart,servicesStart),html.slice(servicesStart,servicesEnd)];const dictionaries=['es','ar','en','fr'].map(lang=>sections.map(section=>{const match=section.match(new RegExp('(?:^|[,\\n])\\s*'+lang+':\\{([^}]*)\\}'));return match?match[1]:'';}).join(' '));return dictionaries.every(dict=>keys.every(key=>new RegExp('\\b'+key+':').test(dict)));})()]
+ ,
+ ['canonical URL and indexable robots metadata exist',/<link rel="canonical" href="https:\/\/agrodias\.onrender\.com\/">/.test(html)&&/<meta name="robots" content="index,follow,max-image-preview:large">/.test(html)],
+ ['Open Graph and social preview metadata exist',/property="og:title"/.test(html)&&/property="og:description"/.test(html)&&/name="twitter:card"/.test(html)],
+ ['SoftwareApplication structured data is valid JSON-LD',(()=>{const m=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);if(!m)return false;try{const data=JSON.parse(m[1]);return data['@type']==='SoftwareApplication'&&data.name==='AgroDías'&&data.url==='https://agrodias.onrender.com/';}catch{return false;}})()],
+ ['robots.txt allows crawling and advertises the sitemap',(()=>{try{const robots=fs.readFileSync(__dirname+'/public/robots.txt','utf8');return /User-agent:\s*\*/.test(robots)&&/Allow:\s*\//.test(robots)&&/Sitemap:\s*https:\/\/agrodias\.onrender\.com\/sitemap\.xml/.test(robots);}catch{return false;}})()],
+ ['XML sitemap includes the canonical home URL',(()=>{try{const sitemap=fs.readFileSync(__dirname+'/public/sitemap.xml','utf8');return /<urlset/.test(sitemap)&&/<loc>https:\/\/agrodias\.onrender\.com\/<\/loc>/.test(sitemap);}catch{return false;}})()]
 ];
 let failed=0; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++;}
 console.log(`\n${checks.length-failed}/${checks.length} static mobile checks passed`);
