@@ -87,21 +87,40 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const probes = [
-            { name: 'PUBLIC_EMPLOYMENT_OFFERS', url: 'https://alertapublica.es/api/ofertas.json', key: 'ofertas' },
-            { name: 'PUBLIC_EMPLOYMENT_NEWS', url: 'https://alertapublica.es/api/novedades.json', key: 'novedades' },
-            { name: 'MURCIA_SEF_ACTIVE_OFFERS', url: 'https://sefapps.carm.es/sefApps/rest/ofertas/ofertas', key: null }
+            { name: 'PUBLIC_EMPLOYMENT_OFFERS', url: 'https://alertapublica.es/api/ofertas.json', kind: 'json', key: 'ofertas' },
+            { name: 'PUBLIC_EMPLOYMENT_NEWS', url: 'https://alertapublica.es/api/novedades.json', kind: 'json', key: 'novedades' },
+            { name: 'MURCIA_SEF_ACTIVE_OFFERS', url: 'https://sefapps.carm.es/sefApps/rest/ofertas/ofertas', kind: 'json' },
+            { name: 'LANBIDE_ACTIVE_OFFERS', url: 'https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON', kind: 'json' },
+            { name: 'XUNTA_GALICIA_OFFERS_RSS', url: 'https://abertos.xunta.gal/catalogo/economia-empresa-emprego/-/dataset/0042/ofertas-emprego/001/descarga-directa-ficheiro.rss', kind: 'xml' },
+            { name: 'ANDALUSIA_PUBLIC_JOBS_OPENAPI', url: 'https://datos.juntadeandalucia.es/api/v0/job-offering-public-sector/openapi.json', kind: 'json' },
+            { name: 'ARAGON_PUBLIC_JOBS_OPEN', url: 'https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json', kind: 'json' }
           ];
           for (const probe of probes) {
             const started = Date.now();
             try {
-              const response = await fetch(probe.url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': 'application/json' } });
+              const response = await fetch(probe.url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': probe.kind === 'xml' ? 'application/rss+xml,application/xml,text/xml' : 'application/json' } });
               const body = await response.text();
               console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'));
               if (!response.ok) continue;
+              if (probe.kind === 'xml') {
+                const items = [...body.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0, 3).map(match => match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 600));
+                console.log(probe.name + '_ITEMS', (body.match(/<item\b/gi) || []).length, 'PREVIEW', JSON.stringify(items));
+                continue;
+              }
               const parsed = JSON.parse(body);
-              const rows = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.[probe.key]) ? parsed[probe.key] : [];
-              console.log(probe.name + '_COUNT', rows.length, 'TOP_KEYS', Object.keys(parsed || {}).slice(0, 20).join(','));
-              if (rows[0]) {
+              let rows = Array.isArray(parsed) ? parsed : (probe.key && Array.isArray(parsed?.[probe.key]) ? parsed[probe.key] : []);
+              if (!rows.length && parsed && typeof parsed === 'object') {
+                const arrayKey = Object.keys(parsed).find(key => Array.isArray(parsed[key]));
+                if (arrayKey) rows = parsed[arrayKey];
+              }
+              console.log(probe.name + '_COUNT', rows.length, 'TOP_KEYS', Object.keys(parsed || {}).slice(0, 25).join(','));
+              if (probe.name === 'PUBLIC_EMPLOYMENT_OFFERS') {
+                const open = rows.filter(row => row.estado === 'abierta' && row.pais !== 'ES' ? false : row.estado === 'abierta');
+                console.log(probe.name + '_OPEN_COUNT', open.length, 'OPEN_SAMPLES', JSON.stringify(open.slice(0, 12).map(row => ({ id: row.id, title: row.titulo, company: row.empresa, ccaa: row.ccaa, province: row.provincia, municipality: row.localidad, published: row.publicada, deadline: row.plazo_fin, url: row.url, apply: row.url_inscripcion, portal: row.url_portal }))).slice(0, 8000));
+              } else if (probe.name === 'ANDALUSIA_PUBLIC_JOBS_OPENAPI') {
+                console.log(probe.name + '_SERVERS', JSON.stringify(parsed.servers || []));
+                console.log(probe.name + '_PATHS', JSON.stringify(Object.entries(parsed.paths || {}).map(([path, methods]) => ({ path, methods: Object.keys(methods || {}) }))).slice(0, 8000));
+              } else if (rows[0]) {
                 console.log(probe.name + '_ROW_KEYS', Object.keys(rows[0]).sort().join(','));
                 console.log(probe.name + '_SAMPLES', JSON.stringify(rows.slice(0, 3)).slice(0, 5000));
               }
