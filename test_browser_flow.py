@@ -109,7 +109,10 @@ with sync_playwright() as p:
         assert page.locator('#agroPageWorker').evaluate('(el) => !el.hidden')
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
-        # Future plan: calculate a savings target, record a contribution and persist locally.
+        # Future plan lives in the future/training workspace.
+        page.locator('[data-nav="training"]').click()
+        assert page.locator('#futurePlan').is_visible()
+        # Calculate a savings target, record a contribution and persist locally.
         page.locator('#futureGoalAmount').fill('200')
         page.locator('#futureGoalMonths').select_option('6')
         page.locator('#futureSavedAmount').fill('0')
@@ -131,6 +134,8 @@ with sync_playwright() as p:
         page.locator('[data-lang="ar"]').click()
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
         page.locator('[data-lang="es"]').click()
+        # Return to the worker workspace for document reading.
+        page.locator('[data-nav="worker"]').click()
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
