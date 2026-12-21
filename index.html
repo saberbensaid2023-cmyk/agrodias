@@ -376,7 +376,22 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-</style></head>
+</style>
+<style>
+/* Small-screen header: keep language choices and accessibility controls readable in RTL/LTR */
+@media(max-width:560px){
+ .topline{display:flex;flex-direction:column!important;align-items:stretch!important;gap:12px}
+ html[dir="rtl"] .topline{flex-direction:column!important;align-items:stretch!important}
+ .brand{align-self:flex-start;min-height:44px}
+ html[dir="rtl"] .brand{align-self:flex-start}
+ .hero-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;justify-content:stretch}
+ .hero-controls>.easy-mode-btn{width:100%;min-width:0;min-height:46px;padding:8px 7px;font-size:.74rem;line-height:1.35;white-space:normal}
+ .language-switch{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;margin-top:2px}
+ .language-switch button{width:100%;min-width:0;min-height:42px;padding:8px 7px;font-size:.78rem;line-height:1.25;white-space:nowrap}
+ .hero .eyebrow{margin-top:21px}
+}
+</style>
+</head>
 <body><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" data-page-i18n-aria="languageLabel" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTAS GRATUITAS PARA TRABAJADORES EN ESPAÑA</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button></div></header>
 <section class="agro-news-ticker no-print" id="agroNewsTicker" aria-label="Latest news from Spain">
