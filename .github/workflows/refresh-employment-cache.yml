@@ -6,7 +6,8 @@ on:
       - ".github/workflows/refresh-employment-cache.yml"
       - "scripts/compact-jobs-cache.mjs"
       - "scripts/merge-ecyl-open-data.mjs"
-      - "scripts/probe-sne-portal.mjs"
+      - "scripts/merge-sne-islands.mjs"
+      - "test_sne_island_jobs.js"
       - "test_ecyl_open_data.js"
   schedule:
     - cron: "15 0,6,12,18 * * *"
@@ -27,10 +28,10 @@ jobs:
           node-version: 20
       - name: Download public source cache
         run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
-      - name: Inspect official SNE island job search pages
-        run: node scripts/probe-sne-portal.mjs
+      - name: Merge official SNE island employment listings
+        run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json
       - name: Merge official Castilla y León open employment data
-        run: node scripts/merge-ecyl-open-data.mjs source-jobs-cache.json source-with-ecyl.json
+        run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Compact and validate listings
         run: node scripts/compact-jobs-cache.mjs source-with-ecyl.json jobs-cache.json
       - name: Publish cache on a separate branch
