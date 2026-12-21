@@ -28,6 +28,7 @@ try {
       { sector: 'Administración', error: 'URLError', detail: '<urlopen error timed out>' }
     ],
     max_age_days: 30,
+    supplemental_sources: [{ name: 'ECYL', job_source_label: 'ECYL', recent_records_accepted: 3 }],
     jobs: [
       job('a-new', 'Ávila', 1),
       job('a-second', 'Ávila', 2),
@@ -50,6 +51,7 @@ try {
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
   assert.equal(result.jobs[0].t, 'Vacante a-new');
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
+  assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
   console.log('PASS employment cache preserves province coverage before recency fill');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
