@@ -5,7 +5,9 @@ on:
     paths:
       - ".github/workflows/refresh-employment-cache.yml"
       - "scripts/compact-jobs-cache.mjs"
-      - "scripts/merge-ecyl-open-data.mjs"\n      - "scripts/merge-feina-activa.mjs"\n      - "test_feina_activa.js"
+      - "scripts/merge-ecyl-open-data.mjs"
+      - "scripts/merge-feina-activa.mjs"
+      - "test_feina_activa.js"
       - "scripts/merge-sne-islands.mjs"
       - "test_sne_island_jobs.js"
       - "test_ecyl_open_data.js"
