@@ -26,6 +26,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Probe additional official Catalonia job datasets (read-only)
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          const probes = [
+            { name: 'SOC_FEINA_ACTIVA_XML', url: 'https://feinaactiva.gencat.cat/api/offers/offers-xml', type: 'xml' },
+            { name: 'GENERALITAT_TEMPORARY_JOBS_JSON', url: 'https://analisi.transparenciacatalunya.cat/resource/qwjc-9xp7.json?$limit=3', type: 'json' }
+          ];
+          for (const probe of probes) {
+            const started = Date.now();
+            try {
+              const response = await fetch(probe.url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': probe.type === 'xml' ? 'application/xml,text/xml' : 'application/json' } });
+              const body = await response.text();
+              console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'));
+              if (!response.ok) continue;
+              if (probe.type === 'json') {
+                const rows = JSON.parse(body);
+                console.log(probe.name + '_ROWS', Array.isArray(rows) ? rows.length : 'not-array');
+                if (Array.isArray(rows) && rows[0]) {
+                  console.log(probe.name + '_FIELDS', Object.keys(rows[0]).sort().join(','));
+                  for (const row of rows.slice(0, 3)) {
+                    console.log(probe.name + '_SAMPLE', JSON.stringify({
+                      title: row.descripcio_lloc,
+                      territory: row.ambit_territorial,
+                      published: row.data_inici_publicacio,
+                      deadline: row.data_fi_publicacio,
+                      url: row.oferta
+                    }));
+                  }
+                }
+              } else {
+                const tags = [...body.matchAll(/<([A-Za-z_][\\w:.-]*)\\b/g)].slice(0, 30).map(match => match[1]);
+                const dates = [...new Set(body.match(/\\d{4}-\\d{2}-\\d{2}|\\d{2}\\/\\d{2}\\/\\d{4}/g) || [])].slice(0, 10);
+                console.log(probe.name + '_XML_TAGS', [...new Set(tags)].join(','));
+                console.log(probe.name + '_DATES', dates.join(','));
+                console.log(probe.name + '_PREVIEW', body.slice(0, 1000).replace(/\\s+/g, ' '));
+              }
+            } catch (error) {
+              console.log(probe.name + '_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
+            }
+          }
+          NODE
       - name: Diagnose official SNE RSS connectivity (read-only)
         continue-on-error: true
         run: |
