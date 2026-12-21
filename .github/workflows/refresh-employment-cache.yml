@@ -6,6 +6,7 @@ on:
       - ".github/workflows/refresh-employment-cache.yml"
       - "scripts/compact-jobs-cache.mjs"
       - "scripts/merge-ecyl-open-data.mjs"
+      - "scripts/probe-sne-portal.mjs"
       - "test_ecyl_open_data.js"
   schedule:
     - cron: "15 0,6,12,18 * * *"
