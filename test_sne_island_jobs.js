@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml } from './scripts/merge-sne-islands.mjs';
+
+const now = new Date('2026-12-21T12:00:00.000Z');
+const balearics = {
+  code: '04',
+  name: 'Illes Balears',
+  provinceMap: new Map([['balears illes', 'Illes Balears'], ['illes balears', 'Illes Balears']]),
+  sector: 'SNE — Illes Balears'
+};
+const canaries = {
+  code: '05',
+  name: 'Canarias',
+  provinceMap: new Map([['palmas las', 'Las Palmas'], ['santa cruz de tenerife', 'Santa Cruz de Tenerife']]),
+  sector: 'SNE — Canarias'
+};
+const balearicHtml = `<html><body>
+Datos de la oferta número: 042026004754
+Fecha de inicio: 21/12/2026
+Fecha de fin: 25/12/2026
+Provincia: BALEARS (ILLES)
+Descripción OFICIAL 1A DE LA CONSTRUCCIÓN (REF: 04 2026 004754)
+Datos Localidad de Ubicación del Puesto: MAHON(BALEARS (ILLES))
+Datos adicionales FUNCIONES: Trabajos de obra, alicatado y pintura. CONDICIONES: Contrato indefinido a jornada completa.
+Datos de contacto Información e inscripción en www.soib.es.
+Requerimientos Nivel Profesional buscado OFICIALES DE PRIMERA
+</body></html>`;
+const canaryHtml = `<html><body>
+Datos de la oferta número: 052026008967
+Fecha de inicio: 21/12/2026
+Fecha de fin: 31/12/2026
+Provincia: PALMAS (LAS)
+Descripción OPERADORES DE MÁQUINAS LAVADORAS Y/O SECADORAS DE PRENDAS (LAVANDERÍA)
+Datos Localidad de Ubicación del Puesto: TELDE(PALMAS (LAS))
+Datos adicionales OFERTA EXCLUSIVA. OPERARIO/A DE LAVANDERIA. JORNADA COMPLETA.
+Datos de contacto www.gobiernodecanarias.org/empleo
+</body></html>`;
+
+const decoded = stripSNEHtml('<p>Formaci&oacute;n y atenci&oacute;n</p>');
+assert.match(decoded, /Formación y atención/);
+
+const balearic = parseSNEOfferHtml(balearicHtml, balearics, now);
+assert.ok(balearic);
+assert.equal(balearic.id, '042026004754');
+assert.equal(balearic.title, 'OFICIAL 1A DE LA CONSTRUCCIÓN (REF: 04 2026 004754)');
+assert.deepEqual(balearic.province_hits, ['Illes Balears']);
+assert.equal(balearic.url, 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=042026004754&CA=04');
+assert.match(balearic.description, /MAHON/);
+assert.match(balearic.description, /alicatado y pintura/);
+assert.equal(balearic.deadline, '2026-12-25T23:59:59.000Z');
+
+const canary = parseSNEOfferHtml(canaryHtml, canaries, now);
+assert.ok(canary);
+assert.deepEqual(canary.province_hits, ['Las Palmas']);
+assert.match(canary.title, /LAVANDERÍA/);
+assert.equal(parseSNEOfferHtml(canaryHtml, balearics, now), null);
+
+const expired = balearicHtml.replace('25/12/2026', '20/12/2026');
+assert.equal(parseSNEOfferHtml(expired, balearics, now), null);
+const stale = balearicHtml.replace('21/12/2026', '01/10/2026');
+assert.equal(parseSNEOfferHtml(stale, balearics, now), null);
+const malformed = balearicHtml.replace('21/12/2026', '31/02/2026');
+assert.equal(parseSNEOfferHtml(malformed, balearics, now), null);
+const wrongProvince = canaryHtml.replace('PALMAS (LAS)', 'PROVINCIA DESCONOCIDA');
+assert.equal(parseSNEOfferHtml(wrongProvince, canaries, now), null);
+
+const merged = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [], source_errors: [], supplemental_sources: [] },
+  [
+    { region: balearics, jobs: [balearic], recordsReceived: 1, detailFailures: 0 },
+    { region: canaries, jobs: [canary], recordsReceived: 1, detailFailures: 0 }
+  ],
+  now
+);
+assert.equal(merged.jobs.length, 2);
+assert.equal(merged.source_count, 48);
+assert.equal(merged.successful_sources, 23);
+assert.equal(merged.supplemental_sources.length, 2);
+assert.equal(merged.supplemental_sources[0].geographic_scope, 'Illes Balears');
+assert.equal(merged.supplemental_sources[1].geographic_scope, 'Canarias');
+
+const duplicate = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [{ url: balearic.url }], source_errors: [], supplemental_sources: [] },
+  [{ region: balearics, jobs: [balearic], recordsReceived: 1, detailFailures: 0 }],
+  now
+);
+assert.equal(duplicate.jobs.length, 1);
+assert.equal(duplicate.supplemental_sources[0].recent_records_accepted, 0);
+
+console.log('PASS SNE island offer parser, exact province mapping, expiry filtering, stable links and merge metadata');
