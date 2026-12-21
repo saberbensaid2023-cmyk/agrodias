@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml, REGIONS } from './scripts/merge-sne-islands.mjs';
+import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml, REGIONS, makeSkippedSNEResults } from './scripts/merge-sne-islands.mjs';
 
 const now = new Date('2026-12-21T12:00:00.000Z');
 const balearics = REGIONS.find(region => region.code === '04');
 const canaries = REGIONS.find(region => region.code === '05');
 assert.equal(REGIONS.length, 19);
+const skippedResults = makeSkippedSNEResults();
+assert.equal(skippedResults.length, 19);
+assert.ok(skippedResults.every(item => item.error && item.recordsReceived === 0 && item.jobs.length === 0));
 assert.deepEqual(REGIONS.map(region => region.code), Array.from({ length: 19 }, (_, index) => String(index + 1).padStart(2, '0')));
 const expectedProvinces = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Barcelona','Bizkaia','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ceuta','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Illes Balears','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Melilla','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Zamora','Zaragoza','Álava'];
 const mappedProvinces = new Set(REGIONS.flatMap(region => [...region.provinceMap.values()]));
