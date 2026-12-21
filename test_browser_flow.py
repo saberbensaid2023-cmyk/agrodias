@@ -483,10 +483,10 @@ with sync_playwright() as p:
 
         # Exercise the replacement vocational-training finder and benefit guidance in all four languages.
         dynamic_expectations = {
-            'es': {'training':'Busca formación profesional cerca de ti', 'centers':'Buscar centros en toda Andalucía', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
-            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'training':'Find vocational training near you', 'centers':'Find training centres across Andalusia', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
-            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'centers':'Rechercher des centres dans toute l’Andalousie', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
+            'es': {'training':'Busca formación profesional cerca de ti', 'centers':'Buscar centros en toda Andalucía', 'download':'Descargar listado oficial (Excel)', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'download':'تنزيل القائمة الرسمية (Excel)', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'training':'Find vocational training near you', 'centers':'Find training centres across Andalusia', 'download':'Download official directory (Excel)', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
+            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'centers':'Rechercher des centres dans toute l’Andalousie', 'download':'Télécharger le répertoire officiel (Excel)', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
@@ -495,6 +495,8 @@ with sync_playwright() as p:
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
             assert expected['centers'] in page.locator('#officialCenters').inner_text()
             assert page.locator('#officialCenters').get_attribute('href').endswith('buscador-de-centros-y-entidades')
+            assert expected['download'] in page.locator('#downloadOfficialCenters').inner_text()
+            assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('buscador-de-centros-y-entidades/excel')
             page.locator('[data-nav="benefits"]').click()
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
             page.locator('#runBenefitPrecheck').click()
