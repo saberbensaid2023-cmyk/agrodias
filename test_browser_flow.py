@@ -106,6 +106,8 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
         page.locator('[data-journey-target="understandDocument"]').click()
+        journey_debug = page.evaluate('''() => { const el=document.querySelector('#understandDocument'); const b=document.querySelector('[data-journey-target="understandDocument"]'); const p=[]; for(let n=el;n;n=n.parentElement) p.push({tag:n.tagName,id:n.id,open:n.tagName==='DETAILS'?n.open:null}); return {buttonHandler:!!b?.onclick, details:el?.closest('details')?.open, pdfDetails:document.querySelector('#pdfReader')?.closest('details')?.open, parents:p}; }''')
+        print('JOURNEY DEBUG:', journey_debug)
         assert page.locator('#understandDocument').evaluate('(el) => !!el.closest("details")?.open')
         assert page.locator('#pdfReader').evaluate('(el) => !!el.closest("details")?.open')
         # Future plan: calculate a savings target, record a contribution and persist locally.
