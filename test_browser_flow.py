@@ -137,6 +137,17 @@ with sync_playwright() as p:
         page.locator('#futureSavePlan').click()
         assert 'Venta de objetos propios usados' in page.locator('#futureIdeas').inner_text()
         assert 'Limpieza básica de interiores' not in page.locator('#futureIdeas').inner_text()
+        page.locator('#futureStartupCost').fill('60')
+        page.locator('#futureCharge').fill('25')
+        page.locator('#futureVariableCost').fill('5')
+        page.locator('#futureAsked').fill('5')
+        page.locator('#futureInterested').fill('2')
+        page.locator('#futureCheckViability').click()
+        viability = page.locator('#futureViabilityResult').inner_text()
+        assert '20.00 €' in viability, viability
+        assert '3' in viability and '2/5' in viability, viability
+        page.reload(wait_until='domcontentloaded')
+        assert '20.00 €' in page.locator('#futureViabilityResult').inner_text()
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
         assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
