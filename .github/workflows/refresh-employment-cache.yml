@@ -97,7 +97,7 @@ jobs:
           } catch (error) {
             console.log('SNE_PREFLIGHT_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 160));
           }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\n');
           NODE
       - name: Merge official SNE island employment listings
         env:
