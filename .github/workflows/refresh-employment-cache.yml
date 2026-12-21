@@ -82,7 +82,26 @@ jobs:
             printf '{"jobs":[]}' > previous-jobs-cache.json
             echo "No previous cache available; continuing without fallback"
           fi
+      - name: Preflight official SNE national portal
+        id: sne-preflight
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const url = 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?CA=01&modo=inicio';
+          let reachable = false;
+          try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
+            const html = await response.text();
+            reachable = response.ok && /busquedaOfertasForm/i.test(html);
+            console.log('SNE_PREFLIGHT', response.status, 'reachable=' + reachable, 'bytes=' + html.length);
+          } catch (error) {
+            console.log('SNE_PREFLIGHT_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 160));
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\\n');
+          NODE
       - name: Merge official SNE island employment listings
+        env:
+          SNE_SKIP_FETCH: ${{ steps.sne-preflight.outputs.skip }}
         run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json previous-jobs-cache.json
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
