@@ -1562,6 +1562,7 @@ renderDocumentHistory();
   }catch(error){status.textContent=message('understandReadError')}
   finally{run.disabled=false}
  });
+ consent.addEventListener('change',()=>{if(summarySource&&window.__agroUnderstandRefresh)window.__agroUnderstandRefresh()});
  more.addEventListener('click',async()=>{
   if(!extracted)return;
   details.classList.remove('hidden');detailsText.textContent='';
