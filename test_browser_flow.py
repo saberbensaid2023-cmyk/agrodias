@@ -190,16 +190,16 @@ with sync_playwright() as p:
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Simulador de próximos meses','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'محاكي الأشهر القادمة','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Work and benefits simulator','services':'Official citizen services'},
-            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Simulateur d’activité et d’aides','services':'Services officiels aux citoyens'},
+            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional cerca de ti','services':'Servicios oficiales para ciudadanos'},
+            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن تكوين مهني بالقرب منك','services':'الخدمات الرسمية للمواطنين'},
+            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training near you','services':'Official citizen services'},
+            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle près de chez vous','services':'Services officiels aux citoyens'},
         }
         page_selectors = {
             'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
             'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
             'jobs':'#publishedJobsPanel #publishedJobsTitle',
-            'training':'#agroPageTraining #careerSimulator [data-i18n="careerSim"]',
+            'training':'#agroPageTraining #trainingFinder [data-training="title"]',
             'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
         }
         for lang, labels in page_labels.items():
@@ -214,6 +214,17 @@ with sync_playwright() as p:
                 return [...keys].filter(key => !Object.prototype.hasOwnProperty.call(words[lang] || {}, key));
             }""", lang)
             assert not missing_translation_keys, (lang, missing_translation_keys)
+
+        # Verify the training finder applies location, distance and finance filters to the official portal URL.
+        page.locator('[data-lang="es"]').click()
+        page.locator('[data-nav="training"]').click()
+        assert page.locator('#trainingCity').input_value() == 'isla-cristina'
+        page.locator('#trainingSupport').select_option('free')
+        official_url = page.locator('#officialCourses').get_attribute('href')
+        assert 'provincias=57' in official_url and 'financiacion=gratuita' in official_url
+        page.locator('#trainingRadius').select_option('50')
+        page.locator('#findTraining').click()
+        assert 'CEFO' in page.locator('#trainingResults').inner_text()
 
         # Verify the published-jobs panel replaces the retired assistant in all four languages.
         published_jobs_titles = {
