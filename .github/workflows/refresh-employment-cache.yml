@@ -82,6 +82,34 @@ jobs:
             printf '{"jobs":[]}' > previous-jobs-cache.json
             echo "No previous cache available; continuing without fallback"
           fi
+      - name: Probe additional employment data sources (read-only)
+        continue-on-error: true
+        run: |
+          node --input-type=module <<'NODE'
+          const probes = [
+            { name: 'PUBLIC_EMPLOYMENT_OFFERS', url: 'https://alertapublica.es/api/ofertas.json', key: 'ofertas' },
+            { name: 'PUBLIC_EMPLOYMENT_NEWS', url: 'https://alertapublica.es/api/novedades.json', key: 'novedades' },
+            { name: 'MURCIA_SEF_ACTIVE_OFFERS', url: 'https://sefapps.carm.es/sefApps/rest/ofertas/ofertas', key: null }
+          ];
+          for (const probe of probes) {
+            const started = Date.now();
+            try {
+              const response = await fetch(probe.url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'AgroDias-OpenData-Probe/1.0', 'Accept': 'application/json' } });
+              const body = await response.text();
+              console.log(probe.name + '_HTTP', response.status, 'ms=' + (Date.now() - started), 'bytes=' + body.length, 'content-type=' + (response.headers.get('content-type') || 'unknown'));
+              if (!response.ok) continue;
+              const parsed = JSON.parse(body);
+              const rows = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.[probe.key]) ? parsed[probe.key] : [];
+              console.log(probe.name + '_COUNT', rows.length, 'TOP_KEYS', Object.keys(parsed || {}).slice(0, 20).join(','));
+              if (rows[0]) {
+                console.log(probe.name + '_ROW_KEYS', Object.keys(rows[0]).sort().join(','));
+                console.log(probe.name + '_SAMPLES', JSON.stringify(rows.slice(0, 3)).slice(0, 5000));
+              }
+            } catch (error) {
+              console.log(probe.name + '_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
+            }
+          }
+          NODE
       - name: Preflight official SNE national portal
         id: sne-preflight
         run: |
