@@ -93,6 +93,7 @@ with sync_playwright() as p:
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
+        page.locator('#pdfReader').evaluate("el => { for (let p=el; p; p=p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }")
         page.locator('#understandFile').set_input_files({
             'name': 'understand.pdf',
             'mimeType': 'application/pdf',
