@@ -1538,8 +1538,8 @@ renderDocumentHistory();
  }
  function answerFromDocument(question){
   const q=String(question||'').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-  const askAction=/(que debo|qué debo|que tengo que|qué tengo que|que hacer|qué hacer|what should|what do i need|what must|que dois-je|que dois je|que faut-il|ماذا يجب|ما المطلوب|ماذا علي)/i.test(q);
-  const askDate=/(cuando|fecha|plazo|deadline|when|date|echeance|échéance|متى|التاريخ|الموعد|الأجل|المهلة)/i.test(q);
+  const askAction=/(que debo|que tengo que|que hacer|what should|what do i need|what must|que dois-je|que dois je|que faut-il|ماذا يجب|ما المطلوب|ماذا علي)/i.test(q);
+  const askDate=/(cuando|fecha|plazo|deadline|when|date|echeance|متى|التاريخ|الموعد|الأجل|المهلة)/i.test(q);
   const askAmount=/(cuanto|importe|cantidad|amount|how much|montant|combien|كم|المبلغ|القيمة)/i.test(q);
   const rows=String(extracted||'').split(/\n+/).map(x=>x.trim()).filter(x=>x.length>3);
   const dateRe=/(?:\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b)/;
