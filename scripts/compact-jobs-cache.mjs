@@ -78,7 +78,7 @@ const supplementalSources = (Array.isArray(source.supplemental_sources) ? source
   jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
 }));
 const result = {
-  updated_at: source.updated_at || new Date().toISOString(),
+  updated_at: new Date().toISOString(),
   source_count: Number(source.source_count) || 0,
   successful_sources: Number(source.successful_sources) || 0,
   failed_source_count: sourceErrors.length,
