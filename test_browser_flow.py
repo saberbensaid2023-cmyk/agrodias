@@ -148,6 +148,16 @@ with sync_playwright() as p:
         assert '3' in viability and '2/5' in viability, viability
         page.reload(wait_until='domcontentloaded')
         assert '20.00 €' in page.locator('#futureViabilityResult').inner_text()
+        page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
+        page.evaluate("window.open = (url) => { window.__marketSearchUrl = url; return null; }")
+        page.locator('#futureSearchLocal').click()
+        assert 'google.com/maps/search' in page.evaluate('window.__marketSearchUrl')
+        assert 'Isla%20Cristina' in page.evaluate('window.__marketSearchUrl')
+        page.locator('#futureSearchPrices').click()
+        assert 'google.com/search?q=' in page.evaluate('window.__marketSearchUrl')
+        page.reload(wait_until='domcontentloaded')
+        assert page.locator('#futureMarketLocation').input_value() == 'Isla Cristina, Huelva'
+        assert '20.00 €' in page.locator('#futureViabilityResult').inner_text()
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
         assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
