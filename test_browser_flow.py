@@ -114,6 +114,10 @@ with sync_playwright() as p:
         assert '31/12/2026' in findings, findings
         assert '125,50 EUR' in findings, findings
         assert 'Presentar antes' in findings, findings
+        page.locator('#understandQuestion').fill('¿Qué debo hacer?')
+        page.locator('#understandAskButton').click()
+        assert 'Presentar antes del 31/12/2026' in page.locator('#understandAnswer').inner_text()
+
         page.locator('#understandConsent').check()
         page.locator('[data-lang="ar"]').click()
         page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('وثيقة تجريبية')", timeout=10000)
