@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
-import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml } from './scripts/merge-sne-islands.mjs';
+import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml, REGIONS } from './scripts/merge-sne-islands.mjs';
 
 const now = new Date('2026-12-21T12:00:00.000Z');
-const balearics = {
-  code: '04',
-  name: 'Illes Balears',
-  provinceMap: new Map([['balears illes', 'Illes Balears'], ['illes balears', 'Illes Balears']]),
-  sector: 'SNE — Illes Balears'
-};
-const canaries = {
-  code: '05',
-  name: 'Canarias',
-  provinceMap: new Map([['palmas las', 'Las Palmas'], ['santa cruz de tenerife', 'Santa Cruz de Tenerife']]),
-  sector: 'SNE — Canarias'
-};
+const balearics = REGIONS.find(region => region.code === '04');
+const canaries = REGIONS.find(region => region.code === '05');
+assert.equal(REGIONS.length, 19);
+assert.deepEqual(REGIONS.map(region => region.code), Array.from({ length: 19 }, (_, index) => String(index + 1).padStart(2, '0')));
+const expectedProvinces = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Barcelona','Bizkaia','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ceuta','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Illes Balears','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Melilla','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Zamora','Zaragoza','Álava'];
+const mappedProvinces = new Set(REGIONS.flatMap(region => [...region.provinceMap.values()]));
+assert.equal(mappedProvinces.size, 52);
+for (const province of expectedProvinces) assert.ok(mappedProvinces.has(province), 'Missing SNE province mapping: ' + province);
 const balearicHtml = `<html><body>Descripción de la oferta. Enviar a amigo. Oferta de empleo: datos de la oferta.
 Datos de la oferta número: 042026004754
 Fecha de inicio: 21/12/2026
@@ -49,6 +45,13 @@ assert.equal(balearic.url, 'https://www.sistemanacionalempleo.es/OfertaDifusionW
 assert.match(balearic.description, /MAHON/);
 assert.match(balearic.description, /alicatado y pintura/);
 assert.equal(balearic.deadline, '2026-12-25T23:59:59.000Z');
+
+const andalucia = REGIONS.find(region => region.code === '01');
+const aragon = REGIONS.find(region => region.code === '02');
+const andaluciaHtml = balearicHtml.replace('042026004754','012026053570').replace('BALEARS (ILLES)','HUELVA').replace('MAHON(HUELVA)','LEPE(HUELVA)');
+const aragonHtml = balearicHtml.replace('042026004754','022026000123').replace('BALEARS (ILLES)','ZARAGOZA').replace('MAHON(BALEARS (ILLES))','ZARAGOZA(ZARAGOZA)');
+assert.deepEqual(parseSNEOfferHtml(andaluciaHtml, andalucia, now)?.province_hits, ['Huelva']);
+assert.deepEqual(parseSNEOfferHtml(aragonHtml, aragon, now)?.province_hits, ['Zaragoza']);
 
 const canary = parseSNEOfferHtml(canaryHtml, canaries, now);
 assert.ok(canary);
@@ -123,4 +126,4 @@ const expiredFallback = mergeSNEIslandData(
 assert.equal(expiredFallback.jobs.length, 0);
 assert.equal(expiredFallback.supplemental_sources[0].status, 'error');
 
-console.log('PASS SNE island offer parser, exact province mapping, expiry filtering, stable links and merge metadata');
+console.log('PASS national SNE parser, 19 region codes, 52 exact province mappings, expiry filtering, stable links and merge metadata');
