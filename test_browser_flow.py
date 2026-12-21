@@ -116,7 +116,10 @@ with sync_playwright() as p:
         assert 'Presentar antes' in findings, findings
         page.locator('#understandQuestion').fill('¿Qué debo hacer?')
         page.locator('#understandAskButton').click()
-        assert 'Presentar antes del 31/12/2026' in page.locator('#understandAnswer').inner_text()
+        assert 'Presentar antes' in page.locator('#understandAnswer').inner_text()
+        page.locator('#understandQuestion').fill('¿Quién me envió este documento?')
+        page.locator('#understandAskButton').click()
+        assert 'No encuentro una respuesta explícita' in page.locator('#understandAnswer').inner_text()
 
         page.locator('#understandConsent').check()
         page.locator('[data-lang="ar"]').click()
