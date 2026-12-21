@@ -101,7 +101,13 @@ with sync_playwright() as p:
             "buffer": base64.b64decode(pdf_b64)
         })
         page.locator('#understandRun').click()
-        page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('AgroDias PDF test')", timeout=10000)
+        try:
+            page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('AgroDias PDF test')", timeout=10000)
+        except Exception:
+            print('UNDERSTAND DEBUG status:', page.locator('#understandStatus').inner_text())
+            print('UNDERSTAND DEBUG summary:', page.locator('#understandSummaryText').inner_text())
+            print('UNDERSTAND DEBUG errors:', errors)
+            raise
         assert page.locator('#understandSummary').is_visible()
         page.locator('#understandConsent').check()
         page.locator('[data-lang="ar"]').click()
