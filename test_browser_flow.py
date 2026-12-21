@@ -190,10 +190,10 @@ with sync_playwright() as p:
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional cerca de ti','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن تكوين مهني بالقرب منك','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training near you','services':'Official citizen services'},
-            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle près de chez vous','services':'Services officiels aux citoyens'},
+            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
+            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
+            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
+            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
         }
         page_selectors = {
             'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
@@ -483,10 +483,10 @@ with sync_playwright() as p:
 
         # Exercise the replacement vocational-training finder and benefit guidance in all four languages.
         dynamic_expectations = {
-            'es': {'training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia solo contiene centros verificados de Huelva.', 'centers':'Buscar centros en toda Andalucía', 'download':'Descargar listado oficial (Excel)', 'program':'Consultar programas de Empleo y Formación', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
-            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة يحتوي حالياً على مراكز هويلفا المتحقق منها فقط.', 'centers':'ابحث عن مراكز التكوين في جميع الأندلس', 'download':'تنزيل القائمة الرسمية (Excel)', 'program':'راجع برامج التكوين والتشغيل', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'training':'Find vocational training near you', 'notIntegrated':'Local radius search currently contains verified Huelva centres only.', 'centers':'Find training centres across Andalusia', 'download':'Download official directory (Excel)', 'program':'View Employment and Training programmes', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
-            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon ne contient que les centres vérifiés de Huelva.', 'centers':'Rechercher des centres dans toute l’Andalousie', 'download':'Télécharger le répertoire officiel (Excel)', 'program':'Voir les programmes Emploi et Formation', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
+            'es': {'training':'Busca formación profesional cerca de ti', 'notIntegrated':'La búsqueda local por distancia solo contiene centros verificados de Huelva.', 'centers':'Buscador nacional de centros acreditados (SEPE)', 'download':'Registro estatal de centros de FP', 'program':'Programas Empleo y Formación (Andalucía)', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'training':'ابحث عن تكوين مهني بالقرب منك', 'notIntegrated':'البحث المحلي حسب المسافة يحتوي حالياً على مراكز هويلفا المتحقق منها فقط.', 'centers':'محرك SEPE الوطني للبحث عن مراكز معتمدة', 'download':'السجل الوطني لمراكز التكوين المهني', 'program':'برامج التكوين والتشغيل (الأندلس)', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'training':'Find vocational training near you', 'notIntegrated':'Local radius search currently contains verified Huelva centres only.', 'centers':'National SEPE search for accredited centres', 'download':'National VET centre register', 'program':'Employment and Training programmes (Andalusia)', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
+            'fr': {'training':'Trouvez une formation professionnelle près de chez vous', 'notIntegrated':'La recherche locale par rayon ne contient que les centres vérifiés de Huelva.', 'centers':'Moteur national SEPE des centres agréés', 'download':'Registre national des centres de FP', 'program':'Programmes Emploi et Formation (Andalousie)', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
@@ -502,9 +502,9 @@ with sync_playwright() as p:
             assert 'provincias=57' in page.locator('#officialCourses').get_attribute('href')
             page.locator('#trainingCity').select_option('isla-cristina')
             assert expected['centers'] in page.locator('#officialCenters').inner_text()
-            assert page.locator('#officialCenters').get_attribute('href').endswith('buscador-de-centros-y-entidades')
+            assert page.locator('#officialCenters').get_attribute('href').endswith('buscador-centros-entidades-formacion.html')
             assert expected['download'] in page.locator('#downloadOfficialCenters').inner_text()
-            assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('buscador-de-centros-y-entidades/excel')
+            assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('catalogos-registros-sistema-fp.html')
             assert expected['program'] in page.locator('[data-training="programLink"]').inner_text()
             assert page.locator('[data-training="programLink"]').get_attribute('href').endswith('acciones-formativas.html')
             page.locator('[data-nav="benefits"]').click()
