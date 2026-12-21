@@ -33,7 +33,8 @@ try {
       job('a-second', 'Ávila', 2),
       job('b', 'Illes Balears', 3),
       job('c', 'Las Palmas', 4),
-      job('national', '', 5)
+      job('national', '', 5),
+      { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(now - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' }
     ]
   };
   fs.writeFileSync(input, JSON.stringify(source));
@@ -43,11 +44,12 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas'].sort());
-  assert.equal(result.job_count, 5);
+  assert.equal(result.job_count, 6);
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
   assert.equal(result.jobs[0].t, 'Vacante a-new');
+  assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   console.log('PASS employment cache preserves province coverage before recency fill');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
