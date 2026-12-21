@@ -107,6 +107,23 @@ with sync_playwright() as p:
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
         page.locator('[data-journey-target="understandDocument"]').click()
         assert page.locator('#understandDocument').evaluate('(el) => !!el.closest("details")?.open')
+        assert page.locator('#pdfReader').evaluate('(el) => !!el.closest("details")?.open')
+        # Future plan: calculate a savings target, record a contribution and persist locally.
+        page.locator('#futureGoalAmount').fill('200')
+        page.locator('#futureGoalMonths').select_option('6')
+        page.locator('#futureSavedAmount').fill('0')
+        page.locator('#futureMonthlySave').fill('40')
+        page.locator('#futureSavePlan').click()
+        assert '33.33 €' in page.locator('#futurePlanResult').inner_text()
+        assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
+        page.locator('#futureAddSavings').click()
+        assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
+        assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
+        page.locator('[data-lang="ar"]').click()
+        assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
+        page.locator('[data-lang="es"]').click()
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
