@@ -411,40 +411,13 @@ with sync_playwright() as p:
         assert 'Alex Demo' not in page.evaluate('JSON.stringify(localStorage)')
         print('PASS: multilingual CV builder, work-history import, HTML escaping and printable export')
 
-        # Verify the job-search assistant builds a location/sector-specific
-        # search URL and exposes verified public employment portals.
+        # The legacy tailored job-search assistant was deliberately removed; the published jobs panel remains.
         page.locator('[data-nav="jobs"]').click()
-        page.locator('#jobArea').select_option('Huelva')
-        page.locator('#jobTown').fill('Moguer')
-        page.locator('#jobSector').select_option('strawberry')
-        page.locator('#jobContract').select_option('seasonal')
-        page.locator('#prepareJobSearch').click()
-        assert page.locator('#jobSearchWeb').is_visible()
-        job_url = page.locator('#jobSearchWebLink').get_attribute('href')
-        from urllib.parse import urlparse, parse_qs
-        job_query = parse_qs(urlparse(job_url).query).get('q',[''])[0]
-        for term in ['fresa','Moguer','Huelva','campaña temporal','oferta empleo']:
-            assert term.lower() in job_query.lower(), (term, job_query)
-        page.locator('[data-lang="ar"]').click()
-        page.wait_for_function("document.documentElement.lang === 'ar'")
-        assert page.locator('#jobSearchResult').inner_text().startswith('تم إعداد شروط البحث.'), page.locator('#jobSearchResult').inner_text()
-        page.locator('[data-lang="es"]').click()
-        page.wait_for_function("document.documentElement.lang === 'es'")
-        assert page.locator('#jobSearchResult').inner_text().startswith('Criterios preparados.'), page.locator('#jobSearchResult').inner_text()
-        page.locator('#saveJobSearch').click()
-        saved_job = page.evaluate("JSON.parse(localStorage.getItem('agrodias_job_search_v1'))")
-        assert saved_job == {'jobArea':'Huelva','jobTown':'Moguer','jobSector':'strawberry','jobContract':'seasonal'}, saved_job
-        for lang, label in [('ar','ابحث بهذه الشروط على الإنترنت'),('en','Search these jobs on the web'),('fr','Rechercher ces emplois sur le web')]:
-            page.locator(f'[data-lang="{lang}"]').click()
-            page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            assert page.locator('#jobSearchWebLink').inner_text() == label
-        assert page.locator('a[href*="empleate.gob.es/empleo"]').count() == 1
-        assert page.locator('a[href*="sistemanacionalempleo.es/OfertaDifusionWEB"]').count() == 1
-        assert page.locator('a[href*="saempleo.es/geawrk/welcome.do"]').count() == 1
-        page.locator('[data-lang="es"]').click()
-        page.wait_for_function("document.documentElement.lang === 'es'")
-        page.locator('[data-nav="worker"]').click()
-        print('PASS: tailored agricultural job search, saved filters, four-language button and public portals')
+        assert page.locator('#publishedJobsPanel').count() == 1
+        assert page.locator('#publishedJobsProvince').count() == 1
+        assert page.locator('#jobArea').count() == 0
+        assert page.locator('#prepareJobSearch').count() == 0
+        print('PASS: legacy job-search assistant absent; published jobs panel and province filter retained')
 
         # Verify the payslip reader extracts common candidate amounts without
         # declaring the payroll correct or comparing it directly with Importass.
