@@ -18,7 +18,7 @@ permissions:
   contents: write
 concurrency:
   group: agrodias-employment-cache
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   refresh:
     runs-on: ubuntu-latest
