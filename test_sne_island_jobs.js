@@ -44,6 +44,7 @@ assert.ok(balearic);
 assert.equal(balearic.id, '042026004754');
 assert.equal(balearic.title, 'OFICIAL 1A DE LA CONSTRUCCIÓN (REF: 04 2026 004754)');
 assert.deepEqual(balearic.province_hits, ['Illes Balears']);
+assert.equal(balearic.source, balearics.sector);
 assert.equal(balearic.url, 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=042026004754&CA=04');
 assert.match(balearic.description, /MAHON/);
 assert.match(balearic.description, /alicatado y pintura/);
@@ -52,6 +53,7 @@ assert.equal(balearic.deadline, '2026-12-25T23:59:59.000Z');
 const canary = parseSNEOfferHtml(canaryHtml, canaries, now);
 assert.ok(canary);
 assert.deepEqual(canary.province_hits, ['Las Palmas']);
+assert.equal(canary.source, canaries.sector);
 assert.match(canary.title, /LAVANDERÍA/);
 assert.equal(parseSNEOfferHtml(canaryHtml, balearics, now), null);
 
