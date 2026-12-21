@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare:assets": "node scripts/prepare-assets.mjs",
-    "test": "node test_compact_jobs_cache.js && node test_sne_island_jobs.js && node test_ecyl_open_data.js && node test_job_search_assistant.js && node test_published_jobs.js && node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js && node test_benefit_localization.js && node test_document_comparison.js && node test_script_syntax.js"
+    "test": "node test_compact_jobs_cache.js && node test_sne_island_jobs.js && node test_ecyl_open_data.js && node test_feina_activa.js && node test_job_search_assistant.js && node test_published_jobs.js && node test_agrodias.js && node test_mobile_static.js && node test_local_assets.js && node test_prepare_assets.js && node test_importass_parser.js && node test_upload_first.js && node test_monthly_review.js && node test_benefit_localization.js && node test_document_comparison.js && node test_script_syntax.js"
   },
   "devDependencies": {
     "pdfjs-dist": "4.2.67",
