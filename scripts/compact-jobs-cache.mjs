@@ -6,7 +6,40 @@ if (!source || !Array.isArray(source.jobs)) throw new Error('Source cache has no
 const maxAgeDays = Number(source.max_age_days) > 0 ? Math.min(Number(source.max_age_days), 30) : 30;
 const cutoff = Date.now() - maxAgeDays * 86400000;
 const seen = new Set();
-const jobs = source.jobs
+function selectCoverageBalancedJobs(candidates, limit) {
+  const ordered = [...candidates].sort((a, b) => Date.parse(b.published || 0) - Date.parse(a.published || 0));
+  const selected = [];
+  const seen = new Set();
+  const covered = new Set();
+  const keyOf = job => job.url || (job.title + '|' + job.sector);
+  const add = job => {
+    const key = keyOf(job);
+    if (seen.has(key) || selected.length >= limit) return;
+    seen.add(key);
+    selected.push(job);
+    for (const province of Array.isArray(job.province_hits) ? job.province_hits : []) {
+      if (typeof province === 'string' && province.trim()) covered.add(province.trim());
+    }
+  };
+  const provinces = [...new Set(ordered.flatMap(job =>
+    Array.isArray(job.province_hits) ? job.province_hits.filter(p => typeof p === 'string' && p.trim()) : []
+  ))].sort((a, b) => a.localeCompare(b, 'es'));
+  // Reserve the newest available listing for each province before filling by recency.
+  for (const province of provinces) {
+    if (covered.has(province)) continue;
+    const candidate = ordered.find(job =>
+      !seen.has(keyOf(job)) &&
+      Array.isArray(job.province_hits) &&
+      job.province_hits.some(p => typeof p === 'string' && p.trim() === province)
+    );
+    if (candidate) add(candidate);
+    if (selected.length >= limit) break;
+  }
+  for (const job of ordered) add(job);
+  return selected;
+}
+
+const candidates = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
   .filter(j => {
     try {
@@ -25,7 +58,8 @@ const jobs = source.jobs
     seen.add(j.url);
     return true;
   })
-  .slice(0, 1200)
+  ;
+const jobs = selectCoverageBalancedJobs(candidates, 1200)
   .map(j => ({
     t: j.title.slice(0, 180),
     d: String(j.description || '').replace(/\s+/g, ' ').slice(0, 420),
