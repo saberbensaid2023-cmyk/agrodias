@@ -22,7 +22,7 @@ export const REGIONS = [
   { code: '14', name: 'Región de Murcia', provinces: [['Murcia',[]]] },
   { code: '15', name: 'Comunidad Foral de Navarra', provinces: [['Navarra',['Nafarroa']]] },
   { code: '16', name: 'País Vasco', provinces: [['Álava',['Araba','Araba/Álava']],['Bizkaia',['Vizcaya']],['Gipuzkoa',['Guipúzcoa','Guipuzcoa']]] },
-  { code: '17', name: 'La Rioja', provinces: [['La Rioja',[]]] },
+  { code: '17', name: 'La Rioja', provinces: [['La Rioja',['Rioja (La)','Rioja La']]] },
   { code: '18', name: 'Ceuta', provinces: [['Ceuta',[]]] },
   { code: '19', name: 'Melilla', provinces: [['Melilla',[]]] }
 ].map(region => ({ ...region, provinceMap: makeProvinceMap(region.provinces), sector: 'SNE — ' + region.name }));
@@ -224,8 +224,9 @@ export function mergeSNEIslandData(source, results, now = new Date(), previousCa
     if (item.error) errors.push({ sector: 'SNE — ' + region.name, error: 'SourceError', detail: String(item.error).slice(0, 180) });
     metas.push({
       name: 'SNE — ' + region.name,
-      status: item.error ? (accepted.length ? 'stale_fallback' : 'error') : item.detailFailures ? (fallbackJobs.length ? 'partial_with_fallback' : 'partial') : 'success',
+      status: item.error ? (accepted.length ? 'stale_fallback' : 'error') : item.detailFailures ? (fallbackJobs.length ? 'partial_with_fallback' : 'partial') : freshJobs.length ? 'success' : 'no_recent_offers',
       records_received: Number(item.recordsReceived) || 0,
+      valid_recent_records: freshJobs.length,
       recent_records_accepted: accepted.length,
       stale_records_reused: accepted.filter(job => fallbackJobs.some(old => old.id === job.id)).length,
       detail_failures: Number(item.detailFailures) || 0,
