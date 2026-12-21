@@ -1517,17 +1517,17 @@ renderDocumentHistory();
    en:{date:'Date found (not necessarily a deadline)',amount:'Amount found',action:'Text that may indicate an action or requirement',none:'No clear dates, amounts, or instructions were detected.',note:'Automatic clues: verify every excerpt in the original document.'},
    fr:{date:'Date trouvée (pas nécessairement une échéance)',amount:'Montant trouvé',action:'Texte pouvant indiquer une action ou une exigence',none:'Aucune date, somme ou instruction claire détectée.',note:'Indices automatiques : vérifiez chaque extrait dans le document original.'}
   }[l]||{};
-  const rows=String(text||'').split(/\\n+/).map(x=>x.trim()).filter(Boolean),found=[];
-  const dateRe=/(?:\\b\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b)/;
-  const amountRe=/(?:\\b\\d[\\d., ]*\\s*(?:€|EUR)\\b|(?:€|EUR)\\s*\\d[\\d., ]*)/i;
-  const actionRe=/(?:\\b(?:debe|deberá|deben|presentar|aportar|entregar|solicitar|subsanar|requerimiento|plazo|antes de|en el plazo|must|submit|provide|required|deadline|within|doit|devez|fournir|déposer|délai)\\b|(?:يجب|يتعين|إيداع|تقديم|إرفاق|أجل|مهلة|مطلوب))/i;
+  const rows=String(text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),found=[];
+  const dateRe=/(?:\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b)/;
+  const amountRe=/(?:\b\d[\d., ]*\s*(?:€|EUR)\b|(?:€|EUR)\s*\d[\d., ]*)/i;
+  const actionRe=/(?:\b(?:debe|deberá|deben|presentar|aportar|entregar|solicitar|subsanar|requerimiento|plazo|antes de|en el plazo|must|submit|provide|required|deadline|within|doit|devez|fournir|déposer|délai)\b|(?:يجب|يتعين|إيداع|تقديم|إرفاق|أجل|مهلة|مطلوب))/i;
   for(const line of rows){
    if(dateRe.test(line))found.push({label:labels.date,quote:line});
    if(amountRe.test(line))found.push({label:labels.amount,quote:line});
    if(actionRe.test(line))found.push({label:labels.action,quote:line});
    if(found.length>=12)break;
   }
-  return (found.length?found.map(x=>x.label+':\\n“'+x.quote+'”').join('\\n\\n'):labels.none)+'\\n\\n'+labels.note;
+  return (found.length?found.map(x=>x.label+':\n“'+x.quote+'”').join('\n\n'):labels.none)+'\n\n'+labels.note;
  }
  function makeSummary(text){
   const clean=String(text||'').replace(/\\r/g,'').replace(/[ \\t]+/g,' ').replace(/\\n{3,}/g,'\\n\\n').trim();
