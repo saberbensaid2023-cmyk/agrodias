@@ -95,7 +95,7 @@ for (const name of requiredCoreFiles) {
 }
 await cp(coreSource, coreOut, { recursive: true, force: true });
 
-for (const lang of ['spa', 'ara']) {
+for (const lang of ['spa', 'ara', 'eng', 'fra']) {
   const url = `https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/${lang}.traineddata`;
   const rawBytes = await fetchWithRetry(url);
   // Tesseract.js loads compressed language files; compress the official raw model at build time.
@@ -121,5 +121,5 @@ for (const name of await readdir(coreOut)) {
   }
 }
 await writeFile(join(vendor, 'asset-manifest.json'), JSON.stringify({ generatedAt: new Date().toISOString(), versions: EXPECTED, assets: manifest }, null, 2) + '\n');
-console.log(`Prepared ${manifest.length} local assets. PDF.js, OCR worker, WASM and Spanish/Arabic language data are packaged.`);
+console.log(`Prepared ${manifest.length} local assets. PDF.js, OCR worker, WASM and Spanish, Arabic, English and French language data are packaged.`);
 console.log('Runtime network access is not required for PDF reading or OCR when served from this folder.');
