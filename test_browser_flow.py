@@ -23,7 +23,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 # Build a tiny valid PDF with one text line for the real PDF.js worker check.
-stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba. Presentar antes del 31/12/2026. Total 125,50 EUR.) Tj ET'
+stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba. Presentar antes del 31/12/2026.) Tj 0 -20 Td (Total 125,50 EUR.) Tj ET'
 objects = [
     b'<< /Type /Catalog /Pages 2 0 R >>',
     b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
