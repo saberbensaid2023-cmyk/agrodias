@@ -73,6 +73,10 @@ const sourceErrors = Array.isArray(source.source_errors) ? source.source_errors 
 const timeoutErrors = sourceErrors.filter(item =>
   /timeout|timed out/i.test(String(item.error || '') + ' ' + String(item.detail || ''))
 );
+const supplementalSources = (Array.isArray(source.supplemental_sources) ? source.supplemental_sources : []).map(item => ({
+  ...item,
+  jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
+}));
 const result = {
   updated_at: source.updated_at || new Date().toISOString(),
   source_count: Number(source.source_count) || 0,
@@ -80,7 +84,7 @@ const result = {
   failed_source_count: sourceErrors.length,
   failed_source_timeout_count: timeoutErrors.length,
   failed_source_names: sourceErrors.map(item => String(item.sector || 'Unknown source').slice(0, 100)).slice(0, 45),
-  supplemental_sources: Array.isArray(source.supplemental_sources) ? source.supplemental_sources : [],
+  supplemental_sources: supplementalSources,
   max_age_days: maxAgeDays,
   job_count: jobs.length,
   jobs
