@@ -48,8 +48,9 @@ jobs:
             const started = Date.now();
             try {
               const response = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'AgroDias-RSS-Diagnostic/1.0', 'Accept': 'application/rss+xml, application/xml, text/xml' } });
-              const body = await response.text();
-              console.log('RSS_HTTP_RESULT', response.status, 'ms=' + (Date.now() - started), 'bytes=' + Buffer.byteLength(body), 'content-type=' + (response.headers.get('content-type') || 'unknown'));
+              const contentType = response.headers.get('content-type') || 'unknown';
+              await response.body?.cancel();
+              console.log('RSS_HTTP_RESULT', response.status, 'ms=' + (Date.now() - started), 'content-type=' + contentType);
             } catch (error) {
               console.log('RSS_FETCH_ERROR', error.cause?.code || error.name, 'ms=' + (Date.now() - started), String(error.message || error).slice(0, 180));
             }
