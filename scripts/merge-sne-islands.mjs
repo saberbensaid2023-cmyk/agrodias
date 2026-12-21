@@ -86,7 +86,7 @@ async function request(url, options = {}, timeout = 25000) {
   return { response, html };
 }
 function getAttr(source, name) {
-  return source.match(new RegExp("\\b" + name + "\\s*=\\s*(['"])(.*?)\\1", "i"))?.[2] || '';
+  return source.match(new RegExp("\\b" + name + "\\s*=\\s*(['\\x22])(.*?)\\1", "i"))?.[2] || '';
 }
 async function fetchRegion(region, now) {
   const pageUrl = BASE + '/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
