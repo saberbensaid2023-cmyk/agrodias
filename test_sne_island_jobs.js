@@ -14,7 +14,7 @@ const canaries = {
   provinceMap: new Map([['palmas las', 'Las Palmas'], ['santa cruz de tenerife', 'Santa Cruz de Tenerife']]),
   sector: 'SNE — Canarias'
 };
-const balearicHtml = `<html><body>
+const balearicHtml = `<html><body>Descripción de la oferta. Enviar a amigo. Oferta de empleo: datos de la oferta.
 Datos de la oferta número: 042026004754
 Fecha de inicio: 21/12/2026
 Fecha de fin: 25/12/2026
