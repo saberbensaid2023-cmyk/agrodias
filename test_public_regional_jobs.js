@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
-{id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://official.example/job/1',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
+{id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
 {id:'sepi:2',estado:'cerrada',pais:'ES',ccaa:'01',provincia:'21',titulo:'Closed',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-2/'},
 {id:'sepi:3',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',titulo:'Expired',publicada:'2026-12-10',plazo_fin:'2026-12-20',url_portal:'https://alertapublica.es/ofertas/sepi-3/'},
 {id:'sepi:4',estado:'abierta',pais:'FR',ccaa:null,extranjero:true,titulo:'Foreign',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-4/'},
@@ -42,15 +42,16 @@ const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supp
 const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
 assert.equal(merged.source_count,13);
 assert.equal(merged.successful_sources,11);
-assert.equal(merged.jobs.length,4);
+assert.equal(merged.jobs.length,3);
 assert.equal(merged.supplemental_sources.length,3);
 assert.equal(merged.supplemental_sources[0].recent_records_accepted,2);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
+assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
 const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows,aragonError:'timeout'},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').status,'stale_fallback');
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').stale_records_reused,1);
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment and Murcia SEF integration tests passed.');
+console.log('Public employment, Murcia SEF and BOE integration tests passed.');
