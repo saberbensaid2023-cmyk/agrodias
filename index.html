@@ -1559,7 +1559,7 @@ renderDocumentHistory();
    if(consent.checked){try{display=await translate(summarySource,lang());caution.textContent=message('understandSummaryCaution')+' '+message('understandTranslated')}catch{caution.textContent=message('understandSummaryCaution')+' '+message('understandNoTranslation')}}
    else caution.textContent=message('understandSummaryCaution')+' '+message('understandNoTranslation');
    summaryText.textContent=display;summaryBox.classList.remove('hidden');status.textContent=message('understandSummaryTitle');
-  }catch(error){console.error('AgroDías document reader failed',error);status.textContent=message('understandReadError')}
+  }catch(error){window.__agroUnderstandError=String(error?.message||error||'unknown');status.textContent=message('understandReadError')}
   finally{run.disabled=false}
  });
  consent.addEventListener('change',()=>{if(summarySource&&window.__agroUnderstandRefresh)window.__agroUnderstandRefresh()});
