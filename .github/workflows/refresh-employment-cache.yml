@@ -130,8 +130,10 @@ jobs:
         run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json previous-jobs-cache.json
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
+      - name: Merge official SOC Feina Activa job listings
+        run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
       - name: Compact and validate listings
-        run: node scripts/compact-jobs-cache.mjs source-with-ecyl.json jobs-cache.json
+        run: node scripts/compact-jobs-cache.mjs source-with-soc.json jobs-cache.json
       - name: Publish cache on a separate branch
         run: |
           git config user.name "github-actions[bot]"
