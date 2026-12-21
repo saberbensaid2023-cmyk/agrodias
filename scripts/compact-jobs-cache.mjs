@@ -67,6 +67,7 @@ const jobs = selectCoverageBalancedJobs(candidates, 1200)
     s: String(j.sector || '').slice(0, 100),
     p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
     date: j.published || '',
+    end: j.deadline || '',
     src: String(j.source || '').slice(0, 100)
   }));
 const sourceErrors = Array.isArray(source.source_errors) ? source.source_errors : [];
