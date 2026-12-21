@@ -94,7 +94,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
-        page.locator('#pdfReader').evaluate("el => { for (let p=el; p; p=p.parentElement) if (p.tagName === 'DETAILS') p.open = true; }")
+        assert page.locator("#understandRun").is_visible()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
         page.locator('#understandFile').set_input_files({
             'name': 'understand.pdf',
