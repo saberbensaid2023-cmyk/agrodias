@@ -131,15 +131,15 @@ with sync_playwright() as p:
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Radar de empleo agrario','training':'Simulador de próximos meses','services':'Servicios oficiales para ciudadanos'},
+            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Simulador de próximos meses','services':'Servicios oficiales para ciudadanos'},
             'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'محاكي الأشهر القادمة','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Find agricultural work','training':'Work and benefits simulator','services':'Official citizen services'},
-            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Trouver un emploi agricole','training':'Simulateur d’activité et d’aides','services':'Services officiels aux citoyens'},
+            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Work and benefits simulator','services':'Official citizen services'},
+            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Simulateur d’activité et d’aides','services':'Services officiels aux citoyens'},
         }
         page_selectors = {
             'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
             'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
-            'jobs':'#agroPageJobs #jobRadar [data-i18n="jobTitle"]',
+            'jobs':'#publishedJobsPanel #publishedJobsTitle',
             'training':'#agroPageTraining #careerSimulator [data-i18n="careerSim"]',
             'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
         }
@@ -156,39 +156,34 @@ with sync_playwright() as p:
             }""", lang)
             assert not missing_translation_keys, (lang, missing_translation_keys)
 
-        # Exercise the new agricultural job-search assistant in all four languages.
-        job_search_expectations = {
-            'es': {'title':'Asistente de búsqueda de empleo','sector':'Fresa y frutos rojos','contract':'Fijo-discontinuo','prepared':'Criterios preparados.'},
-            'ar': {'title':'مساعد البحث عن العمل','sector':'الفراولة والفواكه الحمراء','contract':'ثابت متقطع','prepared':'تم إعداد شروط البحث.'},
-            'en': {'title':'Agricultural job search assistant','sector':'Strawberries and berries','contract':'Permanent seasonal','prepared':'Your filters are ready.'},
-            'fr': {'title':'Assistant de recherche d’emploi agricole','sector':'Fraises et fruits rouges','contract':'Permanent discontinu','prepared':'Vos critères sont prêts.'},
+        # Verify the published-jobs panel replaces the retired assistant in all four languages.
+        published_jobs_titles = {
+            'es':'Ofertas de empleo publicadas en España',
+            'ar':'عروض العمل المنشورة في إسبانيا',
+            'en':'Published jobs in Spain',
+            'fr':'Offres d’emploi publiées en Espagne',
         }
-        for lang, expected in job_search_expectations.items():
+        for lang, expected in published_jobs_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('[data-nav="jobs"]').click()
-            assert page.locator('#jobSearchAssistant [data-i18n="jobSearchTitle"]').inner_text() == expected['title']
-            page.locator('#jobArea').select_option('Huelva')
-            page.locator('#jobTown').fill('Moguer')
-            page.locator('#jobSector').select_option('strawberry')
-            page.locator('#jobContract').select_option('fixed')
-            page.locator('#prepareJobSearch').click()
-            result_text = page.locator('#jobSearchResult').inner_text()
-            assert expected['prepared'] in result_text and 'Huelva' in result_text and 'Moguer' in result_text, (lang, result_text)
-            assert expected['sector'] in result_text and expected['contract'] in result_text, (lang, result_text)
-            page.locator('#saveJobSearch').click()
-            saved_search = page.evaluate("JSON.parse(localStorage.getItem('agrodias_job_search_v1'))")
-            assert saved_search == {'jobArea':'Huelva','jobTown':'Moguer','jobSector':'strawberry','jobContract':'fixed'}, (lang, saved_search)
-        # Reload the page to ensure saved filters are restored without mixing languages.
-        page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
+            assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
+            assert page.locator('#publishedJobsSector option').count() == 15
+            assert page.locator('#publishedJobsProvince option').count() == 53
+            assert page.locator('#jobSearchAssistant').count() == 0
+            assert page.locator('#jobArea, #jobTown, #jobSector, #jobContract, #prepareJobSearch, #saveJobSearch').count() == 0
+            assert page.evaluate("localStorage.getItem('agrodias_job_search_v1')") is None
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function("document.documentElement.lang === 'es'")
         page.locator('[data-nav="jobs"]').click()
-        assert page.locator('#jobArea').input_value() == 'Huelva'
-        assert page.locator('#jobTown').input_value() == 'Moguer'
-        assert page.locator('#jobSector').input_value() == 'strawberry'
-        assert page.locator('#jobContract').input_value() == 'fixed'
-        print('PASS: agricultural job-search filters, four-language UI, and local saved-search restore')
-
+        page.locator('#publishedJobsSector').select_option('agri')
+        page.locator('#publishedJobsApply').click()
+        assert page.locator('#publishedJobsResults article h4').count() == 1
+        page.locator('#publishedJobsSector').select_option('commerce')
+        page.locator('#publishedJobsApply').click()
+        assert page.locator('#publishedJobsResults article h4').count() == 0
+        print('PASS: published jobs title, 14 sectors, province filter, and complete removal of the legacy assistant')
+        
         # Mock browser speech recognition and verify voice dictation fills the note
         # and a clearly stated hour count, without saving automatically.
         page.evaluate("""() => {
