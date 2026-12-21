@@ -28,8 +28,16 @@ jobs:
           node-version: 20
       - name: Download public source cache
         run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
+      - name: Download previous compact cache for safe fallback
+        run: |
+          if curl --fail --location --retry 1 --max-time 45 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/jobs-live-cache/jobs-cache.json" -o previous-jobs-cache.json; then
+            echo "Previous cache downloaded for source outage fallback"
+          else
+            printf '{"jobs":[]}' > previous-jobs-cache.json
+            echo "No previous cache available; continuing without fallback"
+          fi
       - name: Merge official SNE island employment listings
-        run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json
+        run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json previous-jobs-cache.json
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Compact and validate listings
