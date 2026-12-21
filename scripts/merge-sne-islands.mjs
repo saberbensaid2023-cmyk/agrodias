@@ -42,7 +42,7 @@ function isoDate(raw) {
 }
 function field(text, label, nextLabels) {
   const stop = nextLabels.join('|');
-  const match = text.match(new RegExp(label + '\\s*([\\s\\S]*?)(?=\\s+(?:' + stop + ')\\b|$)', 'i'));
+  const match = text.match(new RegExp(label + '\\s*([\\s\\S]*?)(?=\\s+(?:' + stop + ')|$)', 'i'));
   return match?.[1]?.trim() || '';
 }
 export function parseSNEOfferHtml(html, region, now = new Date()) {
@@ -86,7 +86,7 @@ async function request(url, options = {}, timeout = 25000) {
   return { response, html };
 }
 function getAttr(source, name) {
-  return source.match(new RegExp('\\\\b' + name + '\\\\s*=\\\\s*["\\\\']([^"\\\\']*)', 'i'))?.[1] || '';
+  return source.match(new RegExp('\\b' + name + '\\s*=\\s*["\\']([^"\\']*)', 'i'))?.[1] || '';
 }
 async function fetchRegion(region, now) {
   const pageUrl = BASE + '/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
