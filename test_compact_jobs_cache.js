@@ -1,0 +1,47 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agrodias-cache-test-'));
+try {
+  const input = path.join(dir, 'input.json');
+  const output = path.join(dir, 'output.json');
+  const now = Date.now();
+  const job = (id, province, ageHours) => ({
+    title: 'Vacante ' + id,
+    description: 'Prueba',
+    url: 'https://europa.eu/eures/test/' + id,
+    province_hits: province ? [province] : [],
+    published: new Date(now - ageHours * 3600000).toISOString(),
+    source: 'Test',
+    sector: 'Test'
+  });
+  const source = {
+    updated_at: new Date(now).toISOString(),
+    source_count: 45,
+    successful_sources: 20,
+    max_age_days: 30,
+    jobs: [
+      job('a-new', 'Ávila', 1),
+      job('a-second', 'Ávila', 2),
+      job('b', 'Illes Balears', 3),
+      job('c', 'Las Palmas', 4),
+      job('national', '', 5)
+    ]
+  };
+  fs.writeFileSync(input, JSON.stringify(source));
+  execFileSync(process.execPath, [
+    path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), input, output
+  ], { stdio: 'pipe' });
+  const result = JSON.parse(fs.readFileSync(output, 'utf8'));
+  const provinces = new Set(result.jobs.flatMap(item => item.p));
+  assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas'].sort());
+  assert.equal(result.job_count, 5);
+  assert.equal(result.jobs[0].t, 'Vacante a-new');
+  console.log('PASS employment cache preserves province coverage before recency fill');
+} finally {
+  fs.rmSync(dir, { recursive: true, force: true });
+}
