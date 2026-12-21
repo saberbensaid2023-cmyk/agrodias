@@ -92,6 +92,21 @@ with sync_playwright() as p:
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        # Guided work journey must translate fully and open the actual document reader.
+        journey_titles = {
+            'es':'Mi historia laboral, paso a paso',
+            'ar':'قصتي المهنية خطوة بخطوة',
+            'en':'My work story, step by step',
+            'fr':'Mon parcours professionnel, étape par étape'
+        }
+        for lang, expected_title in journey_titles.items():
+            if lang != 'es':
+                page.locator(f'[data-lang="{lang}"]').click()
+            page.wait_for_function('(expected) => document.querySelector("#workJourneyTitle")?.textContent === expected', arg=expected_title, timeout=8000)
+        page.locator('[data-lang="es"]').click()
+        page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
+        page.locator('[data-journey-target="understandDocument"]').click()
+        assert page.locator('#understandDocument').evaluate('(el) => !!el.closest("details")?.open')
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
