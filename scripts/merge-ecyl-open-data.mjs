@@ -58,6 +58,7 @@ export function mergeEcylData(source, apiPayload, now = new Date()) {
     status: 'success',
     records_received: apiPayload.results.length,
     recent_records_accepted: ecylJobs.length,
+    job_source_label: 'ECYL / Datos Abiertos de Castilla y León',
     checked_at: now.toISOString(),
     update_frequency: 'monthly',
     geographic_scope: 'Castilla y León'
