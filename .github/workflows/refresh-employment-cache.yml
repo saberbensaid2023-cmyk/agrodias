@@ -34,7 +34,7 @@ jobs:
           node --input-type=module <<'NODE'
           const probes = [
             { name: 'SOC_FEINA_ACTIVA_XML', url: 'https://feinaactiva.gencat.cat/api/offers/offers-xml', type: 'xml' },
-            { name: 'GENERALITAT_TEMPORARY_JOBS_JSON', url: 'https://analisi.transparenciacatalunya.cat/resource/qwjc-9xp7.json?$limit=3', type: 'json' }
+            { name: 'GENERALITAT_TEMPORARY_JOBS_JSON', url: 'https://analisi.transparenciacatalunya.cat/resource/qwjc-9xp7.json?$limit=100&$order=data_inici_publicacio%20DESC', type: 'json' }
           ];
           for (const probe of probes) {
             const started = Date.now();
@@ -48,7 +48,9 @@ jobs:
                 console.log(probe.name + '_ROWS', Array.isArray(rows) ? rows.length : 'not-array');
                 if (Array.isArray(rows) && rows[0]) {
                   console.log(probe.name + '_FIELDS', Object.keys(rows[0]).sort().join(','));
-                  for (const row of rows.slice(0, 3)) {
+                  console.log(probe.name + '_TERRITORIES', [...new Set(rows.map(row => row.ambit_territorial).filter(Boolean))].sort().join(' | '));
+                  console.log(probe.name + '_DATE_RANGE', JSON.stringify({ oldest: rows.map(row => row.data_inici_publicacio).filter(Boolean).sort()[0], newest: rows.map(row => row.data_inici_publicacio).filter(Boolean).sort().at(-1) }));
+                  for (const row of rows.slice(0, 5)) {
                     console.log(probe.name + '_SAMPLE', JSON.stringify({
                       title: row.descripcio_lloc,
                       territory: row.ambit_territorial,
