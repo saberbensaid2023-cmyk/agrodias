@@ -107,6 +107,7 @@ with sync_playwright() as p:
             print('UNDERSTAND DEBUG status:', page.locator('#understandStatus').inner_text())
             print('UNDERSTAND DEBUG summary:', page.locator('#understandSummaryText').inner_text())
             print('UNDERSTAND DEBUG errors:', errors)
+            print('UNDERSTAND DEBUG exception:', page.evaluate('window.__agroUnderstandError || null'))
             raise
         assert page.locator('#understandSummary').is_visible()
         page.locator('#understandConsent').check()
