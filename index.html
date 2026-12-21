@@ -974,7 +974,7 @@ copyPdf.addEventListener('click',async()=>{if(!extractedPdfText)return;try{await
 function escPdf(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function makePdfError(key){const error=new Error(pdfText(key));error.pdfTextKey=key;return error}
 function pdfErrorText(error){return (error.file?escPdf(error.file)+': ':'')+pdfText(error.key||'pdfReadError')}
-  const q=String(question||'').toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+function normPdf(text){return String(text??'').toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'')}
 // Document intake v1.7: transparent keyword scoring + evidence-linked field candidates.
 // Scores are heuristic indicators, not calibrated probabilities.
 function classifyDocument(text){
@@ -1537,7 +1537,7 @@ renderDocumentHistory();
   return (found.length?found.map(x=>x.label+':\n“'+x.quote+'”').join('\n\n'):labels.none)+'\n\n'+labels.note;
  }
  function answerFromDocument(question){
-  const q=String(question||'').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const q=String(question||'').toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
   const askAction=/(que debo|que tengo que|que hacer|what should|what do i need|what must|que dois-je|que dois je|que faut-il|ماذا يجب|ما المطلوب|ماذا علي)/i.test(q);
   const askDate=/(cuando|fecha|plazo|deadline|when|date|echeance|متى|التاريخ|الموعد|الأجل|المهلة)/i.test(q);
   const askAmount=/(cuanto|importe|cantidad|amount|how much|montant|combien|كم|المبلغ|القيمة)/i.test(q);
