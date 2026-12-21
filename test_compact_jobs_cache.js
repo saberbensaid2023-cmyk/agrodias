@@ -23,6 +23,10 @@ try {
     updated_at: new Date(now).toISOString(),
     source_count: 45,
     successful_sources: 20,
+    source_errors: [
+      { sector: 'Agricultura y alimentación', error: 'URLError', detail: '<urlopen error timed out>' },
+      { sector: 'Administración', error: 'URLError', detail: '<urlopen error timed out>' }
+    ],
     max_age_days: 30,
     jobs: [
       job('a-new', 'Ávila', 1),
@@ -40,6 +44,9 @@ try {
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Illes Balears', 'Las Palmas'].sort());
   assert.equal(result.job_count, 5);
+  assert.equal(result.failed_source_count, 2);
+  assert.equal(result.failed_source_timeout_count, 2);
+  assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
   assert.equal(result.jobs[0].t, 'Vacante a-new');
   console.log('PASS employment cache preserves province coverage before recency fill');
 } finally {
