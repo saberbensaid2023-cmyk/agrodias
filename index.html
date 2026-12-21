@@ -548,6 +548,13 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
         <div id="understandFindingsText" style="white-space:pre-wrap;margin-top:8px"></div>
       </section>
       <p id="understandCaution" class="hint"></p>
+      <section id="understandAsk" class="compare-box" style="margin:10px 0">
+        <strong id="understandAskTitle">اسأل عن هذه الوثيقة</strong>
+        <label for="understandQuestion" id="understandQuestionLabel" class="hint">اكتب سؤالك عن محتوى الورقة</label>
+        <textarea id="understandQuestion" rows="2" maxlength="500" placeholder="مثال: ماذا يجب أن أفعل؟"></textarea>
+        <button class="btn outline" id="understandAskButton" type="button">ابحث في نص الوثيقة</button>
+        <p id="understandAnswer" class="hint" role="status" aria-live="polite"></p>
+      </section>
       <button class="btn outline" id="understandMore" type="button" data-i18n="understandMore">أريد تفاصيل أكثر</button>
       <div id="understandDetails" class="hidden" style="margin-top:12px">
         <strong data-i18n="understandDetailsTitle">النص الكامل بعد الترجمة</strong>
@@ -1529,6 +1536,27 @@ renderDocumentHistory();
   }
   return (found.length?found.map(x=>x.label+':\n“'+x.quote+'”').join('\n\n'):labels.none)+'\n\n'+labels.note;
  }
+ function answerFromDocument(question){
+  const q=String(question||'').toLocaleLowerCase();
+  const askAction=/(que debo|que tengo que|que hacer|what should|what do i need|what must|que dois-je|que dois je|que faut-il|ماذا يجب|ما المطلوب|ماذا علي)/i.test(q);
+  const askDate=/(cuando|fecha|plazo|deadline|when|date|echeance|échéance|متى|التاريخ|الموعد|الأجل|المهلة)/i.test(q);
+  const askAmount=/(cuanto|importe|cantidad|amount|how much|montant|combien|كم|المبلغ|القيمة)/i.test(q);
+  const rows=String(extracted||'').split(/\n+/).map(x=>x.trim()).filter(x=>x.length>3);
+  const dateRe=/(?:\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b)/;
+  const amountRe=/(?:[0-9][0-9., ]*\s*(?:€|EUR)|(?:€|EUR)\s*[0-9][0-9., ]*)/i;
+  const actionRe=/(?:\b(?:debe|debera|deben|presentar|aportar|entregar|solicitar|subsanar|requerimiento|plazo|antes de|en el plazo|must|submit|provide|required|deadline|within|doit|devez|fournir|deposer|delai)\b|(?:يجب|يتعين|إيداع|تقديم|إرفاق|أجل|مهلة|مطلوب))/i;
+  const tokens=q.split(/\s+/).filter(x=>x.length>3);
+  let matches=rows.filter(line=>askDate?dateRe.test(line):askAmount?amountRe.test(line):askAction?actionRe.test(line):tokens.some(token=>line.toLocaleLowerCase().includes(token)));
+  const l=lang(),labels={
+   es:{none:'No encuentro una respuesta explícita en el texto extraído. No conviene deducirla.',action:'El texto contiene esta posible instrucción (compruébala en el original):',date:'El texto contiene esta fecha (no confirma por sí sola que sea un plazo):',amount:'El texto contiene esta cantidad (no confirma por sí sola que debas pagarla):',generic:'Fragmentos relacionados encontrados:'},
+   ar:{none:'لا أجد إجابة صريحة في النص المستخرج. لا ينبغي استنتاجها بالتخمين.',action:'يتضمن النص هذه التعليمات المحتملة (تحقق منها في الأصل):',date:'يتضمن النص هذا التاريخ (ولا يؤكد وحده أنه مهلة نهائية):',amount:'يتضمن النص هذا المبلغ (ولا يؤكد وحده أنه مطلوب منك دفعه):',generic:'مقاطع مرتبطة عُثر عليها:'},
+   en:{none:'I cannot find an explicit answer in the extracted text. It would be unsafe to guess.',action:'The text contains this possible instruction (check the original):',date:'The text contains this date (it is not necessarily a deadline):',amount:'The text contains this amount (it does not by itself mean you must pay it):',generic:'Related excerpts found:'},
+   fr:{none:'Je ne trouve pas de réponse explicite dans le texte extrait. Il ne faut pas la deviner.',action:'Le texte contient cette instruction possible (à vérifier dans l’original) :',date:'Le texte contient cette date (elle ne constitue pas forcément un délai) :',amount:'Le texte contient ce montant (cela ne signifie pas nécessairement que vous devez le payer) :',generic:'Extraits associés trouvés :'}
+  }[l]||{};
+  if(!matches.length)return labels.none;
+  const heading=askDate?labels.date:askAmount?labels.amount:askAction?labels.action:labels.generic;
+  return heading+'\n'+matches.slice(0,4).map(x=>'“'+x+'”').join('\n')+'\n\n'+labels.none;
+ }
  function makeSummary(text){
   const clean=String(text||'').replace(/\\r/g,'').replace(/[ \\t]+/g,' ').replace(/\\n{3,}/g,'\\n\\n').trim();
   const lines=clean.split(/\\n+/).map(x=>x.trim()).filter(x=>x.length>3);
@@ -1570,10 +1598,21 @@ renderDocumentHistory();
   const T=await loadTesseract(),worker=await T.createWorker(ocrLanguage.value,1,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/tesseract/core/',langPath:'./vendor/tesseract/lang/'});
   try{const result=await worker.recognize(file);return String(result.data.text||'').trim()}finally{await worker.terminate()}
  }
+ const askButton=document.getElementById('understandAskButton'),askInput=document.getElementById('understandQuestion'),askAnswer=document.getElementById('understandAnswer');
+ const askCopy={
+  es:['Pregunta sobre este documento','Escribe tu pregunta sobre el contenido','Ejemplo: ¿Qué debo hacer?','Buscar en el texto del documento'],
+  ar:['اسأل عن هذه الوثيقة','اكتب سؤالك عن محتوى الورقة','مثال: ماذا يجب أن أفعل؟','ابحث في نص الوثيقة'],
+  en:['Ask about this document','Write a question about the document','Example: What should I do?','Search the document text'],
+  fr:['Posez une question sur ce document','Écrivez votre question sur le document','Exemple : Que dois-je faire ?','Rechercher dans le texte']
+ };
+ const refreshAskLanguage=()=>{const v=askCopy[lang()]||askCopy.es;document.getElementById('understandAskTitle').textContent=v[0];document.getElementById('understandQuestionLabel').textContent=v[1];askInput.placeholder=v[2];askButton.textContent=v[3]};
+ refreshAskLanguage();
+ askButton.addEventListener('click',()=>{if(!extracted){askAnswer.textContent=message('understandNoText');return}const q=askInput.value.trim();if(!q){askAnswer.textContent=({es:'Escribe una pregunta.',ar:'اكتب سؤالاً أولاً.',en:'Enter a question first.',fr:'Saisissez d’abord une question.'})[lang()];return}askAnswer.textContent=answerFromDocument(q)});
+ document.getElementById('language')?.addEventListener('change',refreshAskLanguage);
  run.addEventListener('click',async()=>{
   const file=input.files?.[0];if(!file)return;
   if(file.size>20*1024*1024){status.textContent=message('understandReadError');return}
-  run.disabled=true;summaryBox.classList.add('hidden');details.classList.add('hidden');status.textContent=message('understandWorking');
+  run.disabled=true;summaryBox.classList.add('hidden');details.classList.add('hidden');if(askAnswer)askAnswer.textContent='';status.textContent=message('understandWorking');
   try{
    if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf'))extracted=await readPdf(file);
    else if(file.type.startsWith('image/'))extracted=await readImage(file);
@@ -1600,7 +1639,7 @@ renderDocumentHistory();
   catch{detailsText.textContent=message('understandNoTranslation')+'\\n\\n'+extracted.slice(0,12000)}
   finally{more.disabled=false}
  });
- window.__agroUnderstandRefresh=async()=>{if(!summarySource)return;caution.textContent=message('understandSummaryCaution');if(consent.checked){try{summaryText.textContent=await translate(summarySource,lang())}catch{summaryText.textContent=summarySource;caution.textContent+=' '+message('understandNoTranslation')}}else summaryText.textContent=summarySource;if(!details.classList.contains('hidden')&&extracted){if(consent.checked){try{detailsText.textContent=await translate(extracted.slice(0,12000),lang())}catch{detailsText.textContent=extracted.slice(0,12000)}}else detailsText.textContent=extracted.slice(0,12000)}};
+ window.__agroUnderstandRefresh=async()=>{if(!summarySource)return;refreshAskLanguage();caution.textContent=message('understandSummaryCaution');if(consent.checked){try{summaryText.textContent=await translate(summarySource,lang())}catch{summaryText.textContent=summarySource;caution.textContent+=' '+message('understandNoTranslation')}}else summaryText.textContent=summarySource;if(!details.classList.contains('hidden')&&extracted){if(consent.checked){try{detailsText.textContent=await translate(extracted.slice(0,12000),lang())}catch{detailsText.textContent=extracted.slice(0,12000)}}else detailsText.textContent=extracted.slice(0,12000)}};
 })();
 
 async function extractOnePdf(file){
