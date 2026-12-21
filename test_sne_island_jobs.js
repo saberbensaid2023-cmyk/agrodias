@@ -89,4 +89,38 @@ const duplicate = mergeSNEIslandData(
 assert.equal(duplicate.jobs.length, 1);
 assert.equal(duplicate.supplemental_sources[0].recent_records_accepted, 0);
 
+const previousCache = {
+  jobs: [{
+    t: 'Previous SNE island offer',
+    d: 'Locality: Palma',
+    u: 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=042026004700&CA=04',
+    s: 'SNE — Illes Balears',
+    p: ['Illes Balears'],
+    date: '2026-12-21T12:00:00.000Z',
+    end: '2026-12-25T23:59:59.000Z',
+    src: 'SNE — Illes Balears'
+  }]
+};
+const outageMerge = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [], source_errors: [], supplemental_sources: [] },
+  [{ region: balearics, jobs: [], recordsReceived: 0, detailFailures: 0, error: 'GET search page timeout' }],
+  now,
+  previousCache
+);
+assert.equal(outageMerge.jobs.length, 1);
+assert.equal(outageMerge.jobs[0].id, '042026004700');
+assert.equal(outageMerge.supplemental_sources[0].status, 'stale_fallback');
+assert.equal(outageMerge.supplemental_sources[0].stale_records_reused, 1);
+assert.equal(outageMerge.source_errors.length, 1);
+
+const expiredPrevious = { jobs: [{ ...previousCache.jobs[0], end: '2026-12-20T23:59:59.000Z' }] };
+const expiredFallback = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [], source_errors: [], supplemental_sources: [] },
+  [{ region: balearics, jobs: [], recordsReceived: 0, detailFailures: 0, error: 'GET search page timeout' }],
+  now,
+  expiredPrevious
+);
+assert.equal(expiredFallback.jobs.length, 0);
+assert.equal(expiredFallback.supplemental_sources[0].status, 'error');
+
 console.log('PASS SNE island offer parser, exact province mapping, expiry filtering, stable links and merge metadata');
