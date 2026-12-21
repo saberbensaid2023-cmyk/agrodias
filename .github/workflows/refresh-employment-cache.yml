@@ -39,6 +39,8 @@ jobs:
             console.log('RSS_DNS_ERROR', error.code || error.name, error.message);
           }
           const urls = [
+            'https://www.sistemanacionalempleo.es/SNE_ListadoOfertasDifusionWEB/consultarOfertas.do',
+            'https://bnde.sistemanacionalempleo.es/',
             'https://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Administracion.xml',
             'https://bnde.sistemanacionalempleo.es/es/portaltrabaja/resources/rss/Agricultura_Jardineria_Alimentacion.xml'
           ];
