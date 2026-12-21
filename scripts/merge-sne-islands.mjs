@@ -47,11 +47,11 @@ function field(text, label, nextLabels) {
 }
 export function parseSNEOfferHtml(html, region, now = new Date()) {
   const text = stripSNEHtml(html);
-  const id = text.match(/Datos de la oferta n[uú]mero:\\s*(\\d+)/i)?.[1] || '';
-  const startRaw = text.match(/Fecha de inicio:\\s*(\\d{2}\\/\\d{2}\\/\\d{4})/i)?.[1] || '';
-  const endRaw = text.match(/Fecha de fin:\\s*(\\d{2}\\/\\d{2}\\/\\d{4})/i)?.[1] || '';
-  const provinceRaw = text.match(/Provincia:\\s*(.*?)\\s+Descripci[oó]n\\b/i)?.[1] || '';
-  const title = text.match(/Provincia:\\s*.*?\\s+Descripci[oó]n\\s+(.*?)\\s+Datos\\s+Localidad de Ubicaci[oó]n del Puesto:/i)?.[1]?.trim() || '';
+  const id = text.match(/Datos de la oferta n[uú]mero:\s*(\d+)/i)?.[1] || '';
+  const startRaw = text.match(/Fecha de inicio:\s*(\d{2}\/\d{2}\/\d{4})/i)?.[1] || '';
+  const endRaw = text.match(/Fecha de fin:\s*(\d{2}\/\d{2}\/\d{4})/i)?.[1] || '';
+  const provinceRaw = text.match(/Provincia:\s*(.*?)\s+Descripci[oó]n\b/i)?.[1] || '';
+  const title = text.match(/Provincia:\s*.*?\s+Descripci[oó]n\s+(.*?)\s+Datos\s+Localidad de Ubicaci[oó]n del Puesto:/i)?.[1]?.trim() || '';
   const location = field(text, 'Localidad de Ubicación del Puesto:', ['Duración del contrato:', 'Datos adicionales', 'Datos de contacto', 'Requerimientos']);
   const details = field(text, 'Datos adicionales', ['Datos de contacto', 'Requerimientos']);
   const start = isoDate(startRaw);
@@ -91,10 +91,10 @@ function getAttr(source, name) {
 async function fetchRegion(region, now) {
   const pageUrl = BASE + '/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
   const page = await request(pageUrl);
-  const forms = [...page.html.matchAll(/<form\\b([^>]*)>([\\s\\S]*?)<\\/form>/gi)];
+  const forms = [...page.html.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)];
   const form = forms.find(match => /busquedaOfertasForm/i.test(match[1]));
   if (!form) throw new Error('SNE search form not found for CA=' + region.code);
-  const inputs = [...form[2].matchAll(/<(?:input|select|textarea)\\b([^>]*)>/gi)].map(match => {
+  const inputs = [...form[2].matchAll(/<(?:input|select|textarea)\b([^>]*)>/gi)].map(match => {
     const attrs = match[1];
     return { name: getAttr(attrs, 'name'), value: getAttr(attrs, 'value') };
   }).filter(item => item.name);
@@ -109,14 +109,14 @@ async function fetchRegion(region, now) {
     redirect: 'follow',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Referer: pageUrl, ...(cookie ? { Cookie: cookie } : {}) }
   }, 30000);
-  const links = [...posted.html.matchAll(/href\\s*=\\s*["']([^"']*detalleOferta\\.do[^"']*)["']/gi)].map(match => match[1].replace(/&amp;/g, '&'));
+  const links = [...posted.html.matchAll(/href\s*=\s*["']([^"']*detalleOferta\.do[^"']*)["']/gi)].map(match => match[1].replace(/&amp;/g, '&'));
   const unique = [];
   const seen = new Set();
   for (const href of links) {
     let parsed;
     try { parsed = new URL(href, BASE); } catch { continue; }
     const id = parsed.searchParams.get('id') || '';
-    if (!/^0[45]20\\d{8}$/.test(id) || id.slice(0, 2) !== region.code || seen.has(id)) continue;
+    if (!/^0[45]20\d{8}$/.test(id) || id.slice(0, 2) !== region.code || seen.has(id)) continue;
     seen.add(id);
     unique.push(id);
     if (unique.length >= MAX_PER_REGION) break;
@@ -145,7 +145,7 @@ async function fetchRegion(region, now) {
 export function mergeSNEIslandData(source, results, now = new Date()) {
   if (!source || !Array.isArray(source.jobs)) throw new TypeError('Primary cache has no jobs array');
   const jobs = [...source.jobs];
-  const existing = new Set(jobs.map(job => String(job.url || '').match(/[?&]id=(\\d+)/)?.[1]).filter(Boolean));
+  const existing = new Set(jobs.map(job => String(job.url || '').match(/[?&]id=(\d+)/)?.[1]).filter(Boolean));
   const metas = [];
   const errors = [...(Array.isArray(source.source_errors) ? source.source_errors : []).filter(item => !String(item.sector || '').startsWith('SNE — '))];
   let successCount = 0;
