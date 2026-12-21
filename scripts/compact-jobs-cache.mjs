@@ -44,7 +44,7 @@ const candidates = source.jobs
   .filter(j => {
     try {
       const u = new URL(j.url);
-      return u.protocol === 'https:' && (u.hostname === 'europa.eu' || u.hostname.endsWith('.europa.eu') || u.hostname === 'sistemanacionalempleo.es' || u.hostname.endsWith('.sistemanacionalempleo.es'));
+      return u.protocol === 'https:' && (u.hostname === 'europa.eu' || u.hostname.endsWith('.europa.eu') || u.hostname === 'sistemanacionalempleo.es' || u.hostname.endsWith('.sistemanacionalempleo.es') || u.hostname === 'datosabiertos.jcyl.es' || u.hostname === 'empleo.jcyl.es');
     } catch { return false; }
   })
   .filter(j => {
