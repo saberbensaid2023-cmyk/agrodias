@@ -284,7 +284,99 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 @media(max-width:600px){#understandDocument .tools{display:grid;grid-template-columns:1fr}#understandDocument .tools select{width:100%}#understandDocument .tools .btn{width:100%}}
 
 </style>
-<style>.training-finder{border:2px solid #dce8df;background:linear-gradient(145deg,#fffdfa,#f4f8f3)}.training-form{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.training-results{display:grid;gap:9px;margin-top:14px}.training-result{border:1px solid #dce4dc;border-radius:12px;padding:12px;background:#fff}.training-result strong{display:block;color:#28483a}.training-result p{margin:4px 0;color:#596b61;font-size:.82rem}.training-result small{color:#777;font-size:.74rem}.training-info{margin-top:14px;padding:13px;border:1px solid #e8dfc9;background:#fbf6eb;border-radius:11px;font-size:.82rem}.training-info p{margin:5px 0;color:#5d5a50}.training-info a{color:#27644b;font-weight:750}@media(max-width:560px){.training-form{grid-template-columns:1fr}} .home-guides{margin-top:16px;padding:14px;border:1px solid #e0e8df;background:#f7faf6;border-radius:14px}.home-guides h3{margin:0 0 10px;color:#234b39;font-size:1rem}.home-guides-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.home-guides-grid a{display:flex;align-items:center;min-height:48px;padding:10px 12px;border:1px solid #e0e8df;border-radius:10px;background:#fff;color:#24513d;text-decoration:none;font-size:.86rem;font-weight:750}.home-guides-grid a:focus-visible{outline:3px solid #c17a4e;outline-offset:2px}</style></head>
+<style>.training-finder{border:2px solid #dce8df;background:linear-gradient(145deg,#fffdfa,#f4f8f3)}.training-form{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.training-results{display:grid;gap:9px;margin-top:14px}.training-result{border:1px solid #dce4dc;border-radius:12px;padding:12px;background:#fff}.training-result strong{display:block;color:#28483a}.training-result p{margin:4px 0;color:#596b61;font-size:.82rem}.training-result small{color:#777;font-size:.74rem}.training-info{margin-top:14px;padding:13px;border:1px solid #e8dfc9;background:#fbf6eb;border-radius:11px;font-size:.82rem}.training-info p{margin:5px 0;color:#5d5a50}.training-info a{color:#27644b;font-weight:750}@media(max-width:560px){.training-form{grid-template-columns:1fr}} .home-guides{margin-top:16px;padding:14px;border:1px solid #e0e8df;background:#f7faf6;border-radius:14px}.home-guides h3{margin:0 0 10px;color:#234b39;font-size:1rem}.home-guides-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.home-guides-grid a{display:flex;align-items:center;min-height:48px;padding:10px 12px;border:1px solid #e0e8df;border-radius:10px;background:#fff;color:#24513d;text-decoration:none;font-size:.86rem;font-weight:750}.home-guides-grid a:focus-visible{outline:3px solid #c17a4e;outline-offset:2px}
+/* AgroDías visual refresh — editorial green, warm paper and clearer navigation */
+:root{
+ --ink:#172b24;--muted:#62746a;--line:#dce7dd;--paper:#f3f6f1;--card:#ffffff;
+ --navy:#173e32;--navy2:#245a45;--teal:#26734f;--teal2:#38875f;--mint:#eaf4ec;
+ --amber:#94602c;--amber-bg:#fbf2e5;--red:#a43f45;--red-bg:#faeeee;
+ --shadow:0 12px 32px rgba(24,58,43,.075);
+}
+body{background:
+ radial-gradient(ellipse at 8% 2%,rgba(196,220,193,.42),transparent 28rem),
+ radial-gradient(ellipse at 96% 18%,rgba(232,214,188,.34),transparent 26rem),
+ var(--paper);color:var(--ink)}
+.wrap{max-width:1220px;padding:24px 24px 52px}
+.hero{
+ background:linear-gradient(118deg,#123c2d 0%,#1d5840 55%,#2c694c 100%);
+ border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:30px 34px;
+ box-shadow:0 20px 52px rgba(17,58,40,.18);isolation:isolate
+}
+.hero:before{content:"";position:absolute;z-index:-1;width:380px;height:380px;right:4%;bottom:-260px;border-radius:50%;border:1px solid #ffffff25;box-shadow:0 0 0 34px #ffffff08,0 0 0 72px #ffffff07,0 0 0 112px #ffffff05}
+.hero:after{content:"✳";position:absolute;z-index:-1;right:8%;top:18%;font-size:clamp(7rem,18vw,14rem);line-height:1;color:#ffffff0b;transform:rotate(-18deg);border:0;box-shadow:none}
+.brand{font-size:1.28rem;letter-spacing:-.045em}.logo{width:44px;height:44px;border-radius:15px;background:#f0d7b8;color:#24563c;font-size:1.45rem;box-shadow:0 5px 16px #071f1430}
+.eyebrow{color:#e7c99e;font-size:.73rem;letter-spacing:.16em;margin-top:34px}
+.hero h1{max-width:760px;font-size:clamp(2rem,4.7vw,3.35rem);line-height:1.06;letter-spacing:-.052em;margin:11px 0 14px}
+.hero p{max-width:680px;color:#e3eee6;font-size:1.04rem;line-height:1.72}
+.trustline{gap:10px;margin-top:22px}.trust{padding:7px 12px;border-color:#ffffff32;background:#ffffff12;color:#f5f7f3;font-size:.8rem}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+.home-actions .btn{min-height:48px;padding:12px 18px;border-radius:13px}
+.home-actions .primary{background:#e8c89c;color:#173b2c;box-shadow:0 5px 15px #071f1430}
+.home-actions .outline{background:#ffffff12;color:#fff;border:1px solid #ffffff55}
+.hero-controls{gap:8px}.easy-mode-btn,.language-switch button{border-radius:11px;backdrop-filter:blur(8px)}
+.language-switch button[aria-pressed="true"]{background:#f0d7b8;color:#173b2c}
+.main-nav{top:8px;padding:9px;margin:14px 0 16px;border:1px solid #dfe8df;border-radius:16px;background:rgba(248,250,247,.91);box-shadow:0 8px 24px rgba(24,58,43,.07);backdrop-filter:blur(14px)}
+.main-nav a{border-color:transparent;background:transparent;color:#365448;border-radius:11px;padding:11px 14px}
+.main-nav a:hover,.main-nav a:focus-visible,.main-nav a[aria-current="page"]{background:#e7f0e7;border-color:#d4e4d5;color:#1b5b3d}
+.agro-news-ticker{border:1px solid #204b39;border-radius:14px;background:#173e32;box-shadow:0 8px 22px rgba(24,58,43,.12);min-height:52px}
+.agro-news-label{background:#b96b42;padding-inline:16px;letter-spacing:.04em}
+.card{border-color:#e0e9df;border-radius:19px;background:rgba(255,255,255,.96);box-shadow:0 10px 28px rgba(24,58,43,.055);padding:22px}
+.card h2{color:#1d4433;font-size:1.17rem;letter-spacing:-.03em}
+.lead{color:#65776b;line-height:1.65}
+.agro-home-card{padding:24px}
+.agro-home-grid{gap:12px}
+.agro-home-grid a{position:relative;min-height:112px;padding:18px;border-radius:15px;border-color:#e0e9df;background:linear-gradient(145deg,#fff,#f8fbf7);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.agro-home-grid a:before{content:"";width:30px;height:3px;border-radius:9px;background:#c78b5c;margin-bottom:5px}
+.agro-home-grid a:hover,.agro-home-grid a:focus-visible{transform:translateY(-2px);border-color:#a9cbb0;background:#f6fbf5;box-shadow:0 10px 22px rgba(35,91,58,.09)}
+.agro-home-grid strong{color:#214b36;font-size:.96rem}
+.agro-home-grid span{line-height:1.55;color:#66776d}
+.home-guides{border-color:#dce8dc;background:linear-gradient(135deg,#f3f8f1,#fbfcf9);padding:18px;border-radius:16px}
+.home-guides h3{color:#204b35;font-size:1.02rem}
+.home-guides-grid a{border-color:#dce8dc;color:#24563a;border-radius:11px;transition:background .15s,border-color .15s}
+.home-guides-grid a:hover{background:#eef6ed;border-color:#b8d2bb}
+.stat{border-color:#e0e9df;background:#f9fbf8;border-radius:14px}
+.stat b{color:#204b37}.stat.accent{background:#eaf4eb;border-color:#cfe3d1}.stat.accent b{color:#26734f}
+.btn{border-radius:11px}.primary{background:#26734f}.primary:hover{background:#1d6040}
+.field label{color:#345b43}.field input,.field select,.filters input,.filters select{border-color:#d5e2d7;border-radius:11px}
+.field input:focus,.field select:focus,.lang:focus{border-color:#38875f;box-shadow:0 0 0 3px #38875f20}
+.privacy{background:#f1f6ef;border-color:#dce8d9;color:#526c59;border-radius:13px}
+.tablewrap{border-color:#dfe8df;border-radius:14px}
+th{background:#f1f6ef;color:#536c5a}tbody tr:hover{background:#f6faf5}
+.status.match{background:#e8f4e9;color:#23613e}
+.insight{background:#f2f7f1;color:#4f6b58;border:1px solid #e1ece0;border-radius:13px}
+.training-finder{border-color:#cddfce;background:linear-gradient(145deg,#fff,#f1f7f0)}
+.footer{color:#718176}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b7794f;outline-offset:2px}
+@media(max-width:850px){
+ .wrap{padding:15px 14px 36px}
+ .hero{padding:25px 23px}
+ .hero:after{right:2%;top:28%;font-size:8rem}
+}
+@media(max-width:560px){
+ .wrap{padding:10px 10px 28px}
+ .hero{padding:19px 17px;border-radius:20px}
+ .topline{align-items:flex-start;flex-direction:column;gap:14px}
+ .hero-controls{width:100%;justify-content:flex-start}
+ .hero-controls .easy-mode-btn{flex:1}
+ .language-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+ .language-switch button{min-width:0;font-size:.73rem;padding:8px 3px}
+ .eyebrow{margin-top:24px;font-size:.67rem}
+ .hero h1{font-size:2.08rem;max-width:100%}
+ .hero p{font-size:.94rem}
+ .trustline{gap:7px}.trust{font-size:.72rem;padding:6px 9px}
+ .home-actions{display:grid;grid-template-columns:1fr}
+ .home-actions .btn{width:100%}
+ .main-nav{top:4px;margin:10px 0 12px;padding:6px;border-radius:13px}
+ .main-nav a{padding:10px 12px}
+ .agro-news-ticker{min-height:46px}.agro-news-status{display:none}
+ .card,.agro-home-card{padding:17px;border-radius:16px}
+ .agro-home-grid{grid-template-columns:1fr;gap:9px}
+ .agro-home-grid a{min-height:0;padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style></head>
 <body><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" data-page-i18n-aria="languageLabel" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTAS GRATUITAS PARA TRABAJADORES EN ESPAÑA</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button></div></header>
 <section class="agro-news-ticker no-print" id="agroNewsTicker" aria-label="Latest news from Spain">
