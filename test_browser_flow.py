@@ -4,6 +4,7 @@ import base64
 import threading
 import zlib
 from playwright.sync_api import sync_playwright
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).parent
 ARTIFACTS = ROOT / 'artifacts'
@@ -59,14 +60,25 @@ with sync_playwright() as p:
         page.route("https://api.rss2json.com/**", mock_news_feed)
         def mock_news_translation(route):
             request_url = route.request.url
-            if "tl=ar" in request_url:
+            params = parse_qs(urlparse(request_url).query)
+            target = params.get("tl", ["es"])[0]
+            query = params.get("q", [""])[0]
+            if target == "ar":
                 headline, summary = "عنوان عربي تجريبي", "ملخص عربي تجريبي"
-            elif "tl=en" in request_url:
+                job_title, job_description = "عامل زراعي تجريبي", "عرض عمل زراعي في هويلفا."
+            elif target == "en":
                 headline, summary = "English test headline", "English test summary"
+                job_title, job_description = "Test agricultural worker", "Agricultural job offer in Huelva."
             else:
                 headline, summary = "Titre français de test", "Résumé français de test"
-            is_summary = "Gobierno" in request_url or "empleo" in request_url
-            translated = summary if is_summary else headline
+                job_title, job_description = "Ouvrier agricole de test", "Offre d’emploi agricole à Huelva."
+            if "Peón agrícola de prueba" in query:
+                translated = job_title
+            elif "Oferta de trabajo agrícola" in query:
+                translated = job_description
+            else:
+                is_summary = "Gobierno" in query or "empleo" in query
+                translated = summary if is_summary else headline
             route.fulfill(status=200, content_type="application/json",
                           body='[[["' + translated + '","texto",null,null]],null,"es"]')
         page.route("https://translate.googleapis.com/**", mock_news_translation)
@@ -88,6 +100,15 @@ with sync_playwright() as p:
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
         assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').inner_text()
+        page.locator('[data-lang="ar"]').click()
+        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
+        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "عرض عمل زراعي في هويلفا."
+        page.locator('[data-lang="en"]').click()
+        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Test agricultural worker'", timeout=10000)
+        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "Agricultural job offer in Huelva."
+        page.locator('[data-lang="fr"]').click()
+        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Ouvrier agricole de test'", timeout=10000)
+        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "Offre d’emploi agricole à Huelva."
         page.locator('[data-lang="ar"]').click()
         try:
             page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
