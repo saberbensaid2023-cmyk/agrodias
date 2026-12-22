@@ -42,6 +42,7 @@ function selectCoverageBalancedJobs(candidates, limit) {
   return selected;
 }
 
+const publishedDateOf = job => job.published || job.date || '';
 const candidates = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
   .filter(j => {
@@ -51,11 +52,12 @@ const candidates = source.jobs
     } catch { return false; }
   })
   .filter(j => {
-    if (!j.published) return true;
-    const date = Date.parse(j.published);
+    const rawDate = publishedDateOf(j);
+    if (!rawDate) return true;
+    const date = Date.parse(rawDate);
     return Number.isFinite(date) && date >= cutoff;
   })
-  .sort((a,b) => Date.parse(b.published || 0) - Date.parse(a.published || 0))
+  .sort((a,b) => Date.parse(publishedDateOf(b) || 0) - Date.parse(publishedDateOf(a) || 0))
   .filter(j => {
     if (seen.has(j.url)) return false;
     seen.add(j.url);
@@ -71,7 +73,7 @@ const spainDateKey = value => {
 };
 const todayInSpain = spainDateKey(new Date());
 const todayJobCount = candidates.filter(job => {
-  const published = Date.parse(job.published || '');
+  const published = Date.parse(publishedDateOf(job));
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
 }).length;
 const jobs = selectCoverageBalancedJobs(candidates, 1200)
@@ -81,7 +83,7 @@ const jobs = selectCoverageBalancedJobs(candidates, 1200)
     u: j.url,
     s: String(j.sector || '').slice(0, 100),
     p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
-    date: j.published || '',
+    date: publishedDateOf(j),
     end: j.deadline || '',
     src: String(j.source || '').slice(0, 100)
   }));
