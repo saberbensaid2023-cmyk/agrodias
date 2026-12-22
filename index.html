@@ -2578,7 +2578,7 @@ function showAgroPage(name,updateHash=true){
  const pageNames=['home','news','worker','benefits','jobs','training','services'];
  const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
- document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active){link.setAttribute('aria-current','page');link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}else link.removeAttribute('aria-current');});
+ document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen;if(active){link.setAttribute('aria-current','page');link.style.setProperty('background-color','#173e32','important');link.style.setProperty('border-color','#173e32','important');link.style.setProperty('color','#fff','important');link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}else{link.removeAttribute('aria-current');link.style.removeProperty('background-color');link.style.removeProperty('border-color');link.style.removeProperty('color');}});
  if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
  window.scrollTo({top:0,behavior:'auto'});
 }
