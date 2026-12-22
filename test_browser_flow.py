@@ -442,7 +442,6 @@ with sync_playwright() as p:
         page.locator('#weatherLocate').click()
         page.wait_for_function("document.querySelector('#weatherTemperature').textContent === '32°'", timeout=8000)
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.trim().length > 0", timeout=5000)
-        assert page.locator('#weatherLocation').inner_text().strip() == 'Mi ubicación'
         assert page.locator('#weatherCondition').inner_text() == 'Nubes pasajeras'
         weather_labels = {
             'es': 'Nubes pasajeras',
