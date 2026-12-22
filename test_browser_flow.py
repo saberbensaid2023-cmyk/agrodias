@@ -268,7 +268,7 @@ with sync_playwright() as p:
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
-        assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').inner_text()
+        assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').text_content()
         page.locator('[data-lang="ar"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
         assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "عرض عمل زراعي في هويلفا."
