@@ -109,6 +109,18 @@ with sync_playwright() as p:
         assert page.locator('#agroPageWorker').evaluate('(el) => !el.hidden')
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
+        # Active navigation tab stays visible when a later destination is selected on mobile.
+        page.locator('[data-nav="services"]').click()
+        assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
+        assert page.locator('[data-nav="services"]').get_attribute('aria-current') == 'page'
+        nav_visibility = page.locator('[data-nav="services"]').evaluate("""el => {
+            const nav = el.closest('nav');
+            const item = el.getBoundingClientRect();
+            const bar = nav.getBoundingClientRect();
+            return item.left >= bar.left - 1 && item.right <= bar.right + 1;
+        }""")
+        assert nav_visibility, 'Selected navigation tab should scroll into the visible horizontal area'
+        page.locator('[data-nav="training"]').click()
         # Future plan lives in the future/training workspace.
         page.locator('[data-nav="training"]').click()
         assert page.locator('#futurePlan').is_visible()

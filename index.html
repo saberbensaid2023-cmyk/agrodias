@@ -68,8 +68,8 @@ body.easy-reading{font-size:19px;line-height:1.75}body.easy-reading .wrap{max-wi
 .document-compare-card{border:2px solid #d5e5e2;background:linear-gradient(145deg,#fff 0%,#f4faf8 100%);padding:20px}.compare-hero-title{display:flex;align-items:center;gap:13px;margin:-2px 0 10px;padding:15px 17px;border-radius:14px;background:linear-gradient(110deg,#174b53,#267b70 58%,#d18a52);color:#fff;box-shadow:0 8px 20px #174b5322}.compare-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:#ffffff25;border:1px solid #ffffff55;font-size:1.35rem;font-weight:900}.compare-hero-title h2{margin:0;color:#fff;font-size:1.18rem;letter-spacing:-.02em}.compare-hero-title p{margin:1px 0 0;color:#fff;font-size:.95rem;font-weight:750}.document-compare-card>.lead{margin:0 0 13px;color:#526b70;font-weight:650}
 
 .language-switch{display:flex;align-items:center;gap:5px;flex-wrap:wrap;position:relative;z-index:3}.language-switch button{border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:9px;padding:8px 10px;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;min-height:38px}.language-switch button[aria-pressed="true"]{background:#fff;color:#203849}.language-switch .lang{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}html[dir="rtl"] body{text-align:start}html[dir="rtl"] .topline{flex-direction:row-reverse}html[dir="rtl"] .hero-controls{justify-content:flex-start}@media(max-width:560px){.language-switch{width:100%;justify-content:flex-start}.language-switch button{flex:1;padding:7px 5px}}
-.main-nav{position:sticky;top:0;z-index:8;display:flex;gap:7px;overflow-x:auto;padding:10px 0;margin:0 0 12px;background:var(--paper);scrollbar-width:thin}
-.main-nav a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#fffdfa;color:#334d5a;text-decoration:none;font-size:.82rem;font-weight:800;white-space:nowrap}
+.main-nav{position:sticky;top:0;z-index:8;display:flex;gap:7px;overflow-x:auto;padding:10px 0;margin:0 0 12px;background:var(--paper);scrollbar-width:thin;scroll-snap-type:x proximity;scroll-padding-inline:8px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.main-nav a{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#fffdfa;color:#334d5a;text-decoration:none;font-size:.82rem;font-weight:800;white-space:nowrap;scroll-snap-align:start}
 .main-nav a:hover,.main-nav a:focus-visible{border-color:var(--teal);background:#f5e9e1;outline:2px solid transparent}
 html{scroll-behavior:smooth;scroll-padding-top:82px}
 @media(max-width:560px){.main-nav{margin-inline:-2px;padding:8px 0}.main-nav a{padding:10px 11px}}
@@ -2578,7 +2578,7 @@ function showAgroPage(name,updateHash=true){
  const pageNames=['home','news','worker','benefits','jobs','training','services'];
  const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
- document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+ document.querySelectorAll('[data-nav]').forEach(link=>{const active=link.dataset.nav===chosen; if(active){link.setAttribute('aria-current','page');link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}else link.removeAttribute('aria-current');});
  if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
  window.scrollTo({top:0,behavior:'auto'});
 }
