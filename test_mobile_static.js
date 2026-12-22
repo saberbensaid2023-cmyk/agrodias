@@ -33,3 +33,5 @@ const checks=[
 let failed=0; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++;}
 console.log(`\n${checks.length-failed}/${checks.length} static mobile checks passed`);
 if(failed)process.exit(1);
+
+checks.push(['keyboard skip link exists and has translations in all four languages',(()=>{return html.includes('<a class="skip-link" href="#agroPages" data-page-i18n="skipToContent">')&&html.includes('<div id="agroPages" tabindex="-1">')&&['Saltar al contenido','انتقل إلى المحتوى','Skip to content','Aller au contenu'].every(x=>html.includes(x))&&html.includes('.skip-link:focus');})()]);
