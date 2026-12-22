@@ -391,6 +391,74 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
  .hero .eyebrow{margin-top:21px}
 }
 </style>
+<style>
+/* Navigation and page-surface refinement */
+.main-nav{
+  padding:10px 12px;
+  margin:0 -12px 14px;
+  border-bottom:1px solid rgba(213,204,192,.8);
+  background:rgba(245,241,234,.94);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  box-shadow:0 7px 18px rgba(37,43,67,.045);
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+}
+.main-nav a{
+  min-height:44px;
+  scroll-snap-align:start;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.main-nav a[aria-current="page"]{
+  background:#173e32;
+  border-color:#173e32;
+  color:#fff;
+  box-shadow:0 4px 11px rgba(23,62,50,.18);
+}
+.main-nav a:active{transform:scale(.98)}
+.main-nav a:focus-visible,
+.agro-home-grid a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:3px solid rgba(184,95,66,.42);
+  outline-offset:2px;
+}
+.agro-page:not([hidden]){animation:agroPageEnter .18s ease-out both}
+.agro-page>.card,
+.agro-page>section.card{scroll-margin-top:88px}
+.agro-home-card{border-color:#e4ddd2}
+.agro-home-grid a{
+  min-height:104px;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.agro-home-grid a:after{
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  top:12px;
+  bottom:12px;
+  width:3px;
+  border-radius:3px;
+  background:#b85f42;
+  opacity:.75;
+}
+.agro-home-grid a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(37,43,67,.07)}
+@keyframes agroPageEnter{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){
+  .main-nav{margin-inline:-11px;padding:9px 11px;gap:7px;scroll-padding-inline:11px}
+  .main-nav a{min-height:43px;padding:10px 12px;font-size:.79rem}
+  .agro-home-grid a{min-height:82px;padding:13px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .agro-page:not([hidden]){animation:none}
+  .main-nav a,.agro-home-grid a{transition:none}
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false">☰ Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" data-page-i18n-aria="languageLabel" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTAS GRATUITAS PARA TRABAJADORES EN ESPAÑA</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button></div></header>
