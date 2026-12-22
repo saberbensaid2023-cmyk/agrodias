@@ -10,12 +10,15 @@ try {
   const input = path.join(dir, 'input.json');
   const output = path.join(dir, 'output.json');
   const now = Date.now();
+  const spainParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const spainDate = Object.fromEntries(spainParts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+  const todayNoonUtc = Date.parse(spainDate.year + '-' + spainDate.month + '-' + spainDate.day + 'T12:00:00Z');
   const job = (id, province, ageHours) => ({
     title: 'Vacante ' + id,
     description: 'Prueba',
     url: 'https://europa.eu/eures/test/' + id,
     province_hits: province ? [province] : [],
-    published: new Date(now - ageHours * 3600000).toISOString(),
+    published: new Date(todayNoonUtc - ageHours * 3600000).toISOString(),
     source: 'Test',
     sector: 'Test'
   });
