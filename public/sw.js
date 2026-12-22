@@ -1,0 +1,52 @@
+'use strict';
+const CACHE_NAME = 'agrodias-shell-v1';
+const SHELL_URLS = [
+  '/',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/registro-jornadas-trabajo/',
+  '/registro-jornadas-trabajo-agricola/',
+  '/comparar-dias-importass/',
+  '/entender-documentos-laborales/',
+  '/ofertas-empleo-espana/',
+  '/formacion-profesional-espana/'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(SHELL_URLS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('agrodias-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Only document navigations are cached. Personal records, uploaded documents,
+// job feeds, translations and API responses are deliberately never cached.
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || request.mode !== 'navigate') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(request).then(response => {
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      return (await caches.match('/')) || Response.error();
+    })
+  );
+});
