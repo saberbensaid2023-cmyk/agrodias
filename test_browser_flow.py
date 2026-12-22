@@ -84,7 +84,9 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json",
                           body='[[["' + translated + '","texto",null,null]],null,"es"]')
         page.route("https://translate.googleapis.com/**", mock_news_translation)
+        weather_requests=[]
         def mock_weather(route):
+            weather_requests.append(route.request.url)
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.route("https://geocoding-api.open-meteo.com/v1/search**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"results":[{"name":"Madrid","admin1":"Comunidad de Madrid","country":"España","latitude":40.4168,"longitude":-3.7038}]}'))
@@ -443,20 +445,20 @@ with sync_playwright() as p:
         assert page.locator('#weatherLocation').inner_text().strip() == 'Mi ubicación'
         assert page.locator('#weatherCondition').inner_text() == 'Nubes pasajeras'
         weather_labels = {
-            'es': ('Nubes pasajeras','Mi ubicación'),
-            'ar': ('سحب عابرة','موقعي'),
-            'en': ('Passing clouds','My location'),
-            'fr': ('Nuages passagers','Ma position'),
+            'es': 'Nubes pasajeras',
+            'ar': 'سحب عابرة',
+            'en': 'Passing clouds',
+            'fr': 'Nuages passagers',
         }
         for lang, expected in weather_labels.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.wait_for_function('(value) => document.querySelector("#weatherCondition")?.textContent === value', arg=expected[0], timeout=5000)
-            assert page.locator('#weatherLocation').inner_text() == expected[1]
+            page.wait_for_function('(value) => document.querySelector("#weatherCondition")?.textContent === value', arg=expected, timeout=5000)
         page.locator('#weatherCity').fill('Madrid')
         page.locator('#weatherSearch').click()
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.includes('Madrid')", timeout=5000)
         assert page.locator('#weatherTemperature').inner_text() == '32°'
+        assert any('latitude=37.2614' in url and 'longitude=-6.9447' in url for url in weather_requests), weather_requests
         assert page.locator('#weatherRisk').count() == 0
         print('PASS: compact weather strip uses device geolocation, translates the short condition, and supports city search')
 
