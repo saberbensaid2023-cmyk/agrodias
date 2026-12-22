@@ -91,8 +91,7 @@ with sync_playwright() as p:
         jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-20T10:00:00+00:00","src":"EURES"}]}'
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
-        page.context.grant_permissions(['geolocation'], origin=origin)
-        page.context.set_geolocation({'latitude':37.2614,'longitude':-6.9447})
+        page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         # Guided work journey must translate fully and open the actual document reader.
