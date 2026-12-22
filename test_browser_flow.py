@@ -493,7 +493,7 @@ with sync_playwright() as p:
         page.locator('#vaultPassword').fill('StrongVaultPass123!')
         page.locator('#vaultUnlock').click()
         page.wait_for_function("!document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
-        assert 'vault-test.pdf' in page.locator('#vaultList').inner_text()
+        page.wait_for_function("document.querySelector('#vaultList').innerText.includes('vault-test.pdf')", timeout=10000)
         with page.expect_download() as vault_download:
             page.locator('#vaultList button').first.click()
         assert vault_download.value.suggested_filename == 'vault-test.pdf'
