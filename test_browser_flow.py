@@ -606,7 +606,7 @@ with sync_playwright() as p:
             page.locator('#trainingCity').select_option('isla-cristina')
             assert expected['centers'] in page.locator('#officialCenters').inner_text()
             assert page.locator('#officialCenters').get_attribute('href').endswith('/especialidadesformativas/RXBuscadorEFRED/EntradaBuscadorCentros.do')
-    assert page.locator('#nationalFpRegister').get_attribute('href') == 'https://registrosfp.educacion.gob.es/registroestatalentidadesformacion/buscarPublico'
+            assert page.locator('#nationalFpRegister').get_attribute('href') == 'https://registrosfp.educacion.gob.es/registroestatalentidadesformacion/buscarPublico'
             assert expected['download'] in page.locator('#downloadOfficialCenters').inner_text()
             assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('catalogos-registros-sistema-fp.html')
             assert expected['program'] in page.locator('[data-training="programLink"]').inner_text()
