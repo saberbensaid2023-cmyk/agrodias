@@ -2524,15 +2524,7 @@ function initCvBuilder(){
   const listHtml=(items)=>items.length?'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
   const previewHtml='<div class="cv-sheet"><header><h2>'+esc(name)+'</h2><p class="cv-role">'+esc(role)+'</p><p>'+esc(contactLine)+'</p></header><section><h3>'+esc(dict.cvSummaryLabel)+'</h3><p>'+esc(summary)+'</p></section><section><h3>'+esc(dict.cvExperience)+'</h3>'+expHtml+'</section>'+(skills.length?'<section><h3>'+esc(dict.cvSkills)+'</h3>'+listHtml(skills)+'</section>':'')+(languages.length?'<section><h3>'+esc(dict.cvLanguages)+'</h3>'+listHtml(languages)+'</section>':'')+'<footer>'+esc(dict.cvGeneratedOn)+' '+esc(generated)+'</footer></div>';
   preview.innerHTML=previewHtml;preview.classList.remove('hidden');status.textContent=dict.cvGenerated;
-  lastHtml='<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+' - CV</title><style>body{font-family:Arial,sans-serif;color:#24313b;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55}h1,h2,h3{color:#174b53}header{border-bottom:3px solid #267b70;padding-bottom:16px;margin-bottom:24px}.role{font-size:1.1rem;font-weight:bold}article{border-bottom:1px solid #ddd;padding:8px 0}footer{margin-top:30px;color:#777;font-size:.8rem}@media print{body{margin:0;max-width:none}}</style></head><body>'+previewHtml.replace('class="cv-role"','class="role"')+'<p><button onclick="window.print()">'+esc(dict.cvPrint)+'</button></p><script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', {scope:'/'})
-      .catch(error => console.warn('AgroDías offline shell could not be registered:', error));
-  }, {once:true});
-}
-</script>
-</body></html>';
+  lastHtml='<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+' - CV</title><style>body{font-family:Arial,sans-serif;color:#24313b;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55}h1,h2,h3{color:#174b53}header{border-bottom:3px solid #267b70;padding-bottom:16px;margin-bottom:24px}.role{font-size:1.1rem;font-weight:bold}article{border-bottom:1px solid #ddd;padding:8px 0}footer{margin-top:30px;color:#777;font-size:.8rem}@media print{body{margin:0;max-width:none}}</style></head><body>'+previewHtml.replace('class="cv-role"','class="role"')+'<p><button onclick="window.print()">'+esc(dict.cvPrint)+'</button></p></body></html>';
   lastData={name,role};downloadButton.disabled=false;
  };
  $('#generateCv')?.addEventListener('click',build);
@@ -2699,4 +2691,12 @@ function syncOfficialLink(){const base='https://www.juntadeandalucia.es/empleofo
 function search(){syncOfficialLink();const d=tr[lang()]||tr.es,out=document.getElementById('trainingResults'),localOnly=document.getElementById('trainingProvince').value==='Huelva';document.getElementById('trainingCity').disabled=!localOnly;document.getElementById('trainingRadius').disabled=!localOnly;document.getElementById('findTraining').textContent=localOnly?d.findLocal:d.findNational;document.getElementById('officialCourses').textContent=localOnly?d.coursesLocal:d.coursesNational;if(!localOnly){out.innerHTML='<p class="hint">'+d.notIntegrated+'</p><p><a href="'+document.getElementById('officialCenters').href+'" target="_blank" rel="noopener noreferrer">'+d.centers+'</a></p><p><a href="'+document.getElementById('downloadOfficialCenters').href+'" target="_blank" rel="noopener noreferrer">'+d.downloadCenters+'</a></p>';return}const origin=city[document.getElementById('trainingCity').value],max=Number(document.getElementById('trainingRadius').value),list=centres.map(c=>({c,km:dist(origin,[c[3],c[4]])})).filter(x=>x.km<=max).sort((a,b)=>a.km-b.km);if(!list.length){out.textContent=d.empty;return}out.innerHTML='<p class="hint">'+d.count+': '+list.length+'</p>'+list.map(x=>'<article class="training-result"><strong>'+x.c[0]+'</strong><p>'+x.c[1]+' · '+x.c[2]+'</p><p>'+d.distance+': '+x.km.toFixed(1)+' km · '+d.registered+' · '+x.c[5]+'</p><p><a href="'+x.c[6]+'" target="_blank" rel="noopener noreferrer">'+d.record+'</a></p><small>'+d.disclaimer+'</small><p><a href="'+document.getElementById('officialCourses').href+'" target="_blank" rel="noopener noreferrer">'+d.courses+'</a></p></article>').join('')}
 document.getElementById('findTraining').addEventListener('click',search);document.getElementById('trainingProvince').addEventListener('change',search);document.getElementById('trainingCity').addEventListener('change',search);document.getElementById('trainingRadius').addEventListener('change',search);['trainingFamily','trainingStatus','trainingSupport'].forEach(id=>document.getElementById(id).addEventListener('change',syncOfficialLink));document.getElementById('language').addEventListener('change',()=>{apply();search()});window.refreshAgroTrainingLanguage=()=>{apply();search()};apply();search();syncOfficialLink();
 })();</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', {scope:'/'})
+      .catch(error => console.warn('AgroDías offline shell could not be registered:', error));
+  }, {once:true});
+}
+</script>
 </body></html>
