@@ -36,6 +36,7 @@ try {
       job('b', 'Illes Balears', 3),
       job('c', 'Las Palmas', 4),
       job('national', '', 5),
+      job('yesterday', 'Huelva', 36),
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(now - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
       { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], published: new Date(now - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' }
     ]
@@ -47,8 +48,9 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
-  assert.equal(result.job_count, 8);
+  assert.equal(result.job_count, 9);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
+  assert.equal(result.today_job_count, 8, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
   assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);

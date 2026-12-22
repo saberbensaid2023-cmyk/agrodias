@@ -62,6 +62,18 @@ const candidates = source.jobs
     return true;
   })
   ;
+const spainDateKey = value => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(value);
+  const fields = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+  return fields.year + '-' + fields.month + '-' + fields.day;
+};
+const todayInSpain = spainDateKey(new Date());
+const todayJobCount = candidates.filter(job => {
+  const published = Date.parse(job.published || '');
+  return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
+}).length;
 const jobs = selectCoverageBalancedJobs(candidates, 1200)
   .map(j => ({
     t: j.title.slice(0, 180),
@@ -91,6 +103,7 @@ const result = {
   supplemental_sources: supplementalSources,
   max_age_days: maxAgeDays,
   job_count: jobs.length,
+  today_job_count: todayJobCount,
   jobs
 };
 fs.writeFileSync(output, JSON.stringify(result), 'utf8');
