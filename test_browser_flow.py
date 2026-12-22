@@ -15,6 +15,17 @@ ARTIFACTS.mkdir(exist_ok=True)
 class AgroHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+    def translate_path(self, path):
+        clean = urlparse(path).path
+        public_routes = (
+            '/sw.js', '/manifest.webmanifest', '/favicon.svg',
+            '/registro-jornadas-trabajo/', '/registro-jornadas-trabajo-agricola/',
+            '/comparar-dias-importass/', '/entender-documentos-laborales/',
+            '/ofertas-empleo-espana/', '/formacion-profesional-espana/'
+        )
+        if clean in public_routes:
+            path = '/public' + clean
+        return super().translate_path(path)
     def log_message(self, format, *args):
         pass
 
@@ -96,6 +107,25 @@ with sync_playwright() as p:
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+
+        # Verify the real service worker installs, controls a page, and serves
+        # a precached public guide after the browser goes offline.
+        pwa_context = browser.new_context(viewport={'width':390,'height':844}, service_workers='allow')
+        try:
+            pwa_page = pwa_context.new_page()
+            pwa_page.goto(origin + '/index.html', wait_until='networkidle')
+            pwa_page.evaluate("navigator.serviceWorker.ready")
+            pwa_page.reload(wait_until='networkidle')
+            pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
+            pwa_context.set_offline(True)
+            offline_page = pwa_context.new_page()
+            offline_response = offline_page.goto(origin + '/registro-jornadas-trabajo/', wait_until='domcontentloaded', timeout=10000)
+            assert offline_response and offline_response.ok, 'cached guide did not load offline'
+            assert 'jornada' in offline_page.title().lower() or 'trabajo' in offline_page.locator('body').inner_text().lower()
+            print('PASS: service worker controls the app and a precached work guide opens offline')
+        finally:
+            pwa_context.set_offline(False)
+            pwa_context.close()
         # Guided work journey must translate fully and open the actual document reader.
         journey_titles = {
             'es':'Mi historia laboral, paso a paso',
