@@ -113,6 +113,8 @@ with sync_playwright() as p:
         page.locator('[data-nav="services"]').click()
         assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
         assert page.locator('[data-nav="services"]').get_attribute('aria-current') == 'page'
+        active_nav_colors = page.locator('[data-nav="services"]').evaluate('(el) => ({bg:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})')
+        assert active_nav_colors['bg'] != 'rgba(0, 0, 0, 0)' and active_nav_colors['color'] != active_nav_colors['bg']
         nav_visibility = page.locator('[data-nav="services"]').evaluate("""el => {
             const nav = el.closest('nav');
             const item = el.getBoundingClientRect();
