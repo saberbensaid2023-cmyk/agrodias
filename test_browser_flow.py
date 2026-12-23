@@ -465,7 +465,7 @@ with sync_playwright() as p:
         # not only the navigation labels and home headline.
         page_labels = {
             'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'daily':'سجلاتي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
+            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
             'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
             'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
         }
