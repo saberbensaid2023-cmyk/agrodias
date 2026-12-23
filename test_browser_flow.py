@@ -44,6 +44,17 @@ def navigate(page, name):
         menu.click()
     page.locator(f'[data-nav="{name}"]').click()
 
+
+def switch_language(page, lang):
+    # Language controls live on the home screen; preserve the current section after changing language.
+    current = page.evaluate("(() => { const el=document.querySelector('.agro-page:not([hidden])'); return el ? el.id.replace(/^agroPage/,'').toLowerCase() : 'home'; })()")
+    back = page.locator('#agroBackButton')
+    if back.is_visible():
+        back.click()
+    switch_language(page, lang)
+    if current != 'home':
+        navigate(page, current)
+
 # Build a tiny valid PDF with one text line for the real PDF.js worker check.
 stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba. Presentar antes del 31/12/2026.) Tj 0 -20 Td (Total 125,50 EUR.) Tj ET'
 objects = [
@@ -250,9 +261,9 @@ with sync_playwright() as p:
         }
         for lang, expected_title in journey_titles.items():
             if lang != 'es':
-                page.locator(f'[data-lang="{lang}"]').click()
+                switch_language(page, lang)
             page.wait_for_function('(expected) => document.querySelector("#workJourneyTitle")?.textContent === expected', arg=expected_title, timeout=8000)
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
         navigate(page, 'daily')
         page.locator('[data-journey-target="understandDocument"]').click()
@@ -333,9 +344,9 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
         assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
         page.locator('#agroBackButton').click()
-        page.locator('[data-lang="ar"]').click()
+        switch_language(page, 'ar')
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         # Return to the worker workspace for document reading.
         navigate(page, 'documents')
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
@@ -368,10 +379,10 @@ with sync_playwright() as p:
         assert 'No encuentro una respuesta explícita' in page.locator('#understandAnswer').inner_text()
 
         page.locator('#understandConsent').check()
-        page.locator('[data-lang="ar"]').click()
+        switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#understandSummaryText')?.textContent.includes('وثيقة تجريبية')", timeout=10000)
         assert 'افهم وثيقتك' in page.locator('#understandTitle').inner_text()
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
 
         navigate(page, 'jobs')
@@ -400,16 +411,16 @@ with sync_playwright() as p:
         page.locator('#publishedJobsQuery').fill('')
         page.locator('#publishedJobsApply').click()
         assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').text_content()
-        page.locator('[data-lang="ar"]').click()
+        switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "عرض عمل زراعي في هويلفا."
-        page.locator('[data-lang="en"]').click()
+        switch_language(page, 'en')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Test agricultural worker'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "Agricultural job offer in Huelva."
-        page.locator('[data-lang="fr"]').click()
+        switch_language(page, 'fr')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Ouvrier agricole de test'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "Offre d’emploi agricole à Huelva."
-        page.locator('[data-lang="ar"]').click()
+        switch_language(page, 'ar')
         try:
             page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
         except Exception:
@@ -428,21 +439,21 @@ with sync_playwright() as p:
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'")
         assert page.locator('[data-nav="home"] span').inner_text() == 'الرئيسية'
-        page.locator('[data-lang="en"]').click()
+        switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Home','My records','My work space','My documents','Benefits','Jobs','My career','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
         assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
-        page.locator('[data-lang="fr"]').click()
+        switch_language(page, 'fr')
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
         assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral','Servicios']
@@ -467,7 +478,7 @@ with sync_playwright() as p:
             'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
         }
         for lang, labels in page_labels.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             for section, expected in labels.items():
                 navigate(page, section)
@@ -480,7 +491,7 @@ with sync_playwright() as p:
             assert not missing_translation_keys, (lang, missing_translation_keys)
 
         # Verify the training finder applies location, distance and finance filters to the official portal URL.
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         navigate(page, 'training')
         assert page.locator('#trainingCity').input_value() == ''
         page.locator('#trainingLocate').click()
@@ -517,7 +528,7 @@ with sync_playwright() as p:
             'fr':'Filtres avancés · secteur et province',
         }
         for lang, expected in published_jobs_titles.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'jobs')
             assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
@@ -527,7 +538,7 @@ with sync_playwright() as p:
             assert page.locator('#jobSearchAssistant').count() == 0
             assert page.locator('#jobArea, #jobTown, #jobSector, #jobContract, #prepareJobSearch, #saveJobSearch').count() == 0
             assert page.evaluate("localStorage.getItem('agrodias_job_search_v1')") is None
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
         navigate(page, 'jobs')
         if not page.locator('#publishedJobsAdvancedFilters').evaluate('(el) => el.open'):
@@ -559,7 +570,7 @@ with sync_playwright() as p:
             ('en','en-US','Speech recognized.'),
             ('fr','fr-FR','Texte reconnu.'),
         ]:
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'daily')
             page.locator('#dailyNote').fill('')
@@ -586,7 +597,7 @@ with sync_playwright() as p:
             'fr':'Calculateur de rémunération à la production',
         }
         for lang, title in production_titles.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'worker')
             assert page.locator('#productionPayCalculator [data-i18n="productionTitle"]').inner_text() == title
@@ -614,7 +625,7 @@ with sync_playwright() as p:
             'fr':'Guide simple des droits des travailleurs',
         }
         for lang, title in rights_titles.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'worker')
             assert page.locator('#workerRightsGuide [data-i18n="rightsTitle"]').inner_text() == title
@@ -627,7 +638,7 @@ with sync_playwright() as p:
         # Verify the compact weather strip uses the visitor's geolocation, shows only
         # temperature and a short condition, and supports a manual city fallback.
         navigate(page, 'home')
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         assert not weather_requests, weather_requests
         assert page.locator('#weatherTemperature').inner_text() == '—°'
         page.locator('#weatherLocate').click()
@@ -641,7 +652,7 @@ with sync_playwright() as p:
             'fr': 'Nuages passagers',
         }
         for lang, expected in weather_labels.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.wait_for_function('(value) => document.querySelector("#weatherCondition")?.textContent === value', arg=expected, timeout=5000)
         page.locator('#weatherCity').fill('Madrid')
@@ -661,11 +672,11 @@ with sync_playwright() as p:
             'fr':'Coffre-fort de documents chiffrés',
         }
         for lang, title in vault_titles.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'documents')
             assert page.locator('#documentVault [data-i18n="vaultTitle"]').inner_text() == title
-        page.locator('[data-lang="en"]').click()
+        switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en'")
         page.locator('#vaultPassword').fill('StrongVaultPass123!')
         page.locator('#vaultUnlock').click()
@@ -702,11 +713,11 @@ with sync_playwright() as p:
             'fr':'Créer votre CV',
         }
         for lang, title in cv_titles.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'documents')
             assert page.locator('#cvBuilder [data-i18n="cvTitle"]').inner_text() == title
-        page.locator('[data-lang="en"]').click()
+        switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en'")
         page.evaluate("records.push({id:'cv-test-record',company:'Finca CV Demo',month:'2026-01',worked:12,official:'',payroll:''})")
         page.locator('#cvFullName').fill('Alex Demo')
@@ -756,14 +767,14 @@ with sync_playwright() as p:
             'fr': {'title':'Lecture indicative de la fiche de paie','gross':'Total brut avant retenues','net':'Net à payer'},
         }
         for lang, expected in payslip_expectations.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('#analyzePayslip').click()
             candidate_text = page.locator('#pdfCandidates').inner_text()
             assert expected['title'] in candidate_text and expected['gross'] in candidate_text and expected['net'] in candidate_text, (lang, candidate_text)
             for amount in ['1.250,00','190,00','1.060,00','75,00','58,00']:
                 assert amount in candidate_text, (lang, amount, candidate_text)
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
         page.evaluate("() => { document.querySelector('#pdfText').value='Documento sin conceptos de nómina'; }")
         page.locator('#analyzePayslip').click()
@@ -782,7 +793,7 @@ with sync_playwright() as p:
             'fr': {'training':'Trouvez une formation professionnelle dans toute l’Espagne', 'notIntegrated':'La recherche locale par rayon ne contient actuellement que les centres vérifiés de Huelva.', 'centers':'Moteur national SEPE des centres agréés', 'download':'Registre national des centres de FP', 'program':'Programmes Emploi et Formation (Andalousie)', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'training')
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
@@ -809,7 +820,7 @@ with sync_playwright() as p:
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
             assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message)
             next_lang = {'es':'ar','ar':'en','en':'fr','fr':'es'}[lang]
-            page.locator('[data-lang="' + next_lang + '"]').click()
+            switch_language(page, next_lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=next_lang)
             switched_message = page.locator('#benefitPrecheckResult').inner_text()
             assert dynamic_expectations[next_lang]['sub'] in switched_message, (next_lang, switched_message)
@@ -828,7 +839,7 @@ with sync_playwright() as p:
             'fr': {'ocr':'Préparation de l’OCR local', 'history':'Vous n’avez encore consulté aucun document', 'copy':'Copier le chiffre', 'csv':'Valeur candidate', 'save':'Impossible d’enregistrer.'},
         }
         for lang, expected in pdf_ui_expectations.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             messages = page.evaluate("() => ({ocr:pdfText('ocrPreparing'),history:pdfText('historyEmpty'),copy:pdfText('copyFigure'),csv:pdfText('csvCandidateValue'),save:(dailyWords[document.querySelector('#language').value]||dailyWords.es).saveFailed})")
             for key, fragment in expected.items():
@@ -876,7 +887,7 @@ with sync_playwright() as p:
 
         # Build a genuinely scanned, image-only PDF in-browser. It contains no
         # selectable PDF text; only the real local Tesseract worker can read it.
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
         image_payload = page.evaluate("""() => {
           const width=1600,height=620,canvas=document.createElement('canvas');
@@ -986,7 +997,7 @@ with sync_playwright() as p:
 
         # Analyze a realistic monthly Importass fixture and verify that the
         # generated results are re-rendered in all four languages.
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
         page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[
           {str:'JUSTIFICANTE DE JORNADAS REALES',transform:[1,0,0,1,40,760]},
@@ -1008,7 +1019,7 @@ with sync_playwright() as p:
             'fr': {'summary':'Résumé extrait d’Importass','employer':'Employeur','month':'janvier','status':'Lecture terminée: 1 document.'},
         }
         for lang, expected in importass_expectations.items():
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             result_text = page.locator('#pdfCandidates').inner_text()
             assert expected['summary'] in result_text, (lang, result_text)
@@ -1017,7 +1028,7 @@ with sync_playwright() as p:
             status_text = page.locator('#pdfStatus').inner_text()
             assert expected['status'] in status_text, (lang, status_text)
         # Verify live-news ticker, translated titles/summaries, and the in-app article page.
-        page.locator('[data-lang="es"]').click()
+        switch_language(page, 'es')
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
@@ -1058,7 +1069,7 @@ with sync_playwright() as p:
         ]:
             if page.locator('#agroNewsArticle').is_visible():
                 page.locator('#agroNewsBackList').evaluate('(el) => el.click()')
-            page.locator(f'[data-lang="{lang}"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
             ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => ({
@@ -1082,7 +1093,7 @@ with sync_playwright() as p:
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
         # Switching language while an article is open must translate the detail too.
-        page.locator('[data-lang="ar"]').click()
+        switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#agroNewsArticleTitle').textContent === 'عنوان عربي تجريبي' && document.querySelector('#agroNewsArticleSummary').textContent === 'ملخص عربي تجريبي'", timeout=8000)
         assert page.locator('html').get_attribute('dir') == 'rtl'
         page.locator('#agroNewsBackHome').click()
