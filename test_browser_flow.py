@@ -37,7 +37,7 @@ origin = f'http://127.0.0.1:{server.server_address[1]}'
 def navigate(page, name):
     # The mobile layout keeps the sidebar off-canvas until the menu is opened.
     menu = page.locator('#mobileNavToggle')
-    if menu.is_visible():
+    if menu.is_visible() and menu.get_attribute('aria-expanded') != 'true':
         menu.click()
     page.locator(f'[data-nav="{name}"]').click()
 
