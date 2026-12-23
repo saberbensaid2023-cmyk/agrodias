@@ -43,6 +43,18 @@ function selectCoverageBalancedJobs(candidates, limit) {
 }
 
 const publishedDateOf = job => job.published || job.date || '';
+// Only accept an explicitly labelled locality from the source description.
+// Never infer a municipality from a title, free-form sentence, or province name.
+const explicitLocalityOf = description => {
+  const match = String(description || '').match(/(?:^|[\\s.;])(?:localidad|municipio)\\s*:\\s*([^.;\\n\\r—]{2,100})/i);
+  if (!match) return '';
+  return match[1]
+    .replace(/\\s+(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO)\\b[\\s\\S]*$/i, '')
+    .replace(/\\s+/g, ' ')
+    .replace(/[,.\\s:;-]+$/g, '')
+    .trim()
+    .slice(0, 100);
+};
 const candidates = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
   .filter(j => {
@@ -77,19 +89,24 @@ const todayJobCount = candidates.filter(job => {
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
 }).length;
 const jobs = selectCoverageBalancedJobs(candidates, 1200)
-  .map(j => ({
-    t: j.title.slice(0, 180),
-    d: String(j.description || '').replace(/\s+/g, ' ').slice(0, 420),
-    u: j.url,
-    s: String(j.sector || '').slice(0, 100),
-    p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
-    city: String(j.city || j.town || '').trim().slice(0, 100),
-    municipality: String(j.municipality || '').trim().slice(0, 100),
-    location: String(j.location || '').trim().slice(0, 120),
-    date: publishedDateOf(j),
-    end: j.deadline || '',
-    src: String(j.source || '').slice(0, 100)
-  }));
+  .map(j => {
+    const hasStructuredLocality = [j.city, j.town, j.municipality, j.location]
+      .some(value => String(value || '').trim());
+    const explicitLocality = hasStructuredLocality ? '' : explicitLocalityOf(j.description);
+    return {
+      t: j.title.slice(0, 180),
+      d: String(j.description || '').replace(/\\s+/g, ' ').slice(0, 420),
+      u: j.url,
+      s: String(j.sector || '').slice(0, 100),
+      p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
+      city: String(j.city || j.town || explicitLocality || '').trim().slice(0, 100),
+      municipality: String(j.municipality || explicitLocality || '').trim().slice(0, 100),
+      location: String(j.location || explicitLocality || '').trim().slice(0, 120),
+      date: publishedDateOf(j),
+      end: j.deadline || '',
+      src: String(j.source || '').slice(0, 100)
+    };
+  });
 const sourceErrors = Array.isArray(source.source_errors) ? source.source_errors : [];
 const timeoutErrors = sourceErrors.filter(item =>
   /timeout|timed out/i.test(String(item.error || '') + ' ' + String(item.detail || ''))
