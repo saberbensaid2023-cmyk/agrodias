@@ -50,13 +50,14 @@ async function fetchPage(region,page,fetchImpl=fetch){
     try{
       // Fetch follows HTTP 307/308 redirects and replays the POST body.
       const response=await fetchImpl(ENDPOINT,{
-        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'AgroDiasPublicJobs/1.0'},
+        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Accept-Language':'es-ES,es;q=0.9,en;q=0.8','Origin':'https://eures.europa.eu','Referer':'https://eures.europa.eu/','User-Agent':'Mozilla/5.0 (compatible; AgroDiasPublicJobs/1.0)'},
         body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(12000)
       });
-      if(!response.ok)throw new Error('HTTP '+response.status+' from EURES');
+      const responseText=await response.text();
+      if(!response.ok)throw new Error('HTTP '+response.status+' at '+(response.url||ENDPOINT)+': '+responseText.slice(0,180));
       const finalHost=new URL(response.url||ENDPOINT).hostname.toLowerCase();
       if(!(finalHost==='europa.eu'||finalHost.endsWith('.europa.eu')))throw new Error('Untrusted EURES redirect host: '+finalHost);
-      const data=await response.json();
+      const data=JSON.parse(responseText);
       if(!data||!Array.isArray(data.jvs))throw new Error('EURES response has no jvs array');
       return data.jvs;
     }catch(error){
