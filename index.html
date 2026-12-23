@@ -580,7 +580,7 @@ textarea:focus-visible{
  <form id="dailyLogForm">
   <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
    <div class="field"><label for="dailyDate" data-daily="date">Fecha</label><input id="dailyDate" type="date" required></div>
-   <div class="field"><label for="dailyCompany" data-daily="company">Empresa / finca</label><input id="dailyCompany" maxlength="100" required data-daily-placeholder="companyPlaceholder" placeholder="Nombre de la empresa"></div>
+   <div class="field"><label for="dailyCompany" data-daily="company">Empresa / finca</label><input id="dailyCompany" maxlength="100" required list="dailyCompanyOptions" autocomplete="organization" data-daily-placeholder="companyPlaceholder" placeholder="Nombre de la empresa"><datalist id="dailyCompanyOptions"></datalist></div>
    <div class="field"><label for="dailyNote" data-daily="note">Nota (opcional)</label><input id="dailyNote" maxlength="180" data-daily-placeholder="notePlaceholder" placeholder="Tarea, turno o incidencia"><div class="actions no-print"><button class="mini" id="dailyVoiceInput" type="button" data-daily="voice">🎙 Dictar nota</button><span id="dailyVoiceStatus" class="hint" role="status" aria-live="polite"></span></div><small class="hint" data-daily="voicePrivacy">El reconocimiento depende del navegador y puede usar servicios externos; AgroDías no recibe ni guarda el audio.</small></div>
    <div class="field"><label for="dailyHours" data-daily="hours">Horas trabajadas (opcional)</label><input id="dailyHours" type="number" min="0" max="24" step="0.25" inputmode="decimal" data-daily-placeholder="hoursExample" placeholder="Ej. 7,5"></div>
    <div class="field"><label for="dailyAmount" data-daily="amount">Importe acordado (€)</label><input id="dailyAmount" type="number" min="0" max="10000" step="0.01" inputmode="decimal" data-daily-placeholder="amountExample" placeholder="Ej. 55"></div>
@@ -2167,6 +2167,7 @@ function renderDailyLog(){
  const lang=$('#language')?.value||'es',w=dailyWords[lang]||dailyWords.es;
  document.querySelectorAll('[data-daily]').forEach(el=>{const k=el.dataset.daily;if(w[k])el.textContent=w[k]});
  document.querySelectorAll('[data-daily-placeholder]').forEach(el=>{const k=el.dataset.dailyPlaceholder;if(w[k])el.placeholder=w[k]});
+ const companyOptions=$('#dailyCompanyOptions');if(companyOptions){companyOptions.replaceChildren();const seen=new Set();[...dailyEntries].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(entry=>{const name=String(entry.company||'').trim(),key=name.toLocaleLowerCase();if(!name||seen.has(key))return;seen.add(key);const option=document.createElement('option');option.value=name;companyOptions.append(option)})}
  const today=new Date(),start=new Date(today);start.setDate(today.getDate()-((today.getDay()+6)%7));start.setHours(0,0,0,0);
  const count=dailyEntries.filter(x=>x.worked&&new Date(x.date+'T12:00:00')>=start&&new Date(x.date+'T12:00:00')<=today).length;
  $('#dailyWeekCount').textContent=count+' '+w.week;
