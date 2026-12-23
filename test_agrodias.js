@@ -151,6 +151,7 @@ test('JSON backup preserves future planning and recent document history without 
 });
 
 test('encrypted vault exposes backup import and export controls in four languages',()=>{
+   for(const lang of ['es','ar','en','fr'])if(!html.includes('vaultTransferHint'))throw new Error('missing translated vault transfer guidance');
   for(const id of ['vaultImportFile','vaultImport','vaultExport'])if(!html.includes(id))throw new Error('missing vault backup control '+id);
   for(const key of ['vaultImportLabel','vaultImportDone','vaultImportInvalid','vaultExportDone'])for(const lang of ['es','ar','en','fr'])if(!html.includes('Object.assign(words.'+lang+',{' )||!html.includes(key))throw new Error('missing translated vault message '+key);
 });
