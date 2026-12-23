@@ -147,9 +147,11 @@ with sync_playwright() as p:
         print('PASS: deleting the entry currently being edited clears the form and edit state')
         # Verify the monthly history distinguishes a new save from an edit after the form resets.
         page.locator('[data-nav="worker"]').click()
-        worker_details = page.locator('#agroPageWorker details.manual-details').filter(has=page.locator('summary'))
-        if worker_details.count():
+        worker_details = page.locator('#agroPageWorker details.manual-details').filter(has_text='Más herramientas')
+        worker_details.first.wait_for(state='visible', timeout=5000)
+        if not worker_details.first.evaluate('(el) => el.open'):
             worker_details.first.locator('summary').click()
+        page.locator('#company').wait_for(state='visible', timeout=5000)
         page.locator('#company').fill('Finca aviso de edición')
         page.locator('#month').fill('2026-12')
         page.locator('#worked').fill('3')
