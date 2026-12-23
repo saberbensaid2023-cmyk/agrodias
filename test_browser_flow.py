@@ -1029,7 +1029,7 @@ with sync_playwright() as p:
         try:
             vault_page_a = vault_context_a.new_page()
             vault_page_a.goto(origin + '/index.html', wait_until='domcontentloaded')
-            vault_page_a.locator('[data-nav="worker"]').click()
+            navigate(vault_page_a, 'worker')
             vault_page_a.locator('#documentVault').scroll_into_view_if_needed()
             toggle = vault_page_a.locator('#vaultTogglePassword')
             toggle.click()
@@ -1054,7 +1054,7 @@ with sync_playwright() as p:
 
             vault_page_b = vault_context_b.new_page()
             vault_page_b.goto(origin + '/index.html', wait_until='domcontentloaded')
-            vault_page_b.locator('[data-nav="worker"]').click()
+            navigate(vault_page_b, 'worker')
             vault_page_b.locator('#documentVault').scroll_into_view_if_needed()
             vault_page_b.locator('#vaultImportFile').set_input_files(str(archive_path))
             vault_page_b.on('dialog', lambda dialog: dialog.accept())
