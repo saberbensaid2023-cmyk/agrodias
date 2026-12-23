@@ -180,3 +180,13 @@ test('work calendar export is localized, date-safe, and includes optional hours 
  for(const [output,title] of [[es,'Jornada laboral'],[ar,'يوم عمل'],[en,'Workday'],[fr,'Journée de travail']])if(!output.includes(title))throw new Error('calendar title not localized: '+title);
  if(!es.includes('Horas: 7.5')||!es.includes('Nota: Turno\\; mañana')||!es.includes('Finca\\, Sol'))throw new Error('calendar escaping or event details failed');
 });
+
+
+test('daily work log lets users reveal all records beyond the compact seven-entry preview in four languages',()=>{
+ const list=html.slice(html.indexOf('function renderDailyLog()'),html.indexOf('function initDailyVoiceInput()'));
+ if(!list.includes('dailyShowAll?sortedAll:sortedAll.slice(0,7)'))throw new Error('daily log does not reveal the full record list');
+ if(!list.includes('sortedAll.length<=7'))throw new Error('show-more control visibility is not based on record count');
+ if(!html.includes('id="dailyLogShowMore"'))throw new Error('show-more button is missing');
+ for(const [lang,label] of [['es','Mostrar todos los registros'],['ar','عرض جميع التسجيلات'],['en','Show all entries'],['fr','Afficher toutes les entrées']])if(!html.includes("showAll:'"+label+"'"))throw new Error('show-all label missing for '+lang);
+ if(!html.includes("dailyShowAll=!dailyShowAll;renderDailyLog()"))throw new Error('show-more button is not wired to refresh the full list');
+});
