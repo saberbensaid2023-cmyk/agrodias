@@ -364,6 +364,9 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.locator('[data-nav="training"]').click()
         assert page.locator('#trainingCity').input_value() == 'isla-cristina'
+        # The nationwide finder no longer assumes Huelva; select it explicitly for this local-results test.
+        assert page.locator('#trainingProvince').input_value() == ''
+        page.locator('#trainingProvince').select_option('Huelva')
         page.locator('#trainingSupport').select_option('free')
         official_url = page.locator('#officialCourses').get_attribute('href')
         assert 'provincias=57' in official_url and 'financiacion=gratuita' in official_url
