@@ -2536,14 +2536,36 @@ function initLocalDocumentVault(){
    const blob=new Blob([JSON.stringify(archive)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='agrodias-vault-backup.agrovault';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);setStatus('vaultExportDone');
   }catch{setStatus('vaultError');}
  }
+ const validByteArray=(value,length)=>Array.isArray(value)&&value.length===length&&value.every(n=>Number.isInteger(n)&&n>=0&&n<=255);
  async function importVault(){
-  const input=$('#vaultImportFile'),file=input?.files?.[0];if(!file)return;if(file.size>220*1024*1024){setStatus('vaultImportInvalid');return;}if(!confirm(wordsNow().vaultImportConfirm))return;
-  try{const archive=JSON.parse(await file.text());if(archive?.format!=='agrodias-encrypted-vault'||archive.version!==1||!Array.isArray(archive.meta)||!Array.isArray(archive.docs)||archive.docs.length>20)throw Error('invalid');
-   const salt=archive.meta.find(x=>x.key==='salt'),verifier=archive.meta.find(x=>x.key==='verifier');if(!salt||!Array.isArray(salt.value)||salt.value.length!==16||!verifier||!Array.isArray(verifier.iv)||verifier.iv.length!==12)throw Error('invalid');
-   const docs=archive.docs.map(x=>{if(typeof x.id!=='string'||!Array.isArray(x.iv)||x.iv.length!==12||!Array.isArray(x.metaIv)||x.metaIv.length!==12||!Number.isFinite(x.addedAt))throw Error('invalid');const cipher=fromB64(x.cipher),metaCipher=fromB64(x.metaCipher);if(cipher.length<16||cipher.length>10*1024*1024+64||metaCipher.length<16||metaCipher.length>4096)throw Error('invalid');return{id:x.id,iv:x.iv,cipher,metaIv:x.metaIv,metaCipher,addedAt:x.addedAt};});
-   const verifierRecord={key:'verifier',iv:verifier.iv,cipher:fromB64(verifier.cipher)};if(verifierRecord.cipher.length<16||verifierRecord.cipher.length>1024)throw Error('invalid');
-   const db=await openDb();if((await getAll('meta')).length||(await getAll('docs')).length){setStatus('vaultImportExists');return;}
-   await new Promise((resolve,reject)=>{const tx=db.transaction(['meta','docs'],'readwrite');tx.objectStore('meta').add({key:'salt',value:salt.value});tx.objectStore('meta').add(verifierRecord);for(const doc of docs)tx.objectStore('docs').add(doc);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('aborted'));});
+  const input=$('#vaultImportFile'),file=input?.files?.[0];if(!file)return;
+  if(vaultKey){setStatus('vaultImportExists');return;}
+  if(file.size>220*1024*1024){setStatus('vaultImportInvalid');return;}
+  if(!confirm(wordsNow().vaultImportConfirm))return;
+  try{
+   const archive=JSON.parse(await file.text());
+   if(archive?.format!=='agrodias-encrypted-vault'||archive.version!==1||!Array.isArray(archive.meta)||archive.meta.length!==2||!Array.isArray(archive.docs)||archive.docs.length>20)throw Error('invalid');
+   const salt=archive.meta.find(x=>x.key==='salt'),verifier=archive.meta.find(x=>x.key==='verifier');
+   if(!salt||!validByteArray(salt.value,16)||!verifier||!validByteArray(verifier.iv,12))throw Error('invalid');
+   const verifierCipher=fromB64(verifier.cipher);if(verifierCipher.length<16||verifierCipher.length>1024)throw Error('invalid');
+   const ids=new Set();let totalBytes=verifierCipher.length;
+   const docs=archive.docs.map(x=>{
+    if(!x||typeof x.id!=='string'||!x.id||x.id.length>128||ids.has(x.id)||!validByteArray(x.iv,12)||!validByteArray(x.metaIv,12)||!Number.isFinite(x.addedAt)||x.addedAt<=0)throw Error('invalid');
+    ids.add(x.id);
+    const cipher=fromB64(x.cipher),metaCipher=fromB64(x.metaCipher);
+    if(cipher.length<16||cipher.length>10*1024*1024+64||metaCipher.length<16||metaCipher.length>4096)throw Error('invalid');
+    totalBytes+=cipher.length+metaCipher.length;if(totalBytes>200*1024*1024)throw Error('too large');
+    return{id:x.id,iv:x.iv,cipher,metaIv:x.metaIv,metaCipher,addedAt:x.addedAt};
+   });
+   const db=await openDb();
+   if((await getAll('meta')).length||(await getAll('docs')).length){setStatus('vaultImportExists');return;}
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction(['meta','docs'],'readwrite');
+    tx.objectStore('meta').add({key:'salt',value:salt.value});
+    tx.objectStore('meta').add({key:'verifier',iv:verifier.iv,cipher:verifierCipher});
+    for(const doc of docs)tx.objectStore('docs').add(doc);
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('aborted'));
+   });
    input.value='';setStatus('vaultImportDone');
   }catch{setStatus('vaultImportInvalid');}
  }
