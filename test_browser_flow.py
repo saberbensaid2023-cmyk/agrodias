@@ -119,6 +119,21 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
         page.locator('#publishedJobsReset').click()
+        # Side-business viability must distinguish cash margin from the value of the worker's time.
+        page.locator('[data-nav="training"]').click()
+        page.locator('#futureStartupCost').fill('60')
+        page.locator('#futureCharge').fill('25')
+        page.locator('#futureVariableCost').fill('5')
+        page.locator('#futureHoursPerService').fill('2')
+        page.locator('#futureHourlyValue').fill('10')
+        page.locator('#futureAsked').fill('5')
+        page.locator('#futureInterested').fill('2')
+        page.locator('#futureCheckViability').click()
+        viability = page.locator('#futureViabilityResult').inner_text()
+        assert '20.00 €' in viability and '0.00 €' in viability, viability
+        assert '3' in viability and 'no se recupera' in viability.lower(), viability
+        assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_future_plan_v1')).hoursPerService") == 2
+        print('PASS: side-business calculator separates cash break-even from economic margin after valuing time')
         # Open the worker's daily-log page before interacting with its form.
         page.locator('[data-nav="daily"]').click()
         page.locator('#dailyWorkLog').scroll_into_view_if_needed()
