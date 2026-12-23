@@ -67,7 +67,7 @@ export function mapAragonBoeOffers(rows,now=new Date(),maxAgeDays=30){
  }
  return jobs;
 }
-function previousSourceJobs(previousCache,label,now){if(!previousCache||!Array.isArray(previousCache.jobs))return [];return previousCache.jobs.filter(j=>j&&j.src===label&&typeof j.u==='string').map(j=>({title:String(j.t||'').slice(0,240),description:String(j.d||'').slice(0,1200),url:j.u,sector:String(j.s||''),published:String(j.date||''),deadline:String(j.end||''),province_hits:Array.isArray(j.p)?j.p.slice(0,4):[],checked_at:String(previousCache.updated_at||now.toISOString()),availability:'stale_fallback',source:label}));}
+function previousSourceJobs(previousCache,label,now){if(!previousCache||!Array.isArray(previousCache.jobs))return [];return previousCache.jobs.filter(j=>j&&j.src===label&&typeof j.u==='string').map(j=>({title:String(j.t||'').slice(0,240),description:String(j.d||'').slice(0,1200),city:String(j.city||''),municipality:String(j.municipality||''),location:String(j.location||''),url:j.u,sector:String(j.s||''),published:String(j.date||''),deadline:String(j.end||''),province_hits:Array.isArray(j.p)?j.p.slice(0,4):[],checked_at:String(previousCache.updated_at||now.toISOString()),availability:'stale_fallback',source:label}));}
 function mergeOne(source,{name,label,payload,mapper,now,previousCache,fetchError,scope,license,attribution,updateFrequency}){
  const merged={...source,jobs:[...(Array.isArray(source.jobs)?source.jobs:[])]};merged.source_count=(Number(source.source_count)||0)+1;
  merged.source_errors=(Array.isArray(source.source_errors)?source.source_errors:[]).filter(item=>item.sector!==name);
