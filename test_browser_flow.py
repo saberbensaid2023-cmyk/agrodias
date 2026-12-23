@@ -428,7 +428,7 @@ with sync_playwright() as p:
             print('DEBUG html lang/dir:', page.locator('html').evaluate("(e)=>({lang:e.lang,dir:e.dir})"))
             print('DEBUG JS errors:', errors)
             raise
-        assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
+        assert page.locator('#agroInnerTopbar [data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         page.locator('#agroBackButton').click()
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
         nav_labels = [page.locator(f'[data-nav="{key}"] span').text_content().strip() for key in ['home','daily','worker','documents','benefits','jobs','training','services']]
@@ -442,14 +442,14 @@ with sync_playwright() as p:
         assert page.locator('[data-nav="home"] span').inner_text() == 'الرئيسية'
         switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
-        assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
+        assert page.locator('.language-switch [data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Home','My records','My work space','My documents','Benefits','Jobs','My career','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
         assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
         switch_language(page, 'fr')
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
-        assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
+        assert page.locator('.language-switch [data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
