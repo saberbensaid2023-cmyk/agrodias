@@ -51,7 +51,7 @@ def switch_language(page, lang):
     back = page.locator('#agroBackButton')
     if back.is_visible():
         back.click()
-    switch_language(page, lang)
+    page.locator(f'[data-lang="{lang}"]').click()
     if current != 'home':
         navigate(page, current)
 
