@@ -221,6 +221,7 @@ with sync_playwright() as p:
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
         page.locator('[data-journey-target="understandDocument"]').click()
         assert page.locator('#agroPageDocuments').evaluate('(el) => !el.hidden')
+        page.wait_for_function("document.querySelector('#pdfReaderDetails')?.open === true && !document.querySelector('#agroPageDocuments')?.hidden", timeout=3000)
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
         # Active navigation tab stays visible when a later destination is selected on mobile.
