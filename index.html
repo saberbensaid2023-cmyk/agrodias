@@ -579,6 +579,7 @@ textarea:focus-visible{
    <strong class="agro-weather-temp" id="weatherTemperature">—°</strong>
    <span class="agro-weather-condition" id="weatherCondition" data-i18n="weatherLoading">Loading…</span>
    <span class="agro-weather-location" id="weatherLocation" aria-live="polite"></span>
+   <button class="agro-weather-locate" id="weatherLocate" type="button" data-i18n="weatherLocate">Use my location</button>
   </div>
   <div class="agro-clock" aria-label="Local time and date">
    <time id="agroClock" class="agro-clock-time">--:--</time>
@@ -587,7 +588,6 @@ textarea:focus-visible{
   <details class="agro-weather-tools">
    <summary data-page-i18n="weatherOptions">Ubicación</summary>
    <div class="agro-weather-tool-content">
-    <button class="agro-weather-locate" id="weatherLocate" type="button" data-i18n="weatherLocate">Use my location</button>
     <div class="agro-weather-manual">
      <label class="sr-only" for="weatherCity" data-i18n="weatherCityLabel">City</label>
      <input id="weatherCity" type="search" autocomplete="address-level2" placeholder="Search city" data-i18n-placeholder="weatherCityPlaceholder">
@@ -2575,7 +2575,7 @@ Object.assign(words.fr,{
  weatherHeatRisk:"La chaleur ressentie est élevée. Suivez les mesures de prévention, hydratez-vous et respectez les pauses prévues.",weatherRainRisk:"Le risque de pluie est élevé. Vérifiez les conditions avant de vous déplacer ou de travailler dehors.",weatherWindRisk:"Des vents forts sont prévus. Soyez prudent près des structures, des machines et lors du travail en hauteur.",weatherUvRisk:"L’indice UV est élevé. Utilisez la protection solaire adaptée à votre poste.",weatherNoRisk:"L’outil n’a pas détecté de dépassement de ses seuils. Cela ne signifie pas que le travail est sans risque."
 });
 function initAgroWeather(){
- const $=s=>document.querySelector(s),status=$('#weatherStatus'),temp=$('#weatherTemperature'),condition=$('#weatherCondition'),place=$('#weatherLocation'),icon=$('#weatherIcon');
+ const $=s=>document.querySelector(s),status=$('#weatherStatus'),temp=$('#weatherTemperature'),condition=$('#weatherCondition'),place=$('#weatherLocation'),icon=$('#weatherIcon'),tools=$('.agro-weather-tools');
  if(!status||!temp||!condition||!place||!icon)return;
  let current=null,requestId=0;
  const conditionFor=code=>{if(code===0)return ['weatherGood','☀️'];if([1,2].includes(code))return ['weatherClouds','🌤️'];if(code===3)return ['weatherClouds','☁️'];if([45,48].includes(code))return ['weatherFog','🌫️'];if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return ['weatherBad','🌧️'];if([71,73,75,77,85,86].includes(code))return ['weatherBad','❄️'];if([95,96,99].includes(code))return ['weatherBad','⛈️'];return ['weatherClouds','☁️'];};
@@ -2592,10 +2592,10 @@ function initAgroWeather(){
 
  async function load(lat,lon,label){
   const id=++requestId,d=dict();current={lat,lon,label};condition.textContent=d.weatherLoading;status.textContent='';place.textContent=label||'';
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const data=await r.json();if(id!==requestId)return;if(!data.current||typeof data.current.temperature_2m!=='number')throw Error();const [key,emoji]=conditionFor(data.current.weather_code);temp.textContent=new Intl.NumberFormat(locale(),{maximumFractionDigits:0}).format(data.current.temperature_2m)+'°';condition.textContent=d[key];icon.textContent=emoji;if(!label){current.label='';place.textContent=d.weatherMyLocation;}status.textContent='';}
-  catch{if(id===requestId){condition.textContent=d.weatherUnavailable;status.textContent=d.weatherTryAgain;}}
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const data=await r.json();if(id!==requestId)return;if(!data.current||typeof data.current.temperature_2m!=='number')throw Error();const [key,emoji]=conditionFor(data.current.weather_code);temp.textContent=new Intl.NumberFormat(locale(),{maximumFractionDigits:0}).format(data.current.temperature_2m)+'°';condition.textContent=d[key];icon.textContent=emoji;if(!label){current.label='';place.textContent=d.weatherMyLocation;}status.textContent='';if(tools)tools.open=false;}
+  catch{if(id===requestId){condition.textContent=d.weatherUnavailable;status.textContent=d.weatherTryAgain;if(tools)tools.open=true;}}
  }
- function locate(){const d=dict();if(!navigator.geolocation){status.textContent=d.weatherGeoUnsupported;return;}status.textContent=d.weatherLocating;navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,''),()=>{status.textContent=dict().weatherLocationDenied;},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});}
+ function locate(){const d=dict();if(!navigator.geolocation){status.textContent=d.weatherGeoUnsupported;return;}status.textContent=d.weatherLocating;navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,''),()=>{status.textContent=dict().weatherLocationDenied;if(tools)tools.open=true;},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});}
  async function searchCity(){const name=$('#weatherCity')?.value.trim();if(!name){status.textContent=dict().weatherEnterCity;return;}status.textContent=dict().weatherSearching;try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language='+($('#language')?.value||'es')+'&format=json');if(!r.ok)throw Error();const x=(await r.json()).results?.[0];if(!x)throw Error();await load(x.latitude,x.longitude,[x.name,x.admin1,x.country].filter(Boolean).join(', '));}catch{status.textContent=dict().weatherCityNotFound;}}
  $('#weatherLocate')?.addEventListener('click',locate);$('#weatherSearch')?.addEventListener('click',searchCity);$('#weatherCity')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchCity();});
  $('#language')?.addEventListener('change',()=>{updateLocalClock();if(current)load(current.lat,current.lon,current.label);});document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{updateLocalClock();if(current)load(current.lat,current.lon,current.label);}));
