@@ -64,10 +64,12 @@ jobs:
           if (!reachable && lastError) console.log('SNE_PREFLIGHT_ERROR', lastError.cause?.code || lastError.name, String(lastError.message || lastError).slice(0, 160));
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\n');
           NODE
+      - name: Retry failed EURES regions through redirect-aware fetch
+        run: node scripts/merge-eures-direct.mjs source-jobs-cache.json source-with-eures.json
       - name: Merge official SNE island employment listings
         env:
           SNE_SKIP_FETCH: ${{ steps.sne-preflight.outputs.skip }}
-        run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json previous-jobs-cache.json
+        run: node scripts/merge-sne-islands.mjs source-with-eures.json source-with-sne.json previous-jobs-cache.json
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Merge official SOC Feina Activa job listings
