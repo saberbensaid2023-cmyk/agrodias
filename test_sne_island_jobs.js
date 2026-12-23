@@ -43,6 +43,8 @@ assert.ok(balearic);
 assert.equal(balearic.id, '042026004754');
 assert.equal(balearic.title, 'OFICIAL 1A DE LA CONSTRUCCIÓN (REF: 04 2026 004754)');
 assert.deepEqual(balearic.province_hits, ['Illes Balears']);
+assert.equal(balearic.city, 'MAHON');
+assert.equal(balearic.municipality, 'MAHON');
 assert.equal(balearic.source, balearics.sector);
 assert.equal(balearic.url, 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=042026004754&CA=04');
 assert.match(balearic.description, /MAHON/);
