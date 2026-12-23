@@ -2926,7 +2926,7 @@ function initAgroPages(){
  showAgroPage(match?match[1].toLowerCase():'home',false);
  window.addEventListener('hashchange',()=>{
   const route=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Services)$/);
-  showAgroPage(route?route[1].toLowerCase():'home',false);closeMenu();
+  showAgroPage(route?route[1].toLowerCase():'home',Boolean(route));closeMenu(true);
  });
 }
 initAgroPages();
