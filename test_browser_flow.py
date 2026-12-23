@@ -120,7 +120,22 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
+        clock_text = page.locator('#agroClock').inner_text().strip()
+        date_text = page.locator('#agroToday').inner_text().strip()
+        assert ':' in clock_text and len(clock_text) >= 4, clock_text
+        assert date_text and date_text != '--', date_text
+        print('PASS: local clock and current date are visible')
         assert not page.locator('#publishedJobsDiagnostics').evaluate('(el) => el.open')
+        navigate(page, 'jobs')
+        assert page.locator('#homeHero').is_hidden()
+        assert page.locator('#agroNewsTicker').is_hidden()
+        assert page.locator('#mainNavigation').is_hidden()
+        assert page.locator('#agroInnerTopbar').is_visible()
+        assert page.locator('#agroBackButton').is_visible()
+        assert page.locator('#agroWeather').is_visible()
+        print('PASS: internal page removes the repeated home hero and leaves a return control')
+        page.locator('#agroBackButton').click()
+        assert page.locator('#homeHero').is_visible()
         navigate(page, 'jobs')
         page.route("https://nominatim.openstreetmap.org/reverse?**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
