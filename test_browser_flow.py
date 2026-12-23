@@ -386,6 +386,7 @@ with sync_playwright() as p:
         assert page.locator('#trainingProvince').input_value() == ''
         # Explicitly choose Huelva for the local-centres test below.
         page.locator('#trainingProvince').select_option('Huelva')
+        page.locator('#trainingCity').select_option('isla-cristina')
         page.locator('#trainingSupport').select_option('free')
         official_url = page.locator('#officialCourses').get_attribute('href')
         assert 'provincias=57' in official_url and 'financiacion=gratuita' in official_url
