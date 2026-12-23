@@ -860,7 +860,7 @@ textarea:focus-visible{
 <section class="card" id="calendarCrossCheck"><div class="sectionhead"><div><h2><span data-i18n="calendarTitle">Mapa de jornadas entre empresas</span></h2><p class="lead" data-i18n="calendarInfo">Cruza las fechas que has introducido en todos tus registros para detectar días repetidos entre empresas. No presupone fraude ni error: solo señala coincidencias que debes comprobar.</p></div><button class="btn primary no-print" id="runCalendarCheck" type="button"><span data-i18n="calendarRun">Analizar calendario</span></button></div><div id="calendarCheckResults" class="hint" aria-live="polite"><span data-i18n="calendarIntro">Añade fechas de trabajo en tus registros y ejecuta el análisis.</span></div></section>
 
 </details>
-<details class="manual-details"><summary><span data-i18n="advancedPdf">Herramientas avanzadas · Lectura individual de PDF</span></summary><section class="card" id="pdfReader">
+<details class="manual-details" id="pdfReaderDetails"><summary><span data-i18n="advancedPdf">Herramientas avanzadas · Lectura individual de PDF</span></summary><section class="card" id="pdfReader">
   <div class="sectionhead"><div><h2><span data-i18n="pdfTitle">Lectura de PDF</span></h2></div></div>
   <div class="field"><label for="pdfFile"><span data-i18n="pdfIntro">Sube tus documentos PDF</span></label><input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple aria-describedby="multiPdfHint"><span id="multiPdfHint" class="hint"><span data-i18n="pdfLimit">Hasta 5 archivos · 20 MB por archivo · 50 MB en total.</span></span></div>
   <p class="hint"><span data-i18n="pdfPrivacy">El PDF se procesa en tu dispositivo; no se envía ni se guarda.</span></p>
@@ -2758,7 +2758,7 @@ Object.assign(words.fr,{
 const agroPageGroups={
  daily:['dailyWorkLog','monthlyReview','workerTimeline','calendarCrossCheck'],
  worker:['productionPayCalculator','workerRightsGuide','professionalPassport','actionCenter'],
- documents:['documentVault','cvBuilder','primaryUploadMount','documentCompare','pdfReader'],
+ documents:['documentVault','cvBuilder','primaryUploadMount','documentCompare','pdfReaderDetails'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
  training:['futurePlan','trainingFinder'],
