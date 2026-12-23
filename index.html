@@ -2229,21 +2229,32 @@ function initDailyVoiceInput(){
 initDailyVoiceInput();
 
 const localToday=new Date();$('#dailyDate').value=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
-$('#exportDailyCalendar').addEventListener('click',()=>{
- const w=dailyWords[$('#language').value]||dailyWords.es;
- const entries=dailyEntries.filter(x=>x.worked&&isValidISODate(x.date)&&String(x.company||'').trim()).sort((a,b)=>a.date.localeCompare(b.date));
- if(!entries.length){$('#dailyLogStatus').textContent=w.calendarEmpty;return}
- const escapeIcsText=value=>String(value??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
- const foldIcsLine=line=>{let current='',bytes=0;const parts=[];for(const char of line){const size=new TextEncoder().encode(char).length;if(bytes+size>75){parts.push(current);current=' '+char;bytes=1+size}else{current+=char;bytes+=size}}parts.push(current);return parts.join('\r\n')};
- const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
- const events=entries.map((entry,index)=>{
+function buildDailyCalendar(entries,lang='es',now=new Date()){
+ const labels={
+  es:{title:'Jornada laboral',hours:'Horas',note:'Nota'},
+  ar:{title:'يوم عمل',hours:'الساعات',note:'ملاحظة'},
+  en:{title:'Workday',hours:'Hours',note:'Note'},
+  fr:{title:'Journée de travail',hours:'Heures',note:'Note'}
+ };
+ const words=labels[lang]||labels.es;
+ const escapeIcsText=value=>String(value??'').replace(/\\/g,'\\\\').replace(/\\r\\n|\\r|\\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+ const foldIcsLine=line=>{let current='',bytes=0;const parts=[];for(const char of line){const size=new TextEncoder().encode(char).length;if(bytes+size>75){parts.push(current);current=' '+char;bytes=1+size}else{current+=char;bytes+=size}}parts.push(current);return parts.join('\\r\\n')};
+ const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}Z$/,'Z');
+ const events=entries.filter(x=>x.worked&&isValidISODate(x.date)&&String(x.company||'').trim()).sort((a,b)=>a.date.localeCompare(b.date)).map((entry,index)=>{
   const start=entry.date.replace(/-/g,'');
   const endDate=new Date(entry.date+'T00:00:00Z');endDate.setUTCDate(endDate.getUTCDate()+1);
   const end=endDate.toISOString().slice(0,10).replace(/-/g,'');
   const uid=String(entry.id||entry.date+'-'+index).replace(/[^a-zA-Z0-9._-]/g,'-')+'@agrodias.local';
-  return ['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+start,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+escapeIcsText('Jornada laboral · '+entry.company),'END:VEVENT'].map(foldIcsLine).join('\r\n');
+  const details=[entry.hours!==undefined&&entry.hours!==''?words.hours+': '+entry.hours:null,entry.note?words.note+': '+entry.note:null].filter(Boolean).join(' · ');
+  return ['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+start,'DTEND;VALUE=DATE:'+end,'SUMMARY:'+escapeIcsText(words.title+' · '+entry.company),...(details?['DESCRIPTION:'+escapeIcsText(details)]:[]),'END:VEVENT'].map(foldIcsLine).join('\\r\\n');
  });
- const calendar=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AgroDias//Work Log//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',...events,'END:VCALENDAR'].map(foldIcsLine).join('\r\n')+'\r\n';
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AgroDias//Work Log//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...events,'END:VCALENDAR'].map(foldIcsLine).join('\\r\\n')+'\\r\\n';
+}
+$('#exportDailyCalendar').addEventListener('click',()=>{
+ const w=dailyWords[$('#language').value]||dailyWords.es;
+ const entries=dailyEntries.filter(x=>x.worked&&isValidISODate(x.date)&&String(x.company||'').trim());
+ if(!entries.length){$('#dailyLogStatus').textContent=w.calendarEmpty;return}
+ const calendar=buildDailyCalendar(entries,$('#language').value);
  download('agrodias-calendario-jornadas.ics',calendar,'text/calendar;charset=utf-8');
 });
 $('#exportDailyLog').addEventListener('click',()=>{
