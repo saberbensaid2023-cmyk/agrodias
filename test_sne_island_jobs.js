@@ -104,6 +104,9 @@ const previousCache = {
   jobs: [{
     t: 'Previous SNE island offer',
     d: 'Locality: Palma',
+    city: 'Palma',
+    municipality: 'Palma',
+    location: 'Palma',
     u: 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=042026004700&CA=04',
     s: 'SNE — Illes Balears',
     p: ['Illes Balears'],
@@ -120,6 +123,8 @@ const outageMerge = mergeSNEIslandData(
 );
 assert.equal(outageMerge.jobs.length, 1);
 assert.equal(outageMerge.jobs[0].id, '042026004700');
+assert.equal(outageMerge.jobs[0].city, 'Palma');
+assert.equal(outageMerge.jobs[0].municipality, 'Palma');
 assert.equal(outageMerge.supplemental_sources[0].status, 'stale_fallback');
 assert.equal(outageMerge.supplemental_sources[0].stale_records_reused, 1);
 assert.equal(outageMerge.source_errors.length, 1);
