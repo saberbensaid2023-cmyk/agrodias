@@ -607,7 +607,7 @@ textarea:focus-visible{
 </section>
 </div>
 <section class="card" id="dailyWorkLog" style="margin:14px 0">
- <div class="sectionhead"><div><h2 data-daily="title">Mi registro de hoy</h2><p class="lead" data-daily="lead">Anota tu jornada al terminar el trabajo. Solo queda guardada en este dispositivo.</p></div><div class="actions no-print"><span class="status pending" id="dailyWeekCount">0</span><button class="btn outline" id="exportDailyLog" type="button" data-daily="export">Exportar mi registro</button>
+ <div class="sectionhead"><div><h2 data-daily="title">Mi registro de hoy</h2><p class="lead" data-daily="lead">Anota tu jornada al terminar el trabajo. Solo queda guardada en este dispositivo.</p></div><div class="actions no-print"><span class="status pending" id="dailyWeekCount">0</span><button class="btn soft" id="openMonthlyRecord" type="button" data-daily="monthlyRecord">Añadir o revisar un mes</button><button class="btn outline" id="exportDailyLog" type="button" data-daily="export">Exportar mi registro</button>
    <button class="btn outline" id="exportDailyCalendar" type="button" data-daily="exportCalendar">Exportar calendario (.ics)</button></div></div>
  <form id="dailyLogForm">
   <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
@@ -2199,10 +2199,10 @@ const dailyWords={
 
 
 };
-Object.assign(dailyWords.es,{showAll:'Mostrar todos los registros',showLess:'Mostrar menos'});
-Object.assign(dailyWords.ar,{showAll:'عرض جميع التسجيلات',showLess:'عرض عدد أقل'});
-Object.assign(dailyWords.en,{showAll:'Show all entries',showLess:'Show fewer'});
-Object.assign(dailyWords.fr,{showAll:'Afficher toutes les entrées',showLess:'Afficher moins'});
+Object.assign(dailyWords.es,{showAll:'Mostrar todos los registros',showLess:'Mostrar menos',monthlyRecord:'Añadir o revisar un mes'});
+Object.assign(dailyWords.ar,{showAll:'عرض جميع التسجيلات',showLess:'عرض عدد أقل',monthlyRecord:'إضافة أو مراجعة سجل شهري'});
+Object.assign(dailyWords.en,{showAll:'Show all entries',showLess:'Show fewer',monthlyRecord:'Add or review a month'});
+Object.assign(dailyWords.fr,{showAll:'Afficher toutes les entrées',showLess:'Afficher moins',monthlyRecord:'Ajouter ou vérifier un mois'});
 Object.assign(dailyWords.es,{voice:'🎙 Dictar nota',voiceUnsupported:'La entrada de voz no está disponible en este navegador.',voiceListening:'Escuchando… Habla ahora.',voiceRecognized:'Texto reconocido. Revisa la nota y las horas antes de guardar.',voiceError:'No se pudo reconocer la voz. Puedes escribir la nota.',voicePrivacy:'El reconocimiento depende del navegador y puede usar servicios externos; AgroDías no recibe ni guarda el audio.'});
 Object.assign(dailyWords.ar,{voice:'🎙 إملاء الملاحظة صوتياً',voiceUnsupported:'الإدخال الصوتي غير متاح في هذا المتصفح.',voiceListening:'جارٍ الاستماع… تحدث الآن.',voiceRecognized:'تم التعرّف على الكلام. راجع الملاحظة والساعات قبل الحفظ.',voiceError:'تعذّر التعرّف على الصوت. يمكنك كتابة الملاحظة.',voicePrivacy:'يعتمد التعرّف على المتصفح وقد يستخدم خدمات خارجية؛ لا يستقبل AgroDías الصوت ولا يحفظه.'});
 Object.assign(dailyWords.en,{voice:'🎙 Dictate note',voiceUnsupported:'Voice input is not available in this browser.',voiceListening:'Listening… Speak now.',voiceRecognized:'Speech recognized. Review the note and hours before saving.',voiceError:'Speech could not be recognized. You can type the note.',voicePrivacy:'Recognition depends on your browser and may use external services; AgroDías does not receive or store the audio.'});
@@ -2274,6 +2274,7 @@ function initDailyVoiceInput(){
  });
 }
 initDailyVoiceInput();
+$('#openMonthlyRecord')?.addEventListener('click',()=>{const details=$('#workRecordsDetails'),form=$('#entryForm');if(!details||!form)return;details.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});$('#company')?.focus({preventScroll:true});});
 
 const localToday=new Date();$('#dailyDate').value=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
 function buildDailyCalendar(entries,lang='es',now=new Date()){
