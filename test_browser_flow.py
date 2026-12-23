@@ -373,7 +373,7 @@ with sync_playwright() as p:
         # Verify the training finder applies location, distance and finance filters to the official portal URL.
         page.locator('[data-lang="es"]').click()
         page.locator('[data-nav="training"]').click()
-        assert page.locator('#trainingCity').input_value() == 'isla-cristina'
+        assert page.locator('#trainingCity').input_value() == ''
         page.locator('#trainingLocate').click()
         page.wait_for_function("document.querySelector('#trainingCity')?.value === 'isla-cristina'", timeout=5000)
         assert page.locator('#trainingProvince').input_value() == 'Huelva'
