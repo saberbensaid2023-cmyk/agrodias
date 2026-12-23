@@ -1286,6 +1286,7 @@ function navigateWorkJourney(target){
  const el=document.getElementById(target);if(!el)return;
  const page=el.closest('.agro-page');
  if(page&&typeof showAgroPage==='function')showAgroPage(page.id.replace(/^agroPage/,'').toLowerCase());
+ const details=el.closest('details');if(details)details.open=true;
  if(target==='understandDocument')document.getElementById('pdfReader')?.scrollIntoView({behavior:'smooth',block:'center'});
  else el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
