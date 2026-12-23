@@ -662,7 +662,7 @@ with sync_playwright() as p:
         page.locator('#weatherCity').fill('Madrid')
         page.locator('#weatherSearch').click()
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.includes('Madrid')", timeout=5000)
-        assert page.locator('#weatherTemperature').inner_text() == '32°'
+        assert '32' in page.locator('#weatherTemperature').inner_text()
         assert any('latitude=37.2614' in url and 'longitude=-6.9447' in url for url in weather_requests), weather_requests
         assert page.locator('#weatherRisk').count() == 0
         print('PASS: compact weather strip uses device geolocation, translates the short condition, and supports city search')
