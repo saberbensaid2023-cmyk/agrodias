@@ -2462,7 +2462,7 @@ function initAgroWeather(){
  async function searchCity(){const name=$('#weatherCity')?.value.trim();if(!name){status.textContent=dict().weatherEnterCity;return;}status.textContent=dict().weatherSearching;try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language='+($('#language')?.value||'es')+'&format=json');if(!r.ok)throw Error();const x=(await r.json()).results?.[0];if(!x)throw Error();await load(x.latitude,x.longitude,[x.name,x.admin1,x.country].filter(Boolean).join(', '));}catch{status.textContent=dict().weatherCityNotFound;}}
  $('#weatherLocate')?.addEventListener('click',locate);$('#weatherSearch')?.addEventListener('click',searchCity);$('#weatherCity')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchCity();});
  $('#language')?.addEventListener('change',()=>{if(current)load(current.lat,current.lon,current.label);});document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{if(current)load(current.lat,current.lon,current.label);}));
- locate();
+ // Do not request device location on page load. Ask only after the visitor presses “Use my location”.
 }
 initAgroWeather();
 
