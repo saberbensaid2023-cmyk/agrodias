@@ -114,6 +114,7 @@ with sync_playwright() as p:
         page.route("https://nominatim.openstreetmap.org/reverse?**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
         page.locator('#publishedJobsLocate').click()
+        page.wait_for_function("document.querySelector('#publishedJobsMunicipality')?.value === 'Isla Cristina'", timeout=5000)
         assert page.locator('#publishedJobsProvince').input_value() == 'Huelva'
         assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
@@ -374,6 +375,7 @@ with sync_playwright() as p:
         page.locator('[data-nav="training"]').click()
         assert page.locator('#trainingCity').input_value() == 'isla-cristina'
         page.locator('#trainingLocate').click()
+        page.wait_for_function("document.querySelector('#trainingCity')?.value === 'isla-cristina'", timeout=5000)
         assert page.locator('#trainingProvince').input_value() == 'Huelva'
         assert page.locator('#trainingCity').input_value() == 'isla-cristina'
         assert 'Isla Cristina' in page.locator('#trainingLocationStatus').inner_text()
