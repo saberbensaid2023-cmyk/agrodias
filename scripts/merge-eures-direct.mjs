@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 const ENDPOINT = 'https://europa.eu/eures/api/jv-searchengine/public/jv-search/search';
 const SOURCE_LABEL = 'EURES / Autoridad Laboral Europea';
-const MAX_PAGES = 10;
+const MAX_PAGES = 4;
 const PAGE_SIZE = 50;
 const REGIONS = [
   ['es','España (búsqueda nacional)'],['es11','Galicia'],['es12','Asturias'],['es13','Cantabria'],
@@ -46,12 +46,12 @@ function requestBody(code,page){
 async function fetchPage(region,page,fetchImpl=fetch){
   const payload=requestBody(region.code,page);
   let lastError;
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<2;attempt++){
     try{
       // Fetch follows HTTP 307/308 redirects and replays the POST body.
       const response=await fetchImpl(ENDPOINT,{
         method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','User-Agent':'AgroDiasPublicJobs/1.0'},
-        body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(20000)
+        body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(12000)
       });
       if(!response.ok)throw new Error('HTTP '+response.status+' from EURES');
       const data=await response.json();
@@ -59,7 +59,7 @@ async function fetchPage(region,page,fetchImpl=fetch){
       return data.jvs;
     }catch(error){
       lastError=error;
-      if(attempt<2)await new Promise(resolve=>setTimeout(resolve,750*(attempt+1)));
+      if(attempt<1)await new Promise(resolve=>setTimeout(resolve,500));
     }
   }
   throw lastError||new Error('EURES request failed');
@@ -89,8 +89,6 @@ export async function fetchEuresRegion(region,now=new Date(),fetchImpl=fetch){
 export function mergeEuresResults(source,results,now=new Date()){
   if(!source||!Array.isArray(source.jobs))throw new TypeError('Source cache has no jobs array');
   if(!Array.isArray(results))throw new TypeError('EURES results must be an array');
-  const failedRegions=new Set((Array.isArray(source.source_errors)?source.source_errors:[])
-    .map(item=>String(item?.sector||'')));
   const relevant=results.filter(item=>item&&REGIONS.some(region=>region.sector===item.region?.sector));
   const successful=new Set(relevant.filter(item=>!item.error).map(item=>item.region.sector));
   const errors=new Map(relevant.filter(item=>item.error).map(item=>[item.region.sector,{
