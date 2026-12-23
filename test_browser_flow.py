@@ -510,6 +510,8 @@ with sync_playwright() as p:
         # temperature and a short condition, and supports a manual city fallback.
         page.locator('[data-nav="home"]').click()
         page.locator('[data-lang="es"]').click()
+        assert not weather_requests, weather_requests
+        assert page.locator('#weatherTemperature').inner_text() == '—°'
         page.locator('#weatherLocate').click()
         page.wait_for_function("document.querySelector('#weatherTemperature').textContent === '32°'", timeout=8000)
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.trim().length > 0", timeout=5000)
