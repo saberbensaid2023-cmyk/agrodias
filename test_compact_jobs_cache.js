@@ -41,6 +41,9 @@ try {
       job('c', 'Las Palmas', 4),
       job('national', '', 5),
       { title: 'Oferta con localidad explícita', description: 'Localidad: Villadangos del Páramo. Para acceder al detalle.', url: 'https://europa.eu/eures/test/explicit-locality', province_hits: ['León'], published: new Date(todayNoonUtc - 7 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con localidad en formato markdown', description: '**LOCALIDAD:** CANET DEN BERENGUER (VALENCIA). **CONDICIONES LABORALES** - JORNADA COMPLETA.', url: 'https://europa.eu/eures/test/markdown-locality', province_hits: ['Valencia'], published: new Date(todayNoonUtc - 7.2 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con ubicación estructurada', description: 'UBICACIÓN: Arganda del Rey (La Poveda) Incorporación: INMEDIATA Funciones del puesto.', url: 'https://europa.eu/eures/test/location-field', province_hits: ['Madrid'], published: new Date(todayNoonUtc - 7.4 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con lugar de trabajo', description: 'LUGAR DE TRABAJO: EMPRESA SITUADA EN ARANJUEZ HORARIO: 07:00 A 15:00 TIPO DE CONTRATO: INDEFINIDO.', url: 'https://europa.eu/eures/test/workplace-field', province_hits: ['Madrid'], published: new Date(todayNoonUtc - 7.6 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       { title: 'Trabajo en Huelva', description: 'Se busca personal para trabajar en Huelva.', url: 'https://europa.eu/eures/test/unlabelled-location', province_hits: [], published: new Date(todayNoonUtc - 8 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       job('yesterday', 'Huelva', 36),
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
@@ -54,9 +57,9 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Valladolid'].sort());
-  assert.equal(result.job_count, 11);
+  assert.equal(result.job_count, 14);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 10, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
+  assert.equal(result.today_job_count, 13, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
   assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
@@ -69,6 +72,12 @@ try {
   assert.equal(explicit.city, 'Villadangos del Páramo', 'extract locality only from an explicitly labelled source field');
   assert.equal(explicit.municipality, 'Villadangos del Páramo');
   assert.equal(explicit.location, 'Villadangos del Páramo');
+  const markdownLocality = result.jobs.find(item => item.u.endsWith('/markdown-locality'));
+  assert.equal(markdownLocality.city, 'CANET DEN BERENGUER', 'support markdown-labelled locality and strip a province suffix already supplied structurally');
+  const locationField = result.jobs.find(item => item.u.endsWith('/location-field'));
+  assert.equal(locationField.city, 'Arganda del Rey (La Poveda)', 'support explicit location fields without truncating useful neighbourhood detail');
+  const workplaceField = result.jobs.find(item => item.u.endsWith('/workplace-field'));
+  assert.equal(workplaceField.city, 'ARANJUEZ', 'extract the town from an explicit workplace field');
   const unlabelled = result.jobs.find(item => item.u.endsWith('/unlabelled-location'));
   assert.equal(unlabelled.city, '', 'do not guess a city from ordinary description text');
   assert.equal(unlabelled.location, '');
