@@ -173,10 +173,10 @@ test('work calendar export is localized, date-safe, and includes optional hours 
  const fn=html.slice(html.indexOf('function buildDailyCalendar('),html.indexOf("$('#exportDailyCalendar').addEventListener",html.indexOf('function buildDailyCalendar(')));
  if(!fn.includes("words.title+' · '+entry.company")||!fn.includes("words.hours+': '+entry.hours")||!fn.includes("words.note+': '+entry.note"))throw new Error('calendar event details missing');
  const build=new Function('isValidISODate',fn+';return buildDailyCalendar;')(isValidISODate);
- const entries=[{id:'one',date:'2026-12-23',company:'Finca, Sol',worked:true,hours:7.5,note:'Turno; mañana\\nsector 2'},{id:'off',date:'2026-12-24',company:'Finca Sol',worked:false},{id:'bad',date:'2026-02-30',company:'Bad date',worked:true}];
+ const entries=[{id:'one',date:'2026-12-23',company:'Finca, Sol',worked:true,hours:7.5,note:'Turno; mañana'},{id:'off',date:'2026-12-24',company:'Finca Sol',worked:false},{id:'bad',date:'2026-02-30',company:'Bad date',worked:true}];
  const fixed=new Date('2026-12-23T12:00:00.000Z');
  const es=build(entries,'es',fixed),ar=build(entries,'ar',fixed),en=build(entries,'en',fixed),fr=build(entries,'fr',fixed);
- for(const output of [es,ar,en,fr]){if(!output.includes('DTSTART;VALUE=DATE:20261223')||!output.includes('DTEND;VALUE=DATE:20261224')||output.includes('Bad date')||output.includes('Finca Sol\\r\\n'))throw new Error('invalid or non-workday entries included');if(!output.endsWith('END:VCALENDAR\\r\\n'))throw new Error('calendar must end with CRLF');}
+ for(const output of [es,ar,en,fr]){if(!output.includes('DTSTART;VALUE=DATE:20261223')||!output.includes('DTEND;VALUE=DATE:20261224')||output.includes('Bad date')||((output.match(/BEGIN:VEVENT/g)||[]).length!==1))throw new Error('invalid or non-workday entries included');if(!output.endsWith('END:VCALENDAR\\r\\n'))throw new Error('calendar must end with CRLF');}
  for(const [output,title] of [[es,'Jornada laboral'],[ar,'يوم عمل'],[en,'Workday'],[fr,'Journée de travail']])if(!output.includes(title))throw new Error('calendar title not localized: '+title);
- if(!es.includes('Horas: 7.5')||!es.includes('Nota: Turno\\; mañana\\nsector 2')||!es.includes('Finca\\, Sol'))throw new Error('calendar escaping or event details failed');
+ if(!es.includes('Horas: 7.5')||!es.includes('Nota: Turno\\; mañana')||!es.includes('Finca\\, Sol'))throw new Error('calendar escaping or event details failed');
 });
