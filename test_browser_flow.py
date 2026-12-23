@@ -365,8 +365,8 @@ with sync_playwright() as p:
             raise
         assert page.locator('[data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
-        nav_labels = [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']]
-        assert nav_labels == ['الرئيسية','سجلاتي','مساحتي المهنية','المساعدات','العمل','مستقبلي المهني','الخدمات'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,nav:document.querySelector('#mainNavigation')?.innerText,labels:[...document.querySelectorAll('#mainNavigation [data-nav] span')].map(e=>e.innerText)})"))
+        nav_labels = [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']]
+        assert nav_labels == ['الرئيسية','سجلاتي','مساحتي المهنية','وثائقي','المساعدات','العمل','مستقبلي المهني','الخدمات'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,nav:document.querySelector('#mainNavigation')?.innerText,labels:[...document.querySelectorAll('#mainNavigation [data-nav] span')].map(e=>e.innerText)})"))
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
         assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
         arabic_dims = page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
@@ -378,14 +378,14 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Home','My records','My work space','Benefits','Jobs','My career','Services']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Home','My records','My work space','My documents','Benefits','Jobs','My career','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
         assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="fr"]').click()
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('[data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Aides','Emploi','Mon avenir professionnel','Services']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel','Services']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
         assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
         page.locator('[data-lang="es"]').click()
