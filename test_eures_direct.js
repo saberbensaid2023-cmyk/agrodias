@@ -8,7 +8,8 @@ const fetchMock = async (url, options) => {
   calls.push({url,options});
   return {
     ok:true,
-    json:async()=>({jvs:[{
+    url:'https://europa.eu/eures/api/jv-searchengine/public/jv-search/search',
+    text:async()=>JSON.stringify({jvs:[{
       id:'ES-EURES-123',title:'Peón agrícola',description:'<p>Centro ubicado en Moguer.</p>',
       creationDate:Date.parse('2026-12-22T10:00:00Z'),
       locationMap:{province:['ES615']}
