@@ -36,6 +36,16 @@ for(const label of labels){
 lang='en';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 years of agricultural registration/contributions according to age')throw Error('Dynamic English age label failed');
 lang='fr';if(localize('7 años de inscripción/cotización agraria según edad / 7 سنوات حسب العمر')!=='7 ans d’inscription/cotisations agricoles selon l’âge')throw Error('Dynamic French age label failed');
 console.log('PASS all agricultural benefit labels resolve in Spanish, Arabic, English and French ('+labels.length+' labels)');
+
+const daysField=html.slice(html.indexOf('<label for="benefitDays">'),html.indexOf('<label for="benefitAge">'));
+if(!daysField.includes('data-i18n="benefitDaysCalc"'))throw Error('SEASS monthly day-calculation hint missing beside the day input');
+for(const [language,phrase] of [['es','23 jornadas reales'],['ar','23 يوم عمل فعلياً'],['en','23 actual workdays'],['fr','23 journées réelles']]){
+ const re=new RegExp('Object\\.assign\\(words\\.'+language+',\\{benefitDaysCalc:"([^"]+)"\\}\\)');
+ const match=html.match(re);
+ if(!match||!match[1].includes(phrase))throw Error('SEASS day-calculation hint missing or incorrect in '+language);
+}
+console.log('PASS SEASS monthly contribution day calculation is explained in all four languages');
+
 console.log('PASS dynamic age-based registration label resolves in English and French');
 
 const monthlyStart=html.indexOf('function localizeMonthlyTask(');
