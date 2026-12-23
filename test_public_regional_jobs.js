@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
-{id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
+{id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
 {id:'sepi:2',estado:'cerrada',pais:'ES',ccaa:'01',provincia:'21',titulo:'Closed',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-2/'},
 {id:'sepi:3',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',titulo:'Expired',publicada:'2026-12-10',plazo_fin:'2026-12-20',url_portal:'https://alertapublica.es/ofertas/sepi-3/'},
 {id:'sepi:4',estado:'abierta',pais:'FR',ccaa:null,extranjero:true,titulo:'Foreign',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-4/'},
@@ -11,6 +11,8 @@ const publicPayload={ofertas:[
 const publicJobs=mapPublicEmploymentOffers(publicPayload,now);
 assert.equal(publicJobs.length,2);
 assert.deepEqual(publicJobs[0].province_hits,['Huelva']);
+assert.equal(publicJobs[0].city,'Lepe');
+assert.equal(publicJobs[0].municipality,'Lepe');
 assert.match(publicJobs[0].description,/Fuente original:/);
 assert.equal(publicJobs[0].url,'https://alertapublica.es/ofertas/sepi-1/');
 assert.deepEqual(publicJobs[1].province_hits,['Huelva']);
@@ -23,6 +25,8 @@ const murciaRows=[
 const murciaJobs=mapMurciaSefOffers(murciaRows,now);
 assert.equal(murciaJobs.length,1);
 assert.deepEqual(murciaJobs[0].province_hits,['Murcia']);
+assert.equal(murciaJobs[0].city,'BULLAS');
+assert.equal(murciaJobs[0].municipality,'BULLAS');
 assert.match(murciaJobs[0].description,/Funciones de formación/);
 assert.equal(murciaJobs[0].deadline,'2027-01-10T23:59:00.000Z');
 const aragonRows=[
