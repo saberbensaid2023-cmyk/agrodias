@@ -1023,7 +1023,14 @@ with sync_playwright() as p:
             vault_page_a.goto(origin + '/index.html', wait_until='domcontentloaded')
             vault_page_a.locator('[data-nav="worker"]').click()
             vault_page_a.locator('#documentVault').scroll_into_view_if_needed()
+            toggle = vault_page_a.locator('#vaultTogglePassword')
+            toggle.click()
+            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'text'
+            assert toggle.get_attribute('aria-pressed') == 'true'
             vault_page_a.locator('#vaultPassword').fill('Prueba segura 2026!')
+            toggle.click()
+            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'password'
+            assert toggle.get_attribute('aria-pressed') == 'false'
             vault_page_a.locator('#vaultUnlock').click()
             vault_page_a.wait_for_function("document.querySelector('#vaultPanel') && !document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
             original_bytes = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2cAAAAASUVORK5CYII=')
