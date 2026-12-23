@@ -1291,8 +1291,12 @@ function navigateWorkJourney(target){
  const page=el.closest('.agro-page');
  const pageName=['documentCompare','understandDocument'].includes(target)?'documents':target==='entryForm'?'daily':page?.id.replace(/^agroPage/,'').toLowerCase();
  if(pageName&&typeof showAgroPage==='function')showAgroPage(pageName);
- const details=el.closest('details');if(details)details.open=true;
- if(target==='understandDocument')document.getElementById('pdfReader')?.scrollIntoView({behavior:'smooth',block:'center'});
+ for(let parent=el;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ if(target==='understandDocument'){
+  const reader=document.getElementById('pdfReader');
+  for(let parent=reader;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+  reader?.scrollIntoView({behavior:'smooth',block:'center'});
+ }
  else el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
 }
