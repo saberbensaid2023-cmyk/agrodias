@@ -1308,7 +1308,7 @@ document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
  const page=el.closest('.agro-page');
  const pageName=['documentCompare','understandDocument'].includes(target)?'documents':target==='entryForm'||target==='rows'?'daily':page?.id.replace(/^agroPage/,'').toLowerCase();
  if(pageName&&typeof showAgroPage==='function')showAgroPage(pageName);
- const details=el.closest('details');if(details)details.open=true;
+ for(let parent=el;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
  el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
 });
