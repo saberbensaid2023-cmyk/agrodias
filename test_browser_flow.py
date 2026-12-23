@@ -150,7 +150,7 @@ with sync_playwright() as p:
         worker_details = page.locator('details.manual-details').filter(has_text='Más herramientas')
         worker_details.first.wait_for(state='visible', timeout=5000)
         if not worker_details.first.evaluate('(el) => el.open'):
-            worker_details.first.locator('summary').click()
+            worker_details.first.locator('summary').filter(has_text='Más herramientas').click()
         page.locator('#company').wait_for(state='visible', timeout=5000)
         page.locator('#company').fill('Finca aviso de edición')
         page.locator('#month').fill('2026-12')
