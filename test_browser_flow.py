@@ -168,8 +168,8 @@ with sync_playwright() as p:
         assert page.locator('#dailyCompany').input_value() == '', 'Deleting the edited entry must clear stale form data'
         assert 'se eliminó' in page.locator('#dailyLogStatus').inner_text()
         print('PASS: deleting the entry currently being edited clears the form and edit state')
-        # The legacy monthly-entry form is outside the current worker workspace; its
-        # hidden DOM must not be treated as an interactive user flow in this test.
+        # The monthly-entry form remains an optional details panel inside My records;
+        # this flow focuses on the quick daily log.
         print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
@@ -205,7 +205,8 @@ with sync_playwright() as p:
         finally:
             pwa_context.set_offline(False)
             pwa_context.close()
-        # Guided work journey must translate fully and open the actual document reader.
+        # Guided work journey is part of the records view and opens the actual document reader.
+        navigate(page, 'daily')
         journey_titles = {
             'es':'Mi historia laboral, paso a paso',
             'ar':'قصتي المهنية خطوة بخطوة',
