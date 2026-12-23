@@ -4,6 +4,20 @@ const MURCIA_NAME='SEF Región de Murcia',MURCIA_LABEL='SEF / Servicio Regional 
 const ARAGON_NAME='Aragón Open Data — BOE ofertas abiertas',ARAGON_LABEL='Aragón Open Data / BOE · CC BY 4.0';
 const PROVINCE_BY_INE=new Map([['01','Álava'],['02','Albacete'],['03','Alicante'],['04','Almería'],['05','Ávila'],['06','Badajoz'],['07','Illes Balears'],['08','Barcelona'],['09','Burgos'],['10','Cáceres'],['11','Cádiz'],['12','Castellón'],['13','Ciudad Real'],['14','Córdoba'],['15','A Coruña'],['16','Cuenca'],['17','Girona'],['18','Granada'],['19','Guadalajara'],['20','Gipuzkoa'],['21','Huelva'],['22','Huesca'],['23','Jaén'],['24','León'],['25','Lleida'],['26','La Rioja'],['27','Lugo'],['28','Madrid'],['29','Málaga'],['30','Murcia'],['31','Navarra'],['32','Ourense'],['33','Asturias'],['34','Palencia'],['35','Las Palmas'],['36','Pontevedra'],['37','Salamanca'],['38','Santa Cruz de Tenerife'],['39','Cantabria'],['40','Segovia'],['41','Sevilla'],['42','Soria'],['43','Tarragona'],['44','Teruel'],['45','Toledo'],['46','Valencia'],['47','Valladolid'],['48','Bizkaia'],['49','Zamora'],['50','Zaragoza'],['51','Ceuta'],['52','Melilla']]);
 function normalizeProvince(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');}
+const BROAD_PUBLIC_LOCATIONS=new Set(['andalucia','aragon','asturias','canarias','castilla y leon','castilla-la mancha','comunitat valenciana','comunidad valenciana','comunidad de murcia','region de murcia','comunidad de navarra','comunidad foral de navarra','comunidad de madrid','galicia','illes balears','islas baleares','la rioja','pais vasco','principado de asturias','extremadura','nacional','espana','sierra nevada','varios municipios','varias localidades','varias provincias']);
+function isBroadPublicLocation(value,province){
+ const normalized=normalizeProvince(value);
+ return !normalized||normalized===normalizeProvince(province)||BROAD_PUBLIC_LOCATIONS.has(normalized)||/^(comunidad|comunitat|region|principado|ciudad autonoma) de /.test(normalized)||/\b(nacional|varios municipios|varias localidades|varias provincias|todo el territorio|toda espana)\b/.test(normalized);
+}
+function resolvePublicLocality(row,province){
+ const municipalityCode=String(row.municipio??'').trim();
+ const explicit=String(row.localidad||(!/^\d{5}$/.test(municipalityCode)?municipalityCode:'')||'').trim();
+ let location=String(row.ubicacion||explicit||'').trim().replace(/^[A-Z]{1,3}\s*[-–]\s*/i,'').trim();
+ const suffix=location.match(/\s*\(([^()]*)\)\s*$/);
+ if(suffix&&normalizeProvince(suffix[1])===normalizeProvince(province))location=location.slice(0,suffix.index).trim();
+ const city=explicit||(!isBroadPublicLocation(location,province)?location:'');
+ return{city,location:location||explicit};
+}
 const PROVINCE_ALIASES=new Map([...PROVINCE_BY_INE.values()].map(name=>[normalizeProvince(name),name]));
 for(const [alias,name] of [['alicante/alacant','Alicante'],['alacant','Alicante'],['a coruna','A Coruña'],['la coruna','A Coruña'],['araba/alava','Álava'],['alava/araba','Álava'],['bizkaia/vizcaya','Bizkaia'],['gipuzkoa/guipuzcoa','Gipuzkoa'],['castellon/castello','Castellón'],['illes balears/islas baleares','Illes Balears'],['islas baleares','Illes Balears'],['valencia/valencia','Valencia']])PROVINCE_ALIASES.set(normalizeProvince(alias),name);
 function provinceFromBoeTitle(title){for(const match of String(title??'').matchAll(/\(([^()]*)\)/g)){const province=PROVINCE_ALIASES.get(normalizeProvince(match[1]));if(province)return province;}return '';}
@@ -28,10 +42,10 @@ export function mapPublicEmploymentOffers(payload,now=new Date(),maxAgeDays=30){
   try{const u=new URL(String(row.url_inscripcion||''));if(u.protocol==='https:')apply=u.href;}catch{}
   let code=String(row.provincia??'').trim();if(!/^\d{2}$/.test(code))code='';
   if(!code&&/^\d{5}$/.test(String(row.municipio??'')))code=String(row.municipio).slice(0,2);
-  const province=PROVINCE_BY_INE.get(code),municipalityCode=String(row.municipio??'').trim(),locality=String(row.localidad||(!/^\d{5}$/.test(municipalityCode)?municipalityCode:'')||'').trim(),locationText=String(row.ubicacion||'').trim(),company=String(row.empresa||'').trim(),plazas=row.plazas!=null?String(row.plazas):'',contract=String(row.contrato||row.tipo_contrato||'').trim();
-  const description=[company?'Entidad: '+company:'',locality?'Ubicación: '+locality:locationText?'Ubicación: '+locationText:'',plazas?'Plazas: '+plazas:'',contract?'Contrato: '+contract:'','Plazo de inscripción: '+deadline,official?'Fuente original: '+official:'',apply?'Inscripción oficial: '+apply:''].filter(Boolean).join(' · ').slice(0,1200);
+  const province=PROVINCE_BY_INE.get(code),resolvedLocation=resolvePublicLocality(row,province),locality=resolvedLocation.city,location=resolvedLocation.location,company=String(row.empresa||'').trim(),plazas=row.plazas!=null?String(row.plazas):'',contract=String(row.contrato||row.tipo_contrato||'').trim();
+  const description=[company?'Entidad: '+company:'',location?'Ubicación: '+location:'',plazas?'Plazas: '+plazas:'',contract?'Contrato: '+contract:'','Plazo de inscripción: '+deadline,official?'Fuente original: '+official:'',apply?'Inscripción oficial: '+apply:''].filter(Boolean).join(' · ').slice(0,1200);
   const key=String(row.id||portalUrl);if(seen.has(key))continue;seen.add(key);
-  jobs.push({title:title.slice(0,240),description,city:locality,municipality:locality,location:locality,url:portalUrl,sector:'Empleo público — fuentes oficiales agregadas',published:published?published+'T12:00:00.000Z':'',deadline:deadline+'T23:59:00.000Z',province_hits:province?[province]:[],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:PUBLIC_LABEL});
+  jobs.push({title:title.slice(0,240),description,city:locality,municipality:locality,location,url:portalUrl,sector:'Empleo público — fuentes oficiales agregadas',published:published?published+'T12:00:00.000Z':'',deadline:deadline+'T23:59:00.000Z',province_hits:province?[province]:[],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:PUBLIC_LABEL});
  }
  return jobs;
 }
