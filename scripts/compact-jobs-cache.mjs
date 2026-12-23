@@ -83,6 +83,9 @@ const jobs = selectCoverageBalancedJobs(candidates, 1200)
     u: j.url,
     s: String(j.sector || '').slice(0, 100),
     p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
+    city: String(j.city || j.town || '').trim().slice(0, 100),
+    municipality: String(j.municipality || '').trim().slice(0, 100),
+    location: String(j.location || '').trim().slice(0, 120),
     date: publishedDateOf(j),
     end: j.deadline || '',
     src: String(j.source || '').slice(0, 100)
