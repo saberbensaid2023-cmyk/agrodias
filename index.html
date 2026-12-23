@@ -597,6 +597,7 @@ textarea:focus-visible{
  <div class="insight" id="dailyPaymentSummary" aria-live="polite" style="margin-top:12px"><strong data-daily="pendingTotal">Importe pendiente según tus anotaciones</strong><div id="dailyPendingAmount" style="font-size:1.35rem;font-weight:850;margin:3px 0">0,00 €</div><small data-daily="estimate">Estimación personal; no demuestra una deuda ni sustituye la nómina.</small></div>
  <h3 style="margin-top:16px" data-daily="recent">Mis últimos registros</h3>
  <div id="dailyLogList" style="display:grid;gap:8px"></div>
+ <div class="actions no-print" style="justify-content:center;margin-top:8px"><button class="btn outline" id="dailyLogShowMore" type="button" hidden>Mostrar todos los registros</button></div>
 </section>
 <section class="card" id="productionPayCalculator" style="margin:14px 0">
  <h2 data-i18n="productionTitle">Calculadora de pago por producción</h2>
@@ -2160,6 +2161,10 @@ const dailyWords={
 
 
 };
+Object.assign(dailyWords.es,{showAll:'Mostrar todos los registros',showLess:'Mostrar menos'});
+Object.assign(dailyWords.ar,{showAll:'عرض جميع التسجيلات',showLess:'عرض عدد أقل'});
+Object.assign(dailyWords.en,{showAll:'Show all entries',showLess:'Show fewer'});
+Object.assign(dailyWords.fr,{showAll:'Afficher toutes les entrées',showLess:'Afficher moins'});
 Object.assign(dailyWords.es,{voice:'🎙 Dictar nota',voiceUnsupported:'La entrada de voz no está disponible en este navegador.',voiceListening:'Escuchando… Habla ahora.',voiceRecognized:'Texto reconocido. Revisa la nota y las horas antes de guardar.',voiceError:'No se pudo reconocer la voz. Puedes escribir la nota.',voicePrivacy:'El reconocimiento depende del navegador y puede usar servicios externos; AgroDías no recibe ni guarda el audio.'});
 Object.assign(dailyWords.ar,{voice:'🎙 إملاء الملاحظة صوتياً',voiceUnsupported:'الإدخال الصوتي غير متاح في هذا المتصفح.',voiceListening:'جارٍ الاستماع… تحدث الآن.',voiceRecognized:'تم التعرّف على الكلام. راجع الملاحظة والساعات قبل الحفظ.',voiceError:'تعذّر التعرّف على الصوت. يمكنك كتابة الملاحظة.',voicePrivacy:'يعتمد التعرّف على المتصفح وقد يستخدم خدمات خارجية؛ لا يستقبل AgroDías الصوت ولا يحفظه.'});
 Object.assign(dailyWords.en,{voice:'🎙 Dictate note',voiceUnsupported:'Voice input is not available in this browser.',voiceListening:'Listening… Speak now.',voiceRecognized:'Speech recognized. Review the note and hours before saving.',voiceError:'Speech could not be recognized. You can type the note.',voicePrivacy:'Recognition depends on your browser and may use external services; AgroDías does not receive or store the audio.'});
@@ -2170,7 +2175,7 @@ const dailyCsvWords={
  en:{headers:['Date','Employer / farm','Work performed','Hours','Agreed amount (€)','Payment status','Note']},
  fr:{headers:['Date','Employeur / exploitation','Travail effectué','Heures','Montant convenu (€)','Statut du paiement','Note']}
 };
-let dailyEditingId=null;
+let dailyEditingId=null,dailyShowAll=false;
 function renderDailyLog(){
  const lang=$('#language')?.value||'es',w=dailyWords[lang]||dailyWords.es;
  document.querySelectorAll('[data-daily]').forEach(el=>{const k=el.dataset.daily;if(w[k])el.textContent=w[k]});
@@ -2185,7 +2190,7 @@ function renderDailyLog(){
  const pending=dailyEntries.filter(x=>x.worked&&x.paid==='no'&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount),0);
  $('#dailyPendingAmount').textContent=new Intl.NumberFormat(({es:'es-ES',ar:'ar',en:'en-US',fr:'fr-FR'})[lang],{style:'currency',currency:'EUR'}).format(pending);
  const list=$('#dailyLogList');list.replaceChildren();
- const sorted=[...dailyEntries].sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt-a.updatedAt).slice(0,7);
+ const sortedAll=[...dailyEntries].sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt-a.updatedAt),sorted=dailyShowAll?sortedAll:sortedAll.slice(0,7);const moreButton=$('#dailyLogShowMore');if(moreButton){moreButton.hidden=sortedAll.length<=7;moreButton.textContent=dailyShowAll?w.showLess:w.showAll;}
  if(!sorted.length){const p=document.createElement('p');p.className='hint';p.textContent=w.empty;list.append(p);return}
  sorted.forEach(entry=>{
   const row=document.createElement('div');row.className='audit-entry';row.style.display='flex';row.style.justifyContent='space-between';row.style.alignItems='center';row.style.gap='10px';
@@ -2197,6 +2202,8 @@ function renderDailyLog(){
   actions.append(edit,del);row.append(info,actions);list.append(row);
  });
 }
+
+$('#dailyLogShowMore').addEventListener('click',()=>{dailyShowAll=!dailyShowAll;renderDailyLog();});
 
 function initDailyVoiceInput(){
  const button=$('#dailyVoiceInput'),status=$('#dailyVoiceStatus');
