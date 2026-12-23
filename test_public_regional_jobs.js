@@ -7,15 +7,20 @@ const publicPayload={ofertas:[
 {id:'sepi:3',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',titulo:'Expired',publicada:'2026-12-10',plazo_fin:'2026-12-20',url_portal:'https://alertapublica.es/ofertas/sepi-3/'},
 {id:'sepi:4',estado:'abierta',pais:'FR',ccaa:null,extranjero:true,titulo:'Foreign',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-4/'},
 {id:'sepi:5',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',titulo:'Bad portal',plazo_fin:'2026-12-30',url_portal:'https://evil.example/ofertas/sepi-5/'},
-{id:'sepi:6',estado:'abierta',pais:'ES',ccaa:'01',municipio:'21041',titulo:'Municipality-coded province',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-6/'}],generado:'2026-12-21T10:00:00Z',licencia:'CC BY 4.0'};
+{id:'sepi:6',estado:'abierta',pais:'ES',ccaa:'01',municipio:'30030',ubicacion:'Comunidad de Murcia',titulo:'Broad region location',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-6/'},{id:'sepi:7',estado:'abierta',pais:'ES',ccaa:'01',municipio:'11027',ubicacion:'PR - Puerto Real',titulo:'Puerto Real location',plazo_fin:'2026-12-30',url_portal:'https://alertapublica.es/ofertas/sepi-7/'}],generado:'2026-12-21T10:00:00Z',licencia:'CC BY 4.0'};
 const publicJobs=mapPublicEmploymentOffers(publicPayload,now);
-assert.equal(publicJobs.length,2);
+assert.equal(publicJobs.length,3);
 assert.deepEqual(publicJobs[0].province_hits,['Huelva']);
 assert.equal(publicJobs[0].city,'Lepe');
 assert.equal(publicJobs[0].municipality,'Lepe');
 assert.match(publicJobs[0].description,/Fuente original:/);
 assert.equal(publicJobs[0].url,'https://alertapublica.es/ofertas/sepi-1/');
-assert.deepEqual(publicJobs[1].province_hits,['Huelva']);
+assert.deepEqual(publicJobs[1].province_hits,['Murcia']);
+assert.equal(publicJobs[1].city,'');
+assert.equal(publicJobs[1].location,'Comunidad de Murcia');
+assert.deepEqual(publicJobs[2].province_hits,['Cádiz']);
+assert.equal(publicJobs[2].city,'Puerto Real');
+assert.equal(publicJobs[2].municipality,'Puerto Real');
 assert.equal(publicJobs[0].source,'Empleo Público Abierto · CC BY 4.0');
 const murciaRows=[
 {numeroOferta:'142026007118',descripcion:'FORMADOR DE LIMPIEZA',fechaDeInicio:'21/12/2026',fechaDeFin:'10/01/2027',municipio:{municipio:'BULLAS',provincia:{codigo:'30',provincia:'MURCIA'}},sectorProfesional:{denominacion:'DOCENCIA'},adicionales:'Funciones <b>de formación</b>',urlDetalles:'https://sefoficinavirtual.carm.es/sefoficinavirtual/public/oferta/detalle-oferta.xhtml?id=58807'},
@@ -46,9 +51,9 @@ const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supp
 const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
 assert.equal(merged.source_count,13);
 assert.equal(merged.successful_sources,11);
-assert.equal(merged.jobs.length,3);
+assert.equal(merged.jobs.length,5);
 assert.equal(merged.supplemental_sources.length,3);
-assert.equal(merged.supplemental_sources[0].recent_records_accepted,2);
+assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
