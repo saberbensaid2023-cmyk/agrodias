@@ -2270,7 +2270,7 @@ async function agroDetectPlace(statusEl,button){
  }catch(error){statusEl.textContent=error&&error.code===1?m.denied:m.failed;return null}
  finally{button.disabled=false}
 }
-function agroNormalizePlace(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase().replace(/^provincia de\\s+/,'').trim()}
+function agroNormalizePlace(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/^provincia de\s+/,'').trim()}
 try{localStorage.removeItem('agrodias_job_search_v1')}catch{}
 function initPublishedJobs(){
  const root=document.getElementById('publishedJobsPanel');if(!root)return;
