@@ -10,9 +10,9 @@ for(const fragment of ["$('#dailyCompanyOptions')","companyOptions.replaceChildr
 if(!render.includes('seen.has(key)'))throw Error('Duplicate employer suggestions are not removed');
 console.log('PASS daily employer autocomplete is populated from existing local records, case-insensitive and deduplicated');
 
-const calendarStart=html.indexOf("$('#exportDailyCalendar').addEventListener('click'");
+const calendarStart=html.indexOf('function buildDailyCalendar(');
 const calendarEnd=html.indexOf("$('#exportDailyLog').addEventListener('click'",calendarStart);
-if(calendarStart<0||calendarEnd<0)throw Error('Calendar export handler is missing');
+if(calendarStart<0||calendarEnd<0)throw Error('Calendar export builder or handler is missing');
 const calendar=html.slice(calendarStart,calendarEnd);
 for(const fragment of ["x.worked&&isValidISODate(x.date)","DTSTART;VALUE=DATE:","DTEND;VALUE=DATE:","SUMMARY:","text/calendar;charset=utf-8","agrodias-calendario-jornadas.ics","foldIcsLine","escapeIcsText"])if(!calendar.includes(fragment))throw Error('Calendar export is missing required iCalendar handling: '+fragment);
 for(const language of ['es','ar','en','fr']){const start=html.indexOf(language+':{',html.indexOf('const dailyWords='));const end=html.indexOf('},',start);const words=html.slice(start,end);if(!words.includes("exportCalendar:")||!words.includes("calendarEmpty:"))throw Error('Calendar export labels are missing for '+language)}
