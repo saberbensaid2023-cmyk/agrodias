@@ -350,6 +350,9 @@ with sync_playwright() as p:
 
         navigate(page, 'jobs')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
+        assert not page.locator('#publishedJobsAdvancedFilters').evaluate('(el) => el.open')
+        assert page.locator('#publishedJobsQuery').is_visible()
+        assert page.locator('#publishedJobsMunicipality').is_visible()
         assert page.locator('#publishedJobsProvince option').count() == 53
         assert page.locator('#publishedJobsProvince option').filter(has_text='Madrid').count() == 1
         assert page.locator('#publishedJobsProvince option').filter(has_text='Barcelona').count() == 1
