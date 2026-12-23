@@ -24,11 +24,11 @@ const NUTS3_PROVINCES = {
   ES613:'Córdoba',ES614:'Granada',ES615:'Huelva',ES616:'Jaén',ES617:'Málaga',ES618:'Sevilla',
   ES620:'Murcia',ES630:'Ceuta',ES640:'Melilla',ES705:'Las Palmas',ES706:'Santa Cruz de Tenerife'
 };
-const stripHtml=value=>String(value??'').replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,' ')
-  .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]*>/g,' ')
+const stripHtml=value=>String(value??'').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ')
+  .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ')
   .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"')
   .replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
-  .replace(/\\s+/g,' ').trim();
+  .replace(/\s+/g,' ').trim();
 const provinceHitsOf=item=>{
   const map=item?.locationMap&&typeof item.locationMap==='object'?item.locationMap:{};
   const codes=Object.values(map).flatMap(values=>Array.isArray(values)?values:[]).map(x=>String(x).toUpperCase());
@@ -72,7 +72,7 @@ export async function fetchEuresRegion(region,now=new Date(),fetchImpl=fetch){
     const vacancies=await fetchPage(region,page,fetchImpl);
     if(!vacancies.length)break;
     for(const item of vacancies){
-      const title=String(item?.title||'').replace(/\\s+/g,' ').trim();
+      const title=String(item?.title||'').replace(/\s+/g,' ').trim();
       const id=String(item?.id||'').trim();
       if(!title||!id)continue;
       const created=Number(item.creationDate);
