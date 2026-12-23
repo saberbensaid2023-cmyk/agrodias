@@ -22,20 +22,45 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "AgroDías",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web",
-  "url": "https://agrodias.onrender.com/",
-  "inLanguage": ["es", "ar", "en", "fr"],
-  "description": "Herramientas para que trabajadores en España registren sus jornadas, comparen apuntes con datos consultados en Importass, entiendan documentos laborales, consulten ofertas de empleo y encuentren formación profesional.",
-  "featureList": [
-    "Registro local de jornadas de trabajo",
-    "Comparación de registros con datos consultados en Importass",
-    "Comprensión y traducción asistida de documentos",
-    "Consulta de ofertas de empleo con enlaces a las fuentes",
-    "Búsqueda de formación profesional",
-    "Exportación de informes y copias de seguridad"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://agrodias.onrender.com/#organization",
+      "name": "AgroDías",
+      "url": "https://agrodias.onrender.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://agrodias.onrender.com/icon-512.png"
+      },
+      "description": "Herramientas digitales gratuitas de organización laboral y orientación para trabajadores en España."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://agrodias.onrender.com/#website",
+      "url": "https://agrodias.onrender.com/",
+      "name": "AgroDías",
+      "inLanguage": ["es", "ar", "en", "fr"],
+      "publisher": {"@id": "https://agrodias.onrender.com/#organization"}
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://agrodias.onrender.com/#application",
+      "name": "AgroDías",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://agrodias.onrender.com/",
+      "inLanguage": ["es", "ar", "en", "fr"],
+      "publisher": {"@id": "https://agrodias.onrender.com/#organization"},
+      "description": "Herramientas para que trabajadores en España registren sus jornadas, comparen apuntes con datos consultados en Importass, entiendan documentos laborales, consulten ofertas de empleo y encuentren formación profesional.",
+      "featureList": [
+        "Registro local de jornadas de trabajo",
+        "Comparación de registros con datos consultados en Importass",
+        "Comprensión y traducción asistida de documentos",
+        "Consulta de ofertas de empleo con enlaces a las fuentes",
+        "Búsqueda de formación profesional",
+        "Exportación de informes y copias de seguridad"
+      ]
+    }
   ]
 }
 </script>
