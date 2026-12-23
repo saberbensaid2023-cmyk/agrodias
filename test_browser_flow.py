@@ -347,13 +347,13 @@ with sync_playwright() as p:
         assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').text_content()
         page.locator('[data-lang="ar"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
-        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "عرض عمل زراعي في هويلفا."
+        assert page.locator('#publishedJobsResults article .job-description').inner_text() == "عرض عمل زراعي في هويلفا."
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Test agricultural worker'", timeout=10000)
-        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "Agricultural job offer in Huelva."
+        assert page.locator('#publishedJobsResults article .job-description').inner_text() == "Agricultural job offer in Huelva."
         page.locator('[data-lang="fr"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Ouvrier agricole de test'", timeout=10000)
-        assert page.locator('#publishedJobsResults article p').nth(1).inner_text() == "Offre d’emploi agricole à Huelva."
+        assert page.locator('#publishedJobsResults article .job-description').inner_text() == "Offre d’emploi agricole à Huelva."
         page.locator('[data-lang="ar"]').click()
         try:
             page.wait_for_function("document.documentElement.dir === 'rtl'", timeout=3000)
