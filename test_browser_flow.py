@@ -141,6 +141,21 @@ with sync_playwright() as p:
         assert page.locator('#dailyCompany').input_value() == '', 'Deleting the edited entry must clear stale form data'
         assert 'se eliminó' in page.locator('#dailyLogStatus').inner_text()
         print('PASS: deleting the entry currently being edited clears the form and edit state')
+        # Verify the monthly history distinguishes a new save from an edit after the form resets.
+        page.locator('[data-nav="worker"]').click()
+        worker_details = page.locator('#agroPageWorker details.manual-details').filter(has=page.locator('summary'))
+        if worker_details.count():
+            worker_details.first.locator('summary').click()
+        page.locator('#company').fill('Finca aviso de edición')
+        page.locator('#month').fill('2026-12')
+        page.locator('#worked').fill('3')
+        page.locator('#entryForm').locator('button[type="submit"]').click()
+        assert 'Registro guardado.' in page.locator('#toast').inner_text(), page.locator('#toast').inner_text()
+        page.locator('#rows button[data-edit]').first.click()
+        page.locator('#worked').fill('4')
+        page.locator('#entryForm').locator('button[type="submit"]').click()
+        assert 'Registro actualizado.' in page.locator('#toast').inner_text(), page.locator('#toast').inner_text()
+        print('PASS: monthly record edits show the correct update confirmation')
         print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
