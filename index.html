@@ -2852,11 +2852,9 @@ function applyAgroPageLanguage(){
  const ariaWords={es:{chooseLanguage:'Elegir idioma',languageLabel:'Idioma',ocrLanguageLabel:'Idioma del documento',adLabel:'Espacio publicitario'},ar:{chooseLanguage:'اختيار اللغة',languageLabel:'اللغة',ocrLanguageLabel:'لغة المستند',adLabel:'مساحة إعلانية'},en:{chooseLanguage:'Choose language',languageLabel:'Language',ocrLanguageLabel:'Document language',adLabel:'Advertisement space'},fr:{chooseLanguage:'Choisir la langue',languageLabel:'Langue',ocrLanguageLabel:'Langue du document',adLabel:'Espace publicitaire'}}[lang]||{};
  document.querySelectorAll('[data-page-i18n-aria]').forEach(el=>{const key=el.dataset.pageI18nAria,value=words[key]||ariaWords[key];if(value)el.setAttribute('aria-label',value);});
 }
-let activeAgroPage='home',previousAgroPage='home';
 function showAgroPage(name,updateHash=true){
  const pageNames=['home','news','daily','worker','documents','benefits','jobs','training','services'];
  const chosen=pageNames.includes(name)?name:'home';
- if(chosen!==activeAgroPage){previousAgroPage=activeAgroPage;activeAgroPage=chosen;}
  document.body.classList.toggle('inner-page',chosen!=='home');
  const backbar=$('#agroInnerTopbar');if(backbar)backbar.hidden=chosen==='home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
@@ -2866,7 +2864,7 @@ function showAgroPage(name,updateHash=true){
 }
 function initAgroPages(){
  const menuButton=$('#mobileNavToggle'),closeButton=$('#mobileNavClose'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
- $('#agroBackButton')?.addEventListener('click',()=>showAgroPage(previousAgroPage===activeAgroPage?'home':previousAgroPage));
+ $('#agroBackButton')?.addEventListener('click',()=>showAgroPage('home'));
  const closeMenu=()=>{document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;};
  const openMenu=()=>{document.body.classList.add('nav-open');menuButton?.setAttribute('aria-expanded','true');if(backdrop)backdrop.hidden=false;};
  menuButton?.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeMenu():openMenu());
