@@ -35,7 +35,10 @@ origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 
 def navigate(page, name):
-    # The mobile layout keeps the sidebar off-canvas until the menu is opened.
+    # Internal pages expose only a return control; go back to the home menu before switching sections.
+    back = page.locator('#agroBackButton')
+    if back.is_visible():
+        back.click()
     menu = page.locator('#mobileNavToggle')
     if menu.is_visible() and menu.get_attribute('aria-expanded') != 'true':
         menu.click()
