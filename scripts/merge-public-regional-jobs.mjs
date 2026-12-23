@@ -28,10 +28,10 @@ export function mapPublicEmploymentOffers(payload,now=new Date(),maxAgeDays=30){
   try{const u=new URL(String(row.url_inscripcion||''));if(u.protocol==='https:')apply=u.href;}catch{}
   let code=String(row.provincia??'').trim();if(!/^\d{2}$/.test(code))code='';
   if(!code&&/^\d{5}$/.test(String(row.municipio??'')))code=String(row.municipio).slice(0,2);
-  const province=PROVINCE_BY_INE.get(code),locality=String(row.localidad||row.ubicacion||'').trim(),company=String(row.empresa||'').trim(),plazas=row.plazas!=null?String(row.plazas):'',contract=String(row.contrato||row.tipo_contrato||'').trim();
-  const description=[company?'Entidad: '+company:'',locality?'Ubicación: '+locality:'',plazas?'Plazas: '+plazas:'',contract?'Contrato: '+contract:'','Plazo de inscripción: '+deadline,official?'Fuente original: '+official:'',apply?'Inscripción oficial: '+apply:''].filter(Boolean).join(' · ').slice(0,1200);
+  const province=PROVINCE_BY_INE.get(code),municipalityCode=String(row.municipio??'').trim(),locality=String(row.localidad||(!/^\d{5}$/.test(municipalityCode)?municipalityCode:'')||'').trim(),locationText=String(row.ubicacion||'').trim(),company=String(row.empresa||'').trim(),plazas=row.plazas!=null?String(row.plazas):'',contract=String(row.contrato||row.tipo_contrato||'').trim();
+  const description=[company?'Entidad: '+company:'',locality?'Ubicación: '+locality:locationText?'Ubicación: '+locationText:'',plazas?'Plazas: '+plazas:'',contract?'Contrato: '+contract:'','Plazo de inscripción: '+deadline,official?'Fuente original: '+official:'',apply?'Inscripción oficial: '+apply:''].filter(Boolean).join(' · ').slice(0,1200);
   const key=String(row.id||portalUrl);if(seen.has(key))continue;seen.add(key);
-  jobs.push({title:title.slice(0,240),description,url:portalUrl,sector:'Empleo público — fuentes oficiales agregadas',published:published?published+'T12:00:00.000Z':'',deadline:deadline+'T23:59:00.000Z',province_hits:province?[province]:[],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:PUBLIC_LABEL});
+  jobs.push({title:title.slice(0,240),description,city:locality,municipality:locality,location:locality,url:portalUrl,sector:'Empleo público — fuentes oficiales agregadas',published:published?published+'T12:00:00.000Z':'',deadline:deadline+'T23:59:00.000Z',province_hits:province?[province]:[],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:PUBLIC_LABEL});
  }
  return jobs;
 }
@@ -45,7 +45,7 @@ export function mapMurciaSefOffers(rows,now=new Date()){
   if(seen.has(id))continue;seen.add(id);
   const city=String(row.municipio?.municipio??'').trim(),sector=String(row.sectorProfesional?.denominacion??'').trim(),level=String(row.descNivelProfesional??'').trim(),extra=cleanText(row.adicionales);
   const description=[city?'Municipio: '+city:'',sector?'Área profesional: '+sector:'',level?'Nivel: '+level:'',extra].filter(Boolean).join(' · ').slice(0,1600);
-  jobs.push({title:title.slice(0,240),description,url,sector:'SEF — Región de Murcia',published:start+'T12:00:00.000Z',deadline:deadline+'T23:59:00.000Z',province_hits:['Murcia'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:MURCIA_LABEL});
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'SEF — Región de Murcia',published:start+'T12:00:00.000Z',deadline:deadline+'T23:59:00.000Z',province_hits:['Murcia'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:MURCIA_LABEL});
  }
  return jobs;
 }
