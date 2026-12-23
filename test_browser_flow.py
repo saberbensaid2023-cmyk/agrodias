@@ -413,7 +413,7 @@ with sync_playwright() as p:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             for section, expected in labels.items():
-                page.locator(f'[data-nav="{section}"]').click()
+                navigate(page, section)
                 assert page.locator(page_selectors[section]).inner_text() == expected, (lang, section, page.locator(page_selectors[section]).inner_text())
             missing_translation_keys = page.evaluate("""(lang) => {
                 const keys = new Set([...document.querySelectorAll('[data-i18n], [data-i18n-placeholder]')]
