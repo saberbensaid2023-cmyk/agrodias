@@ -46,12 +46,12 @@ const publishedDateOf = job => job.published || job.date || '';
 // Only accept an explicitly labelled locality from the source description.
 // Never infer a municipality from a title, free-form sentence, or province name.
 const explicitLocalityOf = description => {
-  const match = String(description || '').match(/(?:^|[\\s.;])(?:localidad|municipio)\\s*:\\s*([^.;\\n\\r—]{2,100})/i);
+  const match = String(description || '').match(/(?:^|[\s.;])(?:localidad|municipio)\s*:\s*([^.;\n\r—]{2,100})/i);
   if (!match) return '';
   return match[1]
-    .replace(/\\s+(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO)\\b[\\s\\S]*$/i, '')
-    .replace(/\\s+/g, ' ')
-    .replace(/[,.\\s:;-]+$/g, '')
+    .replace(/\s+(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO)\b[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[,. \t:;-]+$/g, '')
     .trim()
     .slice(0, 100);
 };
@@ -95,7 +95,7 @@ const jobs = selectCoverageBalancedJobs(candidates, 1200)
     const explicitLocality = hasStructuredLocality ? '' : explicitLocalityOf(j.description);
     return {
       t: j.title.slice(0, 180),
-      d: String(j.description || '').replace(/\\s+/g, ' ').slice(0, 420),
+      d: String(j.description || '').replace(/\s+/g, ' ').slice(0, 420),
       u: j.url,
       s: String(j.sector || '').slice(0, 100),
       p: Array.isArray(j.province_hits) ? j.province_hits.slice(0, 4) : [],
