@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
   const { mapEcylRecords, mergeEcylData } = await import('./scripts/merge-ecyl-open-data.mjs');
   const now = new Date('2026-12-21T12:00:00Z');
   const records = [
-    { titulo: 'Operario de almacén', provincia: 'Valladolid', fecha_publicacion: '2026-12-20', descripcion: '<p>Turno de mañana</p>', identificador: '1', enlace_al_contenido: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/oferta/1' },
+    { titulo: 'Operario de almacén', provincia: 'Valladolid', localidad: 'Medina del Campo', fecha_publicacion: '2026-12-20', descripcion: '<p>Turno de mañana</p>', identificador: '1', enlace_al_contenido: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/oferta/1' },
     { titulo: 'Peón agrícola', provincia: 'Zamora', fecha_publicacion: '2026-12-01', descripcion: 'Campaña', identificador: '2', enlace_al_contenido: 'https://empleo.jcyl.es/oferta/2' },
     { titulo: 'Sin provincia', provincia: 'Otra', fecha_publicacion: '2026-12-20', identificador: '3', enlace_al_contenido: 'https://datosabiertos.jcyl.es/oferta/3' },
     { titulo: 'Antigua', provincia: 'León', fecha_publicacion: '2026-10-01', identificador: '4', enlace_al_contenido: 'https://datosabiertos.jcyl.es/oferta/4' },
@@ -15,6 +15,8 @@ const assert = require('node:assert/strict');
   const jobs = mapEcylRecords(records, now, 30);
   assert.equal(jobs.length, 2);
   assert.deepEqual(jobs.map(j => j.province_hits[0]).sort(), ['Valladolid', 'Zamora']);
+  assert.equal(jobs[0].city, 'Medina del Campo');
+  assert.equal(jobs[0].municipality, 'Medina del Campo');
   assert.equal(jobs[0].source, 'ECYL / Datos Abiertos de Castilla y León');
   assert.equal(jobs[0].description, 'Turno de mañana');
   const source = { source_count: 45, successful_sources: 20, jobs: [{ title: 'EURES' }] };
