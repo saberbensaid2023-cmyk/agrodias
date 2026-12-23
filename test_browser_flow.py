@@ -221,6 +221,7 @@ with sync_playwright() as p:
             pwa_context.close()
         # Guided work journey is part of the records view and opens the actual document reader.
         navigate(page, 'daily')
+        page.locator('#agroBackButton').click()
         journey_titles = {
             'es':'Mi historia laboral, paso a paso',
             'ar':'قصتي المهنية خطوة بخطوة',
@@ -233,6 +234,7 @@ with sync_playwright() as p:
             page.wait_for_function('(expected) => document.querySelector("#workJourneyTitle")?.textContent === expected', arg=expected_title, timeout=8000)
         page.locator('[data-lang="es"]').click()
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
+        navigate(page, 'daily')
         page.locator('[data-journey-target="understandDocument"]').click()
         assert page.locator('#agroPageDocuments').evaluate('(el) => !el.hidden')
         page.wait_for_function("document.querySelector('#pdfReaderDetails')?.open === true && !document.querySelector('#agroPageDocuments')?.hidden", timeout=3000)
