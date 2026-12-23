@@ -332,7 +332,8 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .card{border-color:#e0e9e2;border-radius:16px;box-shadow:0 8px 24px rgba(23,62,50,.045)}
 .btn.primary{background:#176b50}.btn.primary:hover{background:#12583f}
 .mobile-nav-toggle,.nav-backdrop{display:none}
-@media(max-width:760px){.wrap{display:block;max-width:760px;padding:12px 12px 28px}.wrap>.hero{margin-bottom:10px;padding:17px 16px;border-radius:17px}.mobile-nav-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 11px}.wrap>.main-nav{position:fixed;z-index:42;inset:0 auto 0 0;width:min(84vw,320px);height:100dvh;max-height:100dvh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;padding:86px 15px 24px;border:0;border-radius:0 18px 18px 0;background:#fff;box-shadow:18px 0 42px rgba(13,40,28,.2);transform:translateX(-110%);transition:transform .22s ease;overscroll-behavior:contain}.wrap>.main-nav a{min-height:49px}.nav-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:41;background:rgba(12,31,23,.48);backdrop-filter:blur(2px)}body.nav-open{overflow:hidden}body.nav-open .wrap>.main-nav{transform:translateX(0)}html[dir="rtl"] .wrap>.main-nav{inset-inline:0 auto;border-radius:18px 0 0 18px;transform:translateX(110%)}html[dir="rtl"] body.nav-open .wrap>.main-nav{transform:translateX(0)}.wrap>#agroPages{margin-top:10px}.hero-controls{justify-content:flex-start}.language-switch{width:auto}.main-nav a{white-space:normal}}
+.nav-close{display:none}
+@media(max-width:760px){.nav-close{display:block;position:absolute;top:18px;inset-inline-end:15px;min-height:42px;padding:8px 12px;border:1px solid #dce7df;border-radius:10px;background:#f3f7f3;color:#173e32;font:inherit;font-weight:750}.wrap{display:block;max-width:760px;padding:12px 12px 28px}.wrap>.hero{margin-bottom:10px;padding:17px 16px;border-radius:17px}.mobile-nav-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 11px}.wrap>.main-nav{position:fixed;z-index:42;inset:0 auto 0 0;width:min(84vw,320px);height:100dvh;max-height:100dvh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;padding:86px 15px 24px;border:0;border-radius:0 18px 18px 0;background:#fff;box-shadow:18px 0 42px rgba(13,40,28,.2);transform:translateX(-110%);transition:transform .22s ease;overscroll-behavior:contain}.wrap>.main-nav a{min-height:49px}.nav-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:41;background:rgba(12,31,23,.48);backdrop-filter:blur(2px)}body.nav-open{overflow:hidden}body.nav-open .wrap>.main-nav{transform:translateX(0)}html[dir="rtl"] .wrap>.main-nav{inset-inline:0 auto;border-radius:18px 0 0 18px;transform:translateX(110%)}html[dir="rtl"] body.nav-open .wrap>.main-nav{transform:translateX(0)}.wrap>#agroPages{margin-top:10px}.hero-controls{justify-content:flex-start}.language-switch{width:auto}.main-nav a{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.wrap>.main-nav{transition:none}}
 .job-type-line{display:inline-flex;align-items:center;width:fit-content;max-width:100%;margin:2px 0 4px;padding:4px 9px;border-radius:7px;background:#edf5ef;color:#245b43;font-size:.78rem;font-weight:850;line-height:1.35}.job-location-line{font-size:.88rem}
 </style>
@@ -522,6 +523,7 @@ textarea:focus-visible{
 </section>
 
 <nav class="main-nav no-print" id="mainNavigation" aria-label="Navegación principal" data-page-i18n-aria="navLabel">
+<button type="button" class="nav-close" id="mobileNavClose" data-page-i18n="closeMenu">Cerrar menú</button>
 <a href="#agroPageHome" data-nav="home">⌂ <span data-page-i18n="homeNav">Inicio</span></a>
 <a href="#agroPageNews" data-nav="news">▤ <span data-page-i18n="newsNav">Noticias</span></a>
 <a href="#agroPageWorker" data-nav="daily">▣ <span data-page-i18n="dailyNav">Mi registro</span></a>
@@ -2778,15 +2780,16 @@ function showAgroPage(name,updateHash=true){
  const pageNames=['home','news','worker','benefits','jobs','training','services'];
  const chosen=name==='daily'?'worker':(pageNames.includes(name)?name:'home');
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
- document.querySelectorAll('[data-nav]').forEach(link=>{const active=name==='daily'?link.dataset.nav==='daily':link.dataset.nav===chosen;if(active){link.setAttribute('aria-current','page');link.style.setProperty('background-color','#173e32','important');link.style.setProperty('border-color','#173e32','important');link.style.setProperty('color','#fff','important');link.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}else{link.removeAttribute('aria-current');link.style.removeProperty('background-color');link.style.removeProperty('border-color');link.style.removeProperty('color');}});
+ document.querySelectorAll('[data-nav]').forEach(link=>{const active=name==='daily'?link.dataset.nav==='daily':link.dataset.nav===chosen;if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
  window.scrollTo({top:0,behavior:'auto'});
 }
 function initAgroPages(){
- const menuButton=$('#mobileNavToggle'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
+ const menuButton=$('#mobileNavToggle'),closeButton=$('#mobileNavClose'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
  const closeMenu=()=>{document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;};
  const openMenu=()=>{document.body.classList.add('nav-open');menuButton?.setAttribute('aria-expanded','true');if(backdrop)backdrop.hidden=false;};
  menuButton?.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeMenu():openMenu());
+ closeButton?.addEventListener('click',closeMenu);
  backdrop?.addEventListener('click',closeMenu);
  nav?.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',closeMenu));
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
