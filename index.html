@@ -1295,7 +1295,7 @@ function navigateWorkJourney(target){
  for(let parent=el;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
  if(target==='understandDocument'){
   const reader=document.getElementById('pdfReader');
-  const readerDetails=document.getElementById('pdfReaderDetails');if(readerDetails)readerDetails.open=true;
+  const readerDetails=$('#pdfReaderDetails');if(readerDetails)readerDetails.open=true;
   reader?.scrollIntoView({behavior:'smooth',block:'center'});
  }
  else el.scrollIntoView({behavior:'smooth',block:'center'});
