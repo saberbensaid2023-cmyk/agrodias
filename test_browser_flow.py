@@ -110,6 +110,14 @@ with sync_playwright() as p:
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
         assert not page.locator('#publishedJobsDiagnostics').evaluate('(el) => el.open')
+        page.route("https://nominatim.openstreetmap.org/reverse?**",
+                   lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
+        page.locator('#publishedJobsLocate').click()
+        assert page.locator('#publishedJobsProvince').input_value() == 'Huelva'
+        assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
+        assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
+        page.locator('#publishedJobsReset').click()
+        print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
         # Verify the real service worker installs, controls a page, and serves
         # a precached public guide after the browser goes offline.
@@ -364,8 +372,16 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.locator('[data-nav="training"]').click()
         assert page.locator('#trainingCity').input_value() == 'isla-cristina'
-        # The nationwide finder no longer assumes Huelva; select it explicitly for this local-results test.
+        page.locator('#trainingLocate').click()
+        assert page.locator('#trainingProvince').input_value() == 'Huelva'
+        assert page.locator('#trainingCity').input_value() == 'isla-cristina'
+        assert 'Isla Cristina' in page.locator('#trainingLocationStatus').inner_text()
+        print('PASS: training location button detects Isla Cristina and selects Huelva automatically')
+        # Clear the detected location to verify the manual province-only path remains optional.
+        page.locator('#trainingProvince').select_option('')
+        page.locator('#trainingCity').select_option('')
         assert page.locator('#trainingProvince').input_value() == ''
+        # Explicitly choose Huelva for the local-centres test below.
         page.locator('#trainingProvince').select_option('Huelva')
         page.locator('#trainingSupport').select_option('free')
         official_url = page.locator('#officialCourses').get_attribute('href')
