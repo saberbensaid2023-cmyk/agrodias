@@ -13,6 +13,8 @@ const jobs = mapFeinaActivaXml(xml, now);
 assert.equal(jobs.length, 2);
 assert.equal(jobs[0].title, 'PEÓ D´ESTRUCTURES METÀL·LIQUES');
 assert.deepEqual(jobs[0].province_hits, ['Barcelona']);
+assert.equal(jobs[0].city, 'SANT QUIRZE DEL VALLÈS');
+assert.equal(jobs[0].municipality, 'SANT QUIRZE DEL VALLÈS');
 assert.match(jobs[0].description, /estructures & muntatge/);
 assert.match(jobs[0].description, /Empresa: Urucolzinc/);
 assert.equal(jobs[0].availability, 'source_listed_not_confirmed');
