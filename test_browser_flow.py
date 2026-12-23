@@ -219,7 +219,7 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function('document.querySelector("#workJourneyTitle")?.textContent === "Mi historia laboral, paso a paso"', timeout=8000)
         page.locator('[data-journey-target="understandDocument"]').click()
-        assert page.locator('#agroPageWorker').evaluate('(el) => !el.hidden')
+        assert page.locator('#agroPageDocuments').evaluate('(el) => !el.hidden')
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
         # Active navigation tab stays visible when a later destination is selected on mobile.
@@ -298,7 +298,7 @@ with sync_playwright() as p:
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
         page.locator('[data-lang="es"]').click()
         # Return to the worker workspace for document reading.
-        navigate(page, 'worker')
+        navigate(page, 'documents')
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
@@ -390,20 +390,22 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','benefits','jobs','training','services']] == ['Inicio','Mi registro','Mi espacio laboral','Ayudas','Empleo','Mi futuro laboral','Servicios']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral','Servicios']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
         assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'worker':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'worker':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'worker':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
-            'fr': {'worker':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
+            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
+            'ar': {'daily':'سجلاتي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
+            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
+            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
         }
         page_selectors = {
-            'worker':'#agroPageWorker #documentCompare [data-i18n="compare"]',
+            'daily':'#agroPageDaily #dailyPageTitle',
+            'worker':'#agroPageWorker #productionPayCalculator [data-i18n="productionTitle"]',
+            'documents':'#agroPageDocuments #documentCompare [data-i18n="compare"]',
             'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
             'jobs':'#publishedJobsPanel #publishedJobsTitle',
             'training':'#agroPageTraining #trainingFinder [data-training="title"]',
@@ -495,7 +497,7 @@ with sync_playwright() as p:
         ]:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            navigate(page, 'worker')
+            navigate(page, 'daily')
             page.locator('#dailyNote').fill('')
             page.locator('#dailyHours').fill('')
             page.locator('#dailyVoiceInput').click()
@@ -597,7 +599,7 @@ with sync_playwright() as p:
         for lang, title in vault_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            navigate(page, 'worker')
+            navigate(page, 'documents')
             assert page.locator('#documentVault [data-i18n="vaultTitle"]').inner_text() == title
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en'")
@@ -638,7 +640,7 @@ with sync_playwright() as p:
         for lang, title in cv_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            navigate(page, 'worker')
+            navigate(page, 'documents')
             assert page.locator('#cvBuilder [data-i18n="cvTitle"]').inner_text() == title
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en'")
@@ -679,7 +681,7 @@ with sync_playwright() as p:
 
         # Verify the payslip reader extracts common candidate amounts without
         # declaring the payroll correct or comparing it directly with Importass.
-        navigate(page, 'worker')
+        navigate(page, 'documents')
         page.locator('#pdfReader').evaluate("(el) => { const d=el.closest('details'); if(d)d.open=true; }")
         sample_payslip = chr(10).join(['NOMINA','TOTAL DEVENGADO 1.250,00 €','TOTAL DEDUCCIONES 190,00 €','LIQUIDO TOTAL A PERCIBIR 1.060,00 €','IRPF 75,00 €','CONTINGENCIAS COMUNES 58,00 €'])
         page.evaluate("(text) => { document.querySelector('#pdfText').value=text; document.querySelector('#analyzePayslip').disabled=false; }", sample_payslip)
@@ -786,7 +788,7 @@ with sync_playwright() as p:
 
         # Exercise the actual app upload path with a valid PDF and the real
         # local PDF.js worker (not the mocked parser used by later parser tests).
-        navigate(page, 'worker')
+        navigate(page, 'documents')
         page.locator('#pdfFile').set_input_files({
             'name': 'real-pdf-upload.pdf',
             'mimeType': 'application/pdf',
@@ -905,7 +907,7 @@ with sync_playwright() as p:
 
         # Separately verify the app's multi-step upload/extraction UI using a
         # deterministic mock so the UI test does not depend on parser output.
-        navigate(page, 'worker')
+        navigate(page, 'documents')
         page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
         page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
         try:
@@ -929,7 +931,7 @@ with sync_playwright() as p:
           {str:'enero',transform:[1,0,0,1,40,680]},
           {str:'1 2 3',transform:[1,0,0,1,40,660]}
         ]})}),destroy:async()=>{}})})};""")
-        navigate(page, 'worker')
+        navigate(page, 'documents')
         page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
         page.locator('#analyzeImportass').click()
