@@ -2896,7 +2896,7 @@ function initAgroPages(){
  },true);
  const menuButton=$('#mobileNavToggle'),closeButton=$('#mobileNavClose'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
  $('#agroBackButton')?.addEventListener('click',()=>showAgroPage('home'));
- const closeMenu=(restoreFocus=false)=>{const wasOpen=document.body.classList.contains('nav-open');document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;if(restoreFocus&&wasOpen&&menuButton&&!menuButton.hidden)menuButton.focus();};
+ const closeMenu=(restoreFocus=false)=>{const wasOpen=document.body.classList.contains('nav-open');document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;if(restoreFocus===true&&wasOpen&&menuButton&&!menuButton.hidden)menuButton.focus();};
  const openMenu=()=>{document.body.classList.add('nav-open');menuButton?.setAttribute('aria-expanded','true');if(backdrop)backdrop.hidden=false;closeButton?.focus();};
  menuButton?.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeMenu():openMenu());
  closeButton?.addEventListener('click',()=>closeMenu(true));
