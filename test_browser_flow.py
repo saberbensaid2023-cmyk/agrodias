@@ -128,7 +128,13 @@ with sync_playwright() as p:
         page.locator('#dailyLogForm').locator('button[type="submit"]').click()
         assert '7,5 horas anotadas' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
         assert '1 registro esta semana' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
-        print('PASS: daily work log shows weekly entry count and total recorded hours')
+        page.locator('#dailyLogList button').filter(has_text='Editar').click()
+        assert page.locator('#dailyHours').input_value() == '7.5'
+        page.locator('#dailyHours').fill('8')
+        page.locator('#dailyLogForm').locator('button[type="submit"]').click()
+        assert page.evaluate('dailyEntries.length') == 1, 'Editing must update the existing entry, not create a duplicate'
+        assert '8 horas anotadas' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
+        print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
         # Verify the real service worker installs, controls a page, and serves
