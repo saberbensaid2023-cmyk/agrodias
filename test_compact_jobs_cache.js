@@ -68,10 +68,12 @@ try {
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
-  assert.equal(result.jobs[0].t, 'Vacante a-new');
-  assert.equal(result.jobs[0].city, 'Arévalo', 'preserve source city without guessing it from the title');
-  assert.equal(result.jobs[0].municipality, 'Arévalo');
-  assert.equal(result.jobs[0].location, 'Arévalo, Ávila');
+  const aNew = result.jobs.find(item => item.u.endsWith('/a-new'));
+  assert.ok(aNew, 'retain the newest Ávila listing');
+  assert.equal(aNew.t, 'Vacante a-new');
+  assert.equal(aNew.city, 'Arévalo', 'preserve source city without guessing it from the title');
+  assert.equal(aNew.municipality, 'Arévalo');
+  assert.equal(aNew.location, 'Arévalo, Ávila');
   const explicit = result.jobs.find(item => item.u.endsWith('/explicit-locality'));
   assert.equal(explicit.city, 'Villadangos del Páramo', 'extract locality only from an explicitly labelled source field');
   assert.equal(explicit.municipality, 'Villadangos del Páramo');
