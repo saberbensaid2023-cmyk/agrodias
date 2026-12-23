@@ -65,12 +65,12 @@ const explicitLocalityOf = (description, provinceHits = []) => {
   }
   // Accept a municipality followed by its matching province in parentheses.
   // This is a source-stated location, not a city inferred from the title.
-  const provinceLocations = [...text.matchAll(/\\bEN\\s+['"“]?([^.;()]{2,70}?)['"”]?\\s*\\(\\s*([^()]{2,40})\\s*\\)/gi)]
+  const provinceLocations = [...text.matchAll(/\bEN\s+['"“]?([^.;()]{2,70}?)['"”]?\s*\(\\s*([^()]{2,40})\s*\)/gi)]
     .filter(item => provinceHits.some(province => normalizeLocality(province) === normalizeLocality(item[2])));
   // Use the last matching EN ... (province) phrase: earlier standalone "en" words
   // may describe the role or specialty, while the final one identifies the workplace.
   const provinceLocation = provinceLocations.at(-1);
-  if (provinceLocation) return provinceLocation[1].replace(/['"“”]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 100);
+  if (provinceLocation) return provinceLocation[1].replace(/['"“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
   // Accept explicit "ubicado/situado/localizado en" wording when it names one place.
   const located = text.match(/\b(?:ubicad[oa]s?|situad[oa]s?|localizad[oa]s?)\s+en\s+([\s\S]{2,90}?)(?=\s+(?:C\.?\s*P\.?|INCORPORACI[ÓO]N|CONTRATO|JORNADA|HORARIO)\b|[.;\n\r]|$)/i);
   if (located) {
