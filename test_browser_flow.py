@@ -131,7 +131,7 @@ with sync_playwright() as p:
         page.locator('#futureCheckViability').click()
         viability = page.locator('#futureViabilityResult').inner_text()
         assert '20.00 €' in viability and '0.00 €' in viability, viability
-        assert '3' in viability and 'no se recupera' in viability.lower(), viability
+        assert '3' in viability and 'no recuperas' in viability.lower(), viability
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_future_plan_v1')).hoursPerService") == 2
         print('PASS: side-business calculator separates cash break-even from economic margin after valuing time')
         # Open the worker's daily-log page before interacting with its form.
