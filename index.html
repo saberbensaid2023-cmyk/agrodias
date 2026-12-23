@@ -352,6 +352,8 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 
 /* Compact internal pages, return navigation and local clock. */
 .agro-inner-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 0;background:rgba(248,250,247,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+/* Keep in-page jump targets visible below the sticky navigation bar. */
+.agro-page :is(.card,details,form,section)[id],.agro-page #dailyAmount{scroll-margin-top:88px}
 .agro-inner-topbar[hidden]{display:none!important}
 .agro-back-button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .inner-language-switch{display:flex;align-items:center;gap:4px}
