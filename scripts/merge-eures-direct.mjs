@@ -54,6 +54,8 @@ async function fetchPage(region,page,fetchImpl=fetch){
         body:JSON.stringify(payload),redirect:'follow',signal:AbortSignal.timeout(12000)
       });
       if(!response.ok)throw new Error('HTTP '+response.status+' from EURES');
+      const finalHost=new URL(response.url||ENDPOINT).hostname.toLowerCase();
+      if(!(finalHost==='europa.eu'||finalHost.endsWith('.europa.eu')))throw new Error('Untrusted EURES redirect host: '+finalHost);
       const data=await response.json();
       if(!data||!Array.isArray(data.jvs))throw new Error('EURES response has no jvs array');
       return data.jvs;
