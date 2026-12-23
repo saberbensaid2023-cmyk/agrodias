@@ -77,6 +77,7 @@ export function parseSNEOfferHtml(html, region, now = new Date()) {
   const provinceRaw = text.match(/Provincia:\s*(.*?)\s+Descripci[oó]n\b/i)?.[1] || '';
   const title = text.match(/Provincia:\s*.*?\s+Descripci[oó]n\s+(.*?)\s+Datos\s+Localidad de Ubicaci[oó]n del Puesto:/i)?.[1]?.trim() || '';
   const location = field(text, 'Localidad de Ubicación del Puesto:', ['Duración del contrato:', 'Datos adicionales', 'Datos de contacto', 'Requerimientos']);
+  const locality = String(location || '').split('(')[0].trim();
   const details = field(text, 'Datos adicionales', ['Datos de contacto', 'Requerimientos']);
   const start = isoDate(startRaw);
   const end = isoDate(endRaw);
@@ -93,6 +94,9 @@ export function parseSNEOfferHtml(html, region, now = new Date()) {
     id,
     title: title.slice(0, 240),
     description,
+    city: locality,
+    municipality: locality,
+    location: locality,
     url: stableUrl,
     sector: region.sector,
     published: start + 'T12:00:00.000Z',
