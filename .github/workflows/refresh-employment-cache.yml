@@ -11,6 +11,8 @@ on:
       - "test_public_regional_jobs.js"
       - "test_feina_activa.js"
       - "scripts/merge-sne-islands.mjs"
+      - "scripts/merge-eures-direct.mjs"
+      - "test_eures_direct.js"
       - "test_sne_island_jobs.js"
       - "test_ecyl_open_data.js"
   schedule:
