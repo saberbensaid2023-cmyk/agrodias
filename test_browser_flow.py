@@ -119,6 +119,9 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
         page.locator('#publishedJobsReset').click()
+        # Open the worker's daily-log page before interacting with its form.
+        page.locator('[data-nav="daily"]').click()
+        page.locator('#dailyWorkLog').scroll_into_view_if_needed()
         # Daily log now summarizes both entries and recorded hours for the current week.
         page.locator('#dailyCompany').fill('Finca de prueba')
         page.locator('#dailyHours').fill('7.5')
