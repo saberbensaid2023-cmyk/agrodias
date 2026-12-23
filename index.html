@@ -637,9 +637,11 @@ textarea:focus-visible{
  </div>
  <div class="actions no-print"><button class="btn soft" id="vaultLock" type="button" disabled data-i18n="vaultLock">Bloquear</button></div>
  <p id="vaultStatus" class="hint" role="status" aria-live="polite" data-i18n="vaultLocked">La caja fuerte está bloqueada.</p>
- <div id="vaultPanel" class="hidden">
+ <div class="field no-print"><label for="vaultImportFile" data-i18n="vaultImportLabel">Import encrypted backup from another device</label><input id="vaultImportFile" type="file" accept=".agrovault,application/json"></div>
+  <div class="actions no-print"><button class="btn soft" id="vaultImport" type="button" data-i18n="vaultImport">Import encrypted backup</button></div>
+  <div id="vaultPanel" class="hidden">
   <div class="field"><label for="vaultFiles" data-i18n="vaultFilesLabel">Añadir documentos (PDF, JPG o PNG)</label><input id="vaultFiles" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></div>
-  <div class="actions no-print"><button class="btn primary" id="vaultSave" type="button" data-i18n="vaultSave">Cifrar y guardar</button></div>
+  <div class="actions no-print"><button class="btn primary" id="vaultSave" type="button" data-i18n="vaultSave">Cifrar y guardar</button><button class="btn soft" id="vaultExport" type="button" data-i18n="vaultExport">Download encrypted backup</button></div>
   <div id="vaultList" class="audit-list" aria-live="polite"></div>
  </div>
 </section>
@@ -1068,7 +1070,7 @@ function buildMonthlyReview(items){
   if(missingReferences.length)tasks.push(taskText.reference+missingReferences.join(', '));
   if(!dates.length)tasks.push(taskText.dates);
   if(datesMismatch)tasks.push(taskText.mismatch);
-  return {id:r.id,company:r.company,month:r.month,completed,total:3,missingValues,missingReferences,datesCount:dates.length,datesMismatch,tasks,ready:completed===3&&!datesMismatch};
+  return {id:r.id,company:r.company,month:r.month,completed,total:3,missingValues,missingReferences,datesCount:dates.length,datesMismatch,tasks,ready:completed===3&&!datesMismatch};,vaultImportLabel:"Importar copia cifrada de otro dispositivo",vaultImport:"Importar copia cifrada",vaultExport:"Descargar copia cifrada",vaultImportConfirm:"La importación solo funciona en una caja fuerte vacía y no sustituye datos existentes. ¿Continuar?",vaultImportDone:"Copia cifrada importada. Bloquea y abre la caja fuerte con la contraseña original.",vaultImportExists:"Esta caja fuerte ya contiene datos. No se ha modificado nada.",vaultImportInvalid:"El archivo de copia no es válido o está dañado.",vaultExportDone:"Copia cifrada descargada. Conserva la contraseña original.",vaultImportLabel:"استيراد نسخة مشفّرة من جهاز آخر",vaultImport:"استيراد نسخة مشفّرة",vaultExport:"تنزيل نسخة مشفّرة",vaultImportConfirm:"يعمل الاستيراد فقط في خزنة فارغة، ولا يستبدل البيانات الموجودة. هل تريد المتابعة؟",vaultImportDone:"تم استيراد النسخة المشفّرة. اقفل الخزنة وافتحها بكلمة المرور الأصلية.",vaultImportExists:"تحتوي هذه الخزنة على بيانات بالفعل. لم يتم تغيير أي شيء.",vaultImportInvalid:"ملف النسخة غير صالح أو تالف.",vaultExportDone:"تم تنزيل النسخة المشفّرة. احتفظ بكلمة المرور الأصلية.",vaultImportLabel:"Import an encrypted backup from another device",vaultImport:"Import encrypted backup",vaultExport:"Download encrypted backup",vaultImportConfirm:"Import works only into an empty vault and will not replace existing data. Continue?",vaultImportDone:"Encrypted backup imported. Lock and reopen the vault with the original passphrase.",vaultImportExists:"This vault already contains data. Nothing was changed.",vaultImportInvalid:"The backup file is invalid or damaged.",vaultExportDone:"Encrypted backup downloaded. Keep the original passphrase.",vaultImportLabel:"Importer une sauvegarde chiffrée depuis un autre appareil",vaultImport:"Importer la sauvegarde chiffrée",vaultExport:"Télécharger la sauvegarde chiffrée",vaultImportConfirm:"L’importation fonctionne uniquement dans un coffre vide et ne remplace aucune donnée existante. Continuer ?",vaultImportDone:"Sauvegarde chiffrée importée. Verrouillez puis ouvrez le coffre avec la phrase secrète d’origine.",vaultImportExists:"Ce coffre contient déjà des données. Rien n’a été modifié.",vaultImportInvalid:"Le fichier de sauvegarde est invalide ou endommagé.",vaultExportDone:"Sauvegarde chiffrée téléchargée. Conservez la phrase secrète d’origine."
  });
 }
 function localizeMonthlyTask(task,lang){const es=String(task).split(' / ')[0],ar=String(task).split(' / ')[1]||es;if(lang==='es')return es;if(lang==='ar'){const arTasks={'Añade los días que recuerdas':'أضف الأيام التي تتذكرها','Añade Importass si ya tienes el informe':'أضف بيانات Importass إذا كان التقرير متوفراً','Añade los días de nómina si aparecen':'أضف أيام كشف الراتب إن كانت مذكورة','Fechas diarias aún no anotadas (opcional)':'تواريخ الأيام غير مسجلة بعد (اختياري)','Comprueba las fechas: no coinciden con el total recordado':'راجع التواريخ: لا تطابق العدد الذي تتذكره'};if(es.startsWith('Anota la referencia o página de:'))return 'أضف مرجع المصدر أو رقم الصفحة: '+es.split(':').slice(1).join(':').trim();return arTasks[es]||ar}const en=lang==='en';const translations={'Añade los días que recuerdas':['Add the days you remember','Ajoutez les jours dont vous vous souvenez'],'Añade Importass si ya tienes el informe':['Add Importass details if you have the report','Ajoutez les données Importass si vous avez le rapport'],'Añade los días de nómina si aparecen':['Add the days shown on your payslip, if available','Ajoutez les jours indiqués sur votre fiche de paie, si disponibles'],'Fechas diarias aún no anotadas (opcional)':['Daily dates have not been added yet (optional)','Les dates quotidiennes ne sont pas encore saisies (facultatif)'],'Comprueba las fechas: no coinciden con el total recordado':['Check the dates: they do not match the number of days remembered','Vérifiez les dates : elles ne correspondent pas au total mémorisé']};if(es.startsWith('Anota la referencia o página de:'))return (en?'Add the source reference or page for: ':'Ajoutez la référence ou la page de : ')+es.split(':').slice(1).join(':').trim();return translations[es]?.[en?0:1]||es}
@@ -2521,6 +2523,26 @@ function initLocalDocumentVault(){
  const getAll=async(store)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly'),req=tx.objectStore(store).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});};
  const putRecord=async(store,value)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('transaction aborted'));});};
  const deleteRecord=async(store,key)=>{const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('transaction aborted'));});};
+ const toB64=value=>{const bytes=value instanceof Uint8Array?value:new Uint8Array(value);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);};
+ const fromB64=value=>{if(typeof value!=='string'||value.length>300000000)throw Error('invalid backup');const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;};
+ async function exportVault(){
+  if(!vaultKey)return;
+  try{const meta=await getAll('meta'),docs=await getAll('docs');if(!meta.some(x=>x.key==='salt')||!meta.some(x=>x.key==='verifier'))throw Error('incomplete');
+   const archive={format:'agrodias-encrypted-vault',version:1,createdAt:new Date().toISOString(),meta:meta.map(x=>x.key==='verifier'?{key:x.key,iv:x.iv,cipher:toB64(x.cipher)}:x),docs:docs.map(x=>({id:x.id,iv:x.iv,cipher:toB64(x.cipher),metaIv:x.metaIv,metaCipher:toB64(x.metaCipher),addedAt:x.addedAt}))};
+   const blob=new Blob([JSON.stringify(archive)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='agrodias-vault-backup.agrovault';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);setStatus('vaultExportDone');
+  }catch{setStatus('vaultError');}
+ }
+ async function importVault(){
+  const input=$('#vaultImportFile'),file=input?.files?.[0];if(!file)return;if(file.size>220*1024*1024){setStatus('vaultImportInvalid');return;}if(!confirm(wordsNow().vaultImportConfirm))return;
+  try{const archive=JSON.parse(await file.text());if(archive?.format!=='agrodias-encrypted-vault'||archive.version!==1||!Array.isArray(archive.meta)||!Array.isArray(archive.docs)||archive.docs.length>20)throw Error('invalid');
+   const salt=archive.meta.find(x=>x.key==='salt'),verifier=archive.meta.find(x=>x.key==='verifier');if(!salt||!Array.isArray(salt.value)||salt.value.length!==16||!verifier||!Array.isArray(verifier.iv)||verifier.iv.length!==12)throw Error('invalid');
+   const docs=archive.docs.map(x=>{if(typeof x.id!=='string'||!Array.isArray(x.iv)||x.iv.length!==12||!Array.isArray(x.metaIv)||x.metaIv.length!==12||!Number.isFinite(x.addedAt))throw Error('invalid');const cipher=fromB64(x.cipher),metaCipher=fromB64(x.metaCipher);if(cipher.length<16||cipher.length>10*1024*1024+64||metaCipher.length<16||metaCipher.length>4096)throw Error('invalid');return{id:x.id,iv:x.iv,cipher,metaIv:x.metaIv,metaCipher,addedAt:x.addedAt};});
+   const verifierRecord={key:'verifier',iv:verifier.iv,cipher:fromB64(verifier.cipher)};if(verifierRecord.cipher.length<16||verifierRecord.cipher.length>1024)throw Error('invalid');
+   const db=await openDb();if((await getAll('meta')).length||(await getAll('docs')).length){setStatus('vaultImportExists');return;}
+   await new Promise((resolve,reject)=>{const tx=db.transaction(['meta','docs'],'readwrite');tx.objectStore('meta').add({key:'salt',value:salt.value});tx.objectStore('meta').add(verifierRecord);for(const doc of docs)tx.objectStore('docs').add(doc);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('aborted'));});
+   input.value='';setStatus('vaultImportDone');
+  }catch{setStatus('vaultImportInvalid');}
+ }
  const randomBytes=n=>crypto.getRandomValues(new Uint8Array(n));
  const derive=async(pass,salt)=>{const material=await crypto.subtle.importKey('raw',encoder.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);};
  const encrypt=async(data)=>{const iv=randomBytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,data);return {iv:Array.from(iv),cipher};};
@@ -2560,6 +2582,8 @@ function initLocalDocumentVault(){
    }
   }catch{setStatus('vaultError');}
  }
+ $('#vaultExport')?.addEventListener('click',exportVault);
+ $('#vaultImport')?.addEventListener('click',importVault);
  unlock.addEventListener('click',unlockVault);
  lock.addEventListener('click',()=>{vaultKey=null;panel.classList.add('hidden');files.value='';list.replaceChildren();lock.disabled=true;unlock.disabled=false;setStatus('vaultLocked');});
  save.addEventListener('click',async()=>{
