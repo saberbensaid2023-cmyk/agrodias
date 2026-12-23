@@ -32,6 +32,7 @@ const jobsUi=html.slice(html.indexOf('function initPublishedJobs'),html.indexOf(
 if(!jobsUi.includes("const jobLocationValue=j=>String(j.city||j.municipality||j.location||'').trim()"))throw new Error('Job city must come from a structured location field');
 if(!jobsUi.includes("(province==='all'||(j.p||[]).some(p=>norm(p)===norm(province)))"))throw new Error('Province filter must use structured province data only');
 if(!jobsUi.includes("!municipality||norm(jobLocationValue(j)).includes(municipality)"))throw new Error('Municipality filter must use structured location data only');
+if(!jobsUi.includes('const townCoverage=jobs.some(j=>jobLocationValue(j))')||!jobsUi.includes('Sources do not provide town-level locations; showing province listings.'))throw new Error('Geolocation must fall back to province when source town coverage is missing');
 if(jobsUi.includes("norm(j.t+' '+j.d).includes(norm(province))")||jobsUi.includes("norm(j.t+' '+j.d).includes(municipality)"))throw new Error('Job title or description must not be used to guess a location');
 for(const phrase of ["workType:'Tipo de trabajo'","workType:'نوع العمل'","workType:'Work type'","workType:'Type de travail'","job-type-line","card.append(h,typeLine,locationLine,metaLine,desc)"])if(!jobsUi.includes(phrase))throw new Error('Missing clear work-sector label: '+phrase);
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
