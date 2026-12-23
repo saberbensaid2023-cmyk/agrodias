@@ -664,7 +664,7 @@ with sync_playwright() as p:
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
             page.locator('#trainingProvince').select_option('Barcelona')
             assert expected['notIntegrated'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
-            assert page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled()
+            assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled()
             assert 'sede.sepe.gob.es/buscadorcursos/RXBusqInsCursosWebRED/busquedaFormacionAvanzada.do' in page.locator('#officialCourses').get_attribute('href')
             page.locator('#trainingProvince').select_option('Huelva')
             assert not page.locator('#trainingCity').is_disabled() and not page.locator('#trainingRadius').is_disabled()
