@@ -33,6 +33,14 @@ server = ThreadingHTTPServer(('127.0.0.1', 0), AgroHandler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
 
+
+def navigate(page, name):
+    # The mobile layout keeps the sidebar off-canvas until the menu is opened.
+    menu = page.locator('#mobileNavToggle')
+    if menu.is_visible():
+        menu.click()
+    page.locator(f'[data-nav="{name}"]').click()
+
 # Build a tiny valid PDF with one text line for the real PDF.js worker check.
 stream = b'BT /F1 12 Tf 10 100 Td (AgroDias PDF prueba. Presentar antes del 31/12/2026.) Tj 0 -20 Td (Total 125,50 EUR.) Tj ET'
 objects = [
@@ -110,7 +118,7 @@ with sync_playwright() as p:
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
         assert not page.locator('#publishedJobsDiagnostics').evaluate('(el) => el.open')
-        page.locator('[data-nav="jobs"]').click()
+        navigate(page, 'jobs')
         page.route("https://nominatim.openstreetmap.org/reverse?**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
         page.locator('#publishedJobsLocate').click()
@@ -120,7 +128,7 @@ with sync_playwright() as p:
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
         page.locator('#publishedJobsReset').click()
         # Side-business viability must distinguish cash margin from the value of the worker's time.
-        page.locator('[data-nav="training"]').click()
+        navigate(page, 'training')
         page.locator('#futureStartupCost').fill('60')
         page.locator('#futureCharge').fill('25')
         page.locator('#futureVariableCost').fill('5')
@@ -135,7 +143,7 @@ with sync_playwright() as p:
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_future_plan_v1')).hoursPerService") == 2
         print('PASS: side-business calculator separates cash break-even from economic margin after valuing time')
         # Open the worker's daily-log page before interacting with its form.
-        page.locator('[data-nav="daily"]').click()
+        navigate(page, 'daily')
         page.locator('#dailyWorkLog').scroll_into_view_if_needed()
         # Daily log now summarizes both entries and recorded hours for the current week.
         pending_style = page.locator('#dailyPendingAmount').evaluate("el => ({color:getComputedStyle(el).color,weight:getComputedStyle(el).fontWeight,size:parseFloat(getComputedStyle(el).fontSize),background:getComputedStyle(el.parentElement).backgroundColor})")
@@ -215,7 +223,7 @@ with sync_playwright() as p:
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
         # Active navigation tab stays visible when a later destination is selected on mobile.
-        page.locator('[data-nav="services"]').click()
+        navigate(page, 'services')
         assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
         assert page.locator('[data-nav="services"]').get_attribute('aria-current') == 'page'
         page.wait_for_function("(() => { const el=document.querySelector('[data-nav=services]'); if(!el)return false; const s=getComputedStyle(el); return s.backgroundColor==='rgb(23, 62, 50)' && s.color==='rgb(255, 255, 255)'; })()", timeout=3000)
@@ -228,9 +236,9 @@ with sync_playwright() as p:
             return item.left >= bar.left - 1 && item.right <= bar.right + 1;
         }""")
         assert nav_visibility, 'Selected navigation tab should scroll into the visible horizontal area'
-        page.locator('[data-nav="training"]').click()
+        navigate(page, 'training')
         # Future plan lives in the future/training workspace.
-        page.locator('[data-nav="training"]').click()
+        navigate(page, 'training')
         assert page.locator('#futurePlan').is_visible()
         # Calculate a savings target, record a contribution and persist locally.
         page.locator('#futureGoalAmount').fill('200')
@@ -290,7 +298,7 @@ with sync_playwright() as p:
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
         page.locator('[data-lang="es"]').click()
         # Return to the worker workspace for document reading.
-        page.locator('[data-nav="worker"]').click()
+        navigate(page, 'worker')
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
@@ -327,7 +335,7 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es'")
 
-        page.locator('[data-nav="jobs"]').click()
+        navigate(page, 'jobs')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
         assert page.locator('#publishedJobsProvince option').count() == 53
         assert page.locator('#publishedJobsProvince option').filter(has_text='Madrid').count() == 1
@@ -416,7 +424,7 @@ with sync_playwright() as p:
 
         # Verify the training finder applies location, distance and finance filters to the official portal URL.
         page.locator('[data-lang="es"]').click()
-        page.locator('[data-nav="training"]').click()
+        navigate(page, 'training')
         assert page.locator('#trainingCity').input_value() == ''
         page.locator('#trainingLocate').click()
         page.wait_for_function("document.querySelector('#trainingCity')?.value === 'isla-cristina'", timeout=5000)
@@ -448,7 +456,7 @@ with sync_playwright() as p:
         for lang, expected in published_jobs_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="jobs"]').click()
+            navigate(page, 'jobs')
             assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
             assert page.locator('#publishedJobsSector option').count() == 16
             assert page.locator('#publishedJobsProvince option').count() == 53
@@ -457,7 +465,7 @@ with sync_playwright() as p:
             assert page.evaluate("localStorage.getItem('agrodias_job_search_v1')") is None
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es'")
-        page.locator('[data-nav="jobs"]').click()
+        navigate(page, 'jobs')
         page.locator('#publishedJobsSector').select_option('agri')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
@@ -487,7 +495,7 @@ with sync_playwright() as p:
         ]:
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="worker"]').click()
+            navigate(page, 'worker')
             page.locator('#dailyNote').fill('')
             page.locator('#dailyHours').fill('')
             page.locator('#dailyVoiceInput').click()
@@ -514,7 +522,7 @@ with sync_playwright() as p:
         for lang, title in production_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="worker"]').click()
+            navigate(page, 'worker')
             assert page.locator('#productionPayCalculator [data-i18n="productionTitle"]').inner_text() == title
             page.locator('#productionQuantity').fill('35')
             page.locator('#productionUnit').select_option('box')
@@ -542,7 +550,7 @@ with sync_playwright() as p:
         for lang, title in rights_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="worker"]').click()
+            navigate(page, 'worker')
             assert page.locator('#workerRightsGuide [data-i18n="rightsTitle"]').inner_text() == title
             assert page.locator('#workerRightsGuide details').count() == 6
             assert page.locator('#workerRightsGuide a[data-i18n="rightsLawLink"]').get_attribute('href').startswith('https://www.boe.es/')
@@ -552,7 +560,7 @@ with sync_playwright() as p:
 
         # Verify the compact weather strip uses the visitor's geolocation, shows only
         # temperature and a short condition, and supports a manual city fallback.
-        page.locator('[data-nav="home"]').click()
+        navigate(page, 'home')
         page.locator('[data-lang="es"]').click()
         assert not weather_requests, weather_requests
         assert page.locator('#weatherTemperature').inner_text() == '—°'
@@ -589,7 +597,7 @@ with sync_playwright() as p:
         for lang, title in vault_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="worker"]').click()
+            navigate(page, 'worker')
             assert page.locator('#documentVault [data-i18n="vaultTitle"]').inner_text() == title
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en'")
@@ -630,7 +638,7 @@ with sync_playwright() as p:
         for lang, title in cv_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="worker"]').click()
+            navigate(page, 'worker')
             assert page.locator('#cvBuilder [data-i18n="cvTitle"]').inner_text() == title
         page.locator('[data-lang="en"]').click()
         page.wait_for_function("document.documentElement.lang === 'en'")
@@ -662,7 +670,7 @@ with sync_playwright() as p:
         print('PASS: multilingual CV builder, work-history import, HTML escaping and printable export')
 
         # The legacy tailored job-search assistant was deliberately removed; the published jobs panel remains.
-        page.locator('[data-nav="jobs"]').click()
+        navigate(page, 'jobs')
         assert page.locator('#publishedJobsPanel').count() == 1
         assert page.locator('#publishedJobsProvince').count() == 1
         assert page.locator('#jobArea').count() == 0
@@ -671,7 +679,7 @@ with sync_playwright() as p:
 
         # Verify the payslip reader extracts common candidate amounts without
         # declaring the payroll correct or comparing it directly with Importass.
-        page.locator('[data-nav="worker"]').click()
+        navigate(page, 'worker')
         page.locator('#pdfReader').evaluate("(el) => { const d=el.closest('details'); if(d)d.open=true; }")
         sample_payslip = chr(10).join(['NOMINA','TOTAL DEVENGADO 1.250,00 €','TOTAL DEDUCCIONES 190,00 €','LIQUIDO TOTAL A PERCIBIR 1.060,00 €','IRPF 75,00 €','CONTINGENCIAS COMUNES 58,00 €'])
         page.evaluate("(text) => { document.querySelector('#pdfText').value=text; document.querySelector('#analyzePayslip').disabled=false; }", sample_payslip)
@@ -710,7 +718,7 @@ with sync_playwright() as p:
         for lang, expected in dynamic_expectations.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('[data-nav="training"]').click()
+            navigate(page, 'training')
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
             page.locator('#trainingProvince').select_option('Barcelona')
             assert expected['notIntegrated'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
@@ -729,7 +737,7 @@ with sync_playwright() as p:
             assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('catalogos-registros-sistema-fp.html')
             assert expected['program'] in page.locator('[data-training="programLink"]').inner_text()
             assert page.locator('[data-training="programLink"]').get_attribute('href').endswith('acciones-formativas.html')
-            page.locator('[data-nav="benefits"]').click()
+            navigate(page, 'benefits')
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
             page.locator('#runBenefitPrecheck').click()
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
@@ -778,7 +786,7 @@ with sync_playwright() as p:
 
         # Exercise the actual app upload path with a valid PDF and the real
         # local PDF.js worker (not the mocked parser used by later parser tests).
-        page.locator('[data-nav="worker"]').click()
+        navigate(page, 'worker')
         page.locator('#pdfFile').set_input_files({
             'name': 'real-pdf-upload.pdf',
             'mimeType': 'application/pdf',
@@ -897,7 +905,7 @@ with sync_playwright() as p:
 
         # Separately verify the app's multi-step upload/extraction UI using a
         # deterministic mock so the UI test does not depend on parser output.
-        page.locator('[data-nav="worker"]').click()
+        navigate(page, 'worker')
         page.evaluate("""window.pdfjsLib = {GlobalWorkerOptions:{},getDocument:({data})=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[{str:'INFORME DE VIDA LABORAL',transform:[1,0,0,1,40,760]},{str:'C. JORNADAS REALES TEST AGRARIA',transform:[1,0,0,1,40,700]},{str:'DÍAS 52',transform:[1,0,0,1,40,680]}]})}),destroy:async()=>{}})})};""")
         page.locator('#pdfFile').set_input_files({'name':'test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 test fixture'})
         try:
@@ -921,7 +929,7 @@ with sync_playwright() as p:
           {str:'enero',transform:[1,0,0,1,40,680]},
           {str:'1 2 3',transform:[1,0,0,1,40,660]}
         ]})}),destroy:async()=>{}})})};""")
-        page.locator('[data-nav="worker"]').click()
+        navigate(page, 'worker')
         page.locator('#pdfFile').set_input_files({'name':'importass-test.pdf','mimeType':'application/pdf','buffer':b'%PDF-1.4 importass fixture'})
         page.wait_for_function("document.querySelector('#pdfText').value.includes('JUSTIFICANTE DE JORNADAS REALES')", timeout=5000)
         page.locator('#analyzeImportass').click()
