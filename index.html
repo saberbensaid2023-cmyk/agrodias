@@ -2880,6 +2880,7 @@ function showAgroPage(name,updateHash=true){
  document.querySelectorAll('[data-nav]').forEach(link=>{const active=name==='daily'?link.dataset.nav==='daily':link.dataset.nav===chosen;if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
  window.scrollTo({top:0,behavior:'auto'});
+ if(updateHash){const heading=$('#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))?.querySelector('h1');if(heading){if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}
 }
 function initAgroPages(){
  // External destinations open separately so AgroDías remains available.
