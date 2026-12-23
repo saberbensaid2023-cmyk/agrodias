@@ -2274,7 +2274,7 @@ function initDailyVoiceInput(){
  });
 }
 initDailyVoiceInput();
-$('#openMonthlyRecord')?.addEventListener('click',()=>{const details=$('#workRecordsDetails'),form=$('#entryForm');if(!details||!form)return;details.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});$('#company')?.focus({preventScroll:true});});
+$('#openMonthlyRecord')?.addEventListener('click',()=>{const details=$('#workRecordsDetails'),form=$('#entryForm');if(!details||!form)return;for(let parent=form;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});$('#company')?.focus({preventScroll:true});});
 
 const localToday=new Date();$('#dailyDate').value=[localToday.getFullYear(),String(localToday.getMonth()+1).padStart(2,'0'),String(localToday.getDate()).padStart(2,'0')].join('-');
 function buildDailyCalendar(entries,lang='es',now=new Date()){
