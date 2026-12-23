@@ -2219,7 +2219,7 @@ $('#exportDailyCalendar').addEventListener('click',()=>{
  if(!entries.length){$('#dailyLogStatus').textContent=w.calendarEmpty;return}
  const escapeIcsText=value=>String(value??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
  const foldIcsLine=line=>{let current='',bytes=0;const parts=[];for(const char of line){const size=new TextEncoder().encode(char).length;if(bytes+size>75){parts.push(current);current=' '+char;bytes=1+size}else{current+=char;bytes+=size}}parts.push(current);return parts.join('\r\n')};
- const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\. \d{3}Z$/,'Z').replace(/\.\d{3}Z$/,'Z');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
  const events=entries.map((entry,index)=>{
   const start=entry.date.replace(/-/g,'');
   const endDate=new Date(entry.date+'T00:00:00Z');endDate.setUTCDate(endDate.getUTCDate()+1);
