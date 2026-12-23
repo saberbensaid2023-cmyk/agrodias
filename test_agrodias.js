@@ -149,3 +149,15 @@ test('JSON backup preserves future planning and recent document history without 
   if(!html.includes("data.documentHistory!==undefined&&(!Array.isArray(data.documentHistory)||!data.documentHistory.every(x=>x&&typeof x.name==='string'))"))throw new Error('document history import must be validated');
   if(!html.includes("agrodias_encrypted_vault_v1"))throw new Error('encrypted vault storage identifier must remain separate from JSON backup');
 });
+
+test('encrypted vault exposes backup import and export controls in four languages',()=>{
+  for(const id of ['vaultImportFile','vaultImport','vaultExport'])if(!html.includes(id))throw new Error('missing vault backup control '+id);
+  for(const key of ['vaultImportLabel','vaultImportDone','vaultImportInvalid','vaultExportDone'])for(const lang of ['es','ar','en','fr'])if(!html.includes('Object.assign(words.'+lang+',{' )||!html.includes(key))throw new Error('missing translated vault message '+key);
+});
+test('encrypted vault backup exports ciphertext and never plaintext documents',()=>{
+  for(const token of ["format:'agrodias-encrypted-vault'","version:1","toB64(x.cipher)","toB64(x.metaCipher)","agrodias-vault-backup.agrovault"])if(!html.includes(token))throw new Error('backup export missing '+token);
+  if(!html.includes("if(!vaultKey)return;"))throw new Error('export must require unlocked vault');
+});
+test('encrypted vault import validates the archive and writes atomically only into an empty locked vault',()=>{
+  for(const token of ["if(vaultKey){setStatus('vaultImportExists')","validByteArray(salt.value,16)","validByteArray(x.iv,12)","validByteArray(x.metaIv,12)","archive.docs.length>20","totalBytes>200*1024*1024","getAll('meta')).length||(await getAll('docs')).length","db.transaction(['meta','docs'],'readwrite')","tx.onabort=()=>reject"])if(!html.includes(token))throw new Error('missing import safety check '+token);
+});
