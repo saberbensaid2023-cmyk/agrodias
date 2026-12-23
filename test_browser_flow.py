@@ -110,6 +110,7 @@ with sync_playwright() as p:
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
         assert not page.locator('#publishedJobsDiagnostics').evaluate('(el) => el.open')
+        page.locator('[data-nav="jobs"]').click()
         page.route("https://nominatim.openstreetmap.org/reverse?**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
         page.locator('#publishedJobsLocate').click()
