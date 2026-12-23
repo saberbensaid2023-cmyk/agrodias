@@ -45,15 +45,21 @@ function selectCoverageBalancedJobs(candidates, limit) {
 const publishedDateOf = job => job.published || job.date || '';
 // Only accept an explicitly labelled locality from the source description.
 // Never infer a municipality from a title, free-form sentence, or province name.
-const explicitLocalityOf = description => {
-  const match = String(description || '').match(/(?:^|[\s.;])(?:localidad|municipio)\s*:\s*([^.;\n\r—]{2,100})/i);
+const explicitLocalityOf = (description, provinceHits = []) => {
+  const match = String(description || '').match(/(?:^|[\s.;])\*{0,2}(?:localidad|municipio|ubicaci[oó]n|localizaci[oó]n|lugar\s+de\s+trabajo)\*{0,2}\s*:\s*([\s\S]{2,140}?)(?=\s+\*{0,2}(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO|HORARIO|TIPO DE CONTRATO|INCORPORACI[ÓO]N|EXPERIENCIA|TITULACI[ÓO]N|FORMACI[ÓO]N)\b|[.;\n\r—]|$)/i);
   if (!match) return '';
-  return match[1]
-    .replace(/\s+(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO)\b[\s\S]*$/i, '')
+  let locality = match[1]
+    .replace(/\*{1,2}/g, '')
     .replace(/\s+/g, ' ')
     .replace(/[,. \t:;-]+$/g, '')
-    .trim()
-    .slice(0, 100);
+    .trim();
+  locality = locality.replace(/^empresa\s+(?:situada|ubicada)\s+en\s+/i, '').trim();
+  const suffix = locality.match(/\s*\(([^()]*)\)\s*$/);
+  if (suffix && provinceHits.some(province =>
+    String(province || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() ===
+    suffix[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+  )) locality = locality.slice(0, suffix.index).trim();
+  return locality.slice(0, 100);
 };
 const candidates = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
@@ -92,7 +98,7 @@ const jobs = selectCoverageBalancedJobs(candidates, 1200)
   .map(j => {
     const hasStructuredLocality = [j.city, j.town, j.municipality, j.location]
       .some(value => String(value || '').trim());
-    const explicitLocality = hasStructuredLocality ? '' : explicitLocalityOf(j.description);
+    const explicitLocality = hasStructuredLocality ? '' : explicitLocalityOf(j.description, j.province_hits);
     return {
       t: j.title.slice(0, 180),
       d: String(j.description || '').replace(/\s+/g, ' ').slice(0, 420),
