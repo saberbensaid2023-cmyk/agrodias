@@ -354,6 +354,17 @@ with sync_playwright() as p:
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
+        assert 'Mostrando 1 de 1' in page.locator('#publishedJobsResultSummary').inner_text()
+        page.locator('#publishedJobsQuery').fill('Isla Cristina')
+        page.locator('#publishedJobsApply').click()
+        assert page.locator('#publishedJobsResults article h4').count() == 1
+        assert 'Mostrando 1 de 1' in page.locator('#publishedJobsResultSummary').inner_text()
+        page.locator('#publishedJobsQuery').fill('Moguer')
+        page.locator('#publishedJobsApply').click()
+        assert page.locator('#publishedJobsResults article h4').count() == 0
+        assert 'Mostrando 0 de 0' in page.locator('#publishedJobsResultSummary').inner_text()
+        page.locator('#publishedJobsQuery').fill('')
+        page.locator('#publishedJobsApply').click()
         assert 'Fuentes correctas: 20/45' in page.locator('#publishedJobsStatus').text_content()
         page.locator('[data-lang="ar"]').click()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
