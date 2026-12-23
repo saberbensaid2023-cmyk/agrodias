@@ -119,6 +119,13 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
         page.locator('#publishedJobsReset').click()
+        # Daily log now summarizes both entries and recorded hours for the current week.
+        page.locator('#dailyCompany').fill('Finca de prueba')
+        page.locator('#dailyHours').fill('7.5')
+        page.locator('#dailyLogForm').locator('button[type="submit"]').click()
+        assert '7,5 horas anotadas' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
+        assert '1 registros esta semana' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
+        print('PASS: daily work log shows weekly entry count and total recorded hours')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
         # Verify the real service worker installs, controls a page, and serves
