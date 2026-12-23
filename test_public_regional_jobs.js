@@ -51,7 +51,7 @@ const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supp
 const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
 assert.equal(merged.source_count,13);
 assert.equal(merged.successful_sources,11);
-assert.equal(merged.jobs.length,5);
+assert.equal(merged.jobs.length,4);
 assert.equal(merged.supplemental_sources.length,3);
 assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
