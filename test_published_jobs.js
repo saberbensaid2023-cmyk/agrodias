@@ -28,4 +28,10 @@ for(const phrase of ['Ofertas oficiales SCE · Canarias','عروض خدمة ال
 const freshnessCode=html.slice(html.indexOf('function initPublishedJobs'),html.indexOf('function initPublishedJobs')+18000);
 for(const phrase of ['delayed:','freshnessUnknown:','age>24*3600000','age>12*3600000'])if(!freshnessCode.includes(phrase))throw new Error('Missing cache freshness safeguard: '+phrase);
 for(const phrase of ['supera las 12 horas','supera las 24 horas','مرّ أكثر من 12 ساعة','تجاوز عمر البيانات 24 ساعة','over 12 hours ago','over 24 hours old','plus de 12 heures','plus de 24 heures'])if(!html.includes(phrase))throw new Error('Missing translated freshness warning: '+phrase);
+const jobsUi=html.slice(html.indexOf('function initPublishedJobs'),html.indexOf('initPublishedJobs();',html.indexOf('function initPublishedJobs')));
+if(!jobsUi.includes("const jobLocationValue=j=>String(j.city||j.municipality||j.location||'').trim()"))throw new Error('Job city must come from a structured location field');
+if(!jobsUi.includes("(province==='all'||(j.p||[]).some(p=>norm(p)===norm(province)))"))throw new Error('Province filter must use structured province data only');
+if(!jobsUi.includes("!municipality||norm(jobLocationValue(j)).includes(municipality)"))throw new Error('Municipality filter must use structured location data only');
+if(jobsUi.includes("norm(j.t+' '+j.d).includes(norm(province))")||jobsUi.includes("norm(j.t+' '+j.d).includes(municipality)"))throw new Error('Job title or description must not be used to guess a location');
+for(const phrase of ["workType:'Tipo de trabajo'","workType:'نوع العمل'","workType:'Work type'","workType:'Type de travail'","job-type-line","card.append(h,typeLine,locationLine,metaLine,desc)"])if(!jobsUi.includes(phrase))throw new Error('Missing clear work-sector label: '+phrase);
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
