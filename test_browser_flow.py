@@ -122,8 +122,8 @@ with sync_playwright() as p:
             pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
             # Simulate a later service-worker controller replacement (not first install).
             assert pwa_page.locator('#appUpdateNotice').count() == 0
-            pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
-            assert pwa_page.locator('#appUpdateNotice').count() == 0, 'notice must not appear on first controller acquisition'
+            # The real first controllerchange has already occurred by the time
+            # wait_for_function sees a controller; one synthetic event now models replacement.
             pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
             notice = pwa_page.locator('#appUpdateNotice')
             notice.wait_for(state='visible', timeout=3000)
