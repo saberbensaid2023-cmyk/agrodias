@@ -332,6 +332,7 @@ with sync_playwright() as p:
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
         assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
+        page.locator('#agroBackButton').click()
         page.locator('[data-lang="ar"]').click()
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
         page.locator('[data-lang="es"]').click()
