@@ -137,3 +137,15 @@ test('published jobs UI warns about stale SNE regional data in all four language
   if(!html.includes("['error','partial'].includes(x.status)"))throw new Error('failed SNE regions must be counted');
   if(!html.includes("l.sneStale(sneStale,sneFailed)"))throw new Error('SNE freshness warning must be rendered in jobs status');
 });
+
+
+test('JSON backup preserves future planning and recent document history without exporting the encrypted vault',()=>{
+  for(const key of ["futurePlan:future","documentHistory","version:7","FUTURE_PLAN_KEY","agrodias_document_history_v1"])if(!html.includes(key))throw new Error('backup missing '+key);
+  if(!html.includes("JSON.stringify({app:'AgroDias',version:7"))throw new Error('backup format version must be 7');
+  if(!html.includes("extras.push([FUTURE_PLAN_KEY,JSON.stringify(data.futurePlan)])"))throw new Error('restore must persist future planning');
+  if(!html.includes("extras.push(['agrodias_document_history_v1',JSON.stringify(data.documentHistory)])"))throw new Error('restore must persist document history');
+  if(!html.includes("persistBackupRestore(nextRecords,nextAudit,nextDaily,includeDaily,extras)"))throw new Error('restore must write extended backup data transactionally');
+  if(!html.includes("data.futurePlan!==undefined&&data.futurePlan!==null&&(typeof data.futurePlan!=='object'||Array.isArray(data.futurePlan))"))throw new Error('future plan import must be validated');
+  if(!html.includes("data.documentHistory!==undefined&&(!Array.isArray(data.documentHistory)||!data.documentHistory.every(x=>x&&typeof x.name==='string'))"))throw new Error('document history import must be validated');
+  if(!html.includes("agrodias_encrypted_vault_v1"))throw new Error('encrypted vault storage identifier must remain separate from JSON backup');
+});
