@@ -335,8 +335,9 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .wrap{display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:22px;row-gap:16px;align-items:start;max-width:1380px;padding:22px 24px 40px}
 .wrap>.hero{grid-column:1/-1;background:linear-gradient(125deg,#123c2d,#1d6046 66%,#287653);border:1px solid #2b7055;box-shadow:0 16px 36px rgba(19,67,48,.13)}
 .wrap>.hero .logo{background:#e8f4ec;color:#176b50}
-.wrap>.main-nav{grid-column:1;grid-row:2;position:sticky;top:14px;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:visible;margin:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(23,62,50,.055);scroll-snap-type:none}
-.main-nav a{width:100%;min-height:46px;padding:11px 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#36594a;font-size:.88rem;transition:background .15s,border-color .15s,color .15s}
+.wrap>.main-nav{grid-column:1;grid-row:2;position:sticky;top:14px;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:visible;margin:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 22px rgba(23,62,50,.055);scroll-snap-type:none;counter-reset:agro-nav}
+.main-nav a{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#36594a;font-size:.88rem;transition:background .15s,border-color .15s,color .15s}
+.wrap>.main-nav a:before{counter-increment:agro-nav;content:counter(agro-nav,decimal-leading-zero);display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:#edf4ee;color:#315d45;font-size:.7rem;font-weight:900;font-variant-numeric:tabular-nums}
 .main-nav a[aria-current="page"]{background:#eaf4ee!important;border-color:#cfe2d5!important;color:#14583e!important}
 .main-nav a:hover,.main-nav a:focus-visible{background:#f2f7f3;border-color:#d6e7dc;outline:2px solid transparent}
 .wrap>#agroPages{grid-column:2;grid-row:2;min-width:0}
