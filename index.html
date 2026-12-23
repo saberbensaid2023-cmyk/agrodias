@@ -354,7 +354,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .agro-inner-topbar[hidden]{display:none!important}
 .agro-back-button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .agro-back-button:focus-visible,.agro-weather-tools summary:focus-visible{outline:3px solid #78a98e;outline-offset:2px}
-body.inner-page #homeHero,body.inner-page #agroNewsTicker,body.inner-page #mainNavigation{display:none!important}
+body.inner-page #homeHero,body.inner-page #agroNewsTicker,body.inner-page #mainNavigation,body.inner-page #agroWeather{display:none!important}
 body.inner-page .wrap{display:block;max-width:980px;margin:auto;padding-top:16px}
 body.inner-page .wrap>#agroPages{grid-column:auto;grid-row:auto;margin-top:0}
 .agro-weather-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2877,6 +2877,18 @@ function showAgroPage(name,updateHash=true){
  window.scrollTo({top:0,behavior:'auto'});
 }
 function initAgroPages(){
+ // External destinations open separately so AgroDías remains available.
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  if(link.hasAttribute('download'))return;
+  let destination;try{destination=new URL(link.href,location.href);}catch{return;}
+  if(!['http:','https:'].includes(destination.protocol)||destination.origin===location.origin)return;
+  if(!link.target||link.target==='_self'){
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+  }
+ },true);
  const menuButton=$('#mobileNavToggle'),closeButton=$('#mobileNavClose'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
  $('#agroBackButton')?.addEventListener('click',()=>showAgroPage('home'));
  const closeMenu=()=>{document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;};
