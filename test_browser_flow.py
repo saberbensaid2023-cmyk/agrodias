@@ -230,8 +230,15 @@ with sync_playwright() as p:
         page.locator('[data-journey-target="understandDocument"]').click()
         assert page.locator('#agroPageDocuments').evaluate('(el) => !el.hidden')
         page.wait_for_function("document.querySelector('#pdfReaderDetails')?.open === true && !document.querySelector('#agroPageDocuments')?.hidden", timeout=3000)
-        assert page.locator('#pdfReader').is_visible()
-        assert page.locator('#understandDocument').is_visible()
+        pdf_visibility = page.evaluate("""() => {
+            const el=document.querySelector('#pdfReader');
+            const chain=[];
+            for(let node=el;node;node=node.parentElement)chain.push({tag:node.tagName,id:node.id,hidden:node.hidden,open:node.open,display:getComputedStyle(node).display,visibility:getComputedStyle(node).visibility});
+            return {exists:!!el,detailsOpen:document.querySelector('#pdfReaderDetails')?.open,docsHidden:document.querySelector('#agroPageDocuments')?.hidden,chain};
+        }""")
+        print('PDF reader visibility:', pdf_visibility)
+        assert page.locator('#pdfReader').is_visible(), pdf_visibility
+        assert page.locator('#understandDocument').is_visible(), pdf_visibility
         # Active navigation tab stays visible when a later destination is selected on mobile.
         navigate(page, 'services')
         assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
