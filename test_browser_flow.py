@@ -172,9 +172,9 @@ with sync_playwright() as p:
         assert page.locator('#agroPageDaily #workJourney').count() == 1
         assert page.locator('#agroPageDaily #workRecordsDetails').count() == 1
         assert page.locator('#agroPageDaily #auditHistory').count() == 1
-        page.locator('#workRecordsDetails summary').click()
+        page.locator('#workRecordsDetails > summary').click()
         assert page.locator('#entryForm').is_visible()
-        page.locator('#workRecordsDetails summary').click()
+        page.locator('#workRecordsDetails > summary').click()
         print('PASS: monthly records, guided journey and audit history are grouped in My records')
         print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
