@@ -61,7 +61,7 @@ export function mapFeinaActivaXml(xml, now = new Date(), maxAgeDays = 30) {
     const hours = tagValue(row, 'workingHours');
     const description = [city ? 'Localidad: ' + city : '', company ? 'Empresa: ' + company : '', content, contract ? 'Contrato: ' + contract : '', hours ? 'Jornada: ' + hours : ''].filter(Boolean).join(' — ').slice(0,1200);
     jobs.push({
-      title: title.slice(0,240), description, url: parsed.href,
+      title: title.slice(0,240), description, city, municipality: city, location: city, url: parsed.href,
       sector: 'SOC — Cataluña', published: published + 'T12:00:00.000Z',
       deadline: '', province_hits: [province], checked_at: now.toISOString(),
       availability: 'source_listed_not_confirmed', source: SOURCE_LABEL
