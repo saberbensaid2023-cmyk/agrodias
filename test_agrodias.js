@@ -190,3 +190,12 @@ test('daily work log lets users reveal all records beyond the compact seven-entr
  for(const [lang,label] of [['es','Mostrar todos los registros'],['ar','عرض جميع التسجيلات'],['en','Show all entries'],['fr','Afficher toutes les entrées']])if(!html.includes("showAll:'"+label+"'"))throw new Error('show-all label missing for '+lang);
  if(!html.includes("dailyShowAll=!dailyShowAll;renderDailyLog()"))throw new Error('show-more button is not wired to refresh the full list');
 });
+
+test('daily work log search filters date, employer and note',()=>{
+ const render=html.slice(html.indexOf('function renderDailyLog()'),html.indexOf('function initDailyVoiceInput()'));
+ if(!render.includes("const search=String($('#dailyLogSearch')?.value||'').trim().toLocaleLowerCase()"))throw new Error('daily log search query is not read');
+ if(!render.includes('[entry.date,entry.company,entry.note].some(value=>String(value||\'\').toLocaleLowerCase().includes(search))'))throw new Error('search does not cover date, employer and note');
+ if(!html.includes('id="dailyLogSearch"'))throw new Error('daily log search input is missing');
+ if(!html.includes("$('#dailyLogSearch').addEventListener('input'"))throw new Error('search input is not wired');
+ for(const label of ['Buscar por fecha, empresa o nota','ابحث بالتاريخ أو الشركة أو الملاحظة','Search by date, employer or note','Rechercher par date, employeur ou note'])if(!html.includes(label))throw new Error('missing translated search placeholder: '+label);
+});
