@@ -946,7 +946,7 @@ const $=s=>document.querySelector(s), STORE='agrodias_records_v2';let records=[]
 // Ad slots remain empty until the owner configures a provider; no ad network or tracking loads by default.
 const AGRO_AD_SLOTS = Object.freeze({top:'adTop',bottom:'adBottom'});
 (function setupSimpleHome(){
-  const upload=$('#pdfReader'), layout=$('.layout'), manual=layout?.querySelector(':scope > .card');
+  const upload=$('#pdfReaderDetails'), layout=$('.layout'), manual=layout?.querySelector(':scope > .card');
   if(upload&&layout){layout.parentNode.insertBefore(upload,layout);}
   if(manual&&layout){
     layout.classList.add('upload-first-layout');
