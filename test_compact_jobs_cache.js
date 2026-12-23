@@ -13,7 +13,8 @@ try {
   const spainParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const spainDate = Object.fromEntries(spainParts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
   const todayNoonUtc = Date.parse(spainDate.year + '-' + spainDate.month + '-' + spainDate.day + 'T12:00:00Z');
-  const job = (id, province, ageHours) => ({
+  const job = (id, province, ageHours, location = {}) => ({
+    ...location,
     title: 'Vacante ' + id,
     description: 'Prueba',
     url: 'https://europa.eu/eures/test/' + id,
@@ -33,7 +34,7 @@ try {
     max_age_days: 30,
     supplemental_sources: [{ name: 'ECYL', job_source_label: 'ECYL', recent_records_accepted: 3 }],
     jobs: [
-      job('a-new', 'Ávila', 1),
+      job('a-new', 'Ávila', 1, { city: 'Arévalo', municipality: 'Arévalo', location: 'Arévalo, Ávila' }),
       job('a-second', 'Ávila', 2),
       job('a-third', 'Ávila', 2.5),
       job('b', 'Illes Balears', 3),
@@ -59,6 +60,9 @@ try {
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
   assert.equal(result.jobs[0].t, 'Vacante a-new');
+  assert.equal(result.jobs[0].city, 'Arévalo', 'preserve source city without guessing it from the title');
+  assert.equal(result.jobs[0].municipality, 'Arévalo');
+  assert.equal(result.jobs[0].location, 'Arévalo, Ávila');
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
   assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
