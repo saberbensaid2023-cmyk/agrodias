@@ -134,6 +134,13 @@ with sync_playwright() as p:
         page.locator('#dailyLogForm').locator('button[type="submit"]').click()
         assert page.evaluate('dailyEntries.length') == 1, 'Editing must update the existing entry, not create a duplicate'
         assert '8 horas anotadas' in page.locator('#dailyWeekCount').inner_text(), page.locator('#dailyWeekCount').inner_text()
+        page.locator('#dailyLogList button').filter(has_text='Editar').click()
+        page.locator('#dailyLogList button').filter(has_text='Eliminar').click()
+        assert page.evaluate('dailyEntries.length') == 0, 'Deleting the edited entry must remove it'
+        assert page.evaluate('dailyEditingId') is None, 'Deleting the edited entry must exit edit mode'
+        assert page.locator('#dailyCompany').input_value() == '', 'Deleting the edited entry must clear stale form data'
+        assert 'se eliminó' in page.locator('#dailyLogStatus').inner_text()
+        print('PASS: deleting the entry currently being edited clears the form and edit state')
         print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
