@@ -7,7 +7,7 @@ const scripts=scriptBlocks.filter(match=>!/type=["']application\/ld\+json["']/i.
 if(!scripts.length)throw new Error('No inline scripts found');
 scripts.forEach((code,index)=>{try{new vm.Script(code,{filename:'index.html:inline-script-'+(index+1)})}catch(error){throw new Error('Inline script '+(index+1)+' has invalid JavaScript: '+error.stack)}});
 for(const [index,match] of jsonLdBlocks.entries()){
- try{const data=JSON.parse(match[2]);if(!data||typeof data!=='object'||!data['@type'])throw new Error('JSON-LD has no @type');}
+ try{const data=JSON.parse(match[2]);if(!data||typeof data!=='object')throw new Error('JSON-LD is not an object');const nodes=Array.isArray(data['@graph'])?data['@graph']:[data];if(!nodes.length||nodes.some(node=>!node||typeof node!=='object'||!node['@type']))throw new Error('JSON-LD node has no @type');}
  catch(error){throw new Error('JSON-LD block '+(index+1)+' is invalid: '+error.message);}
 }
 console.log(scripts.length+' inline scripts passed JavaScript syntax checks; '+jsonLdBlocks.length+' JSON-LD blocks passed JSON validation.');
