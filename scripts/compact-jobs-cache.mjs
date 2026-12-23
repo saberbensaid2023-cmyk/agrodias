@@ -45,21 +45,38 @@ function selectCoverageBalancedJobs(candidates, limit) {
 const publishedDateOf = job => job.published || job.date || '';
 // Only accept an explicitly labelled locality from the source description.
 // Never infer a municipality from a title, free-form sentence, or province name.
+const normalizeLocality = value => String(value || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const explicitLocalityOf = (description, provinceHits = []) => {
-  const match = String(description || '').match(/(?:^|[\s.;])\*{0,2}(?:localidad|municipio|ubicaci[oó]n|localizaci[oó]n|lugar\s+de\s+trabajo)\*{0,2}\s*:\s*([\s\S]{2,140}?)(?=\s+\*{0,2}(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO|HORARIO|TIPO DE CONTRATO|INCORPORACI[ÓO]N|EXPERIENCIA|TITULACI[ÓO]N|FORMACI[ÓO]N)\b|[.;\n\r—]|$)/i);
-  if (!match) return '';
-  let locality = match[1]
-    .replace(/\*{1,2}/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/[,. \t:;-]+$/g, '')
-    .trim();
-  locality = locality.replace(/^empresa\s+(?:situada|ubicada)\s+en\s+/i, '').trim();
-  const suffix = locality.match(/\s*\(([^()]*)\)\s*$/);
-  if (suffix && provinceHits.some(province =>
-    String(province || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() ===
-    suffix[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
-  )) locality = locality.slice(0, suffix.index).trim();
-  return locality.slice(0, 100);
+  const text = String(description || '');
+  const match = text.match(/(?:^|[\s.;])\*{0,2}(?:localidad|municipio|ubicaci[oó]n|localizaci[oó]n|lugar\s+de\s+trabajo)\*{0,2}\s*:\s*([\s\S]{2,140}?)(?=\s+\*{0,2}(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO|HORARIO|TIPO DE CONTRATO|INCORPORACI[ÓO]N|EXPERIENCIA|TITULACI[ÓO]N|FORMACI[ÓO]N)\b|[.;\n\r—]|$)/i);
+  if (match) {
+    let locality = match[1]
+      .replace(/\*{1,2}/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/[,. \t:;-]+$/g, '')
+      .trim();
+    locality = locality.replace(/^empresa\s+(?:situada|ubicada)\s+en\s+/i, '').trim();
+    const suffix = locality.match(/\s*\(([^()]*)\)\s*$/);
+    if (suffix && provinceHits.some(province =>
+      normalizeLocality(province) === normalizeLocality(suffix[1])
+    )) locality = locality.slice(0, suffix.index).trim();
+    return locality.slice(0, 100);
+  }
+  // Accept a municipality followed by its matching province in parentheses.
+  // This is a source-stated location, not a city inferred from the title.
+  const provinceLocation = [...text.matchAll(/\bEN\s+['"“]?([^,.;()]{2,70}?)['"”]?\s*\(\s*([^()]{2,40})\s*\)/gi)]
+    .find(item => provinceHits.some(province => normalizeLocality(province) === normalizeLocality(item[2])));
+  if (provinceLocation) return provinceLocation[1].replace(/['"“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  // Accept explicit "ubicado/situado/localizado en" wording when it names one place.
+  const located = text.match(/\b(?:ubicad[oa]s?|situad[oa]s?|localizad[oa]s?)\s+en\s+([\s\S]{2,90}?)(?=\s+(?:C\.?\s*P\.?|INCORPORACI[ÓO]N|CONTRATO|JORNADA|HORARIO)\b|[.;\n\r]|$)/i);
+  if (located) {
+    const locality = located[1].replace(/\s+/g, ' ').trim();
+    if (!/\b(?:proximidades|inmediaciones|entorno|varias localidades|varios municipios|localidad de|provincia de)\b|\s+y\s+/i.test(locality)) {
+      return locality.slice(0, 100);
+    }
+  }
+  return '';
 };
 const candidates = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
