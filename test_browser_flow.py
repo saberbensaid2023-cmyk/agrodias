@@ -125,6 +125,11 @@ with sync_playwright() as p:
         assert ':' in clock_text and len(clock_text) >= 4, clock_text
         assert date_text and date_text != '--', date_text
         print('PASS: local clock and current date are visible')
+        assert page.locator('#weatherLocate').is_visible()
+        page.locator('#weatherLocate').click()
+        page.wait_for_function("document.querySelector('#weatherTemperature')?.textContent.trim() !== '—°'", timeout=5000)
+        assert '32' in page.locator('#weatherTemperature').inner_text()
+        print('PASS: compact weather bar loads conditions from the visitor location')
         assert not page.locator('#publishedJobsDiagnostics').evaluate('(el) => el.open')
         navigate(page, 'jobs')
         assert page.locator('#homeHero').is_hidden()
