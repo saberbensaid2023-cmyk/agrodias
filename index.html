@@ -350,9 +350,13 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .job-type-line{display:inline-flex;align-items:center;width:fit-content;max-width:100%;margin:2px 0 4px;padding:4px 9px;border-radius:7px;background:#edf5ef;color:#245b43;font-size:.78rem;font-weight:850;line-height:1.35}.job-location-line{font-size:.88rem}
 
 /* Compact internal pages, return navigation and local clock. */
-.agro-inner-topbar{display:flex;align-items:center;margin:2px 0 8px}
+.agro-inner-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
 .agro-inner-topbar[hidden]{display:none!important}
 .agro-back-button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.inner-language-switch{display:flex;align-items:center;gap:4px}
+.inner-language-switch button{min-width:36px;min-height:36px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:.75rem;font-weight:800;cursor:pointer}
+.inner-language-switch button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.inner-language-switch button:focus-visible{outline:3px solid #78a98e;outline-offset:2px}
 .agro-back-button:focus-visible,.agro-weather-tools summary:focus-visible{outline:3px solid #78a98e;outline-offset:2px}
 body.inner-page #homeHero,body.inner-page #agroNewsTicker,body.inner-page #mainNavigation,body.inner-page #agroWeather{display:none!important}
 body.inner-page .wrap{display:block;max-width:980px;margin:auto;padding-top:16px}
@@ -572,8 +576,9 @@ textarea:focus-visible{
 <div class="nav-backdrop" id="navBackdrop" hidden></div>
 <div id="agroPages" tabindex="-1">
 <div class="agro-inner-topbar" id="agroInnerTopbar" hidden>
-  <button class="agro-back-button" id="agroBackButton" type="button"><span aria-hidden="true">←</span> <span data-page-i18n="backNav">Volver</span></button>
- </div>
+   <button class="agro-back-button" id="agroBackButton" type="button"><span aria-hidden="true">←</span> <span data-page-i18n="backNav">Volver</span></button>
+   <div class="inner-language-switch" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="ar" aria-pressed="false">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button></div>
+  </div>
  <section class="agro-weather-bar" id="agroWeather" aria-label="Weather and local date" data-page-i18n-aria="weatherBarLabel">
   <div class="agro-weather-main">
    <span class="agro-weather-icon" id="weatherIcon" aria-hidden="true">🌤️</span>
