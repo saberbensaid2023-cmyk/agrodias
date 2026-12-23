@@ -123,6 +123,10 @@ with sync_playwright() as p:
         page.locator('[data-nav="daily"]').click()
         page.locator('#dailyWorkLog').scroll_into_view_if_needed()
         # Daily log now summarizes both entries and recorded hours for the current week.
+        pending_style = page.locator('#dailyPendingAmount').evaluate("el => ({color:getComputedStyle(el).color,weight:getComputedStyle(el).fontWeight,size:parseFloat(getComputedStyle(el).fontSize),background:getComputedStyle(el.parentElement).backgroundColor})")
+        assert pending_style['color'] == 'rgb(7, 91, 61)' and pending_style['weight'] == '900' and pending_style['size'] >= 27, pending_style
+        assert pending_style['background'] == 'rgb(237, 244, 239)', pending_style
+        print('PASS: pending payment estimate is visually prominent and high-contrast')
         page.locator('#dailyCompany').fill('Finca de prueba')
         page.locator('#dailyHours').fill('7.5')
         page.locator('#dailyLogForm').locator('button[type="submit"]').click()
