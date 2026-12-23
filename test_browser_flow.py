@@ -640,10 +640,8 @@ with sync_playwright() as p:
         # temperature and a short condition, and supports a manual city fallback.
         navigate(page, 'home')
         switch_language(page, 'es')
-        assert not weather_requests, weather_requests
-        assert page.locator('#weatherTemperature').inner_text() == '—°'
-        page.locator('#weatherLocate').click()
-        page.wait_for_function("document.querySelector('#weatherTemperature').textContent === '32°'", timeout=8000)
+        assert len(weather_requests) == 1, weather_requests
+        assert page.locator('#weatherTemperature').inner_text() == '32°'
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.trim().length > 0", timeout=5000)
         assert page.locator('#weatherCondition').inner_text() == 'Nubes pasajeras'
         weather_labels = {
@@ -656,6 +654,7 @@ with sync_playwright() as p:
             switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.wait_for_function('(value) => document.querySelector("#weatherCondition")?.textContent === value', arg=expected, timeout=5000)
+        page.locator('.agro-weather-tools summary').click()
         page.locator('#weatherCity').fill('Madrid')
         page.locator('#weatherSearch').click()
         page.wait_for_function("document.querySelector('#weatherLocation').textContent.includes('Madrid')", timeout=5000)
