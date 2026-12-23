@@ -1014,6 +1014,50 @@ with sync_playwright() as p:
         page.locator('#agroNewsBackHome').click()
         page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
         print('PASS: Spain news ticker, four-language translation, and in-app article details')
+        # End-to-end encrypted vault transfer: create, encrypt, export, import on a
+        # separate browser profile, unlock with the original passphrase, and recover bytes.
+        vault_context_a = browser.new_context(viewport={'width':390,'height':844})
+        vault_context_b = browser.new_context(viewport={'width':390,'height':844})
+        try:
+            vault_page_a = vault_context_a.new_page()
+            vault_page_a.goto(origin + '/index.html', wait_until='domcontentloaded')
+            vault_page_a.locator('[data-nav="worker"]').click()
+            vault_page_a.locator('#documentVault').scroll_into_view_if_needed()
+            vault_page_a.locator('#vaultPassword').fill('Prueba segura 2026!')
+            vault_page_a.locator('#vaultUnlock').click()
+            vault_page_a.wait_for_function("document.querySelector('#vaultPanel') && !document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
+            original_bytes = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2cAAAAASUVORK5CYII=')
+            vault_page_a.locator('#vaultFiles').set_input_files({'name':'documento-prueba.png','mimeType':'image/png','buffer':original_bytes})
+            vault_page_a.locator('#vaultSave').click()
+            vault_page_a.get_by_text('documento-prueba.png', exact=True).wait_for(timeout=10000)
+            with vault_page_a.expect_download() as exported:
+                vault_page_a.locator('#vaultExport').click()
+            archive_path = ARTIFACTS / 'vault-transfer-test.agrovault'
+            exported.value.save_as(str(archive_path))
+            assert archive_path.stat().st_size > 100
+            vault_page_a.locator('#vaultLock').click()
+
+            vault_page_b = vault_context_b.new_page()
+            vault_page_b.goto(origin + '/index.html', wait_until='domcontentloaded')
+            vault_page_b.locator('[data-nav="worker"]').click()
+            vault_page_b.locator('#documentVault').scroll_into_view_if_needed()
+            vault_page_b.locator('#vaultImportFile').set_input_files(str(archive_path))
+            vault_page_b.on('dialog', lambda dialog: dialog.accept())
+            vault_page_b.locator('#vaultImport').click()
+            vault_page_b.wait_for_function("document.querySelector('#vaultStatus')?.textContent.includes('importada') || document.querySelector('#vaultStatus')?.textContent.includes('imported') || document.querySelector('#vaultStatus')?.textContent.includes('importée')", timeout=10000)
+            vault_page_b.locator('#vaultPassword').fill('Prueba segura 2026!')
+            vault_page_b.locator('#vaultUnlock').click()
+            vault_page_b.get_by_text('documento-prueba.png', exact=True).wait_for(timeout=10000)
+            with vault_page_b.expect_download() as recovered:
+                vault_page_b.locator('#vaultList').get_by_role('button').filter(has_text='Descargar').click()
+            recovered_path = ARTIFACTS / 'vault-recovered.png'
+            recovered.value.save_as(str(recovered_path))
+            assert recovered_path.read_bytes() == original_bytes, 'Imported encrypted document must decrypt to the exact original bytes'
+            print('PASS: encrypted vault backup exports, imports into a separate profile, unlocks, and restores original document bytes')
+        finally:
+            vault_context_a.close()
+            vault_context_b.close()
+
         assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
