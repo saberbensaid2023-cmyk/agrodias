@@ -120,6 +120,20 @@ with sync_playwright() as p:
             pwa_page.evaluate("navigator.serviceWorker.ready")
             pwa_page.reload(wait_until='networkidle')
             pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
+            # Simulate a later service-worker controller replacement (not first install).
+            assert pwa_page.locator('#appUpdateNotice').count() == 0
+            pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
+            assert pwa_page.locator('#appUpdateNotice').count() == 0, 'notice must not appear on first controller acquisition'
+            pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
+            notice = pwa_page.locator('#appUpdateNotice')
+            notice.wait_for(state='visible', timeout=3000)
+            assert 'Hay una nueva versión de AgroDías lista.' in notice.inner_text()
+            update_button = notice.get_by_role('button', name='Actualizar')
+            assert update_button.is_visible()
+            update_button.click()
+            pwa_page.wait_for_load_state('domcontentloaded', timeout=10000)
+            assert pwa_page.locator('#appUpdateNotice').count() == 0, 'notice should clear after reload'
+            print('PASS: update notice stays hidden on first install, appears after controller replacement, and reloads')
             pwa_context.set_offline(True)
             offline_page = pwa_context.new_page()
             offline_response = offline_page.goto(origin + '/registro-jornadas-trabajo/', wait_until='domcontentloaded', timeout=10000)
