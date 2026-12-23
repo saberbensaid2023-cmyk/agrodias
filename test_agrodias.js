@@ -155,6 +155,11 @@ test('encrypted vault exposes backup import and export controls in four language
   for(const id of ['vaultImportFile','vaultImport','vaultExport'])if(!html.includes(id))throw new Error('missing vault backup control '+id);
   for(const key of ['vaultImportLabel','vaultImportDone','vaultImportInvalid','vaultExportDone'])for(const lang of ['es','ar','en','fr'])if(!html.includes('Object.assign(words.'+lang+',{' )||!html.includes(key))throw new Error('missing translated vault message '+key);
 });
+test('encrypted vault password visibility toggle is accessible and translated in four languages',()=>{
+   if(!html.includes('id="vaultTogglePassword" type="button" aria-controls="vaultPassword" aria-pressed="false"'))throw new Error('password visibility toggle must be a button linked to the password input');
+   if(!html.includes("password.type=visible?'text':'password'" )||!html.includes("setAttribute('aria-pressed',String(visible))"))throw new Error('password visibility toggle must update input type and pressed state');
+   for(const lang of ['es','ar','en','fr'])if(!new RegExp('Object\\.assign\\(words\\.'+lang+',\\{[^}]*vaultTogglePassword:').test(html))throw new Error('missing translated password toggle for '+lang);
+});
 test('encrypted vault backup exports ciphertext and never plaintext documents',()=>{
   for(const token of ["format:'agrodias-encrypted-vault'","version:1","toB64(x.cipher)","toB64(x.metaCipher)","agrodias-vault-backup.agrovault"])if(!html.includes(token))throw new Error('backup export missing '+token);
   if(!html.includes("if(!vaultKey)return;"))throw new Error('export must require unlocked vault');
