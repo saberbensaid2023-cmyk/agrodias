@@ -2245,6 +2245,7 @@ renderAgroNavigation();
 
 
 async function agroDetectPlace(statusEl,button){
+ if(window.agroDetectedPlaceCache&&Date.now()-window.agroDetectedPlaceCacheAt<300000){const cached=window.agroDetectedPlaceCache,language=document.getElementById('language')?.value||'es',m={es:'Ubicación detectada: ',ar:'تم تحديد الموقع: ',en:'Location detected: ',fr:'Position détectée : '};statusEl.textContent=(m[language]||m.es)+cached.town+(cached.province?' · '+cached.province:'');return cached}
  const language=document.getElementById('language')?.value||'es';
  const messages={
   es:{locating:'Obteniendo tu ubicación…',denied:'No se pudo acceder a tu ubicación. Comprueba el permiso del navegador.',failed:'No se pudo identificar la ciudad. Puedes elegirla manualmente.',success:(town,province)=>'Ubicación detectada: '+town+(province?' · '+province:'')},
@@ -2265,8 +2266,8 @@ async function agroDetectPlace(statusEl,button){
   let province=a.province||a.state_district||'';
   province=province.replace(/^Provincia de\s+/i,'').trim();
   if(!town)throw Error('Town not found');
-  statusEl.textContent=m.success(town,province);
-  return {town,province,latitude,longitude};
+  const detected={town,province,latitude,longitude};window.agroDetectedPlaceCache=detected;window.agroDetectedPlaceCacheAt=Date.now();statusEl.textContent=m.success(town,province);
+  return detected;
  }catch(error){statusEl.textContent=error&&error.code===1?m.denied:m.failed;return null}
  finally{button.disabled=false}
 }
