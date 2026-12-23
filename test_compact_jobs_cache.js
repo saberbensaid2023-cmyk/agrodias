@@ -40,6 +40,8 @@ try {
       job('b', 'Illes Balears', 3),
       job('c', 'Las Palmas', 4),
       job('national', '', 5),
+      { title: 'Oferta con localidad explícita', description: 'Localidad: Villadangos del Páramo. Para acceder al detalle.', url: 'https://europa.eu/eures/test/explicit-locality', province_hits: ['León'], published: new Date(todayNoonUtc - 7 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Trabajo en Huelva', description: 'Se busca personal para trabajar en Huelva.', url: 'https://europa.eu/eures/test/unlabelled-location', province_hits: [], published: new Date(todayNoonUtc - 8 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       job('yesterday', 'Huelva', 36),
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
       { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' }
@@ -51,10 +53,10 @@ try {
   ], { stdio: 'pipe' });
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
-  assert.deepEqual([...provinces].sort(), ['Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'Valladolid'].sort());
-  assert.equal(result.job_count, 9);
+  assert.deepEqual([...provinces].sort(), ['Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Valladolid'].sort());
+  assert.equal(result.job_count, 11);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 8, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
+  assert.equal(result.today_job_count, 10, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
   assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
@@ -63,6 +65,13 @@ try {
   assert.equal(result.jobs[0].city, 'Arévalo', 'preserve source city without guessing it from the title');
   assert.equal(result.jobs[0].municipality, 'Arévalo');
   assert.equal(result.jobs[0].location, 'Arévalo, Ávila');
+  const explicit = result.jobs.find(item => item.u.endsWith('/explicit-locality'));
+  assert.equal(explicit.city, 'Villadangos del Páramo', 'extract locality only from an explicitly labelled source field');
+  assert.equal(explicit.municipality, 'Villadangos del Páramo');
+  assert.equal(explicit.location, 'Villadangos del Páramo');
+  const unlabelled = result.jobs.find(item => item.u.endsWith('/unlabelled-location'));
+  assert.equal(unlabelled.city, '', 'do not guess a city from ordinary description text');
+  assert.equal(unlabelled.location, '');
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
   assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
