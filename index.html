@@ -526,8 +526,9 @@ textarea:focus-visible{
 <button type="button" class="nav-close" id="mobileNavClose" data-page-i18n="closeMenu">Cerrar menú</button>
 <a href="#agroPageHome" data-nav="home">⌂ <span data-page-i18n="homeNav">Inicio</span></a>
 <a href="#agroPageNews" data-nav="news">▤ <span data-page-i18n="newsNav">Noticias</span></a>
-<a href="#agroPageWorker" data-nav="daily">▣ <span data-page-i18n="dailyNav">Mi registro</span></a>
+<a href="#agroPageDaily" data-nav="daily">▣ <span data-page-i18n="dailyNav">Mi registro</span></a>
 <a href="#agroPageWorker" data-nav="worker">▤ <span data-page-i18n="workerNav">Mi espacio laboral</span></a>
+<a href="#agroPageDocuments" data-nav="documents">▧ <span data-page-i18n="documentsNav">Mis documentos</span></a>
 <a href="#agroPageBenefits" data-nav="benefits">＋ <span data-page-i18n="benefitsNav">Ayudas</span></a>
 <a href="#agroPageJobs" data-nav="jobs">⌖ <span data-page-i18n="jobsNav">Empleo</span></a>
 <a href="#agroPageTraining" data-nav="training">◎ <span data-page-i18n="trainingNav">Mi futuro laboral</span></a>
@@ -579,7 +580,9 @@ textarea:focus-visible{
 <div id="agroNewsList" class="agro-news-list" aria-live="polite"></div>
 <article id="agroNewsArticle" class="agro-news-article" hidden><button class="btn soft" id="agroNewsBackList" type="button">← Volver a todas las noticias</button><button class="btn outline" id="agroNewsSave" type="button">Guardar noticia</button><p id="agroNewsArticleMeta" class="hint"></p><h3 id="agroNewsArticleTitle"></h3><p id="agroNewsArticleSummary"></p><a id="agroNewsSourceLink" class="btn outline" target="_blank" rel="noopener noreferrer">Leer en la fuente original</a></article>
 <p id="agroNewsPageStatus" class="hint" role="status"></p></div></section>
-<section class="agro-page" id="agroPageWorker" hidden></section>
+<section class="agro-page" id="agroPageDaily" aria-labelledby="dailyPageTitle" hidden><div class="agro-page-heading"><h1 id="dailyPageTitle" data-page-i18n="dailyNav">Mi registro</h1><p class="lead" data-page-i18n="dailyPageDesc">Registra tus jornadas y revisa tu historial.</p></div></section>
+<section class="agro-page" id="agroPageWorker" aria-labelledby="workerPageTitle" hidden><div class="agro-page-heading"><h1 id="workerPageTitle" data-page-i18n="workerTitle">Mi espacio laboral</h1><p class="lead" data-page-i18n="workerDesc">Consulta tus herramientas de trabajo y derechos.</p></div></section>
+<section class="agro-page" id="agroPageDocuments" aria-labelledby="documentsPageTitle" hidden><div class="agro-page-heading"><h1 id="documentsPageTitle" data-page-i18n="documentsTitle">Mis documentos</h1><p class="lead" data-page-i18n="documentsDesc">Guarda, lee y compara tus documentos de forma privada.</p></div></section>
 <section class="agro-page" id="agroPageBenefits" hidden></section>
 <section class="agro-page" id="agroPageJobs" hidden></section>
 <section class="agro-page" id="agroPageTraining" hidden></section>
@@ -1281,9 +1284,8 @@ function renderWorkJourney(){
 function navigateWorkJourney(target){
  if(target==='report'){openProfessionalReport();return;}
  const el=document.getElementById(target);if(!el)return;
- if(['entryForm','documentCompare','understandDocument'].includes(target)&&typeof showAgroPage==='function')showAgroPage('worker');
  const page=el.closest('.agro-page');
- if(page?.hidden&&typeof showAgroPage==='function')showAgroPage('worker');
+ if(page&&typeof showAgroPage==='function')showAgroPage(page.id.replace(/^agroPage/,'').toLowerCase());
  if(target==='understandDocument')document.getElementById('pdfReader')?.scrollIntoView({behavior:'smooth',block:'center'});
  else el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
@@ -1293,6 +1295,8 @@ document.querySelector('#actionCenterList')?.addEventListener('click',e=>{
  const target=button.dataset.actionTarget;
  if(target==='rows'){$('#statusFilter').value='review';render();}
  const el=document.getElementById(target);if(!el)return;
+ const page=el.closest('.agro-page');
+ if(page&&typeof showAgroPage==='function')showAgroPage(page.id.replace(/^agroPage/,'').toLowerCase());
  const details=el.closest('details');if(details)details.open=true;
  el.scrollIntoView({behavior:'smooth',block:'center'});
  if(target==='entryForm')$('#company')?.focus({preventScroll:true});
@@ -2307,10 +2311,10 @@ $('#dailyLogForm').addEventListener('submit',e=>{
  if(!persistDailyEntries(nextEntries)){$('#dailyLogStatus').textContent=(dailyWords[$('#language').value]||dailyWords.es).saveFailed;return}dailyEditingId=null;$('#dailyLogStatus').textContent=(dailyWords[$('#language').value]||dailyWords.es)[existing?'updated':'saved'];$('#dailyNote').value='';$('#dailyHours').value='';$('#dailyAmount').value='';$('#dailyPaid').value='unknown';renderDailyLog();
 });
 const agroNavWords={
-es:{home:'Inicio',daily:'Mi registro',worker:'Mi espacio laboral',benefits:'Ayudas',jobs:'Empleo',training:'Mi futuro laboral',services:'Servicios'},
-ar:{home:'الرئيسية',daily:'سجلاتي',worker:'مساحتي المهنية',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني',services:'الخدمات'},
-en:{home:'Home',daily:'My records',worker:'My work space',benefits:'Benefits',jobs:'Jobs',training:'My career',services:'Services'},
-fr:{home:'Accueil',daily:'Mes relevés',worker:'Mon espace professionnel',benefits:'Aides',jobs:'Emploi',training:'Mon avenir professionnel',services:'Services'}
+es:{home:'Inicio',daily:'Mi registro',worker:'Mi espacio laboral',documents:'Mis documentos',benefits:'Ayudas',jobs:'Empleo',training:'Mi futuro laboral',services:'Servicios'},
+ar:{home:'الرئيسية',daily:'سجلاتي',worker:'مساحتي المهنية',documents:'وثائقي',benefits:'المساعدات',jobs:'العمل',training:'مستقبلي المهني',services:'الخدمات'},
+en:{home:'Home',daily:'My records',worker:'My work space',documents:'My documents',benefits:'Benefits',jobs:'Jobs',training:'My career',services:'Services'},
+fr:{home:'Accueil',daily:'Mes relevés',worker:'Mon espace professionnel',documents:'Mes documents',benefits:'Aides',jobs:'Emploi',training:'Mon avenir professionnel',services:'Services'}
 };
 function renderAgroNavigation(){
  const lang=$('#language')?.value||'es',words=agroNavWords[lang]||agroNavWords.es;
@@ -2752,17 +2756,19 @@ Object.assign(words.fr,{
 });
 
 const agroPageGroups={
- worker:['dailyWorkLog','productionPayCalculator','workerRightsGuide','documentVault','cvBuilder','primaryUploadMount','documentCompare','professionalPassport','actionCenter','monthlyReview','workerTimeline','calendarCrossCheck','pdfReader','documentHistory','importassStage'],
+ daily:['dailyWorkLog','monthlyReview','workerTimeline','calendarCrossCheck'],
+ worker:['productionPayCalculator','workerRightsGuide','professionalPassport','actionCenter'],
+ documents:['documentVault','cvBuilder','primaryUploadMount','documentCompare','pdfReader'],
  benefits:['benefitPrecheck'],
  jobs:['jobRadar','emailAlerts'],
  training:['futurePlan','trainingFinder'],
  services:[]
 };
 const agroPageWords={
- es:{mobileMenu:'Menú',closeMenu:'Cerrar menú',skipToContent:'Saltar al contenido',navLabel:'Navegación principal',homeNav:'Inicio',newsNav:'Noticias',dailyNav:'Mi registro',workerNav:'Mi espacio laboral',benefitsNav:'Ayudas',jobsNav:'Empleo',trainingNav:'Mi futuro laboral',servicesNav:'Servicios',welcome:'Bienvenido a AgroDías',welcomeLead:'Elige el espacio que necesitas. Tus registros y documentos siguen guardados en este dispositivo.',workerTitle:'Mi espacio laboral',workerDesc:'Organiza jornadas y revisa tus documentos.',benefitsTitle:'Ayudas y prestaciones',benefitsDesc:'Comprueba qué requisitos debes revisar.',jobsTitle:'Empleo',jobsDesc:'Consulta fuentes de ofertas de trabajo.',trainingTitle:'Formación y futuro',trainingDesc:'Encuentra cursos, centros cercanos y ayudas para formarte.',guideTitle:'Guías prácticas para trabajadores',guideRegistration:'Registrar jornadas de trabajo',guideImportass:'Comparar días con Importass',guideDocuments:'Entender documentos laborales',guideJobs:'Ofertas de empleo en España',guideTraining:'Cursos SEPE y formación',homeNote:'AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.'},
- ar:{mobileMenu:'القائمة',closeMenu:'إغلاق القائمة',skipToContent:'انتقل إلى المحتوى',navLabel:'التنقل الرئيسي',homeNav:'الرئيسية',newsNav:'الأخبار',dailyNav:'سجلاتي',workerNav:'مساحتي المهنية',benefitsNav:'المساعدات',jobsNav:'العمل',trainingNav:'مستقبلي المهني',servicesNav:'الخدمات',welcome:'مرحباً بك في AgroDías',welcomeLead:'اختر القسم الذي تحتاجه. تبقى تسجيلاتك ووثائقك محفوظة على هذا الجهاز.',workerTitle:'مساحتي المهنية',workerDesc:'نظّم أيام العمل وراجع وثائقك.',benefitsTitle:'المساعدات والإعانات',benefitsDesc:'تحقق من الشروط التي تحتاج إلى مراجعتها.',jobsTitle:'العمل',jobsDesc:'اطّلع على مصادر عروض العمل.',trainingTitle:'التكوين والمستقبل',trainingDesc:'ابحث عن تكوينات مهنية ومراكز قريبة ومنح ومساعدات.',guideTitle:'أدلة عملية للعمال',guideRegistration:'تسجيل أيام العمل',guideImportass:'مقارنة الأيام مع Importass',guideDocuments:'فهم الوثائق المهنية',guideJobs:'عروض العمل في إسبانيا',guideTraining:'دورات SEPE والتكوين المهني',homeNote:'AgroDías لا يعوّض الخدمات الرسمية ولا يقرر الاستحقاق. لا نعرض أخباراً أو عروضاً دون التحقق من مصدرها.'},
- en:{mobileMenu:'Menu',closeMenu:'Close menu',skipToContent:'Skip to content',navLabel:'Main navigation',homeNav:'Home',newsNav:'News',dailyNav:'My records',workerNav:'My work space',benefitsNav:'Benefits',jobsNav:'Jobs',trainingNav:'My career',servicesNav:'Services',welcome:'Welcome to AgroDías',welcomeLead:'Choose the area you need. Your records and documents remain saved on this device.',workerTitle:'My work space',workerDesc:'Organize workdays and review your documents.',benefitsTitle:'Benefits and support',benefitsDesc:'Check which requirements need review.',jobsTitle:'Jobs',jobsDesc:'Visit sources for real job listings.',trainingTitle:'Training and career',trainingDesc:'Find nearby vocational courses, centres and training support.',guideTitle:'Practical guides for workers',guideRegistration:'Record workdays',guideImportass:'Compare days with Importass',guideDocuments:'Understand work documents',guideJobs:'Job offers in Spain',guideTraining:'SEPE courses and vocational training',homeNote:'AgroDías does not replace official services or determine entitlement. We do not show unverified news or job listings.'},
- fr:{mobileMenu:'Menu',closeMenu:'Fermer le menu',skipToContent:'Aller au contenu',navLabel:'Navigation principale',homeNav:'Accueil',newsNav:'Actualités',dailyNav:'Mes relevés',workerNav:'Mon espace professionnel',benefitsNav:'Aides',jobsNav:'Emploi',trainingNav:'Mon avenir professionnel',servicesNav:'Services',welcome:'Bienvenue sur AgroDías',welcomeLead:'Choisissez l’espace souhaité. Vos relevés et documents restent enregistrés sur cet appareil.',workerTitle:'Mon espace professionnel',workerDesc:'Organisez vos journées et vérifiez vos documents.',benefitsTitle:'Aides et prestations',benefitsDesc:'Vérifiez les conditions à examiner.',jobsTitle:'Emploi',jobsDesc:'Consultez les sources d’offres réelles.',trainingTitle:'Formation et avenir',trainingDesc:'Trouvez des formations, des centres proches et des aides.',guideTitle:'Guides pratiques pour les travailleurs',guideRegistration:'Enregistrer les journées de travail',guideImportass:'Comparer les jours avec Importass',guideDocuments:'Comprendre les documents de travail',guideJobs:'Offres d’emploi en Espagne',guideTraining:'Cours SEPE et formation professionnelle',homeNote:'AgroDías ne remplace pas les services officiels et ne décide pas des droits. Aucune actualité ni offre non vérifiée.'}
+ es:{mobileMenu:'Menú',closeMenu:'Cerrar menú',skipToContent:'Saltar al contenido',navLabel:'Navegación principal',homeNav:'Inicio',newsNav:'Noticias',dailyNav:'Mi registro',workerNav:'Mi espacio laboral',documentsNav:'Mis documentos',benefitsNav:'Ayudas',jobsNav:'Empleo',trainingNav:'Mi futuro laboral',servicesNav:'Servicios',welcome:'Bienvenido a AgroDías',welcomeLead:'Elige el espacio que necesitas. Tus registros y documentos siguen guardados en este dispositivo.',workerTitle:'Mi espacio laboral',workerDesc:'Consulta tus herramientas de trabajo y derechos.',documentsTitle:'Mis documentos',documentsDesc:'Guarda, lee y compara tus documentos de forma privada.',benefitsTitle:'Ayudas y prestaciones',benefitsDesc:'Comprueba qué requisitos debes revisar.',jobsTitle:'Empleo',jobsDesc:'Consulta fuentes de ofertas de trabajo.',trainingTitle:'Formación y futuro',trainingDesc:'Encuentra cursos, centros cercanos y ayudas para formarte.',guideTitle:'Guías prácticas para trabajadores',guideRegistration:'Registrar jornadas de trabajo',guideImportass:'Comparar días con Importass',guideDocuments:'Entender documentos laborales',guideJobs:'Ofertas de empleo en España',guideTraining:'Cursos SEPE y formación',homeNote:'AgroDías no sustituye los servicios oficiales ni determina derechos. No mostramos noticias u ofertas sin verificar su fuente.'},
+ ar:{mobileMenu:'القائمة',closeMenu:'إغلاق القائمة',skipToContent:'انتقل إلى المحتوى',navLabel:'التنقل الرئيسي',homeNav:'الرئيسية',newsNav:'الأخبار',dailyNav:'سجلاتي',workerNav:'مساحتي المهنية',documentsNav:'وثائقي',benefitsNav:'المساعدات',jobsNav:'العمل',trainingNav:'مستقبلي المهني',servicesNav:'الخدمات',welcome:'مرحباً بك في AgroDías',welcomeLead:'اختر القسم الذي تحتاجه. تبقى تسجيلاتك ووثائقك محفوظة على هذا الجهاز.',workerTitle:'مساحتي المهنية',workerDesc:'استخدم أدوات العمل وراجع حقوقك.',documentsTitle:'وثائقي',documentsDesc:'احفظ وثائقك واقرأها وقارن بينها بخصوصية.',benefitsTitle:'المساعدات والإعانات',benefitsDesc:'تحقق من الشروط التي تحتاج إلى مراجعتها.',jobsTitle:'العمل',jobsDesc:'اطّلع على مصادر عروض العمل.',trainingTitle:'التكوين والمستقبل',trainingDesc:'ابحث عن تكوينات مهنية ومراكز قريبة ومنح ومساعدات.',guideTitle:'أدلة عملية للعمال',guideRegistration:'تسجيل أيام العمل',guideImportass:'مقارنة الأيام مع Importass',guideDocuments:'فهم الوثائق المهنية',guideJobs:'عروض العمل في إسبانيا',guideTraining:'دورات SEPE والتكوين المهني',homeNote:'AgroDías لا يعوّض الخدمات الرسمية ولا يقرر الاستحقاق. لا نعرض أخباراً أو عروضاً دون التحقق من مصدرها.'},
+ en:{mobileMenu:'Menu',closeMenu:'Close menu',skipToContent:'Skip to content',navLabel:'Main navigation',homeNav:'Home',newsNav:'News',dailyNav:'My records',workerNav:'My work space',documentsNav:'My documents',benefitsNav:'Benefits',jobsNav:'Jobs',trainingNav:'My career',servicesNav:'Services',welcome:'Welcome to AgroDías',welcomeLead:'Choose the area you need. Your records and documents remain saved on this device.',workerTitle:'My work space',workerDesc:'Use work tools and understand your rights.',documentsTitle:'My documents',documentsDesc:'Store, read and compare documents privately.',benefitsTitle:'Benefits and support',benefitsDesc:'Check which requirements need review.',jobsTitle:'Jobs',jobsDesc:'Visit sources for real job listings.',trainingTitle:'Training and career',trainingDesc:'Find nearby vocational courses, centres and training support.',guideTitle:'Practical guides for workers',guideRegistration:'Record workdays',guideImportass:'Compare days with Importass',guideDocuments:'Understand work documents',guideJobs:'Job offers in Spain',guideTraining:'SEPE courses and vocational training',homeNote:'AgroDías does not replace official services or determine entitlement. We do not show unverified news or job listings.'},
+ fr:{mobileMenu:'Menu',closeMenu:'Fermer le menu',skipToContent:'Aller au contenu',navLabel:'Navigation principale',homeNav:'Accueil',newsNav:'Actualités',dailyNav:'Mes relevés',workerNav:'Mon espace professionnel',documentsNav:'Mes documents',benefitsNav:'Aides',jobsNav:'Emploi',trainingNav:'Mon avenir professionnel',servicesNav:'Services',welcome:'Bienvenue sur AgroDías',welcomeLead:'Choisissez l’espace souhaité. Vos relevés et documents restent enregistrés sur cet appareil.',workerTitle:'Mon espace professionnel',workerDesc:'Utilisez les outils de travail et consultez vos droits.',documentsTitle:'Mes documents',documentsDesc:'Conservez, lisez et comparez vos documents en privé.',benefitsTitle:'Aides et prestations',benefitsDesc:'Vérifiez les conditions à examiner.',jobsTitle:'Emploi',jobsDesc:'Consultez les sources d’offres réelles.',trainingTitle:'Formation et avenir',trainingDesc:'Trouvez des formations, des centres proches et des aides.',guideTitle:'Guides pratiques pour les travailleurs',guideRegistration:'Enregistrer les journées de travail',guideImportass:'Comparer les jours avec Importass',guideDocuments:'Comprendre les documents de travail',guideJobs:'Offres d’emploi en Espagne',guideTraining:'Cours SEPE et formation professionnelle',homeNote:'AgroDías ne remplace pas les services officiels et ne décide pas des droits. Aucune actualité ni offre non vérifiée.'}
 };
 const agroServicesWords={
  es:{servicesTitle:'Servicios oficiales para ciudadanos',servicesLead:'Accede directamente a portales públicos. Los trámites y las decisiones se realizan en la web oficial correspondiente.',importassDesc:'Vida laboral, altas y bajas, cotizaciones y trámites de autónomos.',sepeDesc:'Prestaciones por desempleo, subsidios e información laboral.',taxDesc:'Renta, certificados, pagos y cita previa.',folderDesc:'Consulta datos, notificaciones y expedientes de distintas administraciones.',saeDesc:'Inscripción como demandante, orientación y servicios de empleo en Andalucía.',ssDesc:'Solicitudes, notificaciones y trámites electrónicos de la Seguridad Social.',servicesNote:'Algunos trámites requieren Cl@ve, certificado digital o identificación por SMS. AgroDías no solicita tus claves.'},
@@ -2777,8 +2783,8 @@ function applyAgroPageLanguage(){
  document.querySelectorAll('[data-page-i18n-aria]').forEach(el=>{const key=el.dataset.pageI18nAria,value=words[key]||ariaWords[key];if(value)el.setAttribute('aria-label',value);});
 }
 function showAgroPage(name,updateHash=true){
- const pageNames=['home','news','worker','benefits','jobs','training','services'];
- const chosen=name==='daily'?'worker':(pageNames.includes(name)?name:'home');
+ const pageNames=['home','news','daily','worker','documents','benefits','jobs','training','services'];
+ const chosen=pageNames.includes(name)?name:'home';
  pageNames.forEach(key=>{const page=$('#agroPage'+key[0].toUpperCase()+key.slice(1));if(page)page.hidden=key!==chosen;});
  document.querySelectorAll('[data-nav]').forEach(link=>{const active=name==='daily'?link.dataset.nav==='daily':link.dataset.nav===chosen;if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
  if(updateHash&&location.hash!=='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1))location.hash='#agroPage'+chosen[0].toUpperCase()+chosen.slice(1);
@@ -2800,10 +2806,10 @@ function initAgroPages(){
  applyAgroPageLanguage();
  $('#language')?.addEventListener('change',applyAgroPageLanguage);
  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',applyAgroPageLanguage));
- const match=location.hash.match(/^#agroPage(Home|News|Worker|Benefits|Jobs|Training|Services)$/);
+ const match=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Services)$/);
  showAgroPage(match?match[1].toLowerCase():'home',false);
  window.addEventListener('hashchange',()=>{
-  const route=location.hash.match(/^#agroPage(Home|News|Worker|Benefits|Jobs|Training|Services)$/);
+  const route=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Services)$/);
   showAgroPage(route?route[1].toLowerCase():'home',false);closeMenu();
  });
 }
