@@ -2591,15 +2591,27 @@ function initAgroWeather(){
  window.setInterval(updateLocalClock,15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLocalClock();});
 
+ function renderCurrentWeather(){
+  if(!current)return;
+  const d=dict();
+  if(current.loading){condition.textContent=d.weatherLoading;return;}
+  if(current.error){condition.textContent=d.weatherUnavailable;status.textContent=d.weatherTryAgain;return;}
+  if(typeof current.temperature==='number'){
+   temp.textContent=new Intl.NumberFormat(locale(),{maximumFractionDigits:0}).format(current.temperature)+'°';
+   condition.textContent=d[current.weatherKey]||d.weatherUnavailable;
+   icon.textContent=current.emoji||'☁️';
+   place.textContent=current.label||d.weatherMyLocation;
+  }
+ }
  async function load(lat,lon,label){
-  const id=++requestId,d=dict();current={lat,lon,label};condition.textContent=d.weatherLoading;status.textContent='';place.textContent=label||'';
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const data=await r.json();if(id!==requestId)return;if(!data.current||typeof data.current.temperature_2m!=='number')throw Error();const [key,emoji]=conditionFor(data.current.weather_code);temp.textContent=new Intl.NumberFormat(locale(),{maximumFractionDigits:0}).format(data.current.temperature_2m)+'°';condition.textContent=d[key];icon.textContent=emoji;if(!label){current.label='';place.textContent=d.weatherMyLocation;}status.textContent='';if(tools)tools.open=false;}
-  catch{if(id===requestId){condition.textContent=d.weatherUnavailable;status.textContent=d.weatherTryAgain;if(tools)tools.open=true;}}
+  const id=++requestId,d=dict();current={lat,lon,label,loading:true,error:false};condition.textContent=d.weatherLoading;status.textContent='';place.textContent=label||'';
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const data=await r.json();if(id!==requestId)return;if(!data.current||typeof data.current.temperature_2m!=='number')throw Error();const [key,emoji]=conditionFor(data.current.weather_code);current.loading=false;current.temperature=data.current.temperature_2m;current.weatherKey=key;current.emoji=emoji;renderCurrentWeather();status.textContent='';if(tools)tools.open=false;}
+  catch{if(id===requestId){current.loading=false;current.error=true;renderCurrentWeather();if(tools)tools.open=true;}}
  }
  function locate(){const d=dict();if(!navigator.geolocation){status.textContent=d.weatherGeoUnsupported;return;}status.textContent=d.weatherLocating;navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,''),()=>{status.textContent=dict().weatherLocationDenied;if(tools)tools.open=true;},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});}
  async function searchCity(){const name=$('#weatherCity')?.value.trim();if(!name){status.textContent=dict().weatherEnterCity;return;}status.textContent=dict().weatherSearching;try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language='+($('#language')?.value||'es')+'&format=json');if(!r.ok)throw Error();const x=(await r.json()).results?.[0];if(!x)throw Error();await load(x.latitude,x.longitude,[x.name,x.admin1,x.country].filter(Boolean).join(', '));}catch{status.textContent=dict().weatherCityNotFound;}}
  $('#weatherLocate')?.addEventListener('click',locate);$('#weatherSearch')?.addEventListener('click',searchCity);$('#weatherCity')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchCity();});
- $('#language')?.addEventListener('change',()=>{updateLocalClock();if(current)load(current.lat,current.lon,current.label);});document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{updateLocalClock();if(current)load(current.lat,current.lon,current.label);}));
+ $('#language')?.addEventListener('change',()=>{updateLocalClock();renderCurrentWeather();});document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{updateLocalClock();renderCurrentWeather();}));
  // Do not request device location on page load. Ask only after the visitor presses “Use my location”.
 }
 initAgroWeather();
