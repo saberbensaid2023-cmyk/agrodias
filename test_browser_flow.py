@@ -353,6 +353,7 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsProvince option').count() == 53
         assert page.locator('#publishedJobsProvince option').filter(has_text='Madrid').count() == 1
         assert page.locator('#publishedJobsProvince option').filter(has_text='Barcelona').count() == 1
+        page.locator('#publishedJobsAdvancedFilters > summary').click()
         page.locator('#publishedJobsSector').select_option('agri')
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         page.locator('#publishedJobsApply').click()
@@ -479,11 +480,18 @@ with sync_playwright() as p:
             'en':'Published jobs in Spain',
             'fr':'Offres d’emploi publiées en Espagne',
         }
+        published_jobs_advanced_labels = {
+            'es':'Filtros avanzados · sector y provincia',
+            'ar':'فلاتر متقدمة · القطاع والمقاطعة',
+            'en':'Advanced filters · sector and province',
+            'fr':'Filtres avancés · secteur et province',
+        }
         for lang, expected in published_jobs_titles.items():
             page.locator(f'[data-lang="{lang}"]').click()
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'jobs')
             assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
+            assert page.locator('#publishedJobsAdvancedSummary').inner_text() == published_jobs_advanced_labels[lang]
             assert page.locator('#publishedJobsSector option').count() == 16
             assert page.locator('#publishedJobsProvince option').count() == 53
             assert page.locator('#jobSearchAssistant').count() == 0
@@ -492,6 +500,7 @@ with sync_playwright() as p:
         page.locator('[data-lang="es"]').click()
         page.wait_for_function("document.documentElement.lang === 'es'")
         navigate(page, 'jobs')
+        page.locator('#publishedJobsAdvancedFilters > summary').click()
         page.locator('#publishedJobsSector').select_option('agri')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
