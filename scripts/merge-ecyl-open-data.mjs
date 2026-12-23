@@ -19,6 +19,8 @@ export function mapEcylRecords(records, now = new Date(), maxAgeDays = 30) {
     if (!item || typeof item !== 'object') continue;
     const title = String(item.titulo ?? '').trim();
     const province = PROVINCES.get(normalize(item.provincia));
+    const localityRaw = String(item.localidad ?? item.municipio ?? '').trim();
+    const locality = /^\d+$/.test(localityRaw) ? '' : localityRaw;
     const rawDate = String(item.fecha_publicacion ?? '').trim();
     const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + 'T12:00:00Z') : new Date(NaN);
     const url = String(item.enlace_al_contenido ?? '').trim();
@@ -32,6 +34,9 @@ export function mapEcylRecords(records, now = new Date(), maxAgeDays = 30) {
     jobs.push({
       title: title.slice(0, 240),
       description: stripHtml(item.descripcion).slice(0, 1200),
+      city: locality,
+      municipality: locality,
+      location: locality,
       url: parsed.href,
       sector: 'ECYL — Castilla y León',
       published: date.toISOString(),
