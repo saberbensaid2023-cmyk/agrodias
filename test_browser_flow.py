@@ -133,6 +133,22 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: print('BROWSER PAGE ERROR:', error))
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
+        # Salary mode must hide irrelevant fields; .field uses display:flex, so the
+        # native [hidden] rule needs an explicit author-level override.
+        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
+        salary_modes = {
+            'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False},
+            'hour': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False},
+            'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': True},
+            'kg': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': True},
+        }
+        for mode, expected in salary_modes.items():
+            page.locator('#salaryMethod').select_option(mode)
+            for field_id, visible in expected.items():
+                actual = page.locator('#' + field_id).is_visible()
+                assert actual == visible, f'{mode}: {field_id} visible={actual}, expected={visible}'
+        page.locator('#salaryMethod').select_option('day')
+        print('PASS: salary tracker shows only fields relevant to day, hour, box, or kilogram payment')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
