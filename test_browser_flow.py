@@ -139,7 +139,15 @@ with sync_playwright() as p:
         assert mobile_nav.evaluate('(el) => el.inert') is True
         assert mobile_nav.get_attribute('aria-hidden') == 'true'
         assert page.locator('#mobileNavToggle').get_attribute('aria-expanded') == 'false'
-        print('PASS: closed mobile navigation is removed from keyboard and assistive-technology navigation')
+        page.locator('#mobileNavToggle').click()
+        assert page.locator('#mobileNavClose').evaluate('(el) => el === document.activeElement')
+        page.set_viewport_size({'width': 1024, 'height': 768})
+        assert mobile_nav.evaluate('(el) => !el.inert && !el.hasAttribute("aria-hidden")')
+        assert page.locator('#mainNavigation a[data-nav]').first.evaluate('(el) => el === document.activeElement')
+        page.set_viewport_size({'width': 390, 'height': 844})
+        assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        print('PASS: closed mobile navigation is inaccessible, and responsive resize preserves visible keyboard focus')
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
         clock_text = page.locator('#agroClock').inner_text().strip()
