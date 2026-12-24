@@ -199,7 +199,7 @@ with sync_playwright() as p:
         # messages already shown in the chat history.
         page.locator('#futureChatAnswer').fill('1400')
         page.locator('#futureChatNext').click()
-        assert '¿Cuánto pagas por vivienda?' in page.locator('#futureChatHistory').inner_text()
+        assert '¿Cuánto pagas por vivienda?' in page.locator('#futureChatQuestion').inner_text()
         switch_language(page, 'ar')
         navigate(page, 'training')
         assert page.locator('#futureChatTitle').inner_text() == 'لنرتب ميزانيتك'
