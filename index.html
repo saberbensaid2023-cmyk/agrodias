@@ -1268,7 +1268,7 @@ function setupBenefitChat(){
  const grid=grids[grids.length-1];
  const add=(id,labelKey,max)=>{const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label for="'+id+'"></label><input id="'+id+'" type="number" min="0" max="'+max+'" step="1"><p class="hint"></p>';wrap.querySelector('label').textContent=labelKey;wrap.querySelector('input').setAttribute('aria-label',labelKey);wrap.querySelector('p').textContent='';grid.append(wrap);return wrap};
  const extra=[['benefitMonthlyIncome','monthly',100000],['benefitHouseholdIncome','familyIncome',100000],['benefitHouseholdMembers','members',30]].map(([id,key,max])=>({id,wrap:add(id,key,max),key}));
- const original=grids.flatMap(g=>[...g.querySelectorAll('.field')]);
+ const original=grids.flatMap(g=>[...g.querySelectorAll('.field')]).filter(wrap=>!['benefitMonthlyIncome','benefitHouseholdIncome','benefitHouseholdMembers'].includes(wrap.querySelector('input,select')?.id));
  benefitChatFields=[...original.map(wrap=>({id:wrap.querySelector('input,select')?.id,wrap,parent:wrap.parentElement})).filter(x=>x.id)];
  const incomeIndex=benefitChatFields.findIndex(x=>x.id==='benefitIncome');
  extra.forEach(x=>x.parent=x.wrap.parentElement);benefitChatFields.splice(incomeIndex,0,...extra);
