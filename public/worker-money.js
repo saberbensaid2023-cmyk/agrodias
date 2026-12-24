@@ -52,7 +52,7 @@
   const budget=document.createElement('section');budget.className='card';budget.id='workerBudget';budget.style.margin='14px 0';
   budget.innerHTML='<h2 id="budgetTitle"></h2><p class="lead" id="budgetLead"></p><div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label for="budgetMonth" id="budgetMonthLabel"></label><input id="budgetMonth" type="month"></div><div class="field"><label for="budgetOtherIncome" id="budgetIncomeLabel"></label><input id="budgetOtherIncome" type="number" min="0" step=".01" inputmode="decimal" value="0"></div><div class="field"><label for="budgetRent" id="budgetRentLabel"></label><input id="budgetRent" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetFood" id="budgetFoodLabel"></label><input id="budgetFood" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetTransport" id="budgetTransportLabel"></label><input id="budgetTransport" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetBills" id="budgetBillsLabel"></label><input id="budgetBills" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetDebts" id="budgetDebtsLabel"></label><input id="budgetDebts" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetFamily" id="budgetFamilyLabel"></label><input id="budgetFamily" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetEmergency" id="budgetEmergencyLabel"></label><input id="budgetEmergency" type="number" min="0" step=".01" value="0"></div></div><div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="stat"><span id="budgetReceivedLabel"></span><b id="budgetReceived">0 €</b></div><div class="stat"><span id="budgetTotalLabel"></span><b id="budgetTotal">0 €</b></div><div class="stat accent"><span id="budgetLeftLabel"></span><b id="budgetLeft">0 €</b></div></div><div id="budgetAdvice" class="insight" role="status" aria-live="polite"></div><p id="budgetFamilyTip" class="hint"></p><p id="budgetDisclaimer" class="hint"></p>';
   section.insertAdjacentElement('afterend',budget);
-  const setupPanel=document.createElement('div');setupPanel.className='card';setupPanel.id='salarySetupPanel';setupPanel.style.margin='12px 0';
+  const setupPanel=document.createElement('div');setupPanel.className='card';setupPanel.id='salarySetupPanel';setupPanel.style.margin='12px 0';if(state.activeProfile&&state.activeProfile.company)setupPanel.dataset.saved='1';
   setupPanel.innerHTML='<h3 id="salarySetupTitle"></h3><div id="salarySetupFields" class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"></div><button type="button" class="btn primary" id="salarySetupSave"></button>';
   const setupSummary=document.createElement('div');setupSummary.className='insight';setupSummary.id='salarySetupSummary';setupSummary.hidden=true;
   setupSummary.innerHTML='<strong id="salarySetupSummaryText"></strong><p id="salarySetupDetails" class="hint"></p><button type="button" class="btn outline" id="salarySetupEdit"></button>';
@@ -74,7 +74,7 @@
   }
   function renderSetupPanel(){
     const complete=setupIsComplete();
-    setupPanel.hidden=complete&&!setupPanel.dataset.editing;
+    setupPanel.hidden=complete&&setupPanel.dataset.saved==='1'&&!setupPanel.dataset.editing;
     setupSummary.hidden=!complete||!setupPanel.hidden;
     $('salarySetupTitle').textContent=t('setupTitle');
     $('salarySetupEdit').textContent=t('setupEdit');
@@ -88,13 +88,13 @@
   $('salarySetupEdit').addEventListener('click',()=>{setupPanel.dataset.editing='1';setupPanel.hidden=false;setupSummary.hidden=true;});
   $('salarySetupSave').addEventListener('click',()=>{
     if(!setupIsComplete()){$('salaryDayPreview').textContent=t('invalid');return;}
-    saveSettings();delete setupPanel.dataset.editing;renderSetupPanel();updateMode();
+    saveSettings();setupPanel.dataset.saved='1';delete setupPanel.dataset.editing;renderSetupPanel();updateMode();
   });
   const configKey=()=>String($('salaryCompany').value||'').trim().toLocaleLowerCase()+'|'+$('salaryMethod').value;
   const configSnapshot=()=>({company:String($('salaryCompany').value||'').trim(),method:$('salaryMethod').value,cycle:$('salaryCycle').value,base:$('salaryBase').value,standardHours:$('salaryStandardHours').value,rate:$('salaryRate').value,overtimeSame:$('salaryOvertimeSame').value,overtimeRate:$('salaryOvertimeRate').value});
   if(state.activeProfile&&state.activeProfile.company){$('salaryCompany').value=state.activeProfile.company;$('salaryMethod').value=state.activeProfile.method==='box'?'box':'day';}else if(state.days.length){const latest=[...state.days].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(latest){$('salaryCompany').value=latest.company||'';$('salaryMethod').value=latest.method==='box'?'box':'day';}}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}};
-  function saveSettings(){const c=configSnapshot();if(!c.company)return;state.settings=state.settings||{};state.settings[configKey()]=c;state.activeProfile={company:c.company,method:c.method};state.cycle=c.cycle;save();if(typeof renderSetupPanel==='function')renderSetupPanel();}
+  function saveSettings(){const c=configSnapshot();if(!c.company)return;state.settings=state.settings||{};state.settings[configKey()]=c;state.activeProfile={company:c.company,method:c.method};state.cycle=c.cycle;save();}
   function loadSettings(){
     const c=state.settings?.[configKey()];
     if(c){$('salaryCycle').value=c.cycle||state.cycle||'week';$('salaryBase').value=c.base??'';$('salaryStandardHours').value=c.standardHours||'7';$('salaryRate').value=c.rate??'';$('salaryOvertimeSame').value=c.overtimeSame||'yes';$('salaryOvertimeRate').value=c.overtimeRate??'';}else if($('salaryMethod').value==='day'){$('salaryStandardHours').value='7';$('salaryBase').value='';$('salaryOvertimeSame').value='yes';$('salaryOvertimeRate').value='';}else{$('salaryRate').value='';}
@@ -143,7 +143,7 @@
     renderBudget();
   }
   function resetProfile(){
-    state.activeProfile=null;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
+    state.activeProfile=null;delete setupPanel.dataset.saved;delete setupPanel.dataset.editing;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
   }
   $('salaryContinue').addEventListener('click',()=>{const [,end]=period();let next=new Date(end);next.setDate(next.getDate()+1);let candidateEnd=endFor(next,$('salaryCycle').value);while(today()>iso(candidateEnd)){next=new Date(candidateEnd);next.setDate(next.getDate()+1);candidateEnd=endFor(next,$('salaryCycle').value);}state.periodStart=iso(next);$('salaryPeriodDate').value=state.periodStart;saveSettings();save();render();});
   $('salaryRestart').addEventListener('click',()=>{resetProfile();render();});
@@ -164,7 +164,7 @@
       if(result)extraHours=result.extraHours;
     }else result=boxPay($('salaryQty').value,$('salaryRate').value);
     if(!date||!company||!result){$('salaryDayPreview').textContent=t('invalid');return;}
-    saveSettings();delete setupPanel.dataset.editing;renderSetupPanel();
+    saveSettings();setupPanel.dataset.saved='1';delete setupPanel.dataset.editing;renderSetupPanel();
     const record={id:(Date.now()+'-'+Math.random().toString(36).slice(2)),date,company,method,description:method,formula:method==='day'?String(result.regularHours)+' h × '+money(result.hourRate)+' + '+String(result.extraHours)+' h extra':String(result.quantity)+' × '+money(result.unitRate),hours:method==='day'?Number($('salaryHours').value):0,regularHours:result.regularHours||0,overtimeHours:result.extraHours||0,quantity:result.quantity||0,unitRate:result.unitRate||Number($('salaryRate').value)||0,base:Number($('salaryBase').value)||0,standardHours:Number($('salaryStandardHours').value)||0,overtimeRate:Number($('salaryOvertimeRate').value)||result.hourRate||0,overtime:Number(result.overtime)||0,regular:Number(result.regular)||0,total:Number(result.total.toFixed(2))};
     const old=state.days.findIndex(x=>x.date===date&&String(x.company||'').toLowerCase()===company.toLowerCase());
     if(old>=0)state.days[old]=record;else state.days.push(record);
