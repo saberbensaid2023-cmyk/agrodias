@@ -866,7 +866,17 @@ with sync_playwright() as p:
             assert page.locator('[data-training="programLink"]').get_attribute('href').endswith('acciones-formativas.html')
             navigate(page, 'benefits')
             page.locator('#benefitPrecheck').scroll_into_view_if_needed()
-            page.locator('#runBenefitPrecheck').click()
+            for _ in range(24):
+                if not page.locator('#benefitChatNext').is_visible():
+                    break
+                active = page.locator('#benefitChatActive input, #benefitChatActive select')
+                if active.count():
+                    control = active.first
+                    if control.evaluate("(el) => el.tagName === 'SELECT'"):
+                        control.select_option('unknown')
+                    else:
+                        control.fill('0')
+                page.locator('#benefitChatNext').click()
             benefit_message = page.locator('#benefitPrecheckResult').inner_text()
             assert expected['sub'] in benefit_message and expected['renta'] in benefit_message, (lang, benefit_message)
             next_lang = {'es':'ar','ar':'en','en':'fr','fr':'es'}[lang]
@@ -876,7 +886,7 @@ with sync_playwright() as p:
             assert dynamic_expectations[next_lang]['sub'] in switched_message, (next_lang, switched_message)
             switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
-            page.locator('#clearBenefitPrecheck').click()
+            page.locator('#benefitChatReset').click()
             cleared_message = page.locator('#benefitPrecheckResult').inner_text()
             assert cleared_message == expected['empty'], (lang, cleared_message)
             assert '<span' not in cleared_message, (lang, cleared_message)
