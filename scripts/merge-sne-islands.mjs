@@ -29,6 +29,23 @@ export const REGIONS = [
 const MAX_PER_REGION = 20;
 const MAX_AGE_DAYS = 30;
 
+export async function mapWithConcurrency(items, limit, worker) {
+  if (!Array.isArray(items) || !Number.isInteger(limit) || limit < 1 || typeof worker !== 'function') {
+    throw new TypeError('mapWithConcurrency expects an array, a positive integer limit and a worker function');
+  }
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 export function makeSkippedSNEResults(reason = 'SNE portal preflight failed; regional requests skipped') {
   return REGIONS.map(region => ({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: reason }));
 }
@@ -271,13 +288,11 @@ async function main() {
     console.warn('SNE portal preflight failed; skipped 19 regional requests and will use only eligible previous-cache fallback records');
   } else {
     // Query four regions concurrently: one slow region must not delay every other region.
-    for (let index = 0; index < REGIONS.length; index += 4) {
-      const batch = await Promise.all(REGIONS.slice(index, index + 4).map(async region => {
-        try { return { region, ...(await fetchRegion(region, now)) }; }
-        catch (error) { return { region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }; }
-      }));
-      results.push(...batch);
-    }
+    const regionalResults = await mapWithConcurrency(REGIONS, 4, async region => {
+      try { return { region, ...(await fetchRegion(region, now)) }; }
+      catch (error) { return { region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }; }
+    });
+    results.push(...regionalResults);
   }
   const merged = mergeSNEIslandData(source, results, now, previousCache);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
