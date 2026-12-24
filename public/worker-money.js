@@ -143,7 +143,7 @@
     renderBudget();
   }
   function resetProfile(){
-    state.activeProfile=null;delete setupPanel.dataset.saved;delete setupPanel.dataset.editing;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
+    state.activeProfile=null;delete setupPanel.dataset.saved;delete setupPanel.dataset.editing;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();renderSetupPanel();
   }
   $('salaryContinue').addEventListener('click',()=>{const [,end]=period();let next=new Date(end);next.setDate(next.getDate()+1);let candidateEnd=endFor(next,$('salaryCycle').value);while(today()>iso(candidateEnd)){next=new Date(candidateEnd);next.setDate(next.getDate()+1);candidateEnd=endFor(next,$('salaryCycle').value);}state.periodStart=iso(next);$('salaryPeriodDate').value=state.periodStart;saveSettings();save();render();});
   $('salaryRestart').addEventListener('click',()=>{resetProfile();render();});
