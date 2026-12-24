@@ -40,29 +40,36 @@ jobs:
             printf '{"jobs":[]}' > previous-jobs-cache.json
             echo "No previous cache available; continuing without fallback"
           fi
-      - name: Preflight official SNE national portal
+      - name: Preflight official SNE regional portals
         id: sne-preflight
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const url = 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?CA=01&modo=inicio';
-          let reachable = false, lastError = null;
-          for (let attempt = 1; attempt <= 2 && !reachable; attempt++) {
-            try {
-              const response = await fetch(url, { signal: AbortSignal.timeout(25000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
-              const html = await response.text();
-              reachable = response.ok && /busquedaOfertasForm/i.test(html);
-              console.log('SNE_PREFLIGHT_ATTEMPT', attempt, response.status, 'reachable=' + reachable, 'bytes=' + html.length);
-              if (!reachable && response.status >= 500 && attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000));
-              else if (!reachable) break;
-            } catch (error) {
-              lastError = error;
-              console.log('SNE_PREFLIGHT_ATTEMPT_ERROR', attempt, error.cause?.code || error.name, String(error.message || error).slice(0, 160));
-              if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1000));
+          const regions = [
+            { code: '01', name: 'Andalucía' },
+            { code: '09', name: 'Cataluña' },
+            { code: '13', name: 'Madrid' }
+          ];
+          async function probe(region) {
+            const url = 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              try {
+                const response = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
+                const html = await response.text();
+                const reachable = response.ok && /busquedaOfertasForm/i.test(html);
+                console.log('SNE_PREFLIGHT', region.name, 'attempt=' + attempt, 'status=' + response.status, 'reachable=' + reachable, 'bytes=' + html.length);
+                if (reachable) return true;
+              } catch (error) {
+                console.log('SNE_PREFLIGHT_ERROR', region.name, 'attempt=' + attempt, error.cause?.code || error.name, String(error.message || error).slice(0, 120));
+              }
+              if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 750));
             }
+            return false;
           }
-          if (!reachable && lastError) console.log('SNE_PREFLIGHT_ERROR', lastError.cause?.code || lastError.name, String(lastError.message || lastError).slice(0, 160));
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\n');
+          const results = await Promise.all(regions.map(probe));
+          const reachable = results.some(Boolean);
+          console.log('SNE_PREFLIGHT_SUMMARY', results.filter(Boolean).length + '/' + regions.length, 'regional probes reachable');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\\n');
           NODE
       - name: Merge official SNE island employment listings
         env:
