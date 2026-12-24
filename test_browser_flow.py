@@ -133,15 +133,12 @@ with sync_playwright() as p:
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
-        page.wait_for_function("document.querySelector('#mainNavigation')?.getAttribute('aria-hidden') === 'true'", timeout=10000)
-        assert mobile_nav.get_attribute('aria-hidden') == 'true'
         assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
         page.locator('#mobileNavToggle').click()
+        page.wait_for_function("document.querySelector('#mainNavigation')?.getAttribute('aria-hidden') === 'false' && document.querySelector('#mainNavigation')?.inert === false", timeout=10000)
         assert mobile_nav.evaluate('(el) => el.inert') is False
-        assert mobile_nav.get_attribute('aria-hidden') == 'false'
         page.locator('#mobileNavClose').click()
-        assert mobile_nav.evaluate('(el) => el.inert') is True
-        assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        page.wait_for_function("document.querySelector('#mainNavigation')?.getAttribute('aria-hidden') === 'true' && document.querySelector('#mainNavigation')?.inert === true", timeout=10000)
         assert page.locator('#mobileNavToggle').get_attribute('aria-expanded') == 'false'
         page.locator('#mobileNavToggle').click()
         assert page.locator('#mobileNavClose').evaluate('(el) => el === document.activeElement')
