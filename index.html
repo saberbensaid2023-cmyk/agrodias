@@ -2814,7 +2814,7 @@ initProductionPayCalculator();
   $('salaryBase').previousElementSibling.textContent='الأجر اليومي (€)';
  };
  const calc=()=>{
-  const m=$('salaryMethod').value,ot=num('salaryOvertime'),factor=num('salaryOvertimeFactor');
+  const m=$('salaryMethod').value,ot=num('salaryOvertime'),factor=num('salaryOvertimeFactor'),piece=m==='box'||m==='kg';
   let regular=0,hourRate=0,base=0;
   if(m==='day'){base=num('salaryBase');const standard=num('salaryStandardHours');if(!base||!standard)return null;hourRate=base/standard;regular=base}
   else if(m==='hour'){hourRate=num('salaryRate');regular=num('salaryHours')*hourRate}
