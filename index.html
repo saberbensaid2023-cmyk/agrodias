@@ -558,6 +558,33 @@ textarea:focus-visible{
   .main-nav a,.agro-home-grid a{transition:none}
 }
 </style>
+
+<style>
+.future-chat{border:1px solid #d5e2d8;border-radius:16px;background:#fff;padding:18px;margin:12px 0 16px}
+.future-chat-intro h3{margin:0 0 5px;color:#173e32;font-size:1.12rem}
+.future-chat-intro p{margin:0;color:#52675b;font-size:.88rem}
+.future-chat-history{display:grid;gap:8px;margin:14px 0}
+.future-chat-message{max-width:92%;padding:10px 12px;border-radius:12px;font-size:.86rem;line-height:1.5}
+.future-chat-message.question{background:#edf4ee;color:#203e30;border-start-start-radius:4px}
+.future-chat-message.answer{justify-self:end;background:#173e32;color:#fff;border-start-end-radius:4px}
+.future-chat-question{border-top:1px solid #e1e9e2;padding-top:13px}
+.future-chat-question>label{display:block;font-weight:800;color:#203e30;margin-bottom:8px}
+.future-chat-input-row{display:flex;align-items:center;gap:9px}
+.future-chat-input-row input{width:100%;min-width:0;min-height:48px;border:1px solid #cbd9ce;border-radius:11px;padding:10px 12px;font:inherit;font-size:16px}
+.future-chat-input-row span{white-space:nowrap;color:#52675b;font-weight:750}
+.future-chat-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.future-chat-actions .btn{min-height:42px}
+.future-chat-result{margin-top:14px;padding:15px;border:2px solid #176b50;border-radius:13px;background:#edf6ef;color:#173e32}
+.future-chat-result h3{margin:0 0 10px}
+.future-chat-result .future-chat-total{font-size:1.75rem;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.future-chat-breakdown{display:grid;gap:6px;margin:12px 0}
+.future-chat-breakdown div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #d8e6db;padding:6px 0;font-size:.85rem}
+.future-chat-result p{margin:8px 0 0;font-size:.86rem}
+.future-advanced{margin-top:12px}
+.future-advanced>summary{font-size:.84rem}
+@media(max-width:560px){.future-chat{padding:14px;border-radius:14px}.future-chat-message{max-width:100%}.future-chat-actions{display:grid;grid-template-columns:1fr 1fr}.future-chat-actions #futureChatRestart{grid-column:1/-1}.future-chat-result .future-chat-total{font-size:1.55rem}}
+</style>
+
 </head>
 <body><a class="skip-link" href="#agroPages" data-page-i18n="skipToContent">Saltar al contenido</a><main class="wrap">
 <header class="hero" id="homeHero"><div class="topline"><div class="brand"><span class="logo">✳</span><span>AgroDías</span></div><div class="hero-controls no-print"><button class="easy-mode-btn mobile-nav-toggle" id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">Secciones</button><button class="easy-mode-btn" id="easyModeBtn" type="button" aria-pressed="false"><span aria-hidden="true">Aa</span> Modo fácil</button><button class="easy-mode-btn" id="readGuideBtn" type="button">🔊 Escuchar ayuda</button><div class="language-switch no-print" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">Español</button><button type="button" data-lang="ar" aria-pressed="false">العربية</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="fr" aria-pressed="false">Français</button><select class="lang" id="language" aria-label="Language" data-page-i18n-aria="languageLabel" tabindex="-1" aria-hidden="true"><option value="es">Español</option><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></div></div></div><div class="eyebrow" data-i18n="eyebrow">HERRAMIENTAS GRATUITAS PARA TRABAJADORES EN ESPAÑA</div><h1 data-i18n="headline" >Tus jornadas, tus documentos, más claridad.</h1><p data-i18n="intro">Organiza tus días por empresa y mes. Compara lo que recuerdas con Importass y tu nómina para detectar diferencias que conviene revisar.</p><div class="trustline"><span class="trust" data-i18n="trust1">🔒 Datos en tu dispositivo</span><span class="trust" data-i18n="trust2">✓ Sin registro de cuenta</span><span class="trust" data-i18n="trust3">◎ Cuatro idiomas</span></div><div class="home-actions no-print"><button class="btn primary" id="homeStartDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button><button class="btn outline" id="openMyHistory" type="button"><span data-i18n="openHistory">Ver mi historial</span></button><button class="btn outline" id="installAppBtn" type="button" data-i18n="installApp" hidden>Instalar AgroDías</button></div><details class="manual-details install-help"><summary data-i18n="installHelpTitle">¿Cómo instalar AgroDías?</summary><p data-i18n="installHelpText">iPhone/iPad: abre AgroDías en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Android: abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio». La opción depende del navegador.</p></details></header>
@@ -766,6 +793,20 @@ textarea:focus-visible{
 </section>
 <section class="card" id="futurePlan" style="margin:14px 0">
  <div class="sectionhead"><div><h2 id="futurePlanTitle">Mi futuro: pequeños pasos, grandes metas</h2><p class="lead" id="futurePlanLead">Define una meta de ahorro y descubre ideas realistas para mejorar tus ingresos.</p></div><span class="status pending" id="futurePlanBadge">Opcional</span></div>
+ <section class="future-chat" aria-labelledby="futureChatTitle">
+  <div class="future-chat-intro"><h3 id="futureChatTitle">Vamos a ordenar tus cuentas</h3><p id="futureChatLead">Te haré una pregunta cada vez. No necesitas rellenar todos los campos a la vez.</p></div>
+  <div id="futureChatHistory" class="future-chat-history" aria-live="polite"></div>
+  <div class="future-chat-question">
+   <label id="futureChatQuestion" for="futureChatAnswer">¿Cuánto ingresas al mes, aproximadamente?</label>
+   <div class="future-chat-input-row"><input id="futureChatAnswer" type="number" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="Ej. 1.200"><span>€ / mes</span></div>
+   <p id="futureChatHint" class="hint">Si tus ingresos cambian, utiliza un promedio mensual prudente.</p>
+   <div class="future-chat-actions"><button type="button" class="btn outline" id="futureChatBack" disabled>Anterior</button><button type="button" class="btn primary" id="futureChatNext">Continuar</button><button type="button" class="btn soft" id="futureChatRestart">Empezar de nuevo</button></div>
+  </div>
+  <div id="futureChatResult" class="future-chat-result" hidden aria-live="polite"></div>
+  <p id="futureChatPrivacy" class="hint">Tus respuestas se guardan únicamente en este navegador. No se conectan cuentas bancarias.</p>
+ </section>
+ <details id="futureAdvanced" class="manual-details future-advanced"><summary id="futureAdvancedSummary">Herramientas adicionales para objetivos e ideas de ingresos</summary>
+
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
   <div class="field"><label for="futureGoalAmount" id="futureGoalLabel">¿Cuánto quieres ahorrar?</label><input id="futureGoalAmount" type="number" min="1" max="100000" step="1" inputmode="decimal" placeholder="200"></div>
   <div class="field"><label for="futureGoalMonths" id="futureMonthsLabel">¿En cuánto tiempo?</label><select id="futureGoalMonths"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option><option value="24">2 años</option></select></div>
@@ -798,6 +839,8 @@ textarea:focus-visible{
  </div>
  <div class="compare-box" style="margin-top:12px"><h3 id="futureIdeasTitle">Ideas para mejorar tus ingresos</h3><p class="hint" id="futureIdeasIntro">Ideas para explorar, no promesas de ganancias. Comprueba la demanda, los permisos, los costes y el tiempo antes de gastar dinero.</p><div id="futureIdeas" class="training-results"></div></div>
  <p class="hint" id="futurePrivacy">Tus objetivos y ahorros se guardan solo en este navegador. No conectamos cuentas bancarias ni pedimos datos bancarios.</p>
+
+ </details>
 </section>
 <section class="card training-finder" id="trainingFinder" style="margin:14px 0">
 <div class="sectionhead"><div><h1 id="trainingPageTitle" class="agro-page-title" data-training="title">Busca formación profesional en toda España</h1><p class="lead" data-training="lead">Busca formación y centros autorizados en toda España. Comprueba después si hay cursos abiertos, requisitos y ayudas.</p></div></div>
@@ -1428,6 +1471,121 @@ $('#futureSearchLocal').addEventListener('click',()=>{const location=$('#futureM
 $('#futureSearchPrices').addEventListener('click',()=>{const location=$('#futureMarketLocation').value.trim();if(!location){const l=$('#language').value;toast(l==='ar'?'أدخل البلدية والمقاطعة أولاً.':l==='en'?'Enter a town and province first.':l==='fr'?'Saisissez d’abord la commune et la province.':'Introduce primero el municipio y la provincia.');return}futurePlan={...futurePlan,marketLocation:location};persistFuturePlan();const terms={agri:'precio servicios jardinería trabajos agrícolas',clean:'precio limpieza interior coche',repair:'precio pequeñas reparaciones mantenimiento',food:'precio comida preparada por encargo',sewing:'precio arreglos costura',digital:'precio ayuda informática traducción',resale:'precios segunda mano compraventa',other:'precios servicios locales'};const query=(terms[futurePlan.skill||'other']||terms.other)+' '+location;window.open('https://www.google.com/search?q='+encodeURIComponent(query),'_blank','noopener');});
 $('#futureCheckViability').addEventListener('click',()=>{const l=$('#language').value,t=futurePlanText[l]||futurePlanText.es,startupCost=Number($('#futureStartupCost').value),charge=Number($('#futureCharge').value),variableCost=Number($('#futureVariableCost').value),hoursPerService=Number($('#futureHoursPerService').value||0),hourlyValue=Number($('#futureHourlyValue').value||0),asked=Number($('#futureAsked').value),interested=Number($('#futureInterested').value);if([startupCost,charge,variableCost,hoursPerService,hourlyValue,asked,interested].some(n=>!Number.isFinite(n)||n<0)||interested>asked||[startupCost,charge,variableCost].some(n=>n>100000)||hoursPerService>1000||hourlyValue>10000||asked>10000||interested>10000){toast(t.invalid);return}futurePlan={...futurePlan,startupCost,charge,variableCost,hoursPerService,hourlyValue,asked,interested};if(!persistFuturePlan()){toast(t.invalid);return}renderFuturePlan()});
 $('#futureReset').addEventListener('click',()=>{futurePlan={goal:'',months:6,saved:0,monthly:0,budget:0,time:3,skill:'other',startupCost:'',charge:'',variableCost:'',hoursPerService:'',hourlyValue:'',asked:'',interested:''};try{localStorage.removeItem(FUTURE_PLAN_KEY)}catch{}renderFuturePlan()});
+
+
+const FUTURE_BUDGET_CHAT_KEY='agrodias_budget_conversation_v1';
+const futureBudgetChatSteps={
+ es:[
+  ['¿Cuánto dinero neto entra en casa al mes?', 'Cuenta lo que realmente recibes después de descuentos. Si varía, usa un promedio prudente.'],
+  ['¿Cuánto pagas por vivienda?', 'Incluye alquiler o la cantidad que aportas en casa.'],
+  ['¿Cuánto gastas al mes en coche y transporte?', 'Incluye cuota, combustible, seguro y mantenimiento habitual.'],
+  ['¿Cuánto pagas en facturas?', 'Luz, agua, gas, teléfono e internet.'],
+  ['¿Cuánto gastas en comida y productos básicos?', 'Calcula el gasto mensual aproximado.'],
+  ['¿Cuánto envías o aportas a tu familia?', 'Incluye la ayuda familiar mensual habitual.'],
+  ['¿Cuánto gastas en tus compras y gastos personales?', 'Café, ropa, ocio y otros gastos cotidianos.'],
+  ['¿Qué otros gastos necesarios tienes al mes?', 'Por ejemplo, deudas, medicamentos, seguros u otros pagos que no hayas contado.'],
+  ['¿Cuánto tienes ahorrado actualmente?', 'Es opcional para calcular el sobrante mensual, pero ayuda a situar tu punto de partida.']
+ ],
+ ar:[
+  ['كم يبلغ دخلك الصافي الشهري؟','احسب ما يصلك فعلياً بعد الاقتطاعات. إذا كان متغيراً، استخدم متوسطاً حذراً.'],
+  ['كم تدفع للسكن شهرياً؟','أدخل الإيجار أو المساهمة التي تدفعها في المنزل.'],
+  ['كم تنفق شهرياً على السيارة والتنقل؟','أدخل القسط والوقود والتأمين والصيانة المعتادة.'],
+  ['كم تبلغ فواتيرك الشهرية؟','الكهرباء والماء والغاز والهاتف والإنترنت.'],
+  ['كم تنفق على الطعام والمواد الأساسية؟','قدّر المصروف الشهري تقريبياً.'],
+  ['كم ترسل أو تقدم لعائلتك شهرياً؟','أدخل المساعدة العائلية المعتادة.'],
+  ['كم تنفق على احتياجاتك ومصاريفك الشخصية؟','القهوة والملابس والترفيه والمشتريات اليومية.'],
+  ['هل لديك مصاريف ضرورية أخرى؟','مثل الديون أو الأدوية أو التأمين أو مدفوعات لم تذكرها.'],
+  ['كم لديك من المدخرات حالياً؟','هذا السؤال اختياري لحساب الفائض الشهري، لكنه يساعد في معرفة نقطة البداية.']
+ ],
+ en:[
+  ['How much net income comes in each month?','Use what you actually receive after deductions. If it varies, choose a cautious average.'],
+  ['How much do you pay for housing?','Include rent or the amount you contribute at home.'],
+  ['How much do you spend on your car and transport each month?','Include instalments, fuel, insurance and usual maintenance.'],
+  ['How much are your monthly bills?','Electricity, water, gas, phone and internet.'],
+  ['How much do you spend on food and essentials?','Estimate the monthly amount.'],
+  ['How much do you send or contribute to family?','Include your usual monthly family support.'],
+  ['How much do you spend on personal and everyday expenses?','Coffee, clothes, leisure and everyday purchases.'],
+  ['What other essential monthly costs do you have?','For example debts, medication, insurance or payments not counted above.'],
+  ['How much have you already saved?','Optional for the monthly balance, but useful for understanding your starting point.']
+ ],
+ fr:[
+  ['Quel revenu net recevez-vous chaque mois ?','Indiquez ce que vous touchez réellement après déductions. Si cela varie, utilisez une moyenne prudente.'],
+  ['Combien payez-vous pour le logement ?','Loyer ou participation au logement.'],
+  ['Combien dépensez-vous pour la voiture et les transports ?','Mensualité, carburant, assurance et entretien habituel.'],
+  ['Quel est le montant de vos factures mensuelles ?','Électricité, eau, gaz, téléphone et Internet.'],
+  ['Combien dépensez-vous pour la nourriture et les produits essentiels ?','Estimez le montant mensuel.'],
+  ['Combien envoyez-vous ou donnez-vous à votre famille ?','Indiquez l’aide familiale mensuelle habituelle.'],
+  ['Combien dépensez-vous pour vos achats et dépenses personnelles ?','Café, vêtements, loisirs et achats courants.'],
+  ['Quelles autres dépenses indispensables avez-vous ?','Par exemple dettes, médicaments, assurances ou autres paiements.'],
+  ['Combien avez-vous déjà épargné ?','Facultatif pour le solde mensuel, mais utile pour connaître votre point de départ.']
+ ]
+};
+const futureBudgetChatLabels={
+ es:{title:'Tu balance mensual',income:'Ingresos netos',housing:'Vivienda',transport:'Coche y transporte',bills:'Facturas',food:'Comida y básicos',family:'Ayuda familiar',personal:'Gastos personales',other:'Otros gastos necesarios',saved:'Ahorro actual',expenses:'Gastos mensuales',surplus:'Dinero que queda',recommended:'Ahorro mensual prudente sugerido',buffer:'Reserva para imprevistos',negative:'Tus gastos superan tus ingresos. No fijes una meta de ahorro todavía: primero hay que reducir gastos o aumentar ingresos.',zero:'El margen es muy pequeño. Prioriza un pequeño colchón y evita comprometerte con una cuota fija.',positive:'Como punto de partida, reserva la mitad del sobrante para ahorrar y deja la otra mitad como margen para meses irregulares. No es una obligación: ajusta la cifra a tu realidad.',restart:'Volver a empezar',edit:'Revisar respuestas',next:'Continuar',back:'Anterior',done:'Ver mi balance',hint:'Introduce una cantidad mensual en euros. Puedes escribir 0 si no tienes ese gasto.',privacy:'Tus respuestas se guardan únicamente en este navegador; no se conectan cuentas bancarias.'},
+ ar:{title:'ميزانيتك الشهرية',income:'الدخل الصافي',housing:'السكن',transport:'السيارة والتنقل',bills:'الفواتير',food:'الطعام والأساسيات',family:'مساعدة العائلة',personal:'المصاريف الشخصية',other:'مصاريف ضرورية أخرى',saved:'المدخرات الحالية',expenses:'المصاريف الشهرية',surplus:'المبلغ المتبقي',recommended:'الادخار الشهري الحذر المقترح',buffer:'احتياطي للطوارئ',negative:'مصاريفك أعلى من دخلك. لا تحدد هدف ادخار الآن؛ ابدأ بتخفيض المصاريف أو زيادة الدخل.',zero:'الهامش المتبقي صغير جداً. أعط الأولوية لاحتياطي صغير وتجنب الالتزام بمبلغ ادخار ثابت.',positive:'كنقطة بداية، خصص نصف الفائض للادخار واترك النصف الآخر للأشهر ذات المصاريف المتغيرة. هذا اقتراح قابل للتعديل وليس إلزاماً.',restart:'ابدأ من جديد',edit:'مراجعة الإجابات',next:'متابعة',back:'السابق',done:'عرض الميزانية',hint:'أدخل المبلغ الشهري باليورو. اكتب 0 إذا لم يكن لديك هذا المصروف.',privacy:'تُحفظ إجاباتك في هذا المتصفح فقط، ولا يتم ربط أي حساب بنكي.'},
+ en:{title:'Your monthly budget',income:'Net income',housing:'Housing',transport:'Car and transport',bills:'Bills',food:'Food and essentials',family:'Family support',personal:'Personal expenses',other:'Other essential costs',saved:'Current savings',expenses:'Monthly expenses',surplus:'Money left over',recommended:'Suggested cautious monthly saving',buffer:'Irregular-cost buffer',negative:'Your expenses are higher than your income. Do not set a savings target yet; first reduce costs or increase income.',zero:'Your remaining margin is very small. Prioritise a small emergency buffer and avoid a fixed savings commitment.',positive:'As a starting point, set aside half the surplus for savings and keep the other half for irregular months. This is adjustable guidance, not a rule.',restart:'Start again',edit:'Review answers',next:'Continue',back:'Previous',done:'Show my budget',hint:'Enter a monthly amount in euros. Enter 0 if you do not have this expense.',privacy:'Your answers are stored only in this browser; no bank accounts are connected.'},
+ fr:{title:'Votre budget mensuel',income:'Revenu net',housing:'Logement',transport:'Voiture et transports',bills:'Factures',food:'Alimentation et essentiels',family:'Aide familiale',personal:'Dépenses personnelles',other:'Autres dépenses indispensables',saved:'Épargne actuelle',expenses:'Dépenses mensuelles',surplus:'Reste disponible',recommended:'Épargne mensuelle prudente suggérée',buffer:'Réserve pour imprévus',negative:'Vos dépenses dépassent vos revenus. Ne fixez pas encore d’objectif d’épargne : réduisez d’abord les dépenses ou augmentez les revenus.',zero:'Votre marge est très faible. Constituez d’abord une petite réserve et évitez un engagement fixe.',positive:'Pour commencer, mettez de côté la moitié du reste et gardez l’autre moitié pour les mois irréguliers. C’est une indication ajustable, pas une obligation.',restart:'Recommencer',edit:'Revoir les réponses',next:'Continuer',back:'Précédent',done:'Voir mon budget',hint:'Saisissez un montant mensuel en euros. Saisissez 0 si cette dépense ne vous concerne pas.',privacy:'Vos réponses restent dans ce navigateur ; aucun compte bancaire n’est connecté.'}
+};
+let futureBudgetChatState={step:0,answers:[]};
+try{const saved=JSON.parse(localStorage.getItem(FUTURE_BUDGET_CHAT_KEY)||'null');if(saved&&Array.isArray(saved.answers))futureBudgetChatState={step:Math.min(Number(saved.step)||0,8),answers:saved.answers.slice(0,9)}}catch{}
+function renderFutureBudgetChat(){
+ const lang=$('#language')?.value||'es',steps=futureBudgetChatSteps[lang]||futureBudgetChatSteps.es,t=futureBudgetChatLabels[lang]||futureBudgetChatLabels.es;
+ const names=['income','housing','transport','bills','food','family','personal','other','saved'];
+ const history=$('#futureChatHistory'),question=$('#futureChatQuestion'),answer=$('#futureChatAnswer'),back=$('#futureChatBack'),next=$('#futureChatNext'),result=$('#futureChatResult');
+ if(!history||!question||!answer||!back||!next||!result)return;
+ $('#futureChatTitle').textContent=({es:'Vamos a ordenar tus cuentas',ar:'لنرتب ميزانيتك',en:'Let’s organise your finances',fr:'Organisons votre budget'})[lang]||'Vamos a ordenar tus cuentas';
+ $('#futureChatLead').textContent=({es:'Te haré una pregunta cada vez. No necesitas rellenar todos los campos a la vez.',ar:'سأطرح عليك سؤالاً واحداً في كل مرة، دون استمارة طويلة.',en:'I’ll ask one question at a time, not give you a long form to fill in.',fr:'Je vous poserai une question à la fois, sans long formulaire.'})[lang];
+ $('#futureChatPrivacy').textContent=t.privacy;
+ $('#futureChatHint').textContent=t.hint;
+ $('#futureChatRestart').textContent=t.restart;
+ $('#futureChatBack').textContent=t.back;
+ $('#futureChatNext').textContent=t.next;
+ history.replaceChildren();
+ for(let i=0;i<futureBudgetChatState.step;i++){
+  const q=document.createElement('div');q.className='future-chat-message question';q.textContent=steps[i][0];history.append(q);
+  const a=document.createElement('div');a.className='future-chat-message answer';a.textContent=(Number(futureBudgetChatState.answers[i]||0)).toLocaleString(lang==='ar'?'ar':lang==='fr'?'fr-FR':lang==='en'?'en':'es')+' €';history.append(a);
+ }
+ const finished=futureBudgetChatState.step>=steps.length;
+ $('#futureChatQuestion').textContent=finished?t.title:steps[futureBudgetChatState.step][0];
+ $('#futureChatHint').textContent=finished?t.positive:steps[futureBudgetChatState.step][1]+' '+t.hint;
+ answer.value=finished?'':futureBudgetChatState.answers[futureBudgetChatState.step]??'';
+ answer.hidden=finished;$('#futureChatQuestion').hidden=finished;
+ $('#futureChatBack').disabled=futureBudgetChatState.step===0;
+ $('#futureChatNext').textContent=finished?t.edit:(futureBudgetChatState.step===steps.length-1?t.done:t.next);
+ $('#futureChatNext').hidden=finished;
+ $('#futureChatRestart').hidden=!finished&&futureBudgetChatState.step===0;
+ result.hidden=!finished;
+ if(finished)renderFutureBudgetResult(names,t,lang);
+}
+function renderFutureBudgetResult(names,t,lang){
+ const result=$('#futureChatResult'),a=futureBudgetChatState.answers.map(v=>Number(v)||0);
+ const total=a.slice(1,8).reduce((sum,v)=>sum+v,0),surplus=a[0]-total,recommended=surplus>0?Math.floor((surplus/2)*100)/100:0;
+ const money=v=>new Intl.NumberFormat(lang==='ar'?'ar':lang==='fr'?'fr-FR':lang==='en'?'en':'es',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(v);
+ const rows=names.map((key,i)=>'<div><span>'+t[key]+'</span><strong>'+money(a[i])+'</strong></div>').join('');
+ result.innerHTML='<h3>'+t.title+'</h3><div class="future-chat-breakdown">'+rows+'<div><span>'+t.expenses+'</span><strong>'+money(total)+'</strong></div></div><p>'+t.surplus+'</p><div class="future-chat-total">'+money(surplus)+'</div><p><strong>'+t.recommended+': '+money(recommended)+'</strong></p><p>'+t.buffer+': '+money(Math.max(0,surplus-recommended))+'</p><p>'+ (surplus<0?t.negative:surplus<50?t.zero:t.positive)+'</p><div class="future-chat-actions"><button type="button" class="btn outline" id="futureChatEdit">'+t.edit+'</button><button type="button" class="btn soft" id="futureChatStartOver">'+t.restart+'</button></div>';
+ $('#futureChatEdit').addEventListener('click',()=>{futureBudgetChatState.step=0;renderFutureBudgetChat();});
+ $('#futureChatStartOver').addEventListener('click',resetFutureBudgetChat);
+}
+function resetFutureBudgetChat(){futureBudgetChatState={step:0,answers:[]};try{localStorage.removeItem(FUTURE_BUDGET_CHAT_KEY)}catch{}renderFutureBudgetChat();}
+function initFutureBudgetChat(){
+ const answer=$('#futureChatAnswer'),next=$('#futureChatNext'),back=$('#futureChatBack');
+ if(!answer||!next||!back)return;
+ next.addEventListener('click',()=>{
+  if(futureBudgetChatState.step>=9){futureBudgetChatState.step=0;renderFutureBudgetChat();return}
+  const value=Number(answer.value);
+  if(answer.value.trim()===''||!Number.isFinite(value)||value<0||value>100000){answer.focus();return}
+  futureBudgetChatState.answers[futureBudgetChatState.step]=value;
+  if(futureBudgetChatState.step<8)futureBudgetChatState.step++;
+  else futureBudgetChatState.step=9;
+  try{localStorage.setItem(FUTURE_BUDGET_CHAT_KEY,JSON.stringify(futureBudgetChatState))}catch{}
+  renderFutureBudgetChat();
+ });
+ back.addEventListener('click',()=>{if(futureBudgetChatState.step>0){futureBudgetChatState.step--;renderFutureBudgetChat();}});
+ answer.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();next.click();}});
+ $('#futureChatRestart').addEventListener('click',resetFutureBudgetChat);
+ renderFutureBudgetChat();
+}
+initFutureBudgetChat();
 
 function applyLanguage(){const l=$('#language').value;const dict=words[l]||words.es;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('agrodias_language_v1',l)}catch{}document.querySelectorAll('[data-i18n]').forEach(el=>{const value=dict[el.dataset.i18n]||words.es[el.dataset.i18n];if(value)el.textContent=value});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const value=dict[el.dataset.i18nPlaceholder]||words.es[el.dataset.i18nPlaceholder];if(value)el.placeholder=value});const labels=['sourceWorked','sourceOfficial','sourcePayroll'];const keys=[['sourceSelf','sourcePersonal'],['sourceReport','sourceManual'],['sourcePayslip','sourceManual']];labels.forEach((id,i)=>{const select=$('#'+id);if(select)keys[i].forEach((key,j)=>{if(select.options[j])select.options[j].text=dict[key]||words.es[key]||select.options[j].text})});const save=$('#saveBtn');if(save)save.textContent=t(editingId?'update':'save');document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));document.title='AgroDías — '+(dict.headline||words.es.headline);const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=dict.intro||words.es.intro;if(typeof renderAgroNavigation==='function')renderAgroNavigation();if(typeof applyAgroPageLanguage==='function')applyAgroPageLanguage();if(typeof refreshEasyModeLabel==='function')refreshEasyModeLabel();render();refreshFuturePlan();refreshDynamicResults();if(window.__agroComparisonRefresh)window.__agroComparisonRefresh();if(window.__agroPdfRefresh)window.__agroPdfRefresh();if(window.__agroUnderstandRefresh)window.__agroUnderstandRefresh();if(window.refreshAgroNewsLanguage)window.refreshAgroNewsLanguage();if(window.refreshAgroTrainingLanguage)window.refreshAgroTrainingLanguage()}$('#language').onchange=applyLanguage;document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{$('#language').value=b.dataset.lang;applyLanguage()}));try{const savedLanguage=localStorage.getItem('agrodias_language_v1');if(savedLanguage&&words[savedLanguage])$('#language').value=savedLanguage}catch{};
 const easyModeBtn=$('#easyModeBtn'),readGuideBtn=$('#readGuideBtn');
