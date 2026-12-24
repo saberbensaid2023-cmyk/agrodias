@@ -147,6 +147,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': 390, 'height': 844})
         assert mobile_nav.evaluate('(el) => el.inert') is True
         assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        assert page.locator('#mobileNavToggle').evaluate('(el) => el === document.activeElement')
         print('PASS: closed mobile navigation is inaccessible, and responsive resize preserves visible keyboard focus')
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
