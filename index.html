@@ -1269,9 +1269,9 @@ function setupBenefitChat(){
  const add=(id,labelKey,max)=>{const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label for="'+id+'"></label><input id="'+id+'" type="number" min="0" max="'+max+'" step="1"><p class="hint"></p>';wrap.querySelector('label').textContent=labelKey;wrap.querySelector('input').setAttribute('aria-label',labelKey);wrap.querySelector('p').textContent='';grid.append(wrap);return wrap};
  const extra=[['benefitMonthlyIncome','monthly',100000],['benefitHouseholdIncome','familyIncome',100000],['benefitHouseholdMembers','members',30]].map(([id,key,max])=>({id,wrap:add(id,key,max),key}));
  const original=grids.flatMap(g=>[...g.querySelectorAll('.field')]);
- benefitChatFields=[...original.map(wrap=>({id:wrap.querySelector('input,select')?.id,wrap})).filter(x=>x.id)];
+ benefitChatFields=[...original.map(wrap=>({id:wrap.querySelector('input,select')?.id,wrap,parent:wrap.parentElement})).filter(x=>x.id)];
  const incomeIndex=benefitChatFields.findIndex(x=>x.id==='benefitIncome');
- benefitChatFields.splice(incomeIndex,0,...extra);
+ extra.forEach(x=>x.parent=x.wrap.parentElement);benefitChatFields.splice(incomeIndex,0,...extra);
  grids.forEach(g=>g.hidden=true);
  $('#benefitPrecheck .actions').hidden=true;
  $('#benefitChatReset').addEventListener('click',resetBenefitChat);
@@ -1289,7 +1289,7 @@ function benefitChatAnswer(field){
 function renderBenefitChat(){
  const l=$('#language')?.value||'es',t=benefitChatText[l]||benefitChatText.es;
  $('#benefitChatTitle').textContent=t.title;$('#benefitChatLead').textContent=t.lead;
- const history=$('#benefitChatHistory'),active=$('#benefitChatActive');history.replaceChildren();active.replaceChildren();
+ const history=$('#benefitChatHistory'),active=$('#benefitChatActive');const mounted=active.querySelector('.field');if(mounted){const prior=benefitChatFields.find(x=>x.wrap===mounted);if(prior?.parent)prior.parent.append(mounted)}history.replaceChildren();active.replaceChildren();
  benefitChatFields.forEach((field,i)=>{if(i>=benefitChatStep)return;const q=document.createElement('div');q.className='future-chat-message question';q.textContent=benefitFieldQuestion(field,l);const a=document.createElement('div');a.className='future-chat-message answer';a.textContent=benefitChatAnswer(field);history.append(q,a)});
  const finished=benefitChatStep>=benefitChatFields.length;
  if(!finished){
