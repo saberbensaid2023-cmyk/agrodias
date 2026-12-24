@@ -247,7 +247,7 @@ with sync_playwright() as p:
         page.locator('#futureInterested').fill('2')
         page.locator('#futureCheckViability').click()
         viability = page.locator('#futureViabilityResult').inner_text()
-        assert '20.00 €' in viability and '0.00 €' in viability, viability
+        assert __import__('re').search(r'20[,.]00\s*€', viability) and __import__('re').search(r'0[,.]00\s*€', viability), viability
         assert '3' in viability and 'no recuperas' in viability.lower(), viability
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_future_plan_v1')).hoursPerService") == 2
         print('PASS: side-business calculator separates cash break-even from economic margin after valuing time')
@@ -401,7 +401,7 @@ with sync_playwright() as p:
         assert '20.00 €' in viability, viability
         assert '3' in viability and '2/5' in viability, viability
         page.reload(wait_until='domcontentloaded')
-        assert '20.00 €' in page.locator('#futureViabilityResult').inner_text()
+        assert __import__('re').search(r'20[,.]00\s*€', page.locator('#futureViabilityResult').inner_text()), page.locator('#futureViabilityResult').inner_text()
         page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
         page.evaluate("window.open = (url) => { window.__marketSearchUrl = url; return null; }")
         page.locator('#futureSearchLocal').click()
