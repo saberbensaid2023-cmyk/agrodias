@@ -171,11 +171,16 @@ with sync_playwright() as p:
         page.locator('#mobileNavToggle').click()
         assert page.locator('#mobileNavClose').evaluate('(el) => el === document.activeElement')
         page.set_viewport_size({'width': 1024, 'height': 768})
-        assert mobile_nav.evaluate('(el) => !el.inert && !el.hasAttribute("aria-hidden")')
+        page.wait_for_function("""() => {
+            const nav = document.querySelector('#mainNavigation');
+            return nav && !nav.inert && !nav.hasAttribute('aria-hidden');
+        }""", timeout=3000)
         assert page.locator('#mainNavigation a[data-nav]').first.evaluate('(el) => el === document.activeElement')
         page.set_viewport_size({'width': 390, 'height': 844})
-        assert mobile_nav.evaluate('(el) => el.inert') is True
-        assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        page.wait_for_function("""() => {
+            const nav = document.querySelector('#mainNavigation');
+            return nav && nav.inert && nav.getAttribute('aria-hidden') === 'true';
+        }""", timeout=3000)
         assert page.locator('#mobileNavToggle').evaluate('(el) => el === document.activeElement')
         print('PASS: closed mobile navigation is inaccessible, and responsive resize preserves visible keyboard focus')
 
