@@ -1098,11 +1098,18 @@ with sync_playwright() as p:
             switch_language(page, lang)
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
-            ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => ({
-                direction: getComputedStyle(el).direction,
-                animationName: getComputedStyle(el).animationName,
-                keyframes: el.getAnimations()[0]?.effect.getKeyframes().map(frame => frame.transform)
-            })""")
+            ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => {
+                const animationName = getComputedStyle(el).animationName;
+                const rules = Array.from(document.styleSheets).flatMap(sheet => {
+                    try { return Array.from(sheet.cssRules); } catch { return []; }
+                });
+                const keyframes = rules.find(rule => rule.type === CSSRule.KEYFRAMES_RULE && rule.name === animationName);
+                return {
+                    direction: getComputedStyle(el).direction,
+                    animationName,
+                    keyframes: keyframes ? Array.from(keyframes.cssRules).map(frame => frame.style.transform) : null
+                };
+            }""")
             expected_motion = {
                 'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(0px)','translateX(50%)']},
                 'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']},
