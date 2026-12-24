@@ -3483,9 +3483,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 window.addEventListener('DOMContentLoaded', () => {
   const language = document.getElementById('language');
-  if (language && typeof applyLanguage === 'function') {
-    applyLanguage();
+  try {
+    if (language && typeof applyLanguage === 'function') applyLanguage();
     if (typeof refreshEasyModeLabel === 'function') refreshEasyModeLabel();
+  } finally {
+    // Restore calculated output from locally saved inputs even if another
+    // section has an unrelated rendering error during language initialization.
+    if (typeof refreshFuturePlan === 'function') refreshFuturePlan();
   }
 }, {once:true});
 </script>
