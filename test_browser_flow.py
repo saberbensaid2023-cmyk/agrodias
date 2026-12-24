@@ -145,9 +145,10 @@ with sync_playwright() as p:
             for field_id, visible in expected.items():
                 actual = page.locator('#' + field_id).is_visible()
                 assert actual == visible, f'{mode}: {field_id} visible={actual}, expected={visible}'
+        page.locator('#language').select_option('es')
         page.locator('#salaryMethod').select_option('box')
-        assert page.locator('label[for="salaryRate"]').inner_text() == 'السعر لكل صندوق (€)'
-        assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الصناديق'
+        assert page.locator('label[for="salaryRate"]').inner_text() == 'Precio por caja (€)'
+        assert page.locator('label[for="salaryQty"]').inner_text() == 'Número de cajas'
         page.locator('#salaryMethod').select_option('day')
         print('PASS: salary tracker exposes only daily and per-box modes with contextual labels')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
