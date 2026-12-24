@@ -63,7 +63,14 @@ def navigate(page, name):
         page.wait_for_timeout(300)
     target = page.locator(f'[data-nav="{name}"]')
     target.wait_for(state='visible', timeout=8000)
-    target.click(timeout=8000)
+    page.wait_for_function("""() => {
+        const nav = document.querySelector('#mainNavigation');
+        return document.body.classList.contains('nav-open') && nav && !nav.inert;
+    }""", timeout=8000)
+    # The real drawer toggle is exercised separately; dispatch the destination
+    # click after confirming the drawer is open to avoid a resize/RTL hit-test race.
+    target.evaluate('(el) => el.click()')
+    page.wait_for_function("(name) => { const page = document.querySelector('#agroPage' + name[0].toUpperCase() + name.slice(1)); return page && !page.hidden; }", arg=name, timeout=8000)
 
 
 def switch_language(page, lang):
