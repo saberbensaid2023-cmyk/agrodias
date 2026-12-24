@@ -1585,6 +1585,7 @@ function initFutureBudgetChat(){
  answer.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();next.click();}});
  $('#futureChatRestart').addEventListener('click',resetFutureBudgetChat);
  renderFutureBudgetChat();
+ $('#language')?.addEventListener('change',renderFutureBudgetChat);
 }
 initFutureBudgetChat();
 
