@@ -69,7 +69,7 @@ jobs:
           const results = await Promise.all(regions.map(probe));
           const reachable = results.some(Boolean);
           console.log('SNE_PREFLIGHT_SUMMARY', results.filter(Boolean).length + '/' + regions.length, 'regional probes reachable');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + (reachable ? 'false' : 'true') + '\n');
           NODE
       - name: Merge official SNE island employment listings
         env:
