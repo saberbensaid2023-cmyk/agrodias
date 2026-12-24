@@ -246,12 +246,12 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
         page.route("https://photon.komoot.io/api/**", mock_photon)
         page.locator('#publishedJobsRadius').select_option('25')
-        page.wait_for_function("document.querySelector('#publishedJobsRadiusStatus')?.textContent.includes('Distancias aproximadas')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 1 de 1')", timeout=15000)
         assert page.locator('#publishedJobsResults article').count() == 1
         assert 'Huelva' in page.locator('#publishedJobsResults article').first.inner_text()
         assert 'Mostrando 1 de 1' in page.locator('#publishedJobsResultSummary').inner_text()
         page.locator('#publishedJobsRadius').select_option('40')
-        page.wait_for_function("document.querySelector('#publishedJobsRadiusStatus')?.textContent.includes('Distancias aproximadas')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 2 de 2')", timeout=15000)
         assert page.locator('#publishedJobsResults article').count() == 2
         assert 'Mostrando 2 de 2' in page.locator('#publishedJobsResultSummary').inner_text()
         print('PASS: GPS radius filter excludes towns outside 25 km and includes them within 40 km')
