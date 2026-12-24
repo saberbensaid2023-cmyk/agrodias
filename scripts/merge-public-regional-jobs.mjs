@@ -153,7 +153,8 @@ async function fetchGaliciaOffers(){
    console.log('GALICIA_PROVINCE_FETCH',province,'offers='+parsed.length);
   }catch(error){errors.push(province+': '+String(error.message||error).slice(0,140));console.log('GALICIA_PROVINCE_ERROR',province,String(error.message||error).slice(0,160));}
  }
- if(!rows.length)throw new Error(errors.join('; ')||'Galicia source returned no offers');
+ if(errors.length)throw new Error(errors.join('; '));
+ if(!rows.length)throw new Error('Galicia source returned no offers');
  return rows;
 }
 function previousSourceJobs(previousCache,label,now){if(!previousCache||!Array.isArray(previousCache.jobs))return [];return previousCache.jobs.filter(j=>j&&j.src===label&&typeof j.u==='string').map(j=>({title:String(j.t||'').slice(0,240),description:String(j.d||'').slice(0,1200),city:String(j.city||''),municipality:String(j.municipality||''),location:String(j.location||''),url:j.u,sector:String(j.s||''),published:String(j.date||''),deadline:String(j.end||''),province_hits:Array.isArray(j.p)?j.p.slice(0,4):[],checked_at:String(previousCache.updated_at||now.toISOString()),availability:'stale_fallback',source:label}));}
@@ -178,7 +179,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  let merged=mergeOne(source,{name:PUBLIC_NAME,label:PUBLIC_LABEL,payload:payloads?.publicPayload,mapper:mapPublicEmploymentOffers,now,previousCache,fetchError:payloads?.publicError,scope:'España (empleo público; ubicación según cada convocatoria)',license:'CC BY 4.0',attribution:'Empleo Público Abierto',updateFrequency:'varias actualizaciones al día según el portal'});
  merged=mergeOne(merged,{name:MURCIA_NAME,label:MURCIA_LABEL,payload:payloads?.murciaPayload,mapper:mapMurciaSefOffers,now,previousCache,fetchError:payloads?.murciaError,scope:'Región de Murcia',updateFrequency:'consulta periódica; frecuencia oficial no confirmada'});
  merged=mergeOne(merged,{name:ARAGON_NAME,label:ARAGON_LABEL,payload:payloads?.aragonPayload,mapper:mapAragonBoeOffers,now,previousCache,fetchError:payloads?.aragonError,scope:'Convocatorias BOE en España identificadas por el conjunto de datos de Aragón Open Data; no es un registro nacional exhaustivo',license:'CC BY 4.0',attribution:'Gobierno de Aragón Open Data',updateFrequency:'daily ETL'});
- merged=mergeOne(merged,{name:GALICIA_NAME,label:GALICIA_LABEL,payload:payloads?.galiciaPayload,mapper:mapGaliciaOffers,now,previousCache,fetchError:payloads?.galiciaError,scope:'Galicia — ofertas privadas de empleo en difusión en las cuatro provincias',attribution:'Xunta de Galicia — Emprego Galicia',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
+ if(payloads?.galiciaPayload||payloads?.galiciaError)merged=mergeOne(merged,{name:GALICIA_NAME,label:GALICIA_LABEL,payload:payloads?.galiciaPayload,mapper:mapGaliciaOffers,now,previousCache,fetchError:payloads?.galiciaError,scope:'Galicia — ofertas privadas de empleo en difusión en las cuatro provincias',attribution:'Xunta de Galicia — Emprego Galicia',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
  return merged;
 }
 async function fetchJson(url,attempts=2){
@@ -200,6 +201,6 @@ async function main(){
  const [pub,murcia,aragon,galicia]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers()]);
  const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
