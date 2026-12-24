@@ -2917,7 +2917,7 @@ function initAgroPages(){
   if(event.shiftKey&&(document.activeElement===first||!nav.contains(document.activeElement))){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&(document.activeElement===last||!nav.contains(document.activeElement))){event.preventDefault();first.focus();}
  });
- window.addEventListener('resize',()=>{if(window.innerWidth>760)closeMenu();else syncNavAccessibility();});
+ window.addEventListener('resize',()=>{if(window.innerWidth>760){const closeHadFocus=closeButton?.contains(document.activeElement);closeMenu();if(closeHadFocus)nav?.querySelector('a[data-nav]')?.focus();}else syncNavAccessibility();});
  Object.entries(agroPageGroups).forEach(([name,ids])=>{const target=$('#agroPage'+name[0].toUpperCase()+name.slice(1));ids.forEach(id=>{const node=$('#'+id);if(node)target.appendChild(node);});});
  document.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.nav);}));
  document.querySelectorAll('[data-open-page]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.openPage);}));
