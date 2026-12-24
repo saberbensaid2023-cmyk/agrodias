@@ -12,7 +12,7 @@
   function boxPay(quantity, rate) {
     const q=Number(quantity),r=Number(rate);
     if(!Number.isFinite(q)||q<=0||!Number.isFinite(r)||r<=0) return null;
-    return {quantity:q,unitRate:r,total:q*r};
+    return {quantity:q,unitRate:r,total:Number((q*r).toFixed(2))};
   }
   const math={dayPay,boxPay};
   root.AgroMoneyMath=math;
@@ -128,7 +128,7 @@
     if(old>=0)state.days[old]=record;else state.days.push(record);
     if(!save()){$('salaryDayPreview').textContent=t('invalid');return;}
     $('salaryDayPreview').textContent=t('saved')+' '+t('earned')+': '+money(result.total)+(extraHours?' · '+extraHours+' '+t('hours')+' extra':'');
-    $('salaryHours').value='';$('salaryQty').value='';$('salaryDate').value=date;
+    $('salaryHours').value='';$('salaryQty').value='';$('salaryDate').value=today();
     render();
   });
   $('salaryAddPayment').addEventListener('click',()=>{
