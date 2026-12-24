@@ -129,6 +129,17 @@ with sync_playwright() as p:
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        mobile_nav = page.locator('#mainNavigation')
+        assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        page.locator('#mobileNavToggle').click()
+        assert mobile_nav.evaluate('(el) => el.inert') is False
+        assert mobile_nav.get_attribute('aria-hidden') == 'false'
+        page.locator('#mobileNavClose').click()
+        assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        assert page.locator('#mobileNavToggle').get_attribute('aria-expanded') == 'false'
+        print('PASS: closed mobile navigation is removed from keyboard and assistive-technology navigation')
 
         page.wait_for_function("document.querySelector('#publishedJobsTodayNumber')?.textContent.trim() === '1'", timeout=10000)
         clock_text = page.locator('#agroClock').inner_text().strip()
