@@ -226,6 +226,35 @@ with sync_playwright() as p:
         assert 'sin municipio indicado' in page.locator('#publishedJobsLocationStatus').inner_text()
         assert page.locator('#publishedJobsResults article').count() == 3
         assert 'Mostrando 3 de 3' in page.locator('#publishedJobsResultSummary').inner_text()
+        # Exercise the real radius-filter flow with deterministic Photon results:
+        # Isla Cristina is ~33 km from the mocked GPS point; Huelva is nearby.
+        def mock_photon(route):
+            params = parse_qs(urlparse(route.request.url).query)
+            query = params.get('q', [''])[0].lower()
+            if 'isla cristina' in query:
+                name, coords = 'Isla Cristina', [-7.32, 37.2]
+            else:
+                name, coords = 'Huelva', [-6.9447, 37.2614]
+            body = {
+                'type': 'FeatureCollection',
+                'features': [{
+                    'type': 'Feature',
+                    'geometry': {'type': 'Point', 'coordinates': coords},
+                    'properties': {'name': name, 'country': 'Spain'}
+                }]
+            }
+            route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
+        page.route("https://photon.komoot.io/api/**", mock_photon)
+        page.locator('#publishedJobsRadius').select_option('25')
+        page.wait_for_function("document.querySelector('#publishedJobsRadiusStatus')?.textContent.includes('Distancias aproximadas')", timeout=10000)
+        assert page.locator('#publishedJobsResults article').count() == 1
+        assert 'Huelva' in page.locator('#publishedJobsResults article').first.inner_text()
+        assert 'Mostrando 1 de 1' in page.locator('#publishedJobsResultSummary').inner_text()
+        page.locator('#publishedJobsRadius').select_option('40')
+        page.wait_for_function("document.querySelector('#publishedJobsRadiusStatus')?.textContent.includes('Distancias aproximadas')", timeout=10000)
+        assert page.locator('#publishedJobsResults article').count() == 2
+        assert 'Mostrando 2 de 2' in page.locator('#publishedJobsResultSummary').inner_text()
+        print('PASS: GPS radius filter excludes towns outside 25 km and includes them within 40 km')
         page.locator('#publishedJobsReset').click()
         # Side-business viability must distinguish cash margin from the value of the worker's time.
         navigate(page, 'training')
