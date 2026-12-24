@@ -436,6 +436,11 @@ with sync_playwright() as p:
         viability = page.locator('#futureViabilityResult').inner_text()
         assert '20.00 €' in viability, viability
         assert '3' in viability and '2/5' in viability, viability
+        assert page.locator('#futureViabilityResult .compare-grid .compare-item').count() == 6
+        assert 'Valor de tu tiempo por servicio' in viability
+        assert '20.00 €' in page.locator('#futureViabilityResult .compare-item').nth(2).inner_text()
+        assert '0.00 €' in page.locator('#futureViabilityResult .compare-item').nth(3).inner_text()
+        assert 'No has incluido el valor de tu tiempo' not in viability
         page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
         page.evaluate("window.open = (url) => { window.__marketSearchUrl = url; return null; }")
         page.locator('#futureSearchLocal').click()
