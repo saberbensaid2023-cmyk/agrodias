@@ -105,6 +105,7 @@ try {
   for (let i = 0; i < 80; i++) balancedJobs.push(job('barcelona-' + i, 'Barcelona', i / 10));
   for (let i = 0; i < 12; i++) balancedJobs.push(job('huelva-' + i, 'Huelva', 10 + i));
   for (let i = 0; i < 12; i++) balancedJobs.push(job('madrid-' + i, 'Madrid', 30 + i));
+  balancedJobs.push({ title: 'Oferta Galicia', description: 'Oferta privada en difusión', url: 'https://emprego.xunta.gal/openampro/UI/Login?goto=https%3A%2F%2Femprego.xunta.gal%2Fofivir%2Fgroup%2Fspeg_demandantes%2Fofertas-empleo%3FidOferta%3D12%252F2026%252F11104', source: 'Emprego Galicia / Xunta de Galicia', province_hits: ['A Coruña'], city: 'A Coruña', published: new Date(todayNoonUtc).toISOString(), sector: 'Emprego Galicia — ofertas privadas' });
   fs.writeFileSync(balancedInput, JSON.stringify({ jobs: balancedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), balancedInput, balancedOutput], { stdio: 'pipe' });
   const balanced = JSON.parse(fs.readFileSync(balancedOutput, 'utf8'));
