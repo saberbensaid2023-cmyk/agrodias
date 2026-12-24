@@ -1100,7 +1100,7 @@ with sync_playwright() as p:
         switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#agroNewsArticleTitle').textContent === 'عنوان عربي تجريبي' && document.querySelector('#agroNewsArticleSummary').textContent === 'ملخص عربي تجريبي'", timeout=8000)
         assert page.locator('html').get_attribute('dir') == 'rtl'
-        page.locator('#agroNewsBackHome').click()
+        page.locator('#agroBackButton').click()
         page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
         print('PASS: Spain news ticker, four-language translation, and in-app article details')
         # End-to-end encrypted vault transfer: create, encrypt, export, import on a
