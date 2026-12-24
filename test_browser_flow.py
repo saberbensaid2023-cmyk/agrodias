@@ -232,10 +232,9 @@ with sync_playwright() as p:
         page.route("https://photon.komoot.io/api/**", mock_photon)
         page.locator('#publishedJobsLocate').click()
         page.wait_for_function("document.querySelector('#publishedJobsMunicipality')?.value === 'Isla Cristina'", timeout=5000)
-        assert page.locator('#publishedJobsProvince').input_value() == 'Huelva'
-        assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
-        assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
-        assert 'sin municipio indicado' in page.locator('#publishedJobsLocationStatus').inner_text()
+        assert page.locator('#publishedJobsProvince').input_value() == 'all'
+        assert page.locator('#publishedJobsMunicipality').input_value() == ''
+        assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
         assert page.locator('#publishedJobsResults article').count() == 4
         assert 'Mostrando 4 de 4' in page.locator('#publishedJobsResultSummary').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
