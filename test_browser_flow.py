@@ -375,8 +375,8 @@ with sync_playwright() as p:
         page.locator('#salaryMethod').select_option('day')
         page.locator('#salaryBase').fill('60')
         page.locator('#salaryStandardHours').fill('6.5')
-        page.locator('#salaryOvertime').fill('1.5')
-        page.locator('#salaryOvertimeFactor').select_option('1')
+        page.locator('#salaryHours').fill('8')
+        page.locator('#salaryOvertimeSame').select_option('yes')
         page.locator('#salaryAddDay').click()
         assert '73,85' in page.locator('#salaryDayPreview').inner_text(), page.locator('#salaryDayPreview').inner_text()
         assert len(page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days")) == 1
@@ -384,12 +384,11 @@ with sync_playwright() as p:
         page.locator('#salaryAddPayment').click()
         assert '3,85' in page.locator('#salaryDifference').inner_text(), page.locator('#salaryDifference').inner_text()
         page.locator('#salaryMethod').select_option('box')
+        page.locator('#salaryDate').fill('2026-12-25')
         page.locator('#salaryRate').fill('1.2')
         page.locator('#salaryQty').fill('10')
-        page.locator('#salaryOvertime').fill('1')
-        page.locator('#salaryOvertimeRate').fill('9')
         page.locator('#salaryAddDay').click()
-        assert '21,00' in page.locator('#salaryDayPreview').inner_text(), page.locator('#salaryDayPreview').inner_text()
+        assert '12,00' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
         assert page.locator('#salaryHistory > .insight').count() == 3, 'The agenda should retain both workdays and the payment entry'
         page.locator('#salaryPeriodDate').fill('2020-01-15')
         assert page.locator('#salaryHistory > .insight').count() == 3, 'Changing the review period must not hide older agenda entries'
@@ -401,9 +400,9 @@ with sync_playwright() as p:
         page.once('dialog', lambda dialog: dialog.accept())
         page.locator('#salaryClearAll').click()
         cleared = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
-        assert cleared == {'days': [], 'payments': []}, cleared
-        assert 'تم مسح' in page.locator('#salaryDayPreview').inner_text()
-        assert 'لا توجد سجلات' in page.locator('#salaryHistory').inner_text()
+        assert cleared['days'] == [] and cleared['payments'] == [], cleared
+        assert page.locator('#salaryHistory > .insight').count() == 0
+        assert '0,00' in page.locator('#salaryEarned').inner_text()
 
         assert page.locator('#salaryTracker h2').inner_text() == 'حساب أجري ومستحقاتي'
         switch_language(page, 'es')
