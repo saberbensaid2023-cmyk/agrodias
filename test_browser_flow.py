@@ -198,6 +198,7 @@ with sync_playwright() as p:
         assert page.locator('#salaryCyclePrompt').is_visible()
         page.locator('#salaryContinue').click()
         assert page.locator('#salaryCompany').input_value() == 'Box Farm'
+        assert page.locator('#salaryPeriodDate').input_value() == '2026-12-22'
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("window.AgroMoneyMath && document.querySelector('#salaryOvertimeSameWrap')", timeout=10000)
         assert page.locator('#salaryCompany').input_value() == 'Box Farm'
