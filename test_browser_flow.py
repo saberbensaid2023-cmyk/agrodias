@@ -132,6 +132,7 @@ with sync_playwright() as p:
         mobile_nav = page.locator('#mainNavigation')
         assert mobile_nav.evaluate('(el) => el.inert') is True
         assert mobile_nav.get_attribute('aria-hidden') == 'true'
+        assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
         page.locator('#mobileNavToggle').click()
         assert mobile_nav.evaluate('(el) => el.inert') is False
         assert mobile_nav.get_attribute('aria-hidden') == 'false'
