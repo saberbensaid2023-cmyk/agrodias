@@ -89,8 +89,9 @@ assert.equal(mergedWithGalicia.jobs.length,5);
 assert.equal(mergedWithGalicia.supplemental_sources.length,4);
 assert.equal(mergedWithGalicia.supplemental_sources[3].recent_records_accepted,1);
 const staleGalicia=mergePublicRegionalJobs(source,{galiciaError:'temporary timeout'},now,{jobs:[{t:'Old Galicia offer',d:'Old detail',u:'https://emprego.xunta.gal/openampro/UI/Login?goto=old',s:'Emprego Galicia — ofertas privadas',p:['Lugo'],city:'LUGO',municipality:'LUGO',location:'LUGO',date:'2026-12-19',src:'Emprego Galicia / Xunta de Galicia'}]});
-assert.equal(staleGalicia.supplemental_sources[0].status,'stale_fallback');
-assert.equal(staleGalicia.supplemental_sources[0].stale_records_reused,1);
+const staleGaliciaSource=staleGalicia.supplemental_sources.find(item=>item.name==='Emprego Galicia — ofertas privadas');
+assert.equal(staleGaliciaSource.status,'stale_fallback');
+assert.equal(staleGaliciaSource.stale_records_reused,1);
 assert.equal(staleGalicia.jobs.length,1);
 
 const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows,aragonError:'timeout'},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],city:'Lepe',municipality:'Lepe',location:'Lepe',date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
