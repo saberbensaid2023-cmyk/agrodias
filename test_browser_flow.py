@@ -126,7 +126,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.route("https://geocoding-api.open-meteo.com/v1/search**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"results":[{"name":"Madrid","admin1":"Comunidad de Madrid","country":"España","latitude":40.4168,"longitude":-3.7038}]}'))
-        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"}]}'
+        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
@@ -218,43 +218,39 @@ with sync_playwright() as p:
         navigate(page, 'jobs')
         page.route("https://nominatim.openstreetmap.org/reverse?**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body='{"address":{"town":"Isla Cristina","province":"Huelva"}}'))
+        def mock_photon(route):
+            params = parse_qs(urlparse(route.request.url).query)
+            query = params.get('q', [''])[0].lower()
+            if 'isla cristina' in query:
+                name, coords = 'Isla Cristina', [-7.32, 37.2]
+            elif 'sevilla' in query:
+                name, coords = 'Sevilla', [-5.9845, 37.3891]
+            else:
+                name, coords = 'Huelva', [-6.9447, 37.2614]
+            body = {'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'country':'Spain'}}]}
+            route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
+        page.route("https://photon.komoot.io/api/**", mock_photon)
         page.locator('#publishedJobsLocate').click()
         page.wait_for_function("document.querySelector('#publishedJobsMunicipality')?.value === 'Isla Cristina'", timeout=5000)
         assert page.locator('#publishedJobsProvince').input_value() == 'Huelva'
         assert page.locator('#publishedJobsMunicipality').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#publishedJobsLocationStatus').inner_text()
         assert 'sin municipio indicado' in page.locator('#publishedJobsLocationStatus').inner_text()
-        assert page.locator('#publishedJobsResults article').count() == 3
-        assert 'Mostrando 3 de 3' in page.locator('#publishedJobsResultSummary').inner_text()
-        # Exercise the real radius-filter flow with deterministic Photon results:
-        # Isla Cristina is ~33 km from the mocked GPS point; Huelva is nearby.
-        def mock_photon(route):
-            params = parse_qs(urlparse(route.request.url).query)
-            query = params.get('q', [''])[0].lower()
-            if 'isla cristina' in query:
-                name, coords = 'Isla Cristina', [-7.32, 37.2]
-            else:
-                name, coords = 'Huelva', [-6.9447, 37.2614]
-            body = {
-                'type': 'FeatureCollection',
-                'features': [{
-                    'type': 'Feature',
-                    'geometry': {'type': 'Point', 'coordinates': coords},
-                    'properties': {'name': name, 'country': 'Spain'}
-                }]
-            }
-            route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
-        page.route("https://photon.komoot.io/api/**", mock_photon)
+        assert page.locator('#publishedJobsResults article').count() == 4
+        assert 'Mostrando 4 de 4' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
+        # Local search keeps every Huelva listing, checks nearby Sevilla, and skips distant Barcelona.
         page.locator('#publishedJobsRadius').select_option('25')
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 1 de 1')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 1
-        assert 'Huelva' in page.locator('#publishedJobsResults article').first.inner_text()
-        assert 'Mostrando 1 de 1' in page.locator('#publishedJobsResultSummary').inner_text()
-        page.locator('#publishedJobsRadius').select_option('40')
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 2 de 2')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 2
-        assert 'Mostrando 2 de 2' in page.locator('#publishedJobsResultSummary').inner_text()
-        print('PASS: GPS radius filter excludes towns outside 25 km and includes them within 40 km')
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 3 de 3')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 3
+        assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
+        assert 'Sevilla' not in page.locator('#publishedJobsResults').inner_text()
+        page.locator('#publishedJobsRadius').select_option('100')
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 4 de 4')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 4
+        assert 'Sevilla' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
+        print('PASS: local job search includes all Huelva listings, nearby Sevilla within 100 km, and excludes distant Barcelona')
         page.locator('#publishedJobsReset').click()
         # GPS failures must explain the actual browser error and allow another attempt.
         page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
