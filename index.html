@@ -1527,7 +1527,7 @@ const futureBudgetChatLabels={
  fr:{title:'Votre budget mensuel',income:'Revenu net',housing:'Logement',transport:'Voiture et transports',bills:'Factures',food:'Alimentation et essentiels',family:'Aide familiale',personal:'Dépenses personnelles',other:'Autres dépenses indispensables',saved:'Épargne actuelle',expenses:'Dépenses mensuelles',surplus:'Reste disponible',recommended:'Épargne mensuelle prudente suggérée',buffer:'Réserve pour imprévus',negative:'Vos dépenses dépassent vos revenus. Ne fixez pas encore d’objectif d’épargne : réduisez d’abord les dépenses ou augmentez les revenus.',zero:'Votre marge est très faible. Constituez d’abord une petite réserve et évitez un engagement fixe.',positive:'Pour commencer, mettez de côté la moitié du reste et gardez l’autre moitié pour les mois irréguliers. C’est une indication ajustable, pas une obligation.',restart:'Recommencer',edit:'Revoir les réponses',next:'Continuer',back:'Précédent',done:'Voir mon budget',hint:'Saisissez un montant mensuel en euros. Saisissez 0 si cette dépense ne vous concerne pas.',privacy:'Vos réponses restent dans ce navigateur ; aucun compte bancaire n’est connecté.'}
 };
 let futureBudgetChatState={step:0,answers:[]};
-try{const saved=JSON.parse(localStorage.getItem(FUTURE_BUDGET_CHAT_KEY)||'null');if(saved&&Array.isArray(saved.answers))futureBudgetChatState={step:Math.min(Number(saved.step)||0,8),answers:saved.answers.slice(0,9)}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(FUTURE_BUDGET_CHAT_KEY)||'null');if(saved&&Array.isArray(saved.answers))futureBudgetChatState={step:Math.min(Number(saved.step)||0,9),answers:saved.answers.slice(0,9)}}catch{}
 function renderFutureBudgetChat(){
  const lang=$('#language')?.value||'es',steps=futureBudgetChatSteps[lang]||futureBudgetChatSteps.es,t=futureBudgetChatLabels[lang]||futureBudgetChatLabels.es;
  const names=['income','housing','transport','bills','food','family','personal','other','saved'];
@@ -1536,6 +1536,7 @@ function renderFutureBudgetChat(){
  $('#futureChatTitle').textContent=({es:'Vamos a ordenar tus cuentas',ar:'لنرتب ميزانيتك',en:'Let’s organise your finances',fr:'Organisons votre budget'})[lang]||'Vamos a ordenar tus cuentas';
  $('#futureChatLead').textContent=({es:'Te haré una pregunta cada vez. No necesitas rellenar todos los campos a la vez.',ar:'سأطرح عليك سؤالاً واحداً في كل مرة، دون استمارة طويلة.',en:'I’ll ask one question at a time, not give you a long form to fill in.',fr:'Je vous poserai une question à la fois, sans long formulaire.'})[lang];
  $('#futureChatPrivacy').textContent=t.privacy;
+ $('#futureAdvancedSummary').textContent=({es:'Herramientas adicionales para objetivos e ideas de ingresos',ar:'أدوات إضافية للأهداف وأفكار زيادة الدخل',en:'Extra tools for goals and income ideas',fr:'Outils supplémentaires pour les objectifs et les idées de revenus'})[lang];
  $('#futureChatHint').textContent=t.hint;
  $('#futureChatRestart').textContent=t.restart;
  $('#futureChatBack').textContent=t.back;
