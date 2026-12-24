@@ -209,6 +209,7 @@ with sync_playwright() as p:
         assert '200,00' in page.locator('#budgetReceived').inner_text()
         page.locator('#budgetRent').fill('50')
         assert '150,00' in page.locator('#budgetLeft').inner_text()
+        assert '15,00' in page.locator('#budgetAdvice').inner_text()
         print('PASS: saved daily and box rates, rainy-day proration, overtime choice, cycle archive and monthly budget')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
