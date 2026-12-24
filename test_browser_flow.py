@@ -208,8 +208,34 @@ with sync_playwright() as p:
         assert page.locator('#futureChatHistory .future-chat-message.answer').count() == 1
         print('PASS: financial conversation and previous messages switch to Arabic while preserving entered values')
         switch_language(page, 'es')
+        navigate(page, 'daily')
+        page.locator('#salaryTracker').scroll_into_view_if_needed()
+        page.locator('#salaryCompany').fill('Finca salario')
+        page.locator('#salaryMethod').select_option('day')
+        page.locator('#salaryBase').fill('60')
+        page.locator('#salaryStandardHours').fill('6.5')
+        page.locator('#salaryOvertime').fill('1.5')
+        page.locator('#salaryOvertimeFactor').select_option('1')
+        page.locator('#salaryAddDay').click()
+        assert '73,85' in page.locator('#salaryDayPreview').inner_text(), page.locator('#salaryDayPreview').inner_text()
+        assert len(page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days")) == 1
+        page.locator('#salaryPaymentAmount').fill('70')
+        page.locator('#salaryAddPayment').click()
+        assert '3,85' in page.locator('#salaryDifference').inner_text(), page.locator('#salaryDifference').inner_text()
+        page.locator('#salaryMethod').select_option('box')
+        page.locator('#salaryRate').fill('1.2')
+        page.locator('#salaryQty').fill('10')
+        page.locator('#salaryOvertime').fill('1')
+        page.locator('#salaryOvertimeRate').fill('9')
+        page.locator('#salaryAddDay').click()
+        assert '21,00' in page.locator('#salaryDayPreview').inner_text(), page.locator('#salaryDayPreview').inner_text()
+        switch_language(page, 'ar')
+        assert page.locator('#salaryTracker h2').inner_text() == 'حساب أجري ومستحقاتي'
+        switch_language(page, 'es')
+        print('PASS: salary tracker calculates daily and piece-rate pay, overtime, period balance, and payment reconciliation')
         navigate(page, 'training')
         # Advanced legacy tools are intentionally collapsed; open them before
+        # testing their calculator fields. open them before
         # testing their calculator fields.
         page.locator('#futureAdvanced').evaluate('(el) => el.open = true')
         page.locator('#futureStartupCost').fill('60')
