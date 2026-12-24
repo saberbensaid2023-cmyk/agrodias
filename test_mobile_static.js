@@ -2,6 +2,7 @@
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const checks=[
+ ['home quick-access section avoids repeating the hero introduction',()=>{const start=html.indexOf('id="agroPageHome"'),end=html.indexOf('</section>',start),home=html.slice(start,end);return home.includes('data-page-i18n="welcome"')&&!home.includes('data-page-i18n="welcomeLead"')&&home.includes('class="agro-home-grid"');}],
  ['mobile navigation uses a clear sections label instead of the rejected hamburger glyph',()=>html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">Secciones</button>')&&!html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">☰ Menú</button>')&&html.includes("mobileMenu:'Secciones'")&&html.includes("mobileMenu:'الأقسام'")&&html.includes("mobileMenu:'Sections'")&&html.includes("mobileMenu:'Rubriques'")],
  ['inner page back and language bar stays visible while scrolling',/\.agro-inner-topbar\{position:sticky;top:0;z-index:20;/.test(html)&&/\.agro-inner-topbar\[hidden\]\{display:none!important\}/.test(html)],
 
