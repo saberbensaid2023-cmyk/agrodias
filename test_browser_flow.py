@@ -370,6 +370,10 @@ with sync_playwright() as p:
         assert page.locator('#futureChatHistory .future-chat-message.answer').count() == 1
         print('PASS: financial conversation and previous messages switch to Arabic while preserving entered values')
         switch_language(page, 'es')
+        page.evaluate("localStorage.removeItem('agrodias_salary_tracker_v1')")
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("window.AgroMoneyMath && document.querySelector('#salaryOvertimeSameWrap')", timeout=10000)
+        switch_language(page, 'es')
         navigate(page, 'daily')
         page.locator('#salaryTracker').scroll_into_view_if_needed()
         page.locator('#salaryCompany').fill('Finca salario')
