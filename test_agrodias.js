@@ -224,3 +224,12 @@ test('viability results guide the user with constructive next steps in four lang
  if(!renderer.includes('economicMargin>0?t.nextStepGood:cashMargin>0?t.nextStepTime:t.nextStepCash'))throw new Error('next-step guidance is not based on the calculated result');
  if(!renderer.includes('cashMargin>0?t.cashMarginPositive:t.noMargin'))throw new Error('positive cash margin must have a constructive explanation');
 });
+
+test('economic margin and payback stay uncalculated until time is valued',()=>{
+ const required=['Añade las horas y el valor de tu hora para calcular este dato.','أدخل ساعات العمل وقيمة الساعة لحساب هذا المؤشر.','Enter the hours and hourly value to calculate this figure.','Indiquez les heures et la valeur horaire pour calculer cet indicateur.'];
+ for(const value of required)if(!html.includes(value))throw new Error('missing time valuation guidance: '+value);
+ const renderer=html.slice(html.indexOf("const viability=$('#futureViabilityResult')"),html.indexOf("const result=$('#futurePlanResult')"));
+ if(!renderer.includes("economicMargin===null?t.economicNotValuedResult:fmt(economicMargin)"))throw new Error('economic margin is displayed without valuing time');
+ if(!renderer.includes("economicBreakEven===null?(timeWasValued?'—':t.economicBreakEvenNeedsTime)"))throw new Error('economic payback is displayed without valuing time');
+ if(!renderer.includes("economicMargin!==null&&economicMargin>0?t.nextStepGood"))throw new Error('recommendation does not account for missing time valuation');
+});
