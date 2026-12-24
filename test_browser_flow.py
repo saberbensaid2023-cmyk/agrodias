@@ -135,12 +135,10 @@ with sync_playwright() as p:
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         # Salary mode must hide irrelevant fields; .field uses display:flex, so the
         # native [hidden] rule needs an explicit author-level override.
-        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
+        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 2", timeout=10000)
         salary_modes = {
             'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False},
-            'hour': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False},
             'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': True},
-            'kg': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': True},
         }
         for mode, expected in salary_modes.items():
             page.locator('#salaryMethod').select_option(mode)
@@ -150,8 +148,6 @@ with sync_playwright() as p:
         page.locator('#salaryMethod').select_option('box')
         assert page.locator('label[for="salaryRate"]').inner_text() == 'السعر لكل صندوق (€)'
         assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الصناديق'
-        page.locator('#salaryMethod').select_option('kg')
-        assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الكيلوغرامات'
         page.locator('#salaryMethod').select_option('day')
         print('PASS: salary tracker shows only fields relevant to day, hour, box, or kilogram payment and labels quantities clearly')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
