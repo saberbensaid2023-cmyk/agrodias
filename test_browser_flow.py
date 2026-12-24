@@ -232,6 +232,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
         page.route("https://photon.komoot.io/api/**", mock_photon)
         official_sne = page.locator('#nationalJobsButtonLink')
+        page.locator('#publishedJobsAdvancedFilters > summary').click()
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         assert 'CA=01' in official_sne.get_attribute('href'), 'Huelva must open the official Andalusia SNE listings'
         page.locator('#publishedJobsProvince').select_option(label='Barcelona')
