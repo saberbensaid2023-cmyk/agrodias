@@ -132,6 +132,7 @@ with sync_playwright() as p:
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
         page.wait_for_function("document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'false' && (window.innerWidth > 760 || document.querySelector('#mainNavigation')?.hasAttribute('aria-hidden'))", timeout=10000)
         if page.evaluate('window.innerWidth <= 760'):
