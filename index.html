@@ -2899,8 +2899,10 @@ function initAgroPages(){
  },true);
  const menuButton=$('#mobileNavToggle'),closeButton=$('#mobileNavClose'),backdrop=$('#navBackdrop'),nav=$('#mainNavigation');
  $('#agroBackButton')?.addEventListener('click',()=>showAgroPage('home'));
- const closeMenu=(restoreFocus=false)=>{const wasOpen=document.body.classList.contains('nav-open');document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;if(restoreFocus===true&&wasOpen&&menuButton&&!menuButton.hidden)menuButton.focus();};
- const openMenu=()=>{document.body.classList.add('nav-open');menuButton?.setAttribute('aria-expanded','true');if(backdrop)backdrop.hidden=false;closeButton?.focus();};
+ const syncNavAccessibility=()=>{if(!nav)return;const mobile=window.innerWidth<=760,open=mobile&&document.body.classList.contains('nav-open');nav.inert=mobile&&!open;if(mobile)nav.setAttribute('aria-hidden',String(!open));else nav.removeAttribute('aria-hidden');};
+ const closeMenu=(restoreFocus=false)=>{const wasOpen=document.body.classList.contains('nav-open');document.body.classList.remove('nav-open');menuButton?.setAttribute('aria-expanded','false');if(backdrop)backdrop.hidden=true;syncNavAccessibility();if(restoreFocus===true&&wasOpen&&menuButton&&!menuButton.hidden)menuButton.focus();};
+ const openMenu=()=>{document.body.classList.add('nav-open');menuButton?.setAttribute('aria-expanded','true');if(backdrop)backdrop.hidden=false;syncNavAccessibility();closeButton?.focus();};
+ syncNavAccessibility();
  menuButton?.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeMenu():openMenu());
  closeButton?.addEventListener('click',()=>closeMenu(true));
  backdrop?.addEventListener('click',()=>closeMenu(true));
@@ -2915,7 +2917,7 @@ function initAgroPages(){
   if(event.shiftKey&&(document.activeElement===first||!nav.contains(document.activeElement))){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&(document.activeElement===last||!nav.contains(document.activeElement))){event.preventDefault();first.focus();}
  });
- window.addEventListener('resize',()=>{if(window.innerWidth>760)closeMenu();});
+ window.addEventListener('resize',()=>{if(window.innerWidth>760)closeMenu();else syncNavAccessibility();});
  Object.entries(agroPageGroups).forEach(([name,ids])=>{const target=$('#agroPage'+name[0].toUpperCase()+name.slice(1));ids.forEach(id=>{const node=$('#'+id);if(node)target.appendChild(node);});});
  document.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.nav);}));
  document.querySelectorAll('[data-open-page]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.openPage);}));
