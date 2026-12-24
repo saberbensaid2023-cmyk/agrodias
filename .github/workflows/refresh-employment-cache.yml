@@ -79,22 +79,20 @@ jobs:
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Merge official SOC Feina Activa job listings
         run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
-      - name: Inspect official Galicia employment search
+      - name: Inspect Galicia official private job search
         run: |
           node --input-type=module <<'NODE'
           const url = 'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia';
           try {
             const response = await fetch(url, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(20000) });
             const html = await response.text();
-            const forms = [...html.matchAll(/<form\\b[^>]*>/gi)].map(m => m[0].slice(0, 300));
-            const selects = [...html.matchAll(/<select\\b[^>]*>/gi)].map(m => m[0].slice(0, 200));
-            const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m => m[1]).slice(0, 20);
-            const endpoints = [...new Set((html.match(/(?:https?:)?\\/\\/[^"'\\s<>]+|(?:\\/[^"'\\s<>]*(?:api|ajax|oferta|busca|empleo)[^"'\\s<>]*)/gi) || []))].slice(0, 25);
+            const tags = name => html.split('<' + name).slice(1, 8).map(part => ('<' + name + part.split('>')[0] + '>').slice(0, 250));
+            const scripts = html.split('<script').slice(1, 16).map(part => ('<script' + part.split('>')[0] + '>').slice(0, 300));
             console.log('GALICIA_SEARCH_HTTP', response.status, 'bytes=' + html.length);
-            console.log('GALICIA_SEARCH_FORMS', JSON.stringify(forms));
-            console.log('GALICIA_SEARCH_SELECTS', JSON.stringify(selects));
+            console.log('GALICIA_SEARCH_FORMS', JSON.stringify(tags('form')));
+            console.log('GALICIA_SEARCH_SELECTS', JSON.stringify(tags('select')));
             console.log('GALICIA_SEARCH_SCRIPTS', JSON.stringify(scripts));
-            console.log('GALICIA_SEARCH_ENDPOINTS', JSON.stringify(endpoints));
+            console.log('GALICIA_SEARCH_HEAD', html.slice(0, 2500));
           } catch (error) {
             console.log('GALICIA_SEARCH_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
           }
