@@ -82,7 +82,9 @@ pdf_b64 = base64.b64encode(pdf).decode('ascii')
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
     try:
-        # Block the app service worker in this deterministic browser harness so Playwright route mocks (including external translation) always intercept network requests. PWA behavior is covered by dedicated static checks.\n        context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')\n        page = context.new_page()
+        # Block the app service worker in this deterministic browser harness so Playwright route mocks (including external translation) always intercept network requests. PWA behavior is covered by dedicated static checks.
+        context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        page = context.new_page()
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
         # Mock the public news feed and translation endpoint so the news UI is
