@@ -424,6 +424,8 @@ with sync_playwright() as p:
         assert '3' in viability and '2/5' in viability, viability
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#futureViabilityResult')?.textContent.includes('20.00 €')", timeout=8000)
+        # A reload returns to the home page; reveal the training workspace before checking visible text.
+        navigate(page, 'training')
         assert '20.00 €' in page.locator('#futureViabilityResult').inner_text(), 'Saved viability result did not restore: ' + page.locator('#futureViabilityResult').inner_text()
         page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
         page.evaluate("window.open = (url) => { window.__marketSearchUrl = url; return null; }")
