@@ -50,7 +50,7 @@ assert.equal(aragonJobs[0].source,'Aragón Open Data / BOE · CC BY 4.0');
 const galiciaCommands=[
 {command:'update_build_id',old:'form-old',new:'form-new'},
 {command:'insert',data:`<div id="resultados-wrapper"><table><tbody>
-<tr class="tr-parent" data-id="1" tabindex="0"><td>12/2026/11104</td><td>PROFESORES/AS DE IDIOMAS</td><td>CORUÑA, A</td><td>23/12/2026</td></tr>
+<tr class="tr-parent" data-id="1" tabindex="0"><td>12/2026/11104</td><td>PROFESORES/AS DE IDIOMAS</td><td>CORUÑA, A</td><td>20/12/2026</td></tr>
 <tr class="tr-son" data-id="1"><td colspan="4"><dl class="details"><dt>Detalles:</dt><dd>Contrato temporal &amp; jornada parcial de 24 horas semanales. Requisito: inglés C1.</dd></dl><a class="btn-link" href="https://emprego.xunta.gal/openampro/UI/Login?goto=https://emprego.xunta.gal/ofivir/group/speg_demandantes/ofertas-empleo?idOferta=12%2F2026%2F11104" target="_blank">SOLICITAR</a></td></tr>
 </tbody></table></div>`}
 ];
@@ -58,7 +58,7 @@ const galiciaParsed=parseGaliciaAjaxCommands(galiciaCommands,'CORU');
 assert.equal(galiciaParsed.length,1);
 assert.equal(galiciaParsed[0].id,'12/2026/11104');
 assert.equal(galiciaParsed[0].province,'A Coruña');
-assert.equal(galiciaParsed[0].published,'2026-12-23');
+assert.equal(galiciaParsed[0].published,'2026-12-20');
 assert.match(galiciaParsed[0].details,/jornada parcial/);
 assert.match(galiciaParsed[0].applyUrl,/emprego\.xunta\.gal\/openampro\/UI\/Login/);
 const galiciaJobs=mapGaliciaOffers(galiciaParsed,now);
