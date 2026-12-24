@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml, REGIONS, makeSkippedSNEResults } from './scripts/merge-sne-islands.mjs';
+import { parseSNEOfferHtml, mergeSNEIslandData, stripSNEHtml, REGIONS, makeSkippedSNEResults, mapWithConcurrency } from './scripts/merge-sne-islands.mjs';
 
 const now = new Date('2026-12-21T12:00:00.000Z');
 const balearics = REGIONS.find(region => region.code === '04');
@@ -148,4 +148,18 @@ assert.equal(noRecentOffers.supplemental_sources[0].status, 'no_recent_offers');
 assert.equal(noRecentOffers.supplemental_sources[0].valid_recent_records, 0);
 assert.equal(noRecentOffers.successful_sources, 22);
 
-console.log('PASS national SNE parser, 19 region codes, 52 exact province mappings, expiry filtering, stable links and merge metadata');
+let activeWorkers = 0;
+let peakWorkers = 0;
+const orderedResults = await mapWithConcurrency(Array.from({ length: 19 }, (_, index) => index), 4, async value => {
+  activeWorkers++;
+  peakWorkers = Math.max(peakWorkers, activeWorkers);
+  await new Promise(resolve => setTimeout(resolve, 3));
+  activeWorkers--;
+  return value * 2;
+});
+assert.ok(peakWorkers <= 4, 'regional source requests must never exceed four concurrent workers');
+assert.deepEqual(orderedResults, Array.from({ length: 19 }, (_, index) => index * 2), 'bounded concurrency preserves region order');
+assert.deepEqual(await mapWithConcurrency([], 4, async value => value), []);
+assert.throws(() => mapWithConcurrency([], 0, async value => value), /positive integer limit/);
+
+console.log('PASS bounded SNE regional concurrency and national SNE parser, 19 region codes, 52 exact province mappings, expiry filtering, stable links and merge metadata');
