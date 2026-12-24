@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const {dayPay,boxPay}=require('./public/worker-money.js');
 const rainy=dayPay(62,7,4.5,true,0);
 assert.ok(rainy);
@@ -17,4 +18,10 @@ assert.equal(Number(customRateOvertime.total.toFixed(2)),86);
 assert.equal(dayPay(62,7,9,false,0),null);
 assert.equal(boxPay(40,1.43).total,57.2);
 assert.equal(boxPay(0,1.43),null);
-console.log('PASS worker pay calculations: daily, shortened rainy day, overtime and boxes');
+const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('public/sw.js','utf8');
+assert.ok(html.includes('<script src="/worker-money.js"></script>'));
+assert.ok(html.includes('id="salaryTracker"'));
+assert.ok(sw.includes("'/worker-money.js'"));
+assert.ok(sw.includes('agrodias-shell-v17'));
+console.log('PASS worker pay calculations, page integration and PWA cache');
