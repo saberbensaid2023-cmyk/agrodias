@@ -413,6 +413,8 @@ with sync_playwright() as p:
         page.locator('#futureSavePlan').click()
         assert 'Venta de objetos propios usados' in page.locator('#futureIdeas').inner_text()
         assert 'Limpieza básica de interiores' not in page.locator('#futureIdeas').inner_text()
+        for field in ['futureStartupCost','futureCharge','futureVariableCost','futureHoursPerService','futureHourlyValue','futureAsked','futureInterested']:
+            page.locator('#' + field).fill('')
         page.locator('#futureCheckViability').click()
         page.wait_for_function("document.querySelector('#toast')?.textContent.includes('Completa el coste inicial')", timeout=3000)
         page.locator('#futureStartupCost').fill('60')
