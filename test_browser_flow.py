@@ -270,7 +270,7 @@ with sync_playwright() as p:
         page.locator('#futureCheckViability').click()
         viability = page.locator('#futureViabilityResult').inner_text()
         assert __import__('re').search(r'20[,.]00\s*€', viability) and __import__('re').search(r'0[,.]00\s*€', viability), viability
-        assert '3' in viability and 'no recuperas' in viability.lower(), viability
+        assert '3' in viability and 'Siguiente paso' in viability and 'El servicio deja margen en efectivo' in viability, viability
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_future_plan_v1')).hoursPerService") == 2
         print('PASS: side-business calculator separates cash break-even from economic margin after valuing time')
         # Open the worker's daily-log page before interacting with its form.
