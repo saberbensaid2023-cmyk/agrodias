@@ -195,6 +195,23 @@ with sync_playwright() as p:
         page.locator('#publishedJobsReset').click()
         # Side-business viability must distinguish cash margin from the value of the worker's time.
         navigate(page, 'training')
+        # The financial conversation must follow the selected language, including
+        # messages already shown in the chat history.
+        page.locator('#futureChatAnswer').fill('1400')
+        page.locator('#futureChatNext').click()
+        assert '¿Cuánto pagas por vivienda?' in page.locator('#futureChatHistory').inner_text()
+        switch_language(page, 'ar')
+        navigate(page, 'training')
+        assert page.locator('#futureChatTitle').inner_text() == 'لنرتب ميزانيتك'
+        assert 'كم يبلغ دخلك الصافي الشهري؟' in page.locator('#futureChatHistory').inner_text()
+        assert 'كم تدفع للسكن شهرياً؟' in page.locator('#futureChatQuestion').inner_text()
+        assert page.locator('#futureChatAnswer').input_value() == '1400'
+        print('PASS: financial conversation and previous messages switch to Arabic while preserving entered values')
+        switch_language(page, 'es')
+        navigate(page, 'training')
+        # Advanced legacy tools are intentionally collapsed; open them before
+        # testing their calculator fields.
+        page.locator('#futureAdvanced').evaluate('(el) => el.open = true')
         page.locator('#futureStartupCost').fill('60')
         page.locator('#futureCharge').fill('25')
         page.locator('#futureVariableCost').fill('5')
