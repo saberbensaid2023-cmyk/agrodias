@@ -1054,6 +1054,7 @@ with sync_playwright() as p:
             assert expected['status'] in status_text, (lang, status_text)
         # Verify live-news ticker, translated titles/summaries, and the in-app article page.
         switch_language(page, 'es')
+        navigate(page, 'home')
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
