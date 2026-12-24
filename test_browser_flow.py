@@ -251,6 +251,12 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         print('PASS: local job search includes all Huelva listings, nearby Sevilla within 100 km, and excludes distant Barcelona')
         page.locator('#publishedJobsReset').click()
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 5 de 5')", timeout=10000)
+        assert page.locator('#publishedJobsRadius').input_value() == ''
+        assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
+        assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
+        assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
+        print('PASS: resetting job filters clears the previous GPS radius and restores all-Spain results')
         # GPS failures must explain the actual browser error and allow another attempt.
         page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
             getCurrentPosition: (_ok, fail) => fail({code:1})
