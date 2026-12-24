@@ -54,8 +54,9 @@
   section.insertAdjacentElement('afterend',budget);
   const configKey=()=>String($('salaryCompany').value||'').trim().toLocaleLowerCase()+'|'+$('salaryMethod').value;
   const configSnapshot=()=>({company:String($('salaryCompany').value||'').trim(),method:$('salaryMethod').value,cycle:$('salaryCycle').value,base:$('salaryBase').value,standardHours:$('salaryStandardHours').value,rate:$('salaryRate').value,overtimeSame:$('salaryOvertimeSame').value,overtimeRate:$('salaryOvertimeRate').value});
+  if(state.activeProfile&&state.activeProfile.company){$('salaryCompany').value=state.activeProfile.company;$('salaryMethod').value=state.activeProfile.method==='box'?'box':'day';}else if(state.days.length){const latest=[...state.days].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(latest){$('salaryCompany').value=latest.company||'';$('salaryMethod').value=latest.method==='box'?'box':'day';}}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}};
-  function saveSettings(){const c=configSnapshot();if(!c.company)return;state.settings=state.settings||{};state.settings[configKey()]=c;state.cycle=c.cycle;save();}
+  function saveSettings(){const c=configSnapshot();if(!c.company)return;state.settings=state.settings||{};state.settings[configKey()]=c;state.activeProfile={company:c.company,method:c.method};state.cycle=c.cycle;save();}
   function loadSettings(){
     const c=state.settings?.[configKey()];
     if(c){$('salaryCycle').value=c.cycle||state.cycle||'week';$('salaryBase').value=c.base??'';$('salaryStandardHours').value=c.standardHours||'7';$('salaryRate').value=c.rate??'';$('salaryOvertimeSame').value=c.overtimeSame||'yes';$('salaryOvertimeRate').value=c.overtimeRate??'';}else if($('salaryMethod').value==='day'){$('salaryStandardHours').value='7';$('salaryBase').value='';$('salaryOvertimeSame').value='yes';$('salaryOvertimeRate').value='';}else{$('salaryRate').value='';}
@@ -101,7 +102,7 @@
     renderBudget();
   }
   function resetProfile(){
-    $('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
+    state.activeProfile=null;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
   }
   $('salaryContinue').addEventListener('click',()=>{const [,end]=period();const next=new Date(end);next.setDate(next.getDate()+1);state.periodStart=iso(next);$('salaryPeriodDate').value=state.periodStart;saveSettings();save();render();});
   $('salaryRestart').addEventListener('click',()=>{resetProfile();render();});
