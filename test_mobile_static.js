@@ -81,6 +81,7 @@ checks.push(['in-page card, disclosure and form destinations remain visible belo
 checks.push(['browser back and forward navigation restores destination heading focus and closes the mobile drawer accessibly',()=>html.includes("showAgroPage(route?route[1].toLowerCase():'home',Boolean(route));closeMenu(true);")]);
 checks.push(['job radius geocoding distinguishes same-named towns by province and excludes ambiguous multi-province listings',()=>html.includes("const key=norm(name)+'|'+norm(province)")&&html.includes("const query=name+', '+(province?province+', ':'')+'Spain'")&&html.includes('if(provinces.length>1){job._distanceKm=null;continue}')&&html.includes('geocodeJobTown(group.town,group.province,origin)')]);
 checks.push(['English date validation message stays in English',()=>{const start=html.indexOf('en:{',html.indexOf('const words={')),end=html.indexOf('},fr:{',start),english=html.slice(start,end);return english.includes("dateCountUnknown:'Add the number of days you remember first to compare the total.'");}]);
+checks.push(['French date validation message stays in French',()=>{const start=html.indexOf('fr:{',html.indexOf('const words={')),end=html.indexOf('};',start),french=html.slice(start,end);return french.includes("dateCountUnknown:'Ajoutez d’abord le nombre de jours dont vous vous souvenez pour comparer le total.'");}]);
 let failed=0; for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)failed++;}
 console.log(`\n${checks.length-failed}/${checks.length} static mobile checks passed`);
 if(failed)process.exit(1);
