@@ -2842,8 +2842,9 @@ initProductionPayCalculator();
  $('salaryAddDay').addEventListener('click',()=>{
   const date=$('salaryDate').value,company=$('salaryCompany').value.trim(),c=calc();if(!date||!company||!c||c.total<=0){$('salaryDayPreview').textContent='أكمل الشركة والتاريخ والأجر والساعات أو الكمية بشكل صحيح.';return}
   const description=c.m==='day'?'أجر يومي':c.m==='hour'?'أجر بالساعة':c.m==='box'?'أجر بالصندوق':'أجر بالكيلو';
+  const detail=c.m==='day'?('60?'):'';
   $('salaryDayPreview').textContent='الأجر الأساسي: '+money(c.regular)+' · الإضافي: '+money(c.overtime)+' · مجموع اليوم: '+money(c.total)+' (قيمة الساعة / الوحدة الأساسية: '+money(c.hourRate)+')';
-  state.days.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),date,company,description,total:Number(c.total.toFixed(2)),regular:Number(c.regular.toFixed(2)),overtime:Number(c.overtime.toFixed(2)),hours:num('salaryHours')+c.ot,method:c.m});
+  const formula=c.m==='day'?(money(c.base)+' ÷ '+num('salaryStandardHours')+' h × '+c.ot+' h extra'):(c.m==='hour'?(num('salaryHours')+' h × '+money(c.hourRate)):(num('salaryQty')+' × '+money(c.hourRate)+' / unidad'));\n  state.days.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),date,company,description,formula,total:Number(c.total.toFixed(2)),regular:Number(c.regular.toFixed(2)),overtime:Number(c.overtime.toFixed(2)),hours:num('salaryHours')+c.ot,method:c.m,base:c.base,standardHours:c.standard,quantity:num('salaryQty'),unitRate:num('salaryRate'),overtimeRate:num('salaryOvertimeRate'),overtimeFactor:factor,numRegularHours:num('salaryHours')});
   if(!save()){$('salaryDayPreview').textContent='تعذر الحفظ؛ مساحة التخزين غير كافية.';return}render();
  });
  $('salaryAddPayment').addEventListener('click',()=>{
