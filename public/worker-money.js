@@ -45,7 +45,7 @@
   const factor=$('salaryOvertimeFactor');if(factor?.closest('.field'))factor.closest('.field').hidden=true;
   const sameWrap=document.createElement('div');sameWrap.className='field';sameWrap.id='salaryOvertimeSameWrap';sameWrap.innerHTML='<label for="salaryOvertimeSame">'+safe(t('overtimeSame'))+'</label><select id="salaryOvertimeSame"><option value="yes">'+safe(t('yes'))+'</option><option value="no">'+safe(t('no'))+'</option></select>';
   $('salaryOvertimeRateWrap').insertAdjacentElement('afterend',sameWrap);
-  const prompt=document.createElement('div');prompt.id='salaryCyclePrompt';prompt.className='insight';prompt.hidden=true;prompt.innerHTML='<strong id="salaryCyclePromptTitle"></strong><div id="salaryCyclePromptAmount" style="font-size:1.55rem;font-weight:900;margin:6px 0"></div><p id="salaryCyclePromptDetails" class="hint"></p><p>'+safe(t('cycleQuestion'))+'</p><div class="actions"><button type="button" class="btn primary" id="salaryContinue"></button><button type="button" class="btn outline" id="salaryRestart"></button></div><small class="hint">'+safe(t('archive'))+'</small>';
+  const prompt=document.createElement('div');prompt.id='salaryCyclePrompt';prompt.className='insight';prompt.hidden=true;prompt.innerHTML='<strong id="salaryCyclePromptTitle"></strong><div id="salaryCyclePromptAmount" style="font-size:1.55rem;font-weight:900;margin:6px 0"></div><p id="salaryCyclePromptDetails" class="hint"></p><p id="salaryCycleQuestion">'+safe(t('cycleQuestion'))+'</p><div class="actions"><button type="button" class="btn primary" id="salaryContinue"></button><button type="button" class="btn outline" id="salaryRestart"></button></div><small class="hint">'+safe(t('archive'))+'</small>';
   $('salaryDayPreview').insertAdjacentElement('afterend',prompt);
   const reminderBox=document.createElement('div');reminderBox.className='insight';reminderBox.id='salaryReminderBox';reminderBox.innerHTML='<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="salaryReminderEnabled" style="width:auto"><span id="salaryReminderLabel"></span></label><div class="field" style="margin-top:8px"><label for="salaryReminderTime" id="salaryReminderTimeLabel"></label><input id="salaryReminderTime" type="time" value="20:00"></div><small id="salaryReminderNote" class="hint"></small><p id="salaryReminderStatus" class="hint" role="status"></p>';
   prompt.insertAdjacentElement('afterend',reminderBox);
@@ -109,7 +109,8 @@
   $('salaryCycle').addEventListener('change',()=>{state.periodStart=$('salaryPeriodDate').value||today();saveSettings();save();render();});
   $('salaryPeriodDate').value=state.periodStart||today();
   $('salaryPeriodDate').addEventListener('change',()=>{state.periodStart=$('salaryPeriodDate').value||today();save();render();});
-  $('salaryCompany').addEventListener('change',loadSettings);
+  let lastCompany=String($('salaryCompany').value||'').trim();
+  $('salaryCompany').addEventListener('change',()=>{const current=String($('salaryCompany').value||'').trim(),key=current.toLocaleLowerCase()+'|'+$('salaryMethod').value,has=!!state.settings?.[key];if(has)loadSettings();else if(lastCompany&&current.toLocaleLowerCase()!==lastCompany.toLocaleLowerCase()){if($('salaryMethod').value==='day'){$('salaryBase').value='';$('salaryStandardHours').value='7';$('salaryOvertimeSame').value='yes';$('salaryOvertimeRate').value='';}else $('salaryRate').value='';saveSettings();}else saveSettings();lastCompany=current;updateMode();});
   ['salaryBase','salaryStandardHours','salaryRate','salaryOvertimeSame','salaryOvertimeRate','salaryCycle'].forEach(id=>$(id).addEventListener('change',()=>{saveSettings();updateMode();}));
   $('salaryOvertimeSame').addEventListener('change',updateMode);
   $('salaryAddDay').addEventListener('click',()=>{
@@ -190,7 +191,7 @@
     $('salaryCycle').options[0].textContent=t('week');$('salaryCycle').options[1].textContent=t('fortnight');$('salaryCycle').options[2].textContent=t('month');
     $('salaryMethod').options[0].textContent=t('day');$('salaryMethod').options[1].textContent=t('box');
     $('salaryOvertimeSameWrap').querySelector('label').textContent=t('overtimeSame');$('salaryOvertimeSame').options[0].textContent=t('yes');$('salaryOvertimeSame').options[1].textContent=t('no');
-    $('salaryOvertimeRate').previousElementSibling.textContent=t('overtimeRate');
+    $('salaryOvertimeRate').previousElementSibling.textContent=t('overtimeRate');$('salaryCycleQuestion').textContent=t('cycleQuestion');
     $('salaryAddPayment').textContent=t('recordPayment');$('salaryExport').textContent=t('export');$('salaryAddDay').textContent=t('saveDay');
     $('salaryClearAll').textContent=t('clearHistory');
     renderBudgetLanguage();updateMode();render();
