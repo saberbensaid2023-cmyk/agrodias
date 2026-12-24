@@ -42,10 +42,21 @@ def navigate(page, name):
         page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
     if page.evaluate('window.innerWidth <= 760'):
         menu = page.locator('#mobileNavToggle')
-        menu.wait_for(state='visible', timeout=8000)
+        page.wait_for_function("""() => {
+            const el = document.querySelector('#mobileNavToggle');
+            if (!el || el.getAttribute('aria-expanded') === 'true') return true;
+            const style = getComputedStyle(el), rect = el.getBoundingClientRect();
+            return style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
+        }""", timeout=8000)
         if menu.get_attribute('aria-expanded') != 'true':
-            menu.click(timeout=8000)
+            # Direction changes can move this control during Playwright's actionability
+            # checks; dispatch its real DOM click only after confirming it is rendered.
+            menu.evaluate('(el) => el.click()')
         page.wait_for_function("document.querySelector('#mainNavigation') && !document.querySelector('#mainNavigation').inert")
+        page.wait_for_function("""() => {
+            const nav = document.querySelector('#mainNavigation');
+            return nav && getComputedStyle(nav).transform === 'matrix(1, 0, 0, 1, 0, 0)';
+        }""", timeout=8000)
     target = page.locator(f'[data-nav="{name}"]')
     target.wait_for(state='visible', timeout=8000)
     target.click(timeout=8000)
