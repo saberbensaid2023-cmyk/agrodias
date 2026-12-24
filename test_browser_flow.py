@@ -35,6 +35,9 @@ origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 
 def navigate(page, name):
+    current = page.evaluate("(() => { const el=document.querySelector('.agro-page:not([hidden])'); return el ? el.id.replace(/^agroPage/,'').toLowerCase() : 'home'; })()")
+    if current == name:
+        return
     # Internal pages expose only a return control; return home before using the section navigation.
     back = page.locator('#agroBackButton')
     if back.is_visible():
