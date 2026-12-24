@@ -48,11 +48,14 @@ def navigate(page, name):
             const style = getComputedStyle(el), rect = el.getBoundingClientRect();
             return style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
         }""", timeout=8000)
-        if menu.get_attribute('aria-expanded') != 'true':
-            # Direction changes can move this control during Playwright's actionability
-            # checks; dispatch its real DOM click only after confirming it is rendered.
+        if not page.evaluate("document.body.classList.contains('nav-open')"):
+            # Use the actual control, but do not trust aria-expanded alone: a prior
+            # responsive resize can leave that attribute out of sync with drawer state.
             menu.evaluate('(el) => el.click()')
-        page.wait_for_function("document.querySelector('#mainNavigation') && !document.querySelector('#mainNavigation').inert")
+        page.wait_for_function("""() => {
+            const nav = document.querySelector('#mainNavigation');
+            return document.body.classList.contains('nav-open') && nav && !nav.inert;
+        }""", timeout=8000)
         # Let the 220 ms drawer transition finish before selecting a destination.
         page.wait_for_timeout(300)
     target = page.locator(f'[data-nav="{name}"]')
