@@ -1,0 +1,105 @@
+name: AgroDias quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Verify npm install policy
+        run: test "$(npm config get omit)" = "optional"
+      - name: Trace vulnerable dependency paths
+        run: |
+          npm ls --all pdfjs-dist canvas @mapbox/node-pre-gyp tar glob rimraf || true
+          npm explain pdfjs-dist canvas @mapbox/node-pre-gyp tar glob rimraf || true
+      - name: Report dependency audit details
+        run: |
+          set +e
+          npm audit --json > audit-report.json
+          audit_exit=$?
+          node -e "const a=require('./audit-report.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,via:v.via,fixAvailable:v.fixAvailable})); console.log('AUDIT_TOTALS',JSON.stringify(a.metadata?.vulnerabilities||{}))"
+          exit "$audit_exit"
+      - name: Prepare local PDF and OCR assets
+        run: npm run prepare:assets
+      - name: Run project tests
+        run: npm test
+  mobile-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install app dependencies
+        run: npm install
+      - name: Prepare local PDF and OCR assets
+        run: npm run prepare:assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Run mobile browser flow
+        timeout-minutes: 12
+        run: python -u test_browser_flow.py
+      - name: Probe Galicia private job search with Chromium
+        timeout-minutes: 3
+        run: |
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page()
+                  requests = []
+                  page.on("request", lambda request: requests.append(request.url) if any(word in request.url.lower() for word in ("oferta", "empleo", "ajax", "api", "busca")) else None)
+                  try:
+                      response = await page.goto("https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia", wait_until="domcontentloaded", timeout=45000)
+                      print("GALICIA_BROWSER_GET", response.status if response else None, page.url, await page.title())
+                      await page.locator("#edit-selector-provincia").select_option("CORU")
+                      await page.locator("#edit-search-office").click()
+                      try:
+                          await page.wait_for_load_state("networkidle", timeout=20000)
+                      except Exception:
+                          pass
+                      await page.wait_for_timeout(4000)
+                      body = await page.locator("body").inner_text()
+                      print("GALICIA_BROWSER_RESULTS", {
+                          "url": page.url,
+                          "body_chars": len(body),
+                          "table_rows": await page.locator("table tr").count(),
+                          "views_rows": await page.locator(".views-row").count(),
+                          "data_rows": await page.locator("tbody tr").count(),
+                          "has_reference": "Oferta:" in body or "Oferta " in body,
+                          "body_sample": body[:4500]
+                      })
+                      print("GALICIA_BROWSER_REQUESTS", requests[:30])
+                  except Exception as error:
+                      print("GALICIA_BROWSER_ERROR", type(error).__name__, str(error)[:250])
+                  finally:
+                      await browser.close()
+
+          asyncio.run(main())
+          PY
+      - name: Upload mobile browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agrodias-mobile-browser-check
+          path: artifacts/agrodias_mobile_mock.png
+          if-no-files-found: ignore
