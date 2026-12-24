@@ -35,14 +35,20 @@ origin = f'http://127.0.0.1:{server.server_address[1]}'
 
 
 def navigate(page, name):
-    # Internal pages expose only a return control; go back to the home menu before switching sections.
+    # Internal pages expose only a return control; return home before using the section navigation.
     back = page.locator('#agroBackButton')
     if back.is_visible():
         back.click()
-    menu = page.locator('#mobileNavToggle')
-    if menu.is_visible() and menu.get_attribute('aria-expanded') != 'true':
-        menu.click()
-    page.locator(f'[data-nav="{name}"]').click()
+        page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
+    if page.evaluate('window.innerWidth <= 760'):
+        menu = page.locator('#mobileNavToggle')
+        menu.wait_for(state='visible', timeout=8000)
+        if menu.get_attribute('aria-expanded') != 'true':
+            menu.click(timeout=8000)
+        page.wait_for_function("document.querySelector('#mainNavigation') && !document.querySelector('#mainNavigation').inert")
+    target = page.locator(f'[data-nav="{name}"]')
+    target.wait_for(state='visible', timeout=8000)
+    target.click(timeout=8000)
 
 
 def switch_language(page, lang):
@@ -51,7 +57,10 @@ def switch_language(page, lang):
     back = page.locator('#agroBackButton')
     if back.is_visible():
         back.click()
-    page.locator(f'.language-switch [data-lang="{lang}"]').click()
+        page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
+    language = page.locator(f'.language-switch [data-lang="{lang}"]')
+    language.wait_for(state='visible', timeout=8000)
+    language.click(timeout=8000)
     if current != 'home':
         navigate(page, current)
 
