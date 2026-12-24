@@ -79,6 +79,31 @@ jobs:
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Merge official SOC Feina Activa job listings
         run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
+      - name: Inspect official Lanbide open employment feed
+        run: |
+          node --input-type=module <<'NODE'
+          const url = 'https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON';
+          try {
+            const response = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'AgroDias-EmploymentData/1.0' }, signal: AbortSignal.timeout(20000) });
+            console.log('LANBIDE_HTTP', response.status, 'content-type=' + (response.headers.get('content-type') || ''));
+            if (!response.ok) process.exit(0);
+            const payload = await response.json();
+            console.log('LANBIDE_TOP_LEVEL', Array.isArray(payload) ? 'array' : typeof payload, Array.isArray(payload) ? 'length=' + payload.length : Object.keys(payload || {}).join(','));
+            const candidates = [];
+            function inspect(value, path, depth = 0) {
+              if (depth > 3 || !value || typeof value !== 'object') return;
+              if (Array.isArray(value)) {
+                if (value.length && value[0] && typeof value[0] === 'object') candidates.push({ path, length: value.length, keys: Object.keys(value[0]), sample: Object.fromEntries(Object.entries(value[0]).slice(0, 12).map(([k, v]) => [k, String(v ?? '').slice(0, 100)])) });
+                return;
+              }
+              for (const [key, child] of Object.entries(value)) inspect(child, path ? path + '.' + key : key, depth + 1);
+            }
+            inspect(payload, '');
+            console.log('LANBIDE_ARRAYS', JSON.stringify(candidates.slice(0, 5)));
+          } catch (error) {
+            console.log('LANBIDE_FETCH_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
+          }
+          NODE
       - name: Merge additional public and regional employment sources
         run: node scripts/merge-public-regional-jobs.mjs source-with-soc.json source-with-regional.json previous-jobs-cache.json
       - name: Compact and validate listings
