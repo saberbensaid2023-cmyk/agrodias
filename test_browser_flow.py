@@ -849,7 +849,7 @@ with sync_playwright() as p:
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=next_lang)
             switched_message = page.locator('#benefitPrecheckResult').inner_text()
             assert dynamic_expectations[next_lang]['sub'] in switched_message, (next_lang, switched_message)
-            page.locator('.language-switch [data-lang="' + lang + '"]').click()
+            switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             page.locator('#clearBenefitPrecheck').click()
             cleared_message = page.locator('#benefitPrecheckResult').inner_text()
