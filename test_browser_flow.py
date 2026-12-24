@@ -140,8 +140,7 @@ with sync_playwright() as p:
         # native [hidden] rule needs an explicit author-level override.
         page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 2", timeout=10000)
         salary_modes = {
-            'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False},
-            'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': False, 'salaryOvertimeSameWrap': True},
+            'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False, 'salaryOvertimeSameWrap': True},
             'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': False, 'salaryOvertimeSameWrap': False},
         }
         for mode, expected in salary_modes.items():
