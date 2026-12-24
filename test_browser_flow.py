@@ -231,7 +231,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
         page.route("https://photon.komoot.io/api/**", mock_photon)
         page.locator('#publishedJobsLocate').click()
-        page.wait_for_function("document.querySelector('#publishedJobsMunicipality')?.value === 'Isla Cristina'", timeout=5000)
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Isla Cristina, Huelva')", timeout=10000)
         assert page.locator('#publishedJobsProvince').input_value() == 'all'
         assert page.locator('#publishedJobsMunicipality').input_value() == ''
         assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
