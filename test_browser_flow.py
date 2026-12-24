@@ -147,8 +147,13 @@ with sync_playwright() as p:
             for field_id, visible in expected.items():
                 actual = page.locator('#' + field_id).is_visible()
                 assert actual == visible, f'{mode}: {field_id} visible={actual}, expected={visible}'
+        page.locator('#salaryMethod').select_option('box')
+        assert page.locator('label[for="salaryRate"]').inner_text() == 'السعر لكل صندوق (€)'
+        assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الصناديق'
+        page.locator('#salaryMethod').select_option('kg')
+        assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الكيلوغرامات'
         page.locator('#salaryMethod').select_option('day')
-        print('PASS: salary tracker shows only fields relevant to day, hour, box, or kilogram payment')
+        print('PASS: salary tracker shows only fields relevant to day, hour, box, or kilogram payment and labels quantities clearly')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
