@@ -211,3 +211,16 @@ test('daily work log search filters date, employer and note',()=>{
  if(!html.includes("$('#dailyLogSearch').addEventListener('input'"))throw new Error('search input is not wired');
  for(const label of ['Buscar por fecha, empresa o nota','ابحث بالتاريخ أو الشركة أو الملاحظة','Search by date, employer or note','Rechercher par date, employeur ou note'])if(!html.includes(label))throw new Error('missing translated search placeholder: '+label);
 });
+
+test('viability results guide the user with constructive next steps in four languages',()=>{
+ const required=[
+  'Planifica tu idea con números claros','خطّط لفكرتك بأرقام واضحة','Plan your idea with clear figures','Préparez votre projet avec des chiffres clairs',
+  'Siguiente paso','الخطوة التالية','Next step','Prochaine étape',
+  'cashMarginPositive','nextStepGood','nextStepTime','nextStepCash'
+ ];
+ for(const value of required)if(!html.includes(value))throw new Error('missing constructive viability guidance: '+value);
+ for(const value of ['perderías dinero en cada servicio','ستـخسر المال في كل خدمة','each service would lose money','chaque prestation ferait perdre de l’argent','before buying equipment','قبل شراء المعدات','avant d’acheter du matériel'])if(html.includes(value))throw new Error('discouraging or equipment-specific wording remains: '+value);
+ const renderer=html.slice(html.indexOf('const viability=$(\'#futureViabilityResult\')'),html.indexOf('const result=$(\'#futurePlanResult\')'));
+ if(!renderer.includes('economicMargin>0?t.nextStepGood:cashMargin>0?t.nextStepTime:t.nextStepCash'))throw new Error('next-step guidance is not based on the calculated result');
+ if(!renderer.includes('cashMargin>0?t.cashMarginPositive:t.noMargin'))throw new Error('positive cash margin must have a constructive explanation');
+});
