@@ -256,6 +256,24 @@ with sync_playwright() as p:
         assert 'Mostrando 2 de 2' in page.locator('#publishedJobsResultSummary').inner_text()
         print('PASS: GPS radius filter excludes towns outside 25 km and includes them within 40 km')
         page.locator('#publishedJobsReset').click()
+        # GPS failures must explain the actual browser error and allow another attempt.
+        page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+            getCurrentPosition: (_ok, fail) => fail({code:1})
+        }})""")
+        page.locator('#publishedJobsLocate').click()
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Has bloqueado')", timeout=3000)
+        assert not page.locator('#publishedJobsLocate').is_disabled()
+        page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+            getCurrentPosition: (_ok, fail) => fail({code:2})
+        }})""")
+        page.locator('#publishedJobsLocate').click()
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('No se pudo obtener una señal')", timeout=3000)
+        page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+            getCurrentPosition: (_ok, fail) => fail({code:3})
+        }})""")
+        page.locator('#publishedJobsLocate').click()
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('tardó demasiado')", timeout=3000)
+        print('PASS: location permission denial, unavailable signal and timeout show distinct messages and keep retry available')
         # Side-business viability must distinguish cash margin from the value of the worker's time.
         navigate(page, 'training')
         # The financial conversation must follow the selected language, including
