@@ -235,7 +235,21 @@ with sync_playwright() as p:
         page.locator('#salaryOvertimeRate').fill('9')
         page.locator('#salaryAddDay').click()
         assert '21,00' in page.locator('#salaryDayPreview').inner_text(), page.locator('#salaryDayPreview').inner_text()
+        assert page.locator('#salaryHistory > .insight').count() == 3, 'The agenda should retain both workdays and the payment entry'
+        page.locator('#salaryPeriodDate').fill('2020-01-15')
+        assert page.locator('#salaryHistory > .insight').count() == 3, 'Changing the review period must not hide older agenda entries'
+        assert '0,00' in page.locator('#salaryEarned').inner_text(), 'Period totals should follow the selected date'
+        page.locator('#salaryCycle').select_option('fortnight')
+        assert '2020-01' in page.locator('#salaryPeriodBadge').inner_text()
         switch_language(page, 'ar')
+        assert page.locator('#salaryClearAll').inner_text() == 'مسح كل السجل'
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.locator('#salaryClearAll').click()
+        cleared = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
+        assert cleared == {'days': [], 'payments': []}, cleared
+        assert 'تم مسح' in page.locator('#salaryDayPreview').inner_text()
+        assert 'لا توجد سجلات' in page.locator('#salaryHistory').inner_text()
+
         assert page.locator('#salaryTracker h2').inner_text() == 'حساب أجري ومستحقاتي'
         switch_language(page, 'es')
         print('PASS: salary tracker calculates daily and piece-rate pay, overtime, period balance, and payment reconciliation')
