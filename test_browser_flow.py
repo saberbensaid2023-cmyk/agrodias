@@ -257,6 +257,11 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
         assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
         print('PASS: resetting job filters clears the previous GPS radius and restores all-Spain results')
+        # Reload to clear successful translations cached on the in-memory job objects;
+        # otherwise this failure-path test could reuse a prior Arabic translation.
+        switch_language(page, 'es')
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
         def block_job_translation(route):
             query = parse_qs(urlparse(route.request.url).query).get('q', [''])[0]
             if 'Peón agrícola de prueba' in query or 'Oferta de trabajo agrícola en Huelva' in query:
