@@ -130,7 +130,7 @@ with sync_playwright() as p:
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
-        page.goto(origin + '/index.html', wait_until='domcontentloaded')
+        page.goto(origin + '/index.html', wait_until='load')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
         assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
