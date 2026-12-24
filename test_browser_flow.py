@@ -133,6 +133,7 @@ with sync_playwright() as p:
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
+        page.wait_for_function("document.querySelector('#mainNavigation')?.inert === true", timeout=10000)
         assert mobile_nav.evaluate('(el) => el.inert') is True
         assert mobile_nav.get_attribute('aria-hidden') == 'true'
         assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
