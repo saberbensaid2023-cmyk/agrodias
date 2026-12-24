@@ -400,6 +400,7 @@ with sync_playwright() as p:
         page.locator('#salaryPaymentAmount').fill('70')
         page.locator('#salaryAddPayment').click()
         assert '3,85' in page.locator('#salaryDifference').inner_text(), page.locator('#salaryDifference').inner_text()
+        page.locator('#salarySetupEdit').click()
         page.locator('#salaryMethod').select_option('box')
         page.locator('#salaryDate').fill('2026-12-25')
         page.locator('#salaryRate').fill('1.2')
