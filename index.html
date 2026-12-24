@@ -2697,31 +2697,36 @@ renderAgroNavigation();
 
 
 async function agroDetectPlace(statusEl,button){
- if(window.agroDetectedPlaceCache&&Date.now()-window.agroDetectedPlaceCacheAt<300000){const cached=window.agroDetectedPlaceCache,language=document.getElementById('language')?.value||'es',m={es:'Ubicación detectada: ',ar:'تم تحديد الموقع: ',en:'Location detected: ',fr:'Position détectée : '};statusEl.textContent=(m[language]||m.es)+cached.town+(cached.province?' · '+cached.province:'');return cached}
  const language=document.getElementById('language')?.value||'es';
  const messages={
-  es:{locating:'Obteniendo tu ubicación…',denied:'No se pudo acceder a tu ubicación. Comprueba el permiso del navegador.',failed:'No se pudo identificar la ciudad. Puedes elegirla manualmente.',success:(town,province)=>'Ubicación detectada: '+town+(province?' · '+province:'')},
-  ar:{locating:'جارٍ تحديد موقعك…',denied:'تعذر الوصول إلى موقعك. تحقق من إذن المتصفح.',failed:'تعذر تحديد المدينة. يمكنك اختيارها يدوياً.',success:(town,province)=>'تم تحديد الموقع: '+town+(province?' · '+province:'')},
-  en:{locating:'Getting your location…',denied:'Could not access your location. Check your browser permission.',failed:'Could not identify the town. You can choose it manually.',success:(town,province)=>'Location detected: '+town+(province?' · '+province:'')},
-  fr:{locating:'Localisation en cours…',denied:'Accès à la position impossible. Vérifiez l’autorisation du navigateur.',failed:'Ville introuvable. Vous pouvez la choisir manuellement.',success:(town,province)=>'Position détectée : '+town+(province?' · '+province:'')}
+  es:{locating:'Obteniendo tu ubicación…',denied:'Has bloqueado el acceso a la ubicación. Permítelo en los ajustes del navegador.',unavailable:'No se pudo obtener una señal de ubicación. Activa el GPS o comprueba la conexión e inténtalo de nuevo.',timeout:'La ubicación tardó demasiado. Comprueba el GPS y vuelve a intentarlo.',failed:'No se pudo identificar la ciudad. Puedes elegirla manualmente.',success:(town,province)=>'Ubicación detectada: '+town+(province?' · '+province:'')},
+  ar:{locating:'جارٍ تحديد موقعك…',denied:'لقد منعت الوصول إلى الموقع. اسمح به من إعدادات المتصفح.',unavailable:'تعذر الحصول على إشارة الموقع. شغّل GPS أو تحقق من الاتصال ثم حاول مجدداً.',timeout:'استغرق تحديد الموقع وقتاً طويلاً. تحقق من GPS وحاول مجدداً.',failed:'تعذر تحديد المدينة. يمكنك اختيارها يدوياً.',success:(town,province)=>'تم تحديد الموقع: '+town+(province?' · '+province:'')},
+  en:{locating:'Getting your location…',denied:'Location access is blocked. Allow it in your browser settings.',unavailable:'A location signal could not be obtained. Turn on GPS or check your connection and try again.',timeout:'Getting your location took too long. Check GPS and try again.',failed:'Could not identify the town. You can choose it manually.',success:(town,province)=>'Location detected: '+town+(province?' · '+province:'')},
+  fr:{locating:'Localisation en cours…',denied:'L’accès à la position est bloqué. Autorisez-le dans les paramètres du navigateur.',unavailable:'Position introuvable. Activez le GPS ou vérifiez la connexion, puis réessayez.',timeout:'La localisation a pris trop de temps. Vérifiez le GPS et réessayez.',failed:'Ville introuvable. Vous pouvez la choisir manuellement.',success:(town,province)=>'Position détectée : '+town+(province?' · '+province:'')}
  };
  const m=messages[language]||messages.es;
- if(!navigator.geolocation){statusEl.textContent=m.denied;return null}
+ if(!navigator.geolocation){statusEl.textContent=m.unavailable;return null}
  button.disabled=true;statusEl.textContent=m.locating;
  try{
-  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:600000}));
+  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:0}));
   const {latitude,longitude}=position.coords;
-  const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=10&addressdetails=1&accept-language='+encodeURIComponent(language),{headers:{'Accept':'application/json'}});
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  let response;
+  try{response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=10&addressdetails=1&accept-language='+encodeURIComponent(language),{headers:{'Accept':'application/json'},signal:controller.signal})}
+  finally{clearTimeout(timer)}
   if(!response.ok)throw Error('Reverse geocoding unavailable');
   const data=await response.json(),a=data.address||{};
   const town=a.city||a.town||a.village||a.municipality||a.hamlet||a.suburb;
   let province=a.province||a.state_district||'';
-  province=province.replace(/^Provincia de\s+/i,'').trim();
+  province=province.replace(/^Provincia de\\s+/i,'').trim();
   if(!town)throw Error('Town not found');
   const detected={town,province,latitude,longitude};window.agroDetectedPlaceCache=detected;window.agroDetectedPlaceCacheAt=Date.now();statusEl.textContent=m.success(town,province);
   return detected;
- }catch(error){statusEl.textContent=error&&error.code===1?m.denied:m.failed;return null}
- finally{button.disabled=false}
+ }catch(error){
+  const code=error&&typeof error.code==='number'?error.code:0;
+  statusEl.textContent=code===1?m.denied:code===2?m.unavailable:code===3?m.timeout:m.failed;
+  return null;
+ }finally{button.disabled=false}
 }
 function agroNormalizePlace(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/^provincia de\s+/,'').trim()}
 try{localStorage.removeItem('agrodias_job_search_v1')}catch{}
