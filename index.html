@@ -113,6 +113,9 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 
 .job-location-line{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:7px 0 5px;padding:6px 10px;border:1px solid #b8d8ca;border-radius:9px;background:#eaf4ee;color:#173e32;font-size:.9rem;font-weight:850;line-height:1.35}.job-location-line::first-letter{font-size:1rem}
 .agro-page-heading{margin:14px 0 8px;padding:12px 4px 9px;border-bottom:1px solid var(--line)}
+.agro-page-title{margin:0 0 5px;font-size:1.2rem;line-height:1.3;letter-spacing:-.02em;color:var(--ink)}
+.agro-page .sectionhead .agro-page-title{font-size:1.2rem}
+@media(max-width:560px){.agro-page-title{font-size:1.08rem}}
 .agro-page-heading h1{margin:0 0 4px;font-size:1.35rem;line-height:1.25;color:var(--ink)}
 .agro-page-heading .lead{margin:0;color:var(--muted)}
 @media(max-width:560px){.agro-page-heading h1{font-size:1.2rem}}
@@ -623,7 +626,7 @@ textarea:focus-visible{
  
 </section>
 <section class="agro-page" id="agroPageNews" hidden aria-labelledby="agroNewsPageTitle"><div class="card agro-home-card">
-<h2 id="agroNewsPageTitle">Noticias de España</h2><p id="agroNewsPageIntro" class="lead">Últimas noticias de España, con titulares y resúmenes en el idioma que has elegido.</p>
+<h1 id="agroNewsPageTitle" class="agro-page-title">Noticias de España</h2><p id="agroNewsPageIntro" class="lead">Últimas noticias de España, con titulares y resúmenes en el idioma que has elegido.</p>
 <div id="agroNewsCategories" class="agro-news-categories" role="group" aria-label="Categorías de noticias">
 <button type="button" data-news-category="all" aria-pressed="true">Toda España</button>
 <button type="button" data-news-category="agriculture" aria-pressed="false">Agricultura</button>
@@ -636,12 +639,12 @@ textarea:focus-visible{
 <section class="agro-page" id="agroPageDaily" aria-labelledby="dailyPageTitle" hidden><div class="agro-page-heading"><h1 id="dailyPageTitle" data-page-i18n="dailyNav">Mi registro</h1><p class="lead" data-page-i18n="dailyPageDesc">Registra tus jornadas y revisa tu historial.</p></div></section>
 <section class="agro-page" id="agroPageWorker" aria-labelledby="workerPageTitle" hidden><div class="agro-page-heading"><h1 id="workerPageTitle" data-page-i18n="workerTitle">Mi espacio laboral</h1><p class="lead" data-page-i18n="workerDesc">Consulta tus herramientas de trabajo y derechos.</p></div></section>
 <section class="agro-page" id="agroPageDocuments" aria-labelledby="documentsPageTitle" hidden><div class="agro-page-heading"><h1 id="documentsPageTitle" data-page-i18n="documentsTitle">Mis documentos</h1><p class="lead" data-page-i18n="documentsDesc">Guarda, lee y compara tus documentos de forma privada.</p></div><div class="document-primary-action"><button class="btn primary" id="startDocumentAnalysis" type="button">📄 <span data-i18n="startAnalysis">Analizar mis documentos</span></button></div></section>
-<section class="agro-page" id="agroPageBenefits" hidden></section>
-<section class="agro-page" id="agroPageJobs" hidden></section>
-<section class="agro-page" id="agroPageTraining" hidden></section>
-<section class="agro-page" id="agroPageServices" hidden>
+<section class="agro-page" id="agroPageBenefits" hidden aria-labelledby="benefitsPageTitle"></section>
+<section class="agro-page" id="agroPageJobs" hidden aria-labelledby="jobsPageTitle"></section>
+<section class="agro-page" id="agroPageTraining" hidden aria-labelledby="trainingPageTitle"></section>
+<section class="agro-page" id="agroPageServices" hidden aria-labelledby="servicesPageTitle">
  <div class="card agro-home-card">
-  <h2 data-page-i18n="servicesTitle">Servicios oficiales para ciudadanos</h2>
+  <h1 id="servicesPageTitle" class="agro-page-title" data-page-i18n="servicesTitle">Servicios oficiales para ciudadanos</h1>
   <p data-page-i18n="servicesLead">Accede directamente a portales públicos. Los trámites y las decisiones se realizan en la web oficial correspondiente.</p>
   <div class="agro-home-grid">
    <a href="https://portal.seg-social.gob.es/wps/portal/importass/importass/inicio" target="_blank" rel="noopener noreferrer"><strong>Importass · Seguridad Social</strong><span data-page-i18n="importassDesc">Vida laboral, altas y bajas, cotizaciones y trámites de autónomos.</span></a>
@@ -797,7 +800,7 @@ textarea:focus-visible{
  <p class="hint" id="futurePrivacy">Tus objetivos y ahorros se guardan solo en este navegador. No conectamos cuentas bancarias ni pedimos datos bancarios.</p>
 </section>
 <section class="card training-finder" id="trainingFinder" style="margin:14px 0">
-<div class="sectionhead"><div><h2 data-training="title">Busca formación profesional en toda España</h2><p class="lead" data-training="lead">Busca formación y centros autorizados en toda España. Comprueba después si hay cursos abiertos, requisitos y ayudas.</p></div></div>
+<div class="sectionhead"><div><h1 id="trainingPageTitle" class="agro-page-title" data-training="title">Busca formación profesional en toda España</h2><p class="lead" data-training="lead">Busca formación y centros autorizados en toda España. Comprueba después si hay cursos abiertos, requisitos y ayudas.</p></div></div>
 <div class="formgrid training-form">
 <div class="field"><label for="trainingProvince" data-training="province">Provincia</label><select id="trainingProvince"><option value="" selected data-training="chooseProvince">Selecciona una provincia</option><option value="Álava">Álava</option><option value="Albacete">Albacete</option><option value="Alicante">Alicante</option><option value="Almería">Almería</option><option value="Asturias">Asturias</option><option value="Ávila">Ávila</option><option value="Badajoz">Badajoz</option><option value="Illes Balears">Illes Balears</option><option value="Barcelona">Barcelona</option><option value="Burgos">Burgos</option><option value="Cáceres">Cáceres</option><option value="Cádiz">Cádiz</option><option value="Cantabria">Cantabria</option><option value="Castellón">Castellón</option><option value="Ciudad Real">Ciudad Real</option><option value="Córdoba">Córdoba</option><option value="A Coruña">A Coruña</option><option value="Cuenca">Cuenca</option><option value="Girona">Girona</option><option value="Granada">Granada</option><option value="Guadalajara">Guadalajara</option><option value="Gipuzkoa">Gipuzkoa</option><option value="Huelva">Huelva</option><option value="Huesca">Huesca</option><option value="Jaén">Jaén</option><option value="León">León</option><option value="Lleida">Lleida</option><option value="Lugo">Lugo</option><option value="Madrid">Madrid</option><option value="Málaga">Málaga</option><option value="Murcia">Murcia</option><option value="Navarra">Navarra</option><option value="Ourense">Ourense</option><option value="Palencia">Palencia</option><option value="Las Palmas">Las Palmas</option><option value="Pontevedra">Pontevedra</option><option value="La Rioja">La Rioja</option><option value="Salamanca">Salamanca</option><option value="Santa Cruz de Tenerife">Santa Cruz de Tenerife</option><option value="Segovia">Segovia</option><option value="Sevilla">Sevilla</option><option value="Soria">Soria</option><option value="Tarragona">Tarragona</option><option value="Teruel">Teruel</option><option value="Toledo">Toledo</option><option value="Valencia">Valencia</option><option value="Valladolid">Valladolid</option><option value="Bizkaia">Bizkaia</option><option value="Zamora">Zamora</option><option value="Zaragoza">Zaragoza</option><option value="Ceuta">Ceuta</option><option value="Melilla">Melilla</option></select></div>
 <div class="field"><label for="trainingCity" data-training="city">Municipio desde el que buscas</label><select id="trainingCity"><option value="" selected data-training="chooseCity">Cualquier municipio de la provincia</option><option value="isla-cristina">Isla Cristina</option><option value="lepe">Lepe</option><option value="ayamonte">Ayamonte</option><option value="huelva">Huelva</option><option value="aljaraque">Aljaraque</option><option value="cartaya">Cartaya</option><option value="almonte">Almonte</option><option value="moguer">Moguer</option><option value="palos">Palos de la Frontera</option><option value="punta-umbria">Punta Umbría</option></select><button class="btn outline" id="trainingLocate" type="button" style="margin-top:8px">Usar mi ubicación</button><small id="trainingLocationPrivacy" class="hint">Las coordenadas se consultan con OpenStreetMap (Nominatim) y se mantienen temporalmente en esta página (hasta 5 min); no se guardan en tu cuenta.</small><small id="trainingLocationStatus" class="hint" role="status" aria-live="polite"></small></div>
@@ -822,7 +825,7 @@ textarea:focus-visible{
 <p class="hint" data-training="disclaimer">La búsqueda local por distancia solo contiene centros verificados de Huelva. Para el resto de España, utiliza el buscador nacional del SEPE y el Registro General de Centros de FP. Un centro autorizado no confirma que tenga cursos abiertos; comprueba plazas, fechas, requisitos y costes con la fuente oficial. Las distancias locales son aproximadas en línea recta, no por carretera.</p>
 </section>
 <section class="card" id="benefitPrecheck" style="margin:14px 0">
- <div class="sectionhead"><div><h2><span data-i18n="benefitTitle">Orientador de ayudas agrarias</span></h2><p class="lead"><span data-i18n="benefitLead">Revisa dos vías distintas: subsidio agrario y renta agraria.</span></p></div></div>
+ <div class="sectionhead"><div><h1 id="benefitsPageTitle" class="agro-page-title"><span data-i18n="benefitTitle">Orientador de ayudas agrarias</span></h2><p class="lead"><span data-i18n="benefitLead">Revisa dos vías distintas: subsidio agrario y renta agraria.</span></p></div></div>
  <p class="hint" data-i18n="benefitIntroFull">Responde con tus datos de los 12 meses anteriores al desempleo para las jornadas reales. Otros periodos se indican en cada pregunta. No se guarda esta comprobación. La excepción territorial de 5 jornadas solo se aplica si cumples las condiciones del RDL 5/2026 y a solicitudes hasta el 31/12/2026. En Huelva, el anexo incluye Isla Cristina, Lepe, Ayamonte, Cartaya y Moguer, entre otros municipios. El resultado es orientativo y no reconoce derechos.</p>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
   <div class="field"><label for="benefitDays"><span data-i18n="benefitDays">Jornadas reales cotizadas en 12 meses</span></label><input id="benefitDays" type="number" min="0" max="366" step="1" placeholder="Ej. 35" data-i18n-placeholder="daysExample35"><p class="hint" data-i18n="benefitDaysCalc">Si cotizas por modalidad mensual en SEASS: un mes completo equivale a 23 jornadas reales; los periodos inferiores se calculan proporcionalmente. No cuentes automáticamente todos los días naturales.</p></div>
@@ -855,7 +858,7 @@ textarea:focus-visible{
 </section>
 <section class="card" id="jobRadar" style="margin:14px 0">
  <div class="source-trace" id="publishedJobsPanel" style="margin-top:16px">
-  <h3 id="publishedJobsTitle">Ofertas publicadas en España</h3>
+  <h1 id="jobsPageTitle" class="agro-page-title">Ofertas publicadas en España</h3>
     <div class="jobs-primary-fields">
 <div class="field"><label id="publishedJobsQueryLabel" for="publishedJobsQuery">Palabra clave</label><input id="publishedJobsQuery" maxlength="70" placeholder="Ej. peón, almacén, conductor"></div>
 <div class="field"><label id="publishedJobsMunicipalityLabel" for="publishedJobsMunicipality">Municipio o localidad</label><input id="publishedJobsMunicipality" maxlength="70" placeholder="Ej. Isla Cristina"><button class="btn outline" id="publishedJobsLocate" type="button" style="margin-top:8px">Usar mi ubicación</button><small id="publishedJobsLocationPrivacy" class="hint">Las coordenadas se consultan con OpenStreetMap (Nominatim) y se mantienen temporalmente en esta página (hasta 5 min); no se guardan en tu cuenta.</small><small id="publishedJobsLocationStatus" class="hint" role="status" aria-live="polite"></small></div>
