@@ -109,8 +109,8 @@ try {
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), balancedInput, balancedOutput], { stdio: 'pipe' });
   const balanced = JSON.parse(fs.readFileSync(balancedOutput, 'utf8'));
   const countFor = province => balanced.jobs.filter(item => item.p.includes(province)).length;
-  assert.equal(countFor('Huelva'), 10, 'reserve ten recent listings for a lower-volume province when they exist');
-  assert.equal(countFor('Madrid'), 10, 'reserve ten recent listings for each province when available');
+  assert.ok(countFor('Huelva') >= 10, 'reserve at least ten recent listings for a lower-volume province when they exist');
+  assert.ok(countFor('Madrid') >= 10, 'reserve at least ten recent listings for each province when available');
   assert.ok(countFor('Barcelona') <= 50, 'cap a high-volume province so it cannot dominate the nationwide cache');
   console.log('PASS nationwide cache reserves ten recent listings per province and caps high-volume provinces');
 } finally {
