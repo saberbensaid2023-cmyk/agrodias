@@ -760,7 +760,7 @@ with sync_playwright() as p:
             navigate(page, 'jobs')
             assert page.locator('#publishedJobsPanel #publishedJobsTitle').inner_text() == expected
             assert page.locator('#publishedJobsAdvancedSummary').inner_text() == published_jobs_advanced_labels[lang]
-            assert page.locator('#publishedJobsSector option').count() == 16
+            assert page.locator('#publishedJobsSector option').count() == 17
             assert page.locator('#publishedJobsProvince option').count() == 53
             assert page.locator('#jobSearchAssistant').count() == 0
             assert page.locator('#jobArea, #jobTown, #jobSector, #jobContract, #prepareJobSearch, #saveJobSearch').count() == 0
@@ -776,7 +776,7 @@ with sync_playwright() as p:
         page.locator('#publishedJobsSector').select_option('commerce')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 0
-        print('PASS: published jobs title, 14 sectors, province filter, and complete removal of the legacy assistant')
+        print('PASS: published jobs title, 15 sectors, province filter, and complete removal of the legacy assistant')
         
         # Mock browser speech recognition and verify voice dictation fills the note
         # and a clearly stated hour count, without saving automatically.
