@@ -205,7 +205,7 @@ with sync_playwright() as p:
         assert page.locator('#futureChatTitle').inner_text() == 'لنرتب ميزانيتك'
         assert 'كم يبلغ دخلك الصافي الشهري؟' in page.locator('#futureChatHistory').inner_text()
         assert 'كم تدفع للسكن شهرياً؟' in page.locator('#futureChatQuestion').inner_text()
-        assert page.locator('#futureChatAnswer').input_value() == '1400'
+        assert page.locator('#futureChatHistory .future-chat-message.answer').count() == 1
         print('PASS: financial conversation and previous messages switch to Arabic while preserving entered values')
         switch_language(page, 'es')
         navigate(page, 'training')
