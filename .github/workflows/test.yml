@@ -67,7 +67,18 @@ jobs:
                   browser = await p.chromium.launch()
                   page = await browser.new_page()
                   requests = []
-                  page.on("request", lambda request: requests.append(request.url) if any(word in request.url.lower() for word in ("oferta", "empleo", "ajax", "api", "busca")) else None)
+                  ajax_requests = []
+                  async def capture_ajax_response(response):
+                      try:
+                          body = await response.text()
+                      except Exception as error:
+                          body = "response body unavailable: " + str(error)
+                      print("GALICIA_AJAX_RESPONSE", response.status, response.headers.get("content-type"), body[:5000])
+                  def capture_request(request):
+                      if "ajax_form=1" in request.url:
+                          ajax_requests.append({"method": request.method, "url": request.url, "post_data": request.post_data})
+                  page.on("request", capture_request)
+                  page.on("response", lambda response: asyncio.create_task(capture_ajax_response(response)) if "ajax_form=1" in response.url else None)
                   try:
                       response = await page.goto("https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia", wait_until="domcontentloaded", timeout=45000)
                       print("GALICIA_BROWSER_GET", response.status if response else None, page.url, await page.title())
@@ -88,6 +99,8 @@ jobs:
                           "has_reference": "Oferta:" in body or "Oferta " in body,
                           "body_sample": body[:4500]
                       })
+                      print("GALICIA_BROWSER_FILTER", {"province": await page.locator("#edit-selector-provincia").input_value(), "order": await page.locator("#edit-selector-orden").input_value()})
+                      print("GALICIA_AJAX_REQUESTS", ajax_requests)
                       print("GALICIA_BROWSER_REQUESTS", requests[:30])
                   except Exception as error:
                       print("GALICIA_BROWSER_ERROR", type(error).__name__, str(error)[:250])
