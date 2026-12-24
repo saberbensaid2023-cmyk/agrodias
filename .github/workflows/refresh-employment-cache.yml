@@ -79,22 +79,24 @@ jobs:
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Merge official SOC Feina Activa job listings
         run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
-      - name: Probe official Galicia employment RSS
+      - name: Inspect official Galicia employment search
         run: |
           node --input-type=module <<'NODE'
-          const url = 'https://abertos.xunta.gal/catalogo/economia-empresa-emprego/-/dataset/0042/ofertas-emprego/001/descarga-directa-ficheiro.rss';
+          const url = 'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia';
           try {
-            const response = await fetch(url, { headers: { Accept: 'application/rss+xml,application/xml,text/xml' }, signal: AbortSignal.timeout(20000) });
-            const xml = await response.text();
-            const items = xml.split('<item>').slice(1).map(part => part.split('</item>')[0]);
-            const value = (item, tag) => {
-              const raw = item.split('<' + tag + '>')[1]?.split('</' + tag + '>')[0] || '';
-              return raw.replaceAll('<![CDATA[', '').replaceAll(']]>', '').replace(/<[^>]*>/g, ' ').replaceAll('&amp;', '&').trim();
-            };
-            console.log('GALICIA_RSS_HTTP', response.status, 'content-type=' + (response.headers.get('content-type') || ''), 'bytes=' + xml.length, 'items=' + items.length);
-            console.log('GALICIA_RSS_SAMPLE', JSON.stringify(items.slice(0, 3).map(item => ({ title: value(item, 'title'), link: value(item, 'link'), date: value(item, 'pubDate') }))));
+            const response = await fetch(url, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(20000) });
+            const html = await response.text();
+            const forms = [...html.matchAll(/<form\\b[^>]*>/gi)].map(m => m[0].slice(0, 300));
+            const selects = [...html.matchAll(/<select\\b[^>]*>/gi)].map(m => m[0].slice(0, 200));
+            const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m => m[1]).slice(0, 20);
+            const endpoints = [...new Set((html.match(/(?:https?:)?\\/\\/[^"'\\s<>]+|(?:\\/[^"'\\s<>]*(?:api|ajax|oferta|busca|empleo)[^"'\\s<>]*)/gi) || []))].slice(0, 25);
+            console.log('GALICIA_SEARCH_HTTP', response.status, 'bytes=' + html.length);
+            console.log('GALICIA_SEARCH_FORMS', JSON.stringify(forms));
+            console.log('GALICIA_SEARCH_SELECTS', JSON.stringify(selects));
+            console.log('GALICIA_SEARCH_SCRIPTS', JSON.stringify(scripts));
+            console.log('GALICIA_SEARCH_ENDPOINTS', JSON.stringify(endpoints));
           } catch (error) {
-            console.log('GALICIA_RSS_FETCH_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
+            console.log('GALICIA_SEARCH_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
           }
           NODE
       - name: Merge additional public and regional employment sources
