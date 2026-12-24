@@ -25,20 +25,27 @@ function selectCoverageBalancedJobs(candidates, limit) {
   };
   const provinces = [...new Set(ordered.flatMap(job => jobProvinces(job)))]
     .sort((a, b) => a.localeCompare(b, 'es'));
-  // Reserve up to three recent listings per province before filling by global recency.
-  // If a province has fewer candidates, keep all that are available without inventing records.
-  const minimumPerProvince = 3;
+  // Reserve up to ten recent listings per province before filling by national recency.
+  // Then cap any single province so one high-volume feed cannot dominate the national list.
+  const minimumPerProvince = 10;
+  const maximumPerProvince = 50;
+  const addIfBalanced = job => {
+    const jobAreas = jobProvinces(job);
+    if (jobAreas.some(province => (provinceCounts.get(province) || 0) >= maximumPerProvince)) return;
+    add(job);
+  };
   for (let round = 0; round < minimumPerProvince && selected.length < limit; round++) {
     for (const province of provinces) {
       if ((provinceCounts.get(province) || 0) > round) continue;
       const candidate = ordered.find(job =>
-        !seen.has(keyOf(job)) && jobProvinces(job).includes(province)
+        !seen.has(keyOf(job)) && jobProvinces(job).includes(province) &&
+        !jobProvinces(job).some(area => (provinceCounts.get(area) || 0) >= maximumPerProvince)
       );
-      if (candidate) add(candidate);
+      if (candidate) addIfBalanced(candidate);
       if (selected.length >= limit) break;
     }
   }
-  for (const job of ordered) add(job);
+  for (const job of ordered) addIfBalanced(job);
   return selected;
 }
 
