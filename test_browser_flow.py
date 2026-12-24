@@ -426,7 +426,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#futureViabilityResult')?.textContent.includes('20.00 €')", timeout=8000)
         # The calculator card is in the main workspace, which is hidden on inner pages.
         # Reload preserves the training route, so return home before checking the restored card.
-        navigate(page, 'home')
+        page.evaluate("showAgroPage('home')")
         page.locator('#futurePlan').wait_for(state='visible', timeout=8000)
         assert '20.00 €' in page.locator('#futureViabilityResult').inner_text(), 'Saved viability result did not restore: ' + page.locator('#futureViabilityResult').inner_text()
         page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
