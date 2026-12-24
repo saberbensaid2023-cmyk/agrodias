@@ -112,6 +112,7 @@ try {
   assert.ok(countFor('Huelva') >= 10, 'reserve at least ten recent listings for a lower-volume province when they exist');
   assert.ok(countFor('Madrid') >= 10, 'reserve at least ten recent listings for each province when available');
   assert.ok(countFor('Barcelona') <= 50, 'cap a high-volume province so it cannot dominate the nationwide cache');
+  assert.ok(balanced.jobs.some(item => item.src === 'Emprego Galicia / Xunta de Galicia' && item.u.includes('emprego.xunta.gal')), 'allow official Galicia private employment application links in the nationwide cache');
   console.log('PASS nationwide cache reserves ten recent listings per province and caps high-volume provinces');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
