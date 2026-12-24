@@ -275,7 +275,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#publishedJobsResults')?.textContent.includes('تعذرت الترجمة')", timeout=8000)
         assert 'Peón agrícola de prueba' in page.locator('#publishedJobsResults').inner_text()
         print('PASS: job listings remain visible in Arabic when translation requests fail')
-        page.unroute("https://translate.googleapis.com/**")
+        page.unroute("https://translate.googleapis.com/**", block_job_translation)
         switch_language(page, 'es')
         # GPS failures must explain the actual browser error and allow another attempt.
         page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
