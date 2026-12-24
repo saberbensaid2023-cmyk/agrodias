@@ -149,7 +149,7 @@ with sync_playwright() as p:
         assert page.locator('label[for="salaryRate"]').inner_text() == 'السعر لكل صندوق (€)'
         assert page.locator('label[for="salaryQty"]').inner_text() == 'عدد الصناديق'
         page.locator('#salaryMethod').select_option('day')
-        print('PASS: salary tracker shows only fields relevant to day, hour, box, or kilogram payment and labels quantities clearly')
+        print('PASS: salary tracker exposes only daily and per-box modes with contextual labels')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
