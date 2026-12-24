@@ -57,7 +57,7 @@
   const setupSummary=document.createElement('div');setupSummary.className='insight';setupSummary.id='salarySetupSummary';setupSummary.hidden=true;
   setupSummary.innerHTML='<strong id="salarySetupSummaryText"></strong><p id="salarySetupDetails" class="hint"></p><button type="button" class="btn outline" id="salarySetupEdit"></button>';
   const setupFields=setupPanel.querySelector('#salarySetupFields');
-  ['salaryCycle','salaryPeriodDate','salaryMethod','salaryCompany','salaryBase','salaryStandardHours','salaryRate','salaryOvertimeSame','salaryOvertimeRate'].forEach(id=>{
+  ['salaryCycle','salaryMethod','salaryCompany','salaryBase','salaryStandardHours','salaryRate','salaryOvertimeSame','salaryOvertimeRate'].forEach(id=>{
     const el=$(id);if(!el)return;
     const field=el.closest('.field')||el.parentElement;
     if(field&&field.parentElement!==setupFields)setupFields.append(field);
