@@ -118,6 +118,7 @@ with sync_playwright() as p:
                 is_summary = "Gobierno" in query or "empleo" in query
                 translated = summary if is_summary else headline
             route.fulfill(status=200, content_type="application/json",
+                          headers={"Access-Control-Allow-Origin": "*"},
                           body='[[["' + translated + '","texto",null,null]],null,"es"]')
         page.route("https://translate.googleapis.com/**", mock_news_translation)
         weather_requests=[]
