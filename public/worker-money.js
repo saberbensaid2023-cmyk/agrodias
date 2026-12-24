@@ -72,13 +72,16 @@
     const overtimeLabel=document.querySelector('label[for="salaryOvertimeRate"]');if(overtimeLabel)overtimeLabel.textContent=t('overtimeRate');
     $('salaryQty').previousElementSibling.textContent=t('quantity');
   }
-  function period(){
-    const start=new Date(($('salaryPeriodDate').value||state.periodStart||today())+'T12:00:00'),cycle=$('salaryCycle').value;
+  function endFor(start,cycle){
     let end=new Date(start);
     if(cycle==='week')end.setDate(end.getDate()+6);
     else if(cycle==='fortnight')end.setDate(end.getDate()+14);
     else {const next=new Date(start.getFullYear(),start.getMonth()+1,start.getDate());if(next.getDate()!==start.getDate())next.setDate(0);end.setTime(next.getTime());end.setDate(end.getDate()-1);}
-    return [start,end];
+    return end;
+  }
+  function period(){
+    const start=new Date(($('salaryPeriodDate').value||state.periodStart||today())+'T12:00:00');
+    return [start,endFor(start,$('salaryCycle').value)];
   }
   function render(){
     const [a,b]=period(),start=iso(a),end=iso(b),endISO=end,days=state.days.filter(x=>x.date>=start&&x.date<=end),payments=state.payments.filter(x=>x.date>=start&&x.date<=end);
@@ -104,7 +107,7 @@
   function resetProfile(){
     state.activeProfile=null;$('salaryCompany').value='';$('salaryBase').value='';$('salaryRate').value='';$('salaryStandardHours').value='7';$('salaryOvertimeRate').value='';$('salaryOvertimeSame').value='yes';$('salaryMethod').value='day';$('salaryDate').value=today();state.periodStart=today();$('salaryPeriodDate').value=today();updateMode();save();
   }
-  $('salaryContinue').addEventListener('click',()=>{const [,end]=period();const next=new Date(end);next.setDate(next.getDate()+1);state.periodStart=iso(next);$('salaryPeriodDate').value=state.periodStart;saveSettings();save();render();});
+  $('salaryContinue').addEventListener('click',()=>{const [,end]=period();let next=new Date(end);next.setDate(next.getDate()+1);let candidateEnd=endFor(next,$('salaryCycle').value);while(today()>iso(candidateEnd)){next=new Date(candidateEnd);next.setDate(next.getDate()+1);candidateEnd=endFor(next,$('salaryCycle').value);}state.periodStart=iso(next);$('salaryPeriodDate').value=state.periodStart;saveSettings();save();render();});
   $('salaryRestart').addEventListener('click',()=>{resetProfile();render();});
   $('salaryMethod').addEventListener('change',()=>{loadSettings();render();});
   $('salaryCycle').addEventListener('change',()=>{state.periodStart=$('salaryPeriodDate').value||today();saveSettings();save();render();});
