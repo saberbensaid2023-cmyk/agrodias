@@ -2718,7 +2718,7 @@ async function agroDetectPlace(statusEl,button){
   const data=await response.json(),a=data.address||{};
   const town=a.city||a.town||a.village||a.municipality||a.hamlet||a.suburb;
   let province=a.province||a.state_district||'';
-  province=province.replace(/^Provincia de\\s+/i,'').trim();
+  province=province.replace(/^Provincia de\s+/i,'').trim();
   if(!town)throw Error('Town not found');
   const detected={town,province,latitude,longitude};window.agroDetectedPlaceCache=detected;window.agroDetectedPlaceCacheAt=Date.now();statusEl.textContent=m.success(town,province);
   return detected;
