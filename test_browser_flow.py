@@ -257,6 +257,20 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
         assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
         print('PASS: resetting job filters clears the previous GPS radius and restores all-Spain results')
+        def block_job_translation(route):
+            query = parse_qs(urlparse(route.request.url).query).get('q', [''])[0]
+            if 'Peón agrícola de prueba' in query or 'Oferta de trabajo agrícola en Huelva' in query:
+                route.abort()
+            else:
+                route.fulfill(status=200, content_type='application/json', body='[[["Texto de prueba","texto",null,null]],null,"es"]')
+        page.route("https://translate.googleapis.com/**", block_job_translation)
+        switch_language(page, 'ar')
+        page.wait_for_function("document.querySelector('#publishedJobsResults')?.textContent.includes('Peón agrícola de prueba')", timeout=8000)
+        assert 'تعذرت الترجمة' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Peón agrícola de prueba' in page.locator('#publishedJobsResults').inner_text()
+        print('PASS: job listings remain visible in Arabic when translation requests fail')
+        page.unroute("https://translate.googleapis.com/**")
+        switch_language(page, 'es')
         # GPS failures must explain the actual browser error and allow another attempt.
         page.evaluate("""() => Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
             getCurrentPosition: (_ok, fail) => fail({code:1})
