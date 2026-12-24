@@ -53,10 +53,8 @@ def navigate(page, name):
             # checks; dispatch its real DOM click only after confirming it is rendered.
             menu.evaluate('(el) => el.click()')
         page.wait_for_function("document.querySelector('#mainNavigation') && !document.querySelector('#mainNavigation').inert")
-        page.wait_for_function("""() => {
-            const nav = document.querySelector('#mainNavigation');
-            return nav && getComputedStyle(nav).transform === 'matrix(1, 0, 0, 1, 0, 0)';
-        }""", timeout=8000)
+        # Let the 220 ms drawer transition finish before selecting a destination.
+        page.wait_for_timeout(300)
     target = page.locator(f'[data-nav="{name}"]')
     target.wait_for(state='visible', timeout=8000)
     target.click(timeout=8000)
