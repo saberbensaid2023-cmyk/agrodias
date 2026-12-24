@@ -870,6 +870,14 @@ textarea:focus-visible{
 <section class="card" id="benefitPrecheck" style="margin:14px 0">
  <div class="sectionhead"><div><h1 id="benefitsPageTitle" class="agro-page-title"><span data-i18n="benefitTitle">Orientador de ayudas agrarias</span></h1><p class="lead"><span data-i18n="benefitLead">Revisa dos vías distintas: subsidio agrario y renta agraria.</span></p></div></div>
  <p class="hint" data-i18n="benefitIntroFull">Responde con tus datos de los 12 meses anteriores al desempleo para las jornadas reales. Otros periodos se indican en cada pregunta. No se guarda esta comprobación. La excepción territorial de 5 jornadas solo se aplica si cumples las condiciones del RDL 5/2026 y a solicitudes hasta el 31/12/2026. En Huelva, el anexo incluye Isla Cristina, Lepe, Ayamonte, Cartaya y Moguer, entre otros municipios. El resultado es orientativo y no reconoce derechos.</p>
+ <div id="benefitChat" class="future-chat" aria-live="polite">
+  <h2 id="benefitChatTitle">Vamos a revisar tus ayudas</h2>
+  <p id="benefitChatLead" class="hint">Te haré una pregunta cada vez. Al final verás una orientación con los datos que has indicado.</p>
+  <div id="benefitChatHistory" class="future-chat-history"></div>
+  <div id="benefitChatActive" class="future-chat-active"></div>
+  <div class="future-chat-actions"><button class="btn outline" id="benefitChatBack" type="button" disabled>Anterior</button><button class="btn primary" id="benefitChatNext" type="button">Continuar</button><button class="btn outline" id="benefitChatReset" type="button">Empezar de nuevo</button></div>
+  <p id="benefitChatProgress" class="hint" aria-live="polite"></p>
+ </div>
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
   <div class="field"><label for="benefitDays"><span data-i18n="benefitDays">Jornadas reales cotizadas en 12 meses</span></label><input id="benefitDays" type="number" min="0" max="366" step="1" placeholder="Ej. 35" data-i18n-placeholder="daysExample35"><p class="hint" data-i18n="benefitDaysCalc">Si cotizas por modalidad mensual en SEASS: un mes completo equivale a 23 jornadas reales; los periodos inferiores se calculan proporcionalmente. No cuentes automáticamente todos los días naturales.</p></div>
   <div class="field"><label for="benefitAge"><span data-i18n="benefitAge">Edad</span></label><input id="benefitAge" type="number" min="16" max="100" step="1" placeholder="Edad" data-i18n-placeholder="agePlaceholder"></div>
@@ -1246,6 +1254,76 @@ const benefitLabelTranslations={
 'No tener ya derecho a pensión contributiva de jubilación':{en:'Not already entitled to a contributory retirement pension',fr:'Ne pas avoir déjà droit à une pension contributive de retraite'}
 };
 function localizeBenefitLabel(label){const l=$('#language').value,parts=String(label).split(' / '),es=parts[0].trim();if(l==='ar')return parts[1]?.trim()||es;if(l==='es')return es;const hit=benefitLabelTranslations[es];if(hit)return hit[l]||es;const years=es.match(/^(\d+) años de inscripción\/cotización agraria según edad$/);if(years)return l==='en'?years[1]+' years of agricultural registration/contributions according to age':years[1]+' ans d’inscription/cotisations agricoles selon l’âge';return es}
+
+const benefitChatText={
+ es:{title:'Vamos a revisar tus ayudas',lead:'Te haré una pregunta cada vez. Al final verás una orientación con tus respuestas.',next:'Continuar',back:'Anterior',reset:'Empezar de nuevo',done:'Ver mi resultado',progress:(n,total)=>'Pregunta '+n+' de '+total,monthly:'¿Cuáles son tus ingresos netos al mes?',familyIncome:'¿Cuánto ingresan al mes los demás miembros de tu unidad familiar?',members:'¿Cuántas personas forman tu unidad familiar?',amountHint:'Introduce una cantidad en euros. Si no tienes ingresos, escribe 0.',result:'Resumen de ingresos mensuales',unknown:'No lo sé',answer:'Respuesta registrada'},
+ ar:{title:'لنتحقق من الإعانات التي قد تناسبك',lead:'سأطرح عليك سؤالاً واحداً في كل مرة، وفي النهاية أعرض لك النتيجة بناءً على إجاباتك.',next:'التالي',back:'السابق',reset:'ابدأ من جديد',done:'اعرض نتيجتي',progress:(n,total)=>'السؤال '+n+' من '+total,monthly:'كم يبلغ دخلك الصافي شهرياً؟',familyIncome:'كم يبلغ مجموع دخل بقية أفراد الأسرة شهرياً؟',members:'كم عدد أفراد الأسرة الذين يعيشون معك؟',amountHint:'أدخل المبلغ باليورو. إذا لم يكن لديك دخل، اكتب 0.',result:'ملخص الدخل الشهري',unknown:'لا أعرف',answer:'الإجابة المسجلة'},
+ en:{title:'Let’s check which support you may qualify for',lead:'I’ll ask one question at a time and show an assessment at the end.',next:'Continue',back:'Previous',reset:'Start again',done:'Show my result',progress:(n,total)=>'Question '+n+' of '+total,monthly:'What is your net monthly income?',familyIncome:'How much do the other members of your household earn per month?',members:'How many people are in your household?',amountHint:'Enter an amount in euros. If you have no income, enter 0.',result:'Monthly income summary',unknown:'I don’t know',answer:'Recorded answer'},
+ fr:{title:'Vérifions les aides auxquelles vous pourriez avoir droit',lead:'Je vous poserai une question à la fois et afficherai une évaluation à la fin.',next:'Continuer',back:'Précédent',reset:'Recommencer',done:'Voir mon résultat',progress:(n,total)=>'Question '+n+' sur '+total,monthly:'Quel est votre revenu net mensuel ?',familyIncome:'Combien les autres membres de votre foyer gagnent-ils par mois ?',members:'Combien de personnes composent votre foyer ?',amountHint:'Saisissez un montant en euros. Sans revenu, indiquez 0.',result:'Résumé des revenus mensuels',unknown:'Je ne sais pas',answer:'Réponse enregistrée'}
+};
+let benefitChatStep=0,benefitChatFields=[];
+function setupBenefitChat(){
+ const grid=$('#benefitPrecheck .formgrid');
+ if(!grid)return;
+ const add=(id,labelKey,max)=>{const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label for="'+id+'"></label><input id="'+id+'" type="number" min="0" max="'+max+'" step="1"><p class="hint"></p>';wrap.querySelector('label').textContent=labelKey;wrap.querySelector('input').setAttribute('aria-label',labelKey);wrap.querySelector('p').textContent='';grid.append(wrap);return wrap};
+ const extra=[['benefitMonthlyIncome','monthly',100000],['benefitHouseholdIncome','familyIncome',100000],['benefitHouseholdMembers','members',30]].map(([id,key,max])=>({id,wrap:add(id,key,max),key}));
+ const original=[...grid.querySelectorAll('.field')];
+ benefitChatFields=[...original.map(wrap=>({id:wrap.querySelector('input,select')?.id,wrap})).filter(x=>x.id)];
+ const incomeIndex=benefitChatFields.findIndex(x=>x.id==='benefitIncome');
+ benefitChatFields.splice(incomeIndex,0,...extra);
+ grid.hidden=true;
+ $('#benefitPrecheck .actions').hidden=true;
+ $('#benefitChatReset').addEventListener('click',resetBenefitChat);
+ $('#benefitChatNext').addEventListener('click',advanceBenefitChat);
+ $('#benefitChatBack').addEventListener('click',()=>{if(benefitChatStep>0){benefitChatStep--;renderBenefitChat()}});
+ $('#language')?.addEventListener('change',renderBenefitChat);
+ renderBenefitChat();
+}
+function benefitChatAnswer(field){
+ const el=$('#'+field.id);
+ if(!el)return '';
+ if(el.tagName==='SELECT')return el.options[el.selectedIndex]?.text||'';
+ return el.value;
+}
+function renderBenefitChat(){
+ const l=$('#language')?.value||'es',t=benefitChatText[l]||benefitChatText.es;
+ $('#benefitChatTitle').textContent=t.title;$('#benefitChatLead').textContent=t.lead;
+ const history=$('#benefitChatHistory'),active=$('#benefitChatActive');history.replaceChildren();active.replaceChildren();
+ benefitChatFields.forEach((field,i)=>{if(i>=benefitChatStep)return;const q=document.createElement('div');q.className='future-chat-message question';q.textContent=benefitFieldQuestion(field,l);const a=document.createElement('div');a.className='future-chat-message answer';a.textContent=benefitChatAnswer(field);history.append(q,a)});
+ const finished=benefitChatStep>=benefitChatFields.length;
+ if(!finished){
+  const field=benefitChatFields[benefitChatStep],wrap=field.wrap;active.append(wrap);
+  const el=$('#'+field.id);el.hidden=false;
+  if(field.key){const label=wrap.querySelector('label');label.textContent=t[field.key];el.setAttribute('aria-label',t[field.key]);const hint=wrap.querySelector('.hint');hint.textContent=t.amountHint}
+  $('#benefitChatNext').hidden=false;$('#benefitChatNext').textContent=benefitChatStep===benefitChatFields.length-1?t.done:t.next;
+  $('#benefitChatProgress').textContent=t.progress(benefitChatStep+1,benefitChatFields.length);
+ }else{
+  $('#benefitChatNext').hidden=true;$('#benefitChatProgress').textContent=t.result;
+  const monthly=Number($('#benefitMonthlyIncome').value)||0,house=Number($('#benefitHouseholdIncome').value)||0,members=Number($('#benefitHouseholdMembers').value)||0;
+  const summary=document.createElement('p');summary.className='hint';summary.textContent=t.result+': '+monthly.toLocaleString(l)+' € + '+house.toLocaleString(l)+' € ('+members+')';active.append(summary);
+  $('#runBenefitPrecheck').click();
+ }
+ $('#benefitChatBack').disabled=benefitChatStep===0;$('#benefitChatBack').hidden=finished;
+ $('#benefitChatReset').textContent=t.reset;
+}
+function benefitFieldQuestion(field,l){
+ if(field.key)return benefitChatText[l]?.[field.key]||benefitChatText.es[field.key];
+ const label=field.wrap.querySelector('label');return label?.innerText||'';
+}
+function advanceBenefitChat(){
+ const field=benefitChatFields[benefitChatStep],el=$('#'+field.id);
+ if(!el)return;
+ if(el.value.trim()===''){el.focus();return}
+ if(el.type==='number'&&(!Number.isFinite(Number(el.value))||Number(el.value)<0)){el.focus();return}
+ benefitChatStep++;renderBenefitChat();
+}
+function resetBenefitChat(){
+ benefitChatStep=0;
+ benefitChatFields.forEach(f=>{const el=$('#'+f.id);if(el){if(el.tagName==='SELECT')el.value='unknown';else el.value=''}});
+ $('#benefitPrecheckResult').dataset.hasResult='false';$('#benefitPrecheckResult').textContent='';
+ renderBenefitChat();
+}
+
 function runBenefitPrecheck(){
  const val=id=>$('#'+id).value, num=id=>$('#'+id).value===''?null:Number($('#'+id).value);
  const days=num('benefitDays'),age=num('benefitAge'),res=num('benefitResidence'),years=num('benefitAgrarianYears');
@@ -1298,9 +1376,11 @@ function runBenefitPrecheck(){
  lines.push(outcome('Subsidio agrario',subsidyBlockers,subsidyUnknown));
  lines.push(outcome('Renta agraria',rentaNo,rentaUnknown));
  const summaries={es:['Comprobaciones positivas generales: '+yes.length+'. Datos pendientes: '+unknown.length+'.','Revisa: certificado de jornadas reales, vida laboral/SEASS, empadronamiento histórico, inscripción como demandante e ingresos de la unidad familiar.'],ar:['الشروط العامة المؤكدة: '+yes.length+'، والبيانات الناقصة: '+unknown.length+'.','راجع شهادة الأيام والحياة المهنية/SEASS والتسجيل البلدي التاريخي وطلب العمل ودخل الأسرة.'],en:['Positive general checks: '+yes.length+'. Pending items: '+unknown.length+'.','Review: actual-workday certificate, employment history/SEASS, historical municipal registration, jobseeker registration and household income.'],fr:['Vérifications générales positives : '+yes.length+'. Éléments en attente : '+unknown.length+'.','À vérifier : certificat des journées réelles, historique professionnel/SEASS, inscription municipale historique, inscription comme demandeur d’emploi et revenus du foyer.']}[l];lines.push(...summaries);
+ const incomeSummary={es:'Ingresos netos declarados: ',ar:'الدخل الصافي المصرح به: ',en:'Declared net income: ',fr:'Revenus nets déclarés : '}[$('#language').value]||'Ingresos netos declarados: ';const householdSummary={es:'; ingresos del resto del hogar: ',ar:'؛ دخل بقية الأسرة: ',en:'; other household income: ',fr:' ; revenus des autres membres du foyer : '}[$('#language').value]||'; ingresos del resto del hogar: ';const memberSummary={es:'; miembros del hogar: ',ar:'؛ عدد أفراد الأسرة: ',en:'; household members: ',fr:' ; membres du foyer : '}[$('#language').value]||'; miembros del hogar: ';lines.unshift(incomeSummary+(Number($('#benefitMonthlyIncome')?.value)||0)+' €'+householdSummary+(Number($('#benefitHouseholdIncome')?.value)||0)+' €'+memberSummary+(Number($('#benefitHouseholdMembers')?.value)||0));
  $('#benefitPrecheckResult').textContent=lines.join(' ');$('#benefitPrecheckResult').dataset.hasResult='true';
 }
 $('#runBenefitPrecheck')?.addEventListener('click',runBenefitPrecheck);
+setupBenefitChat();
 $('#clearBenefitPrecheck')?.addEventListener('click',()=>{$('#benefitPrecheck').querySelectorAll('input').forEach(x=>x.value='');$('#benefitPrecheck').querySelectorAll('select').forEach(x=>x.value='unknown');$('#benefitPrecheckResult').textContent=t('benefitResultEmpty');$('#benefitPrecheckResult').dataset.hasResult='false'});
 function refreshDynamicResults(){if($('#benefitPrecheckResult')?.dataset.hasResult==='true')runBenefitPrecheck();}
 function renderProfessionalPassport(){
