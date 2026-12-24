@@ -2,6 +2,7 @@
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const checks=[
+ ['mobile navigation uses a clear sections label instead of the rejected hamburger glyph',()=>html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">Secciones</button>')&&!html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">☰ Menú</button>')&&html.includes("mobileMenu:'Secciones'")&&html.includes("mobileMenu:'الأقسام'")&&html.includes("mobileMenu:'Sections'")&&html.includes("mobileMenu:'Rubriques'")],
  ['inner page back and language bar stays visible while scrolling',/\.agro-inner-topbar\{position:sticky;top:0;z-index:20;/.test(html)&&/\.agro-inner-topbar\[hidden\]\{display:none!important\}/.test(html)],
 
  ['mobile viewport is declared',/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(html)],
