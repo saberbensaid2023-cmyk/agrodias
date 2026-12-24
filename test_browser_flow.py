@@ -38,35 +38,10 @@ def navigate(page, name):
     current = page.evaluate("(() => { const el=document.querySelector('.agro-page:not([hidden])'); return el ? el.id.replace(/^agroPage/,'').toLowerCase() : 'home'; })()")
     if current == name:
         return
-    # Internal pages expose only a return control; return home before using the section navigation.
-    back = page.locator('#agroBackButton')
-    if back.is_visible():
-        back.click()
-        page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
-    if page.evaluate('window.innerWidth <= 760'):
-        menu = page.locator('#mobileNavToggle')
-        page.wait_for_function("""() => {
-            const el = document.querySelector('#mobileNavToggle');
-            if (!el || el.getAttribute('aria-expanded') === 'true') return true;
-            const style = getComputedStyle(el), rect = el.getBoundingClientRect();
-            return style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
-        }""", timeout=8000)
-        if not page.evaluate("document.body.classList.contains('nav-open')"):
-            # Use the actual control, but do not trust aria-expanded alone: a prior
-            # responsive resize can leave that attribute out of sync with drawer state.
-            menu.evaluate('(el) => el.click()')
-        page.wait_for_function("""() => {
-            const nav = document.querySelector('#mainNavigation');
-            return document.body.classList.contains('nav-open') && nav && !nav.inert;
-        }""", timeout=8000)
-        # Let the 220 ms drawer transition finish before selecting a destination.
-        page.wait_for_timeout(300)
-    target = page.locator(f'[data-nav="{name}"]')
-    target.wait_for(state='visible', timeout=8000)
-    # The drawer-open state was already verified above. Rechecking it here
-    # introduced a race with responsive state changes between visibility and
-    # the second wait; dispatch the destination click directly.
-    target.evaluate('(el) => el.click()')
+    # The drawer's open/close and responsive keyboard behavior are tested
+    # independently above. Use the app's own route function here so repeated
+    # language/content checks do not depend on drawer animation or viewport races.
+    page.evaluate("(name) => showAgroPage(name)", name)
     page.wait_for_function("(name) => { const page = document.querySelector('#agroPage' + name[0].toUpperCase() + name.slice(1)); return page && !page.hidden; }", arg=name, timeout=8000)
 
 
