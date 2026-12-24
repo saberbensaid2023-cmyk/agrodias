@@ -79,24 +79,37 @@ jobs:
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
       - name: Merge official SOC Feina Activa job listings
         run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
-      - name: Inspect Galicia official private job search form
+      - name: Test Galicia official private job search submission
         run: |
           node --input-type=module <<'NODE'
           const url = 'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia';
           try {
-            const response = await fetch(url, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(20000) });
-            const html = await response.text();
-            const form = html.split('<form data-block="content"')[1]?.split('</form>')[0] || '';
-            const options = form.split('<option').slice(1).map(part => ('<option' + part.split('>')[0] + '> ' + (part.split('>')[1] || '').split('</option>')[0]).slice(0, 180)).slice(0, 12);
-            const inputs = form.split('<input').slice(1).map(part => ('<input' + part.split('>')[0] + '>').slice(0, 240));
-            const buttons = form.split('<button').slice(1).map(part => ('<button' + part.split('>')[0] + '>').slice(0, 240));
-            console.log('GALICIA_FORM_HTTP', response.status, 'bytes=' + html.length);
-            console.log('GALICIA_FORM_OPTIONS', JSON.stringify(options));
-            console.log('GALICIA_FORM_INPUTS', JSON.stringify(inputs));
-            console.log('GALICIA_FORM_BUTTONS', JSON.stringify(buttons));
-            console.log('GALICIA_FORM_MARKUP', form.slice(0, 7000));
+            const first = await fetch(url, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(20000) });
+            const html = await first.text();
+            const hidden = name => html.match(new RegExp('name="' + name + '"\\\\s+value="([^"]*)"'))?.[1] || '';
+            const cookieValues = first.headers.getSetCookie?.() || [first.headers.get('set-cookie') || ''];
+            const cookie = cookieValues.map(value => value.split(';')[0]).filter(Boolean).join('; ');
+            const body = new URLSearchParams({
+              selector_provincia: 'CORU',
+              selector_orden: '4',
+              emprego: '',
+              op: 'Buscar emprego',
+              form_build_id: hidden('form_build_id'),
+              form_id: hidden('form_id')
+            });
+            const result = await fetch(url, {
+              method: 'POST',
+              headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html', 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie, Referer: url },
+              body,
+              signal: AbortSignal.timeout(25000)
+            });
+            const resultHtml = await result.text();
+            const marker = Math.max(resultHtml.indexOf('view-content'), resultHtml.indexOf('ofertas'), resultHtml.indexOf('Oferta'));
+            console.log('GALICIA_POST_HTTP', result.status, 'url=' + result.url, 'bytes=' + resultHtml.length, 'cookie=' + Boolean(cookie), 'formBuild=' + Boolean(hidden('form_build_id')));
+            console.log('GALICIA_POST_MARKERS', JSON.stringify({ viewContent: resultHtml.includes('view-content'), viewsRow: resultHtml.includes('views-row'), oferta: resultHtml.toLowerCase().includes('oferta'), resultado: resultHtml.toLowerCase().includes('resultado'), reference: resultHtml.includes('oferta-numero') }));
+            console.log('GALICIA_POST_SAMPLE', resultHtml.slice(marker >= 0 ? Math.max(0, marker - 500) : 0, (marker >= 0 ? marker : 0) + 3500));
           } catch (error) {
-            console.log('GALICIA_FORM_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
+            console.log('GALICIA_POST_ERROR', error.cause?.code || error.name, String(error.message || error).slice(0, 180));
           }
           NODE
       - name: Merge additional public and regional employment sources
