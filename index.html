@@ -727,7 +727,7 @@ textarea:focus-visible{
  <div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px">
   <div class="field"><label for="salaryPeriodDate">الفترة التي تريد مراجعتها</label><input id="salaryPeriodDate" type="date"></div>
   <div class="field"><label for="salaryCycle">دورة الدفع</label><select id="salaryCycle"><option value="week">كل 7 أيام</option><option value="fortnight">كل 15 يوماً</option><option value="month">كل شهر</option></select></div>
-  <div class="field"><label for="salaryMethod">طريقة الأجر</label><select id="salaryMethod"><option value="day">باليوم</option><option value="hour">بالساعة</option><option value="box">بالصندوق</option><option value="kg">بالكيلوغرام</option></select></div>
+  <div class="field"><label for="salaryMethod">طريقة الأجر</label><select id="salaryMethod"><option value="day">باليوم</option><option value="box">بالصندوق</option></select></div>
   <div class="field"><label for="salaryCompany">الشركة / المزرعة</label><input id="salaryCompany" maxlength="100" placeholder="اسم الشركة"></div>
  </div>
  <div class="formgrid" id="salaryRateFields" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
@@ -2827,17 +2827,17 @@ initProductionPayCalculator();
  };
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  const updateMode=()=>{
-  const m=$('salaryMethod').value,day=m==='day',hour=m==='hour',box=m==='box',piece=box||m==='kg',w=salaryTranslations[$('language')?.value||'es']||salaryTranslations.es;$('salaryOvertimeRateWrap').hidden=!piece;
+  const m=$('salaryMethod').value,day=m==='day',box=m==='box',w=salaryTranslations[$('language')?.value||'es']||salaryTranslations.es;$('salaryOvertimeRateWrap').hidden=!box;
   $('salaryBaseWrap').hidden=!day;$('salaryStandardWrap').hidden=!day;$('salaryRateWrap').hidden=day;
-  $('salaryQtyWrap').hidden=!piece;$('salaryHoursWrap').hidden=piece;
-  $('salaryRate').previousElementSibling.textContent=hour?w.rateHour:box?w.rateBox:w.rateKg;
-  $('salaryQty').previousElementSibling.textContent=box?w.quantityBox:w.quantityKg;
+  $('salaryQtyWrap').hidden=!box;$('salaryHoursWrap').hidden=box;
+  $('salaryRate').previousElementSibling.textContent=w.rateBox;
+  $('salaryQty').previousElementSibling.textContent=w.quantityBox;
   $('salaryHours').previousElementSibling.textContent=w.hours;
   $('salaryOvertimeRate').previousElementSibling.textContent=w.otRate;
   $('salaryBase').previousElementSibling.textContent=w.base;
  };
  const calc=()=>{
-  const m=$('salaryMethod').value,ot=num('salaryOvertime'),factor=num('salaryOvertimeFactor'),piece=m==='box'||m==='kg';
+  const m=$('salaryMethod').value,ot=num('salaryOvertime'),factor=num('salaryOvertimeFactor'),piece=m==='box';
   let regular=0,hourRate=0,base=0;
   if(m==='day'){base=num('salaryBase');const standard=num('salaryStandardHours');if(!base||!standard)return null;hourRate=base/standard;regular=base}
   else if(m==='hour'){hourRate=num('salaryRate');regular=num('salaryHours')*hourRate}
@@ -2901,7 +2901,7 @@ initProductionPayCalculator();
   Object.entries(salaryLabelIds).forEach(([id,key])=>{const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=w[key]});
   const methodValue=$('salaryMethod').value,rateKey=methodValue==='box'?'rateBox':methodValue==='kg'?'rateKg':methodValue==='hour'?'rateHour':'rateHour';const rateLabel=document.querySelector('label[for="salaryRate"]');if(rateLabel)rateLabel.textContent=w[rateKey];
   const cycle=$('salaryCycle');cycle.options[0].textContent=w.week;cycle.options[1].textContent=w.fortnight;cycle.options[2].textContent=w.month;
-  const method=$('salaryMethod');['day','hour','box','kg'].forEach((key,i)=>method.options[i].textContent=w[key]);
+  const method=$('salaryMethod');method.options[0].textContent=w.day;method.options[1].textContent=w.box;
   $('salaryCompany').placeholder=w.companyPlaceholder;
   $('salaryOvertimeFactor').options[0].textContent=w.factor1;
   $('salaryAddDay').textContent=w.add;$('salaryDayPreview').textContent=w.preview;
