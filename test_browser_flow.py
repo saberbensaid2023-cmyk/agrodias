@@ -145,12 +145,20 @@ with sync_playwright() as p:
             for field_id, visible in expected.items():
                 actual = page.locator('#' + field_id).is_visible()
                 assert actual == visible, f'{mode}: {field_id} visible={actual}, expected={visible}'
-        page.locator('#language').select_option('es')
+        expected_box_labels = {
+            'es': ('Precio por caja (€)', 'Número de cajas'),
+            'ar': ('السعر لكل صندوق (€)', 'عدد الصناديق'),
+            'en': ('Price per box (€)', 'Number of boxes'),
+            'fr': ('Prix par caisse (€)', 'Nombre de caisses'),
+        }
         page.locator('#salaryMethod').select_option('box')
-        assert page.locator('label[for="salaryRate"]').inner_text() == 'Precio por caja (€)'
-        assert page.locator('label[for="salaryQty"]').inner_text() == 'Número de cajas'
+        for language, (rate_label, quantity_label) in expected_box_labels.items():
+            page.locator('#language').select_option(language)
+            assert page.locator('label[for="salaryRate"]').inner_text() == rate_label, language
+            assert page.locator('label[for="salaryQty"]').inner_text() == quantity_label, language
+        page.locator('#language').select_option('es')
         page.locator('#salaryMethod').select_option('day')
-        print('PASS: salary tracker exposes only daily and per-box modes with contextual labels')
+        print('PASS: salary tracker exposes only daily and per-box modes with correct labels in all four languages')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
