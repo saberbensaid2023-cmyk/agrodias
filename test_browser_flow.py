@@ -231,6 +231,13 @@ with sync_playwright() as p:
             body = {'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'country':'Spain'}}]}
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
         page.route("https://photon.komoot.io/api/**", mock_photon)
+        official_sne = page.locator('#nationalJobsButtonLink')
+        page.locator('#publishedJobsProvince').select_option(label='Huelva')
+        assert 'CA=01' in official_sne.get_attribute('href'), 'Huelva must open the official Andalusia SNE listings'
+        page.locator('#publishedJobsProvince').select_option(label='Barcelona')
+        assert 'CA=09' in official_sne.get_attribute('href'), 'Barcelona must open the official Catalonia SNE listings'
+        page.locator('#publishedJobsProvince').select_option('all')
+        assert official_sne.get_attribute('href').endswith('?modo=inicio'), 'All-Spain selection must keep the national SNE portal'
         page.locator('#publishedJobsLocate').click()
         page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Isla Cristina, Huelva')", timeout=10000)
         assert page.locator('#publishedJobsProvince').input_value() == 'all'
