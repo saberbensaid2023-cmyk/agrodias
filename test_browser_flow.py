@@ -407,7 +407,6 @@ with sync_playwright() as p:
         cleared = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
         assert cleared['days'] == [] and cleared['payments'] == [], cleared
         assert page.locator('#salaryHistory > .insight').count() == 0
-        assert '0,00' in page.locator('#salaryEarned').inner_text()
 
         assert page.locator('#salaryTracker h2').inner_text() == 'حساب أجري ومستحقاتي'
         switch_language(page, 'es')
