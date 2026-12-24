@@ -130,20 +130,18 @@ with sync_playwright() as p:
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2614, longitude: -6.9447}})}})")
-        page.goto(origin + '/index.html', wait_until='load')
+        page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
+        assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.get_attribute('aria-hidden') == 'true'
         assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
         page.locator('#mobileNavToggle').click()
-        page.wait_for_function("document.body.classList.contains('nav-open') && document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'true'", timeout=10000)
-        if page.evaluate('window.innerWidth <= 760'):
-            assert mobile_nav.get_attribute('aria-hidden') == 'false'
-            assert mobile_nav.evaluate('(el) => el.inert') is False
+        assert mobile_nav.evaluate('(el) => el.inert') is False
+        assert mobile_nav.get_attribute('aria-hidden') == 'false'
         page.locator('#mobileNavClose').click()
-        page.wait_for_function("!document.body.classList.contains('nav-open') && document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'false'", timeout=10000)
-        if page.evaluate('window.innerWidth <= 760'):
-            assert mobile_nav.get_attribute('aria-hidden') == 'true'
-            assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.evaluate('(el) => el.inert') is True
+        assert mobile_nav.get_attribute('aria-hidden') == 'true'
         assert page.locator('#mobileNavToggle').get_attribute('aria-expanded') == 'false'
         page.locator('#mobileNavToggle').click()
         assert page.locator('#mobileNavClose').evaluate('(el) => el === document.activeElement')
