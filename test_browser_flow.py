@@ -263,6 +263,12 @@ with sync_playwright() as p:
         page.locator('#futureStartupCost').fill('60')
         page.locator('#futureCharge').fill('25')
         page.locator('#futureVariableCost').fill('5')
+        page.locator('#futureHoursPerService').fill('')
+        page.locator('#futureHourlyValue').fill('')
+        page.locator('#futureCheckViability').click()
+        unvalued = page.locator('#futureViabilityResult').inner_text()
+        assert 'Aún no has indicado el valor de tu tiempo' in unvalued and 'Añade las horas y el valor de tu hora para calcular este dato' in unvalued, unvalued
+        assert 'Siguiente paso' in unvalued and 'El servicio deja margen en efectivo' in unvalued, unvalued
         page.locator('#futureHoursPerService').fill('2')
         page.locator('#futureHourlyValue').fill('10')
         page.locator('#futureAsked').fill('5')
