@@ -99,13 +99,17 @@ jobs:
             });
             const result = await fetch(url, {
               method: 'POST',
-              headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html', 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie, Referer: url },
+              redirect: 'manual',
+              headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html', 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie, Referer: url, Origin: 'https://emprego.xunta.gal' },
               body,
               signal: AbortSignal.timeout(25000)
             });
-            const resultHtml = await result.text();
+            const location = result.headers.get('location') || '';
+            const nextUrl = location ? new URL(location, url).href.replace('http://emprego.xunta.gal', 'https://emprego.xunta.gal') : '';
+            const final = nextUrl ? await fetch(nextUrl, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html', Cookie: cookie, Referer: url }, signal: AbortSignal.timeout(20000) }) : result;
+            const resultHtml = await final.text();
             const marker = Math.max(resultHtml.indexOf('view-content'), resultHtml.indexOf('ofertas'), resultHtml.indexOf('Oferta'));
-            console.log('GALICIA_POST_HTTP', result.status, 'url=' + result.url, 'bytes=' + resultHtml.length, 'cookie=' + Boolean(cookie), 'formBuild=' + Boolean(hidden('form_build_id')));
+            console.log('GALICIA_POST_HTTP', result.status, 'redirect=' + location, 'final=' + final.status, 'url=' + final.url, 'bytes=' + resultHtml.length, 'cookie=' + Boolean(cookie), 'formBuild=' + Boolean(hidden('form_build_id')));
             console.log('GALICIA_POST_MARKERS', JSON.stringify({ viewContent: resultHtml.includes('view-content'), viewsRow: resultHtml.includes('views-row'), oferta: resultHtml.toLowerCase().includes('oferta'), resultado: resultHtml.toLowerCase().includes('resultado'), reference: resultHtml.includes('oferta-numero') }));
             console.log('GALICIA_POST_SAMPLE', resultHtml.slice(marker >= 0 ? Math.max(0, marker - 500) : 0, (marker >= 0 ? marker : 0) + 3500));
           } catch (error) {
