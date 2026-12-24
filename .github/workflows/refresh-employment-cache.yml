@@ -86,7 +86,7 @@ jobs:
           try {
             const first = await fetch(url, { headers: { 'User-Agent': 'AgroDias-EmploymentData/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(20000) });
             const html = await first.text();
-            const hidden = name => html.match(new RegExp('name="' + name + '"\\\\s+value="([^"]*)"'))?.[1] || '';
+            const hidden = name => html.split('name="' + name + '" value="')[1]?.split('"')[0] || '';
             const cookieValues = first.headers.getSetCookie?.() || [first.headers.get('set-cookie') || ''];
             const cookie = cookieValues.map(value => value.split(';')[0]).filter(Boolean).join('; ');
             const body = new URLSearchParams({
