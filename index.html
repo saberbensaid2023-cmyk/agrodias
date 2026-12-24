@@ -1304,7 +1304,7 @@ function renderBenefitChat(){
   const summary=document.createElement('p');summary.className='hint';summary.textContent=t.result+': '+monthly.toLocaleString(l)+' € + '+house.toLocaleString(l)+' € ('+members+')';active.append(summary);
   $('#runBenefitPrecheck').click();
  }
- $('#benefitChatBack').disabled=benefitChatStep===0;$('#benefitChatBack').hidden=finished;
+ $('#benefitChatBack').disabled=benefitChatStep===0;$('#benefitChatBack').hidden=false;
  $('#benefitChatReset').textContent=t.reset;
 }
 function benefitFieldQuestion(field,l){
