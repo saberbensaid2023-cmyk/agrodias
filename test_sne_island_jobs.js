@@ -160,6 +160,6 @@ const orderedResults = await mapWithConcurrency(Array.from({ length: 19 }, (_, i
 assert.ok(peakWorkers <= 4, 'regional source requests must never exceed four concurrent workers');
 assert.deepEqual(orderedResults, Array.from({ length: 19 }, (_, index) => index * 2), 'bounded concurrency preserves region order');
 assert.deepEqual(await mapWithConcurrency([], 4, async value => value), []);
-assert.throws(() => mapWithConcurrency([], 0, async value => value), /positive integer limit/);
+await assert.rejects(mapWithConcurrency([], 0, async value => value), /positive integer limit/);
 
 console.log('PASS bounded SNE regional concurrency and national SNE parser, 19 region codes, 52 exact province mappings, expiry filtering, stable links and merge metadata');
