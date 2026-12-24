@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -47,6 +47,31 @@ assert.equal(aragonJobs.length,1);
 assert.deepEqual(aragonJobs[0].province_hits,['Alicante']);
 assert.match(aragonJobs[0].description,/comprueba el texto oficial en el BOE/);
 assert.equal(aragonJobs[0].source,'Aragón Open Data / BOE · CC BY 4.0');
+const galiciaCommands=[
+{command:'update_build_id',old:'form-old',new:'form-new'},
+{command:'insert',data:`<div id="resultados-wrapper"><table><tbody>
+<tr class="tr-parent" data-id="1" tabindex="0"><td>12/2026/11104</td><td>PROFESORES/AS DE IDIOMAS</td><td>CORUÑA, A</td><td>23/12/2026</td></tr>
+<tr class="tr-son" data-id="1"><td colspan="4"><dl class="details"><dt>Detalles:</dt><dd>Contrato temporal &amp; jornada parcial de 24 horas semanales. Requisito: inglés C1.</dd></dl><a class="btn-link" href="https://emprego.xunta.gal/openampro/UI/Login?goto=https://emprego.xunta.gal/ofivir/group/speg_demandantes/ofertas-empleo?idOferta=12%2F2026%2F11104" target="_blank">SOLICITAR</a></td></tr>
+</tbody></table></div>`}
+];
+const galiciaParsed=parseGaliciaAjaxCommands(galiciaCommands,'CORU');
+assert.equal(galiciaParsed.length,1);
+assert.equal(galiciaParsed[0].id,'12/2026/11104');
+assert.equal(galiciaParsed[0].province,'A Coruña');
+assert.equal(galiciaParsed[0].published,'2026-12-23');
+assert.match(galiciaParsed[0].details,/jornada parcial/);
+assert.match(galiciaParsed[0].applyUrl,/emprego\.xunta\.gal\/openampro\/UI\/Login/);
+const galiciaJobs=mapGaliciaOffers(galiciaParsed,now);
+assert.equal(galiciaJobs.length,1);
+assert.deepEqual(galiciaJobs[0].province_hits,['A Coruña']);
+assert.equal(galiciaJobs[0].city,'CORUÑA, A');
+assert.equal(galiciaJobs[0].source,'Emprego Galicia / Xunta de Galicia');
+assert.match(galiciaJobs[0].description,/Código de oferta: 12\/2026\/11104/);
+assert.match(galiciaJobs[0].url,/openampro\/UI\/Login/);
+const fallbackGalicia=mapGaliciaOffers([{id:'12/2026/12000',title:'Operario',city:'LUGO',province:'Lugo',published:'2026-12-20',applyUrl:'https://evil.example/login'}],now);
+assert.equal(fallbackGalicia[0].url,'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia#oferta-12-2026-12000');
+assert.throws(()=>parseGaliciaAjaxCommands({},'CORU'),/command array/);
+assert.throws(()=>parseGaliciaAjaxCommands(galiciaCommands,'MADRID'),/Unknown Galicia province code/);
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
 const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
 assert.equal(merged.source_count,13);
@@ -57,6 +82,17 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithGalicia=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed},now);
+assert.equal(mergedWithGalicia.source_count,14);
+assert.equal(mergedWithGalicia.successful_sources,12);
+assert.equal(mergedWithGalicia.jobs.length,5);
+assert.equal(mergedWithGalicia.supplemental_sources.length,4);
+assert.equal(mergedWithGalicia.supplemental_sources[3].recent_records_accepted,1);
+const staleGalicia=mergePublicRegionalJobs(source,{galiciaError:'temporary timeout'},now,{jobs:[{t:'Old Galicia offer',d:'Old detail',u:'https://emprego.xunta.gal/openampro/UI/Login?goto=old',s:'Emprego Galicia — ofertas privadas',p:['Lugo'],city:'LUGO',municipality:'LUGO',location:'LUGO',date:'2026-12-19',src:'Emprego Galicia / Xunta de Galicia'}]});
+assert.equal(staleGalicia.supplemental_sources[0].status,'stale_fallback');
+assert.equal(staleGalicia.supplemental_sources[0].stale_records_reused,1);
+assert.equal(staleGalicia.jobs.length,1);
+
 const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows,aragonError:'timeout'},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],city:'Lepe',municipality:'Lepe',location:'Lepe',date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').status,'stale_fallback');
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').stale_records_reused,1);
@@ -65,4 +101,4 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF and BOE integration tests passed.');
+console.log('Public employment, Murcia SEF, BOE and Galicia private employment integration tests passed.');
