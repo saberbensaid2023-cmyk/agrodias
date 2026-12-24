@@ -422,12 +422,6 @@ with sync_playwright() as p:
         viability = page.locator('#futureViabilityResult').inner_text()
         assert '20.00 €' in viability, viability
         assert '3' in viability and '2/5' in viability, viability
-        page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("document.querySelector('#futureViabilityResult')?.textContent.includes('20.00 €')", timeout=8000)
-        # Check the restored result text directly: this card may be inside a hidden route
-        # after reload, and inner_text() intentionally omits text from hidden elements.
-        restored_viability = page.locator('#futureViabilityResult').text_content() or ''
-        assert '20.00 €' in restored_viability, 'Saved viability result did not restore: ' + restored_viability
         page.locator('#futureMarketLocation').fill('Isla Cristina, Huelva')
         page.evaluate("window.open = (url) => { window.__marketSearchUrl = url; return null; }")
         page.locator('#futureSearchLocal').click()
@@ -436,11 +430,16 @@ with sync_playwright() as p:
         page.locator('#futureSearchPrices').click()
         assert 'google.com/search?q=' in page.evaluate('window.__marketSearchUrl')
         page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.querySelector('#futureViabilityResult')?.textContent.includes('20.00 €')", timeout=8000)
+        # After reload the app may retain an inner route; inspect persisted DOM values
+        # without requiring their containing card to be visible on that route.
+        restored_viability = page.locator('#futureViabilityResult').text_content() or ''
+        assert '20.00 €' in restored_viability, 'Saved viability result did not restore: ' + restored_viability
         assert page.locator('#futureMarketLocation').input_value() == 'Isla Cristina, Huelva'
-        assert '20.00 €' in page.locator('#futureViabilityResult').inner_text()
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#futureSavedAmount')?.value === '40'")
-        assert '40.00 €' in page.locator('#futurePlanResult').inner_text()
+        restored_plan = page.locator('#futurePlanResult').text_content() or ''
+        assert '40.00 €' in restored_plan, 'Saved future plan did not restore: ' + restored_plan
         page.locator('#agroBackButton').click()
         switch_language(page, 'ar')
         assert page.locator('#futurePlanTitle').inner_text() == 'مستقبلي: خطوات صغيرة وأهداف كبيرة'
