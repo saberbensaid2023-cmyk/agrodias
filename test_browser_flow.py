@@ -216,7 +216,14 @@ with sync_playwright() as p:
         page.locator('#budgetRent').fill('50')
         assert '150,00' in page.locator('#budgetLeft').inner_text()
         assert '15,00' in page.locator('#budgetAdvice').inner_text()
-        print('PASS: saved daily and box rates, rainy-day proration, overtime choice, cycle archive and monthly budget')
+        page.locator('#salaryPeriodDate').fill('2026-12-01')
+        page.locator('#salaryPeriodDate').evaluate('(el) => el.dispatchEvent(new Event("change", {bubbles:true}))')
+        page.wait_for_function("!document.querySelector('#salaryCyclePrompt').hidden", timeout=3000)
+        page.locator('#salaryRestart').click()
+        assert page.locator('#salarySetupPanel').is_visible(), 'Starting a new profile must reopen the setup panel'
+        assert page.locator('#salaryCompany').input_value() == '', 'A new profile must not inherit the previous company name'
+        assert len(page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days")) == 5, 'Starting a new profile must preserve the previous work history'
+        print('PASS: saved daily and box rates, overtime choice, cycle archive, monthly budget and new-profile restart without history loss')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
