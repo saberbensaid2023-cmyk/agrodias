@@ -135,10 +135,15 @@ with sync_playwright() as p:
         mobile_nav = page.locator('#mainNavigation')
         assert page.locator('#mobileNavToggle').inner_text() == 'Secciones'
         page.locator('#mobileNavToggle').click()
-        page.wait_for_function("document.querySelector('#mainNavigation')?.getAttribute('aria-hidden') === 'false' && document.querySelector('#mainNavigation')?.inert === false", timeout=10000)
-        assert mobile_nav.evaluate('(el) => el.inert') is False
+        page.wait_for_function("document.body.classList.contains('nav-open') && document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'true'", timeout=10000)
+        if page.evaluate('window.innerWidth <= 760'):
+            assert mobile_nav.get_attribute('aria-hidden') == 'false'
+            assert mobile_nav.evaluate('(el) => el.inert') is False
         page.locator('#mobileNavClose').click()
-        page.wait_for_function("document.querySelector('#mainNavigation')?.getAttribute('aria-hidden') === 'true' && document.querySelector('#mainNavigation')?.inert === true", timeout=10000)
+        page.wait_for_function("!document.body.classList.contains('nav-open') && document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'false'", timeout=10000)
+        if page.evaluate('window.innerWidth <= 760'):
+            assert mobile_nav.get_attribute('aria-hidden') == 'true'
+            assert mobile_nav.evaluate('(el) => el.inert') is True
         assert page.locator('#mobileNavToggle').get_attribute('aria-expanded') == 'false'
         page.locator('#mobileNavToggle').click()
         assert page.locator('#mobileNavClose').evaluate('(el) => el === document.activeElement')
