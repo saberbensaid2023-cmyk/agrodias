@@ -1321,7 +1321,7 @@ function advanceBenefitChat(){
 function resetBenefitChat(){
  benefitChatStep=0;
  benefitChatFields.forEach(f=>{const el=$('#'+f.id);if(el){if(el.tagName==='SELECT')el.value='unknown';else el.value=''}});
- $('#benefitPrecheckResult').dataset.hasResult='false';$('#benefitPrecheckResult').textContent='';
+ $('#benefitPrecheckResult').dataset.hasResult='false';$('#benefitPrecheckResult').textContent=t('benefitResultEmpty');
  renderBenefitChat();
 }
 
