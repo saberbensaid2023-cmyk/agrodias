@@ -270,9 +270,13 @@ async function main() {
     results.push(...makeSkippedSNEResults());
     console.warn('SNE portal preflight failed; skipped 19 regional requests and will use only eligible previous-cache fallback records');
   } else {
-    for (const region of REGIONS) {
-      try { results.push({ region, ...(await fetchRegion(region, now)) }); }
-      catch (error) { results.push({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }); }
+    // Query four regions concurrently: one slow region must not delay every other region.
+    for (let index = 0; index < REGIONS.length; index += 4) {
+      const batch = await Promise.all(REGIONS.slice(index, index + 4).map(async region => {
+        try { return { region, ...(await fetchRegion(region, now)) }; }
+        catch (error) { return { region, jobs: [], recordsReceived: 0, detailFailures: 0, error: String(error.message || error).slice(0, 180) }; }
+      }));
+      results.push(...batch);
     }
   }
   const merged = mergeSNEIslandData(source, results, now, previousCache);
