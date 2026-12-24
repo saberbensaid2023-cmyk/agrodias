@@ -2,6 +2,8 @@ import fs from 'node:fs';
 const PUBLIC_NAME='Empleo Público Abierto (España)',PUBLIC_LABEL='Empleo Público Abierto · CC BY 4.0';
 const MURCIA_NAME='SEF Región de Murcia',MURCIA_LABEL='SEF / Servicio Regional de Empleo y Formación de Murcia';
 const ARAGON_NAME='Aragón Open Data — BOE ofertas abiertas',ARAGON_LABEL='Aragón Open Data / BOE · CC BY 4.0';
+const GALICIA_NAME='Emprego Galicia — ofertas privadas',GALICIA_LABEL='Emprego Galicia / Xunta de Galicia',GALICIA_SEARCH_URL='https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia';
+const GALICIA_PROVINCES=[['CORU','A Coruña'],['LUGO','Lugo'],['OURENSE','Ourense'],['PONTEVEDRA','Pontevedra']];
 const PROVINCE_BY_INE=new Map([['01','Álava'],['02','Albacete'],['03','Alicante'],['04','Almería'],['05','Ávila'],['06','Badajoz'],['07','Illes Balears'],['08','Barcelona'],['09','Burgos'],['10','Cáceres'],['11','Cádiz'],['12','Castellón'],['13','Ciudad Real'],['14','Córdoba'],['15','A Coruña'],['16','Cuenca'],['17','Girona'],['18','Granada'],['19','Guadalajara'],['20','Gipuzkoa'],['21','Huelva'],['22','Huesca'],['23','Jaén'],['24','León'],['25','Lleida'],['26','La Rioja'],['27','Lugo'],['28','Madrid'],['29','Málaga'],['30','Murcia'],['31','Navarra'],['32','Ourense'],['33','Asturias'],['34','Palencia'],['35','Las Palmas'],['36','Pontevedra'],['37','Salamanca'],['38','Santa Cruz de Tenerife'],['39','Cantabria'],['40','Segovia'],['41','Sevilla'],['42','Soria'],['43','Tarragona'],['44','Teruel'],['45','Toledo'],['46','Valencia'],['47','Valladolid'],['48','Bizkaia'],['49','Zamora'],['50','Zaragoza'],['51','Ceuta'],['52','Melilla']]);
 function normalizeProvince(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');}
 const BROAD_PUBLIC_LOCATIONS=new Set(['andalucia','aragon','asturias','canarias','castilla y leon','castilla-la mancha','comunitat valenciana','comunidad valenciana','comunidad de murcia','region de murcia','comunidad de navarra','comunidad foral de navarra','comunidad de madrid','galicia','illes balears','islas baleares','la rioja','pais vasco','principado de asturias','extremadura','nacional','espana','sierra nevada','varios municipios','varias localidades','varias provincias']);
@@ -81,6 +83,79 @@ export function mapAragonBoeOffers(rows,now=new Date(),maxAgeDays=30){
  }
  return jobs;
 }
+export function parseGaliciaAjaxCommands(commands,provinceCode){
+ if(!Array.isArray(commands))throw new TypeError('Galicia AJAX response is not a command array');
+ const province=GALICIA_PROVINCES.find(([code])=>code===provinceCode)?.[1];
+ if(!province)throw new TypeError('Unknown Galicia province code');
+ const html=commands.filter(command=>command?.command==='insert').map(command=>String(command.data||'')).find(value=>value.includes('resultados-wrapper'))||'';
+ if(!html)return [];
+ const rows=[];
+ const parents=[...html.matchAll(/<tr class="tr-parent"[^>]*data-id="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/gi)];
+ for(const parent of parents){
+  const rowId=parent[1],cells=[...parent[2].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(match=>cleanText(match[1]));
+  const following=html.slice(parent.index+parent[0].length);
+  const detailRow=following.match(/^\s*<tr class="tr-son"[^>]*>([\s\S]*?)<\/tr>/i);
+  if(cells.length<4)continue;
+  const offerId=cells[0],title=cells[1],city=cells[2],published=parseDmy(cells[3]);
+  if(!/^\d{2}\/\d{4}\/\d+$/.test(offerId)||!title||!published)continue;
+  const detailHtml=detailRow?.[1]||'';
+  const detailsMatch=detailHtml.match(/<dt[^>]*>\s*Detalles:\s*<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/i);
+  const details=cleanText(detailsMatch?.[1]||'');
+  const applyMatch=detailHtml.match(/<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?SOLICITAR/i);
+  let applyUrl='';
+  try{const candidate=new URL(String(applyMatch?.[1]||'').replace(/&amp;/g,'&'));if(candidate.protocol==='https:'&&candidate.hostname==='emprego.xunta.gal'&&candidate.pathname==='/openampro/UI/Login')applyUrl=candidate.href;}catch{}
+  rows.push({id:offerId,title,city,province,published,details,applyUrl,rowId});
+ }
+ return rows;
+}
+export function mapGaliciaOffers(rows,now=new Date()){
+ if(!Array.isArray(rows))throw new TypeError('Galicia offers are not an array');
+ const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  const id=String(row.id||'').trim(),title=String(row.title||'').trim(),province=String(row.province||'').trim(),city=String(row.city||'').trim(),published=parseIsoDate(row.published);
+  if(!/^\d{2}\/\d{4}\/\d+$/.test(id)||!title||!GALICIA_PROVINCES.some(([,name])=>name===province)||!published||published>today)continue;
+  if(seen.has(id))continue;seen.add(id);
+  let url=GALICIA_SEARCH_URL+'#oferta-'+id.replace(/[^A-Za-z0-9-]/g,'-');
+  try{const candidate=new URL(String(row.applyUrl||''));if(candidate.protocol==='https:'&&candidate.hostname==='emprego.xunta.gal'&&candidate.pathname==='/openampro/UI/Login')url=candidate.href;}catch{}
+  const description=[ 'Código de oferta: '+id, row.details?'Detalles: '+String(row.details).slice(0,1300):'', 'Publicada: '+published, 'Oferta privada publicada por Emprego Galicia; comprueba requisitos y disponibilidad en la fuente oficial.' ].filter(Boolean).join(' · ').slice(0,1600);
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Emprego Galicia — ofertas privadas',published:published+'T12:00:00.000Z',province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:GALICIA_LABEL});
+ }
+ return jobs;
+}
+async function fetchGaliciaOffers(){
+ const headers={'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/json'};
+ const first=await fetch(GALICIA_SEARCH_URL,{headers,signal:AbortSignal.timeout(20000)});
+ if(!first.ok)throw new Error('Galicia search page HTTP '+first.status);
+ const html=await first.text();
+ const buildId=html.match(/name="form_build_id" value="([^"]+)"/i)?.[1]||'';
+ const formId=html.match(/name="form_id" value="([^"]+)"/i)?.[1]||'';
+ const settingsText=html.match(/<script type="application\/json" data-drupal-selector="drupal-settings-json">([\s\S]*?)<\/script>/i)?.[1]||'{}';
+ let settings={};try{settings=JSON.parse(settingsText);}catch{}
+ const ajaxState=settings.ajaxPageState||{},libraries=String(ajaxState.libraries||'');
+ if(!buildId||!formId||!libraries)throw new Error('Galicia form metadata is incomplete');
+ const cookies=new Map();
+ const remember=response=>{for(const value of (response.headers.getSetCookie?.()||[response.headers.get('set-cookie')||''])){const pair=value.split(';')[0];if(pair.includes('='))cookies.set(pair.split('=')[0],pair);}};
+ remember(first);
+ let currentBuild=buildId;const rows=[],errors=[];
+ for(const [code,province] of GALICIA_PROVINCES){
+  try{
+   const body=new URLSearchParams();
+   body.set('selector_provincia',code);body.set('emprego','');body.set('selector_orden','4');
+   body.set('form_build_id',currentBuild);body.set('form_id',formId);
+   body.set('_triggering_element_name','op');body.set('_triggering_element_value','Buscar emprego');body.set('_drupal_ajax','1');
+   body.set('ajax_page_state[theme]',String(ajaxState.theme||'base_theme'));body.set('ajax_page_state[theme_token]','');body.set('ajax_page_state[libraries]',libraries);
+   const response=await fetch(GALICIA_SEARCH_URL+'?ajax_form=1&_wrapper_format=drupal_ajax',{method:'POST',headers:{...headers,'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest','Origin':'https://emprego.xunta.gal','Referer':GALICIA_SEARCH_URL,'Cookie':[...cookies.values()].join('; ')},body,signal:AbortSignal.timeout(25000)});
+   remember(response);if(!response.ok)throw new Error('Galicia '+province+' HTTP '+response.status);
+   const commands=await response.json();
+   const updated=commands.find(command=>command?.command==='update_build_id')?.new;if(updated)currentBuild=updated;
+   const parsed=parseGaliciaAjaxCommands(commands,code);rows.push(...parsed);
+   console.log('GALICIA_PROVINCE_FETCH',province,'offers='+parsed.length);
+  }catch(error){errors.push(province+': '+String(error.message||error).slice(0,140));console.log('GALICIA_PROVINCE_ERROR',province,String(error.message||error).slice(0,160));}
+ }
+ if(!rows.length)throw new Error(errors.join('; ')||'Galicia source returned no offers');
+ return rows;
+}
 function previousSourceJobs(previousCache,label,now){if(!previousCache||!Array.isArray(previousCache.jobs))return [];return previousCache.jobs.filter(j=>j&&j.src===label&&typeof j.u==='string').map(j=>({title:String(j.t||'').slice(0,240),description:String(j.d||'').slice(0,1200),city:String(j.city||''),municipality:String(j.municipality||''),location:String(j.location||''),url:j.u,sector:String(j.s||''),published:String(j.date||''),deadline:String(j.end||''),province_hits:Array.isArray(j.p)?j.p.slice(0,4):[],checked_at:String(previousCache.updated_at||now.toISOString()),availability:'stale_fallback',source:label}));}
 function mergeOne(source,{name,label,payload,mapper,now,previousCache,fetchError,scope,license,attribution,updateFrequency}){
  const merged={...source,jobs:[...(Array.isArray(source.jobs)?source.jobs:[])]};merged.source_count=(Number(source.source_count)||0)+1;
@@ -103,6 +178,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  let merged=mergeOne(source,{name:PUBLIC_NAME,label:PUBLIC_LABEL,payload:payloads?.publicPayload,mapper:mapPublicEmploymentOffers,now,previousCache,fetchError:payloads?.publicError,scope:'España (empleo público; ubicación según cada convocatoria)',license:'CC BY 4.0',attribution:'Empleo Público Abierto',updateFrequency:'varias actualizaciones al día según el portal'});
  merged=mergeOne(merged,{name:MURCIA_NAME,label:MURCIA_LABEL,payload:payloads?.murciaPayload,mapper:mapMurciaSefOffers,now,previousCache,fetchError:payloads?.murciaError,scope:'Región de Murcia',updateFrequency:'consulta periódica; frecuencia oficial no confirmada'});
  merged=mergeOne(merged,{name:ARAGON_NAME,label:ARAGON_LABEL,payload:payloads?.aragonPayload,mapper:mapAragonBoeOffers,now,previousCache,fetchError:payloads?.aragonError,scope:'Convocatorias BOE en España identificadas por el conjunto de datos de Aragón Open Data; no es un registro nacional exhaustivo',license:'CC BY 4.0',attribution:'Gobierno de Aragón Open Data',updateFrequency:'daily ETL'});
+ merged=mergeOne(merged,{name:GALICIA_NAME,label:GALICIA_LABEL,payload:payloads?.galiciaPayload,mapper:mapGaliciaOffers,now,previousCache,fetchError:payloads?.galiciaError,scope:'Galicia — ofertas privadas de empleo en difusión en las cuatro provincias',attribution:'Xunta de Galicia — Emprego Galicia',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
  return merged;
 }
 async function fetchJson(url,attempts=2){
@@ -121,8 +197,8 @@ async function fetchJson(url,attempts=2){
 async function main(){
  const [input,output,previousPath]=process.argv.slice(2);if(!input||!output)throw new Error('Usage: node merge-public-regional-jobs.mjs input.json output.json [previous-cache.json]');
  const source=JSON.parse(fs.readFileSync(input,'utf8'));let previousCache=null;if(previousPath&&fs.existsSync(previousPath)){try{previousCache=JSON.parse(fs.readFileSync(previousPath,'utf8'));}catch{}}
- const [pub,murcia,aragon]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json')]);
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):''},new Date(),previousCache);
+ const [pub,murcia,aragon,galicia]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers()]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
  for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
