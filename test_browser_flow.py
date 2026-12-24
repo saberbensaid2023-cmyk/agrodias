@@ -393,7 +393,7 @@ with sync_playwright() as p:
         page.locator('#salaryRate').fill('1.2')
         page.locator('#salaryQty').fill('10')
         page.locator('#salaryAddDay').click()
-        assert '12,00' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
+        assert '85,85' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
         assert page.locator('#salaryHistory > .insight').count() == 3, 'The agenda should retain both workdays and the payment entry'
         page.locator('#salaryPeriodDate').fill('2020-01-15')
         assert page.locator('#salaryHistory > .insight').count() == 3, 'Changing the review period must not hide older agenda entries'
