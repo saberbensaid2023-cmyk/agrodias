@@ -98,7 +98,21 @@ try {
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
   assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
-  console.log('PASS employment cache preserves province coverage before recency fill');
+
+  const balancedInput = path.join(dir, 'balanced-input.json');
+  const balancedOutput = path.join(dir, 'balanced-output.json');
+  const balancedJobs = [];
+  for (let i = 0; i < 80; i++) balancedJobs.push(job('barcelona-' + i, 'Barcelona', i / 10));
+  for (let i = 0; i < 12; i++) balancedJobs.push(job('huelva-' + i, 'Huelva', 10 + i));
+  for (let i = 0; i < 12; i++) balancedJobs.push(job('madrid-' + i, 'Madrid', 30 + i));
+  fs.writeFileSync(balancedInput, JSON.stringify({ jobs: balancedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), balancedInput, balancedOutput], { stdio: 'pipe' });
+  const balanced = JSON.parse(fs.readFileSync(balancedOutput, 'utf8'));
+  const countFor = province => balanced.jobs.filter(item => item.p.includes(province)).length;
+  assert.equal(countFor('Huelva'), 10, 'reserve ten recent listings for a lower-volume province when they exist');
+  assert.equal(countFor('Madrid'), 10, 'reserve ten recent listings for each province when available');
+  assert.ok(countFor('Barcelona') <= 50, 'cap a high-volume province so it cannot dominate the nationwide cache');
+  console.log('PASS nationwide cache reserves ten recent listings per province and caps high-volume provinces');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
