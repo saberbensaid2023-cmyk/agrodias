@@ -138,9 +138,7 @@ test('business viability calculator rejects incomplete estimates and hides an em
   if(!handler.includes("if(!startRaw||!priceRaw||!costRaw)"))throw new Error('all three core cost inputs must be supplied');
   if(!handler.includes("Boolean(hoursRaw)!==Boolean(hourlyRaw)"))throw new Error('work time and hourly value must be paired');
   if(!handler.includes("Boolean(askedRaw)!==Boolean(interestedRaw)"))throw new Error('market interest counts must be paired');
-  if(!html.includes("(asked>0?' · '+t.interestLabel+': '+interested+'/'+asked+'. '+t.interestCaveat:'' )".replace("'' )","'')"))) {
-    if(!html.includes("asked>0?' · '+t.interestLabel+': '+interested+'/'+asked"))throw new Error('empty market sample must not display a misleading 0/0 ratio');
-  }
+  if(!html.includes("asked>0?' · '+t.interestLabel+': '+interested+'/'+asked"))throw new Error('empty market sample must not display a misleading 0/0 ratio');
   for(const lang of ['Completa el coste inicial','أكمل تكلفة البداية','Enter the start-up cost','Saisissez le coût initial'])if(!html.includes(lang))throw new Error('missing localized viability validation '+lang);
 });
 
