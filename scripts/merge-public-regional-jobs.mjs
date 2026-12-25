@@ -558,6 +558,30 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
  return merged;
 }
+export function parseLanbidePayload(text){
+ const raw=String(text??'').trim();
+ try{return JSON.parse(raw);}catch{}
+ const match=raw.match(/^[A-Za-z_$][\\w$]*\\(([\\s\\S]*)\\)\\s*;?$/);
+ if(match){try{return JSON.parse(match[1]);}catch{}}
+ throw new Error('Lanbide response is neither JSON nor valid JSONP');
+}
+async function fetchLanbideOffers(){
+ const urls=['https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON','https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON?jsonCallback=ofertasLanbide'];
+ const headers={Accept:'application/json, text/javascript, */*;q=0.01','User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':'https://opendata.euskadi.eus/catalogo/-/ofertas-de-empleo-de-lanbide/','X-Requested-With':'XMLHttpRequest'};
+ const failures=[];
+ for(const url of urls){
+  try{
+   const response=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const payload=parseLanbidePayload(await response.text());
+   const jobs=mapLanbideOffers(payload);
+   if(!jobs.length)throw new Error('Lanbide returned no current parseable offers');
+   console.log('LANBIDE_OFFERS_FETCH','received='+lanbideRows(payload).length,'recent='+jobs.length,'via='+(url.includes('jsonCallback')?'JSONP':'JSON'));
+   return payload;
+  }catch(error){failures.push(url.includes('jsonCallback')?'JSONP: ':'JSON: '+String(error.message||error).slice(0,150));}
+ }
+ throw new Error('Lanbide public feed unavailable — '+failures.join(' | '));
+}
 async function fetchSaeOffers(attempts=2){
  let lastError;
  for(let attempt=1;attempt<=attempts;attempt++){
@@ -623,7 +647,7 @@ async function main(){
 
 
 
- const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide,sae]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON'),fetchSaeOffers()]);
+ const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide,sae]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchLanbideOffers(),fetchSaeOffers()]);
  const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',scePayload:sce.status==='fulfilled'?sce.value:null,sceError:sce.status==='rejected'?String(sce.reason?.message||sce.reason):'',sexpePayload:sexpe.status==='fulfilled'?sexpe.value:null,sexpeError:sexpe.status==='rejected'?String(sexpe.reason?.message||sexpe.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):'',saePayload:sae.status==='fulfilled'?sae.value:null,saeError:sae.status==='rejected'?String(sae.reason?.message||sae.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
  for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,SCE_NAME,SEXPE_NAME,LANBIDE_NAME,SAE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
