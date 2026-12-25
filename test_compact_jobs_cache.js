@@ -64,7 +64,8 @@ try {
   assert.equal(result.job_count, 18);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
-  assert.ok(Math.abs(Date.now() - Date.parse(result.updated_at)) < 10000, 'cache updated_at must reflect this refresh, not an old source timestamp');
+  assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
+  assert.equal(result.last_attempt_at, null, 'cache should preserve the last source-attempt timestamp when supplied');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
