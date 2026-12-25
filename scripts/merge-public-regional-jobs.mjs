@@ -4,6 +4,9 @@ const MURCIA_NAME='SEF Región de Murcia',MURCIA_LABEL='SEF / Servicio Regional 
 const ARAGON_NAME='Aragón Open Data — BOE ofertas abiertas',ARAGON_LABEL='Aragón Open Data / BOE · CC BY 4.0';
 const GALICIA_NAME='Emprego Galicia — ofertas privadas',GALICIA_LABEL='Emprego Galicia / Xunta de Galicia',GALICIA_SEARCH_URL='https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia';
 const GALICIA_PROVINCES=[['CORU','A Coruña'],['LUGO','Lugo'],['OURENSE','Ourense'],['PONTEVEDRA','Pontevedra']];
+const CANTABRIA_NAME='Emplea Cantabria — ofertas en difusión',CANTABRIA_LABEL='Servicio Cántabro de Empleo — Emplea Cantabria';
+const CANTABRIA_SEARCH_URL='https://empleacantabria.es/ofertas-cantabria';
+const CANTABRIA_PORTLET='es_gobcantabria_liferay_empleacan_buscador_ofertas_EmpleacanBuscadorOfertasPortlet';
 const LANBIDE_NAME='Lanbide — ofertas de empleo';
 const LANBIDE_LABEL='Lanbide / Servicio Vasco de Empleo · CC BY 4.0';
 const LANBIDE_PROVINCES=new Map([['alava','Álava'],['araba','Álava'],['bizkaia','Bizkaia'],['vizcaya','Bizkaia'],['gipuzkoa','Gipuzkoa'],['guipuzcoa','Gipuzkoa']]);
@@ -85,6 +88,48 @@ export function mapAragonBoeOffers(rows,now=new Date(),maxAgeDays=30){
   jobs.push({title:title.slice(0,240),description,url,sector:'Empleo público — convocatorias BOE',published:published+'T12:00:00.000Z',deadline:deadline+'T23:59:00.000Z',province_hits:province?[province]:[],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:ARAGON_LABEL});
  }
  return jobs;
+}
+export function parseCantabriaOffersHtml(html){
+ if(typeof html!=='string')throw new TypeError('Cantabria offers page is not HTML text');
+ const rows=[],seen=new Set();
+ for(const match of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)){
+  const row=match[1],cells=[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell=>cleanText(cell[1]));
+  const link=row.match(/href=["']([^"'<>]*\/ofertas-cantabria\/-\/oferta\/\d{12}[^"'<>]*)["']/i);
+  if(!link||cells.length<4)continue;
+  const id=(cells[0].match(/\d{12}/)||[])[0]||'';
+  const title=cells[1]||'',city=cells[2]||'',published=parseDmy(cells[3]);
+  if(!id||!title||!city||!published||seen.has(id))continue;
+  seen.add(id);
+  let url='';try{const candidate=new URL(link[1].replace(/&amp;/g,'&'),CANTABRIA_SEARCH_URL);if(candidate.protocol==='https:'&&candidate.hostname==='empleacantabria.es'&&candidate.pathname==='/ofertas-cantabria/-/oferta/'+id)url=candidate.href;}catch{}
+  if(url)rows.push({id,title,city,published,url});
+ }
+ return rows;
+}
+export function mapCantabriaOffers(rows,now=new Date(),maxAgeDays=30){
+ if(!Array.isArray(rows))throw new TypeError('Cantabria offers are not an array');
+ const today=now.toISOString().slice(0,10),cutoff=new Date(now.getTime()-maxAgeDays*86400000).toISOString().slice(0,10),seen=new Set(),jobs=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  const id=String(row.id||'').trim(),title=cleanText(row.title||''),city=cleanText(row.city||''),published=parseIsoDate(row.published),url=safeHttps(row.url,'empleacantabria.es',/^\/ofertas-cantabria\/-\/oferta\/\d{12}$/);
+  if(!/^\d{12}$/.test(id)||!title||!city||!published||published<cutoff||published>today||!url||seen.has(id))continue;
+  seen.add(id);
+  const description=['Código de oferta: '+id,'Municipio: '+city,'Publicada: '+published,'Oferta en difusión publicada por el Servicio Cántabro de Empleo. Consulta requisitos y contacto en la ficha oficial.'].join(' · ');
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Empleo privado — Cantabria',published:published+'T12:00:00.000Z',province_hits:['Cantabria'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:CANTABRIA_LABEL});
+ }
+ return jobs;
+}
+async function fetchCantabriaOffers(){
+ const url=new URL(CANTABRIA_SEARCH_URL);
+ for(const [key,value] of Object.entries({
+  [CANTABRIA_PORTLET+'_cur']:'1',[CANTABRIA_PORTLET+'_delta']:'200',[CANTABRIA_PORTLET+'_provincia']:'39',[CANTABRIA_PORTLET+'_resetCur']:'false',
+  p_p_id:CANTABRIA_PORTLET,p_p_lifecycle:'0',p_p_mode:'view',p_p_state:'normal'
+ }))url.searchParams.set(key,value);
+ const response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/xhtml+xml'},signal:AbortSignal.timeout(25000)});
+ if(!response.ok)throw new Error('Cantabria employment portal HTTP '+response.status);
+ const html=await response.text(),rows=parseCantabriaOffersHtml(html);
+ if(!rows.length)throw new Error('Cantabria portal returned no parseable active offers');
+ console.log('CANTABRIA_OFFERS_FETCH','offers='+rows.length);
+ return rows;
 }
 function parseLanbideDate(value){
  const raw=String(value??'').trim();
@@ -218,6 +263,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  merged=mergeOne(merged,{name:MURCIA_NAME,label:MURCIA_LABEL,payload:payloads?.murciaPayload,mapper:mapMurciaSefOffers,now,previousCache,fetchError:payloads?.murciaError,scope:'Región de Murcia',updateFrequency:'consulta periódica; frecuencia oficial no confirmada'});
  merged=mergeOne(merged,{name:ARAGON_NAME,label:ARAGON_LABEL,payload:payloads?.aragonPayload,mapper:mapAragonBoeOffers,now,previousCache,fetchError:payloads?.aragonError,scope:'Convocatorias BOE en España identificadas por el conjunto de datos de Aragón Open Data; no es un registro nacional exhaustivo',license:'CC BY 4.0',attribution:'Gobierno de Aragón Open Data',updateFrequency:'daily ETL'});
  if(payloads?.galiciaPayload||payloads?.galiciaError)merged=mergeOne(merged,{name:GALICIA_NAME,label:GALICIA_LABEL,payload:payloads?.galiciaPayload,mapper:mapGaliciaOffers,now,previousCache,fetchError:payloads?.galiciaError,scope:'Galicia — ofertas privadas de empleo en difusión en las cuatro provincias',attribution:'Xunta de Galicia — Emprego Galicia',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
+ if(payloads?.cantabriaPayload||payloads?.cantabriaError)merged=mergeOne(merged,{name:CANTABRIA_NAME,label:CANTABRIA_LABEL,payload:payloads?.cantabriaPayload,mapper:mapCantabriaOffers,now,previousCache,fetchError:payloads?.cantabriaError,scope:'Cantabria — ofertas privadas actualmente en difusión en el portal oficial',attribution:'Servicio Cántabro de Empleo — Emplea Cantabria',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
  return merged;
 }
@@ -237,9 +283,9 @@ async function fetchJson(url,attempts=2){
 async function main(){
  const [input,output,previousPath]=process.argv.slice(2);if(!input||!output)throw new Error('Usage: node merge-public-regional-jobs.mjs input.json output.json [previous-cache.json]');
  const source=JSON.parse(fs.readFileSync(input,'utf8'));let previousCache=null;if(previousPath&&fs.existsSync(previousPath)){try{previousCache=JSON.parse(fs.readFileSync(previousPath,'utf8'));}catch{}}
- const [pub,murcia,aragon,galicia,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
+ const [pub,murcia,aragon,galicia,cantabria,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
