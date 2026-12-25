@@ -92,11 +92,13 @@ const staleGalicia=mergePublicRegionalJobs(source,{galiciaError:'temporary timeo
 const staleGaliciaSource=staleGalicia.supplemental_sources.find(item=>item.name==='Emprego Galicia — ofertas privadas');
 assert.equal(staleGaliciaSource.status,'stale_fallback');
 assert.equal(staleGaliciaSource.stale_records_reused,1);
+assert.equal(staleGaliciaSource.job_source_label,'Emprego Galicia / Xunta de Galicia');
 assert.equal(staleGalicia.jobs.length,1);
 
 const fallback=mergePublicRegionalJobs(source,{publicError:'timeout',murciaPayload:murciaRows,aragonError:'timeout'},now,{jobs:[{t:'Old public offer',d:'Old',u:'https://alertapublica.es/ofertas/sepi-old/',s:'Public',p:['Huelva'],city:'Lepe',municipality:'Lepe',location:'Lepe',date:'2026-12-19',end:'2026-12-30',src:'Empleo Público Abierto · CC BY 4.0'}]});
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').status,'stale_fallback');
 assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').stale_records_reused,1);
+assert.equal(fallback.supplemental_sources.find(x=>x.name==='Empleo Público Abierto (España)').job_source_label,'Empleo Público Abierto · CC BY 4.0');
 assert.equal(fallback.jobs[0].city,'Lepe');
 assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
