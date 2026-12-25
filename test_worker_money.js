@@ -24,7 +24,7 @@ const moneyScript=fs.readFileSync('public/worker-money.js','utf8');
 assert.ok(html.includes('<script src="/worker-money.js"></script>'));
 assert.ok(html.includes('id="salaryTracker"'));
 assert.ok(sw.includes("'/worker-money.js'"));
-assert.ok(sw.includes('agrodias-shell-v30'));
+assert.ok(sw.includes('agrodias-shell-v31'));
 assert.ok(moneyScript.includes('const dicts={'));
 assert.ok(!moneyScript.includes('const dictionaries={'));
 console.log('PASS worker pay calculations, page integration and PWA cache');
