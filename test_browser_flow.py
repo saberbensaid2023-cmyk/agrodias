@@ -828,7 +828,7 @@ with sync_playwright() as p:
         assert 'Ofertas con ubicación precisa que coinciden con tus filtros: 0' in page.locator('#publishedJobsResultSummary').inner_text()
         page.locator('#publishedJobsQuery').fill('')
         page.locator('#publishedJobsApply').click()
-        assert 'Ofertas con ubicación precisa que coinciden con tus filtros:' in page.locator('#publishedJobsStatus').text_content()
+        assert 'Ofertas con ubicación precisa:' in page.locator('#publishedJobsStatus').text_content()
         switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "عرض عمل زراعي في هويلفا."
