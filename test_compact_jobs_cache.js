@@ -24,7 +24,8 @@ try {
     sector: 'Test'
   });
   const source = {
-    updated_at: new Date(now).toISOString(),
+    updated_at: new Date(now - 36 * 3600000).toISOString(),
+    last_attempt_at: new Date(now).toISOString(),
     source_count: 45,
     successful_sources: 20,
     source_errors: [
@@ -65,7 +66,8 @@ try {
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
   assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
-  assert.equal(result.last_attempt_at, null, 'cache should preserve the last source-attempt timestamp when supplied');
+  assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
+  assert.ok(Date.now() - Date.parse(result.updated_at) > 35 * 3600000, 'a stale source cache must remain visibly stale after compaction');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
