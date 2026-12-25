@@ -11,7 +11,9 @@ function selectCoverageBalancedJobs(candidates, limit) {
   const selected = [];
   const seen = new Set();
   const provinceCounts = new Map();
+  const sourceCounts = new Map();
   const keyOf = job => job.url || (job.title + '|' + job.sector);
+  const jobSource = job => String(job.source || 'Unknown source').trim() || 'Unknown source';
   const jobProvinces = job => [...new Set((Array.isArray(job.province_hits) ? job.province_hits : [])
     .filter(p => typeof p === 'string' && p.trim()).map(p => p.trim()))];
   const add = job => {
@@ -22,15 +24,20 @@ function selectCoverageBalancedJobs(candidates, limit) {
     for (const province of jobProvinces(job)) {
       provinceCounts.set(province, (provinceCounts.get(province) || 0) + 1);
     }
+    const source = jobSource(job);
+    sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1);
   };
   const provinces = [...new Set(ordered.flatMap(job => jobProvinces(job)))]
     .sort((a, b) => a.localeCompare(b, 'es'));
-  // Reserve up to ten recent listings per province before filling by national recency.
-  // Then cap any single province so one high-volume feed cannot dominate the national list.
+  // Reserve recent listings per province and per source before filling by national recency.
+  // Caps prevent one high-volume province or feed from dominating the national list.
   const minimumPerProvince = 10;
   const maximumPerProvince = 50;
+  const minimumPerSource = 10;
+  const maximumPerSource = 250;
   const addIfBalanced = job => {
     const jobAreas = jobProvinces(job);
+    if ((sourceCounts.get(jobSource(job)) || 0) >= maximumPerSource) return;
     if (jobAreas.some(province => (provinceCounts.get(province) || 0) >= maximumPerProvince)) return;
     add(job);
   };
@@ -39,6 +46,20 @@ function selectCoverageBalancedJobs(candidates, limit) {
       if ((provinceCounts.get(province) || 0) > round) continue;
       const candidate = ordered.find(job =>
         !seen.has(keyOf(job)) && jobProvinces(job).includes(province) &&
+        (sourceCounts.get(jobSource(job)) || 0) < maximumPerSource &&
+        !jobProvinces(job).some(area => (provinceCounts.get(area) || 0) >= maximumPerProvince)
+      );
+      if (candidate) addIfBalanced(candidate);
+      if (selected.length >= limit) break;
+    }
+  }
+  const sources = [...new Set(ordered.map(jobSource))].sort((a, b) => a.localeCompare(b, 'es'));
+  for (let round = 0; round < minimumPerSource && selected.length < limit; round++) {
+    for (const source of sources) {
+      if ((sourceCounts.get(source) || 0) > round) continue;
+      const candidate = ordered.find(job =>
+        !seen.has(keyOf(job)) && jobSource(job) === source &&
+        (sourceCounts.get(source) || 0) < maximumPerSource &&
         !jobProvinces(job).some(area => (provinceCounts.get(area) || 0) >= maximumPerProvince)
       );
       if (candidate) addIfBalanced(candidate);
@@ -128,7 +149,7 @@ const todayJobCount = candidates.filter(job => {
   const published = Date.parse(publishedDateOf(job));
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
 }).length;
-const jobs = selectCoverageBalancedJobs(candidates, 2000)
+const jobs = selectCoverageBalancedJobs(candidates, 2500)
   .map(j => {
     const hasStructuredLocality = [j.city, j.town, j.municipality, j.location]
       .some(value => String(value || '').trim());
