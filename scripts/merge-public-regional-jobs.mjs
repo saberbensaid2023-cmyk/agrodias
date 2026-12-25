@@ -264,7 +264,7 @@ async function fetchClmOffers(){
 }
 function parseSceDate(value){
  const text=String(value||'').trim();
- const match=text.match(/^(\\d{1,2})-(\\d{1,2})-(\\d{4})/);
+ const match=text.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
  if(match)return match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
  return parseIsoDate(text)||parseDmy(text);
 }
@@ -281,12 +281,12 @@ export function mapSceOffers(rows,now=new Date(),maxAgeDays=30){
   if(!row||typeof row!=='object')continue;
   const code=String(row.codigoSecuenciaOferta??'').trim(),year=String(row.codigoAnioOferta??'').trim(),regionCode=String(row.codigoCAOferta??'').trim(),title=cleanText(row.ocupacionSolicitadaDefinicion||row.ocupacionSolicitada||''),city=cleanText(row.municipioUbicacionPuesto||''),island=cleanText(row.islaUbicacionPuesto||''),published=parseSceDate(row.fechaPublicacion),province=sceProvince(island);
   const id=[regionCode,year,code].join('-');
-  if(!/^\\d{4,8}$/.test(code)||!title||!city||!island||!published||published<cutoff||published>today||seen.has(id))continue;
+  if(!/^\d{4,8}$/.test(code)||!title||!city||!island||!published||published<cutoff||published>today||seen.has(id))continue;
   seen.add(id);
   const company=cleanText(row.razonSocialEmpresario||''),salaryMin=cleanText(row.salarioMinimo||'').replace(/^[-–—]$/,''),salaryMax=cleanText(row.salarioMaximo||'').replace(/^[-–—]$/,''),salary=salaryMin&&salaryMax?(salaryMin===salaryMax?salaryMin:salaryMin+'–'+salaryMax):(salaryMin||salaryMax),contract=cleanText(row.tipoRelacionContractual||''),schedule=cleanText(row.horarioTrabajo||''),positions=cleanText(row.numeroPuestosOfrecidos||''),experience=cleanText(row.experienciaMinimaSolicitada||''),education=cleanText(row.nivelAcademicoSolicitado||row.titulacionSolicitada||''),languages=cleanText(Array.isArray(row.idiomas)?row.idiomas.join(', '):row.idiomas||''),skills=cleanText(Array.isArray(row.conocimientosEspecificos)?row.conocimientosEspecificos.join(', '):row.conocimientosEspecificos||''),driving=cleanText(Array.isArray(row.permisosDeConducir)?row.permisosDeConducir.join(', '):row.permisosDeConducir||'');
   const description=[company?'Empresa: '+company:'','Municipio: '+city,'Isla: '+island,province?'Provincia: '+province:'',contract?'Contrato: '+contract:'',schedule?'Horario: '+schedule:'',salary?'Salario indicado: '+salary+' €':'',positions?'Puestos: '+positions:'',experience&&experience!=='-'?'Experiencia indicada: '+experience:'',education&&education!=='-'?'Formación: '+education:'',languages&&languages!=='-'?'Idiomas: '+languages:'',skills&&skills!=='-'?'Conocimientos: '+skills:'',driving&&driving!=='-'?'Permiso de conducir: '+driving:'','Oferta en difusión publicada por el Servicio Canario de Empleo. Comprueba disponibilidad y requisitos en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1800);
   const url=SCE_DETAIL_URL+'?cod_buscar='+encodeURIComponent(code)+'&is_open=true';
-  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city+' ('+island+')',url,sector:'Empleo — Canarias',published,province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SCE_LABEL});
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city+' ('+island+')',url,sector:'Empleo — Canarias',published,...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SCE_LABEL});
  }
  return jobs;
 }
