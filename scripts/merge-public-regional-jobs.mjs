@@ -579,7 +579,7 @@ async function fetchLanbideOffers(){
    if(!jobs.length)throw new Error('Lanbide returned no current parseable offers');
    console.log('LANBIDE_OFFERS_FETCH','received='+lanbideRows(payload).length,'recent='+jobs.length,'via='+(url.includes('jsonCallback')?'JSONP':'JSON'));
    return payload;
-  }catch(error){failures.push(url.includes('jsonCallback')?'JSONP: ':'JSON: '+String(error.message||error).slice(0,150));}
+  }catch(error){failures.push((url.includes('jsonCallback')?'JSONP: ':'JSON: ')+String(error.message||error).slice(0,150));}
  }
  throw new Error('Lanbide public feed unavailable — '+failures.join(' | '));
 }
