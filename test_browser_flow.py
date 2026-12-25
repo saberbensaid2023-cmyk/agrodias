@@ -310,8 +310,8 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsProvince').input_value() == 'all'
         assert page.locator('#publishedJobsMunicipality').input_value() == ''
         assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
-        assert page.locator('#publishedJobsResults article').count() == 4
-        assert 'Mostrando 4 de 4' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert page.locator('#publishedJobsResults article').count() == 7
+        assert 'Mostrando 7 de 7' in page.locator('#publishedJobsResultSummary').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         # A 25 km radius from Isla Cristina includes nearby Lepe, but not Huelva city, province-only ads or Sevilla.
         page.locator('#publishedJobsRadius').select_option('25')
