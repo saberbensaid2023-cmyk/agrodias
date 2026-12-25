@@ -222,7 +222,7 @@ function parseClmDate(value){
 }
 function clmProvince(location){
  const value=cleanText(location||'');
- const match=value.match(/\\(([^)]+)\\)\\s*$/);
+ const match=value.match(/\(([^)]+)\)\s*$/);
  const raw=match?match[1].trim():value.trim();
  const provinces=['Albacete','Ciudad Real','Cuenca','Guadalajara','Toledo'];
  const province=provinces.find(name=>name.toLowerCase()===raw.toLowerCase());
@@ -233,8 +233,8 @@ export function mapClmOffers(rows,now=new Date()){
  const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
-  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\\s*\\([^)]*\\)\\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
-  if(!/^\\d{3,10}$/.test(id)||!title||!location||seen.has(id)||(deadline&&deadline<today))continue;
+  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\s*\([^)]*\)\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
+  if(!/^\d{3,10}$/.test(id)||!title||!location||seen.has(id)||(deadline&&deadline<today))continue;
   seen.add(id);
   const isPublic=row.itPublica===true||row.itPublica===1||String(row.itPublica).toLowerCase()==='true';
   const url=CLM_DETAIL_URL+encodeURIComponent(id);
