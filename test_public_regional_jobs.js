@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -152,6 +152,20 @@ assert.ok(clmJobs[1].description.includes('Salario: 1.424,5 €'));
 assert.equal(clmJobs[1].sector,'Empleo público — Castilla-La Mancha');
 assert.equal(clmJobs[1].deadline,'2026-12-27T23:59:00.000Z');
 assert.throws(()=>mapClmOffers({},now),/not an array/);
+const sceRows=[
+ {codigoCAOferta:'05',codigoAnioOferta:'2026',codigoSecuenciaOferta:'008296',ocupacionSolicitadaDefinicion:'DEPENDIENTES DE CARNICERÍA Y/O CHARCUTERÍA',municipioUbicacionPuesto:'TEGUISE',islaUbicacionPuesto:'LANZAROTE',salarioMinimo:'1424',salarioMaximo:'1424',tipoRelacionContractual:'LABORAL INDEFINIDO',horarioTrabajo:'De L a D turnos rotativos',fechaPublicacion:'15-12-2026 08:49',razonSocialEmpresario:'SUPERMERCADOS MARCIAL SL',numeroPuestosOfrecidos:1,experienciaMinimaSolicitada:'6',nivelAcademicoSolicitado:'ESO'},
+ {codigoCAOferta:'05',codigoAnioOferta:'2026',codigoSecuenciaOferta:'008375',ocupacionSolicitadaDefinicion:'COCINEROS, EN GENERAL',municipioUbicacionPuesto:'FUENCALIENTE DE LA PALMA',islaUbicacionPuesto:'LA PALMA',salarioMinimo:'-',salarioMaximo:'-',tipoRelacionContractual:'LABORAL INDEFINIDO',horarioTrabajo:'FLEXIBLE',fechaPublicacion:'15-12-2026 08:51',razonSocialEmpresario:'PEREZ LORENZO ANTONIO MANUEL',numeroPuestosOfrecidos:1},
+ {codigoCAOferta:'05',codigoAnioOferta:'2026',codigoSecuenciaOferta:'000001',ocupacionSolicitadaDefinicion:'Oferta antigua',municipioUbicacionPuesto:'ARRECIFE',islaUbicacionPuesto:'LANZAROTE',fechaPublicacion:'01-11-2026 08:00'}
+];
+const sceJobs=mapSceOffers(sceRows,now);
+assert.equal(sceJobs.length,2);
+assert.equal(sceJobs[0].title,'DEPENDIENTES DE CARNICERÍA Y/O CHARCUTERÍA');
+assert.equal(sceJobs[0].published,'2026-12-15');
+assert.deepEqual(sceJobs[0].province_hits,['Las Palmas']);
+assert.deepEqual(sceJobs[1].province_hits,['Santa Cruz de Tenerife']);
+assert.equal(sceJobs[0].url,'https://www.gobiernodecanarias.org/empleo/sce/principal/areas_tematicas/empleo/demanda_y_ofertas_de_empleo/buscador_ofertas_empleo.html?cod_buscar=008296&is_open=true');
+assert.ok(sceJobs[0].description.includes('Salario indicado: 1424 €'));
+assert.throws(()=>mapSceOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
 {codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
@@ -178,6 +192,13 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithSce=mergePublicRegionalJobs(source,{scePayload:sceRows},now);
+assert.equal(mergedWithSce.source_count,14);
+assert.equal(mergedWithSce.successful_sources,9);
+assert.equal(mergedWithSce.jobs.length,2);
+const sceSource=mergedWithSce.supplemental_sources.find(item=>item.name==='SCE Canarias — ofertas de empleo');
+assert.equal(sceSource.status,'success');
+assert.equal(sceSource.recent_records_accepted,2);
 const mergedWithClm=mergePublicRegionalJobs(source,{clmPayload:clmRows},now);
 assert.equal(mergedWithClm.source_count,14);
 assert.equal(mergedWithClm.successful_sources,9);
