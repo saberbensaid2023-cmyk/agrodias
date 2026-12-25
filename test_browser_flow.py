@@ -129,7 +129,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.route("https://geocoding-api.open-meteo.com/v1/search**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"results":[{"name":"Madrid","admin1":"Comunidad de Madrid","country":"España","latitude":40.4168,"longitude":-3.7038}]}'))
-        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Operario en Lepe","d":"Oferta de almacén en Lepe, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/lepe-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Lepe","municipality":"Lepe","location":"Lepe, Huelva","date":"2026-12-18T12:00:00+00:00","src":"EURES"},{"t":"Operario en Huelva capital","d":"Oferta de almacén en Huelva capital.","u":"https://europa.eu/eures/portal/jv-se/jv-details/huelva-city-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Huelva","municipality":"Huelva","location":"Huelva, Huelva","date":"2026-12-20T13:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Madrid","d":"Oferta de trabajo en Madrid.","u":"https://europa.eu/eures/portal/jv-se/jv-details/madrid-test?lang=es","s":"EURES — Madrid","p":["Madrid"],"city":"Madrid","municipality":"Madrid","location":"Madrid","date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
+        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario en Ayamonte","d":"Oferta de trabajo en Ayamonte, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/ayamonte-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Ayamonte","municipality":"Ayamonte","location":"Ayamonte, Huelva","date":"2026-12-15T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Operario en Lepe","d":"Oferta de almacén en Lepe, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/lepe-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Lepe","municipality":"Lepe","location":"Lepe, Huelva","date":"2026-12-18T12:00:00+00:00","src":"EURES"},{"t":"Operario en Huelva capital","d":"Oferta de almacén en Huelva capital.","u":"https://europa.eu/eures/portal/jv-se/jv-details/huelva-city-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Huelva","municipality":"Huelva","location":"Huelva, Huelva","date":"2026-12-20T13:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Madrid","d":"Oferta de trabajo en Madrid.","u":"https://europa.eu/eures/portal/jv-se/jv-details/madrid-test?lang=es","s":"EURES — Madrid","p":["Madrid"],"city":"Madrid","municipality":"Madrid","location":"Madrid","date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2005, longitude: -7.3233}})}})")
@@ -288,6 +288,8 @@ with sync_playwright() as p:
             query = params.get('q', [''])[0].lower()
             if 'isla cristina' in query:
                 name, coords = 'Isla Cristina', [-7.3233, 37.2005]
+            elif 'ayamonte' in query:
+                name, coords = 'Ayamonte', [-7.402, 37.214]
             elif 'lepe' in query:
                 name, coords = 'Lepe', [-7.204, 37.254]
             elif 'sevilla' in query:
@@ -298,6 +300,8 @@ with sync_playwright() as p:
             if 'madrid' in query:
                 name, coords, county = 'Madrid', [-3.7038, 40.4168], 'Madrid'
             elif 'isla cristina' in query:
+                county = 'Huelva'
+            elif 'ayamonte' in query:
                 county = 'Huelva'
             elif 'lepe' in query:
                 county = 'Huelva'
@@ -327,11 +331,12 @@ with sync_playwright() as p:
         # A 25 km radius from Isla Cristina includes nearby Lepe, but not Huelva city, province-only ads or Sevilla.
         page.locator('#publishedJobsRadius').select_option('25')
         page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Ofertas cercanas a tu ubicación')", timeout=15000)
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 4')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 4
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 5')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 5
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
         assert 'Isla Cristina' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Ayamonte' in page.locator('#publishedJobsResults').inner_text()
         assert 'Lepe' in page.locator('#publishedJobsResults').inner_text()
         assert 'Huelva capital' not in page.locator('#publishedJobsResults').inner_text()
         assert 'Sevilla' not in page.locator('#publishedJobsResults').inner_text()
@@ -340,24 +345,24 @@ with sync_playwright() as p:
         # The map only pins precise town centres and keeps unknown-location listings off-map.
         page.route('https://tile.openstreetmap.org/**', lambda route: route.fulfill(status=200, content_type='image/png', body=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=')))
         page.locator('#publishedJobsMapToggle').click()
-        page.wait_for_function("document.querySelector('#publishedJobsMapWrap') && !document.querySelector('#publishedJobsMapWrap').hidden && document.querySelectorAll('#publishedJobsMap .agro-map-marker').length === 2", timeout=15000)
+        page.wait_for_function("document.querySelector('#publishedJobsMapWrap') && !document.querySelector('#publishedJobsMapWrap').hidden && document.querySelectorAll('#publishedJobsMap .agro-map-marker').length === 3", timeout=15000)
         assert page.locator('#publishedJobsMapStatus').inner_text().find('centro aproximado') >= 0
-        assert page.locator('#publishedJobsMap .agro-map-marker').count() == 2
+        assert page.locator('#publishedJobsMap .agro-map-marker').count() == 3
         print('PASS: interactive map pins only precise municipality centres and omits unknown-town listings')
         # At 100 km, Huelva city is included (~34 km straight-line), but Sevilla (~120 km) is still excluded.
         page.locator('#publishedJobsRadius').select_option('100')
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 5')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 5
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 6')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 6
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert 'Huelva capital' in page.locator('#publishedJobsResults').inner_text()
         ordered_locations = page.locator('#publishedJobsResults article h4').all_inner_texts()
-        assert ordered_locations[:3] == ['Peón agrícola de prueba', 'Operario en Lepe', 'Operario en Huelva capital'], 'Radius results must be ordered by actual distance, not publication date: ' + str(ordered_locations)
+        assert ordered_locations[:4] == ['Peón agrícola de prueba', 'Operario en Ayamonte', 'Operario en Lepe', 'Operario en Huelva capital'], 'Radius results must be ordered by actual distance, not publication date: ' + str(ordered_locations)
         assert page.locator('#publishedJobsRadiusStatus').inner_text() == '', 'Internal geocoding diagnostics must not be shown to workers'
         assert 'Sevilla' not in page.locator('#publishedJobsResults').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         print('PASS: radius results are sorted by distance; unknown-location offers stay below and technical diagnostics stay hidden')
         page.locator('#publishedJobsReset').click()
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 8')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 9')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
         assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
