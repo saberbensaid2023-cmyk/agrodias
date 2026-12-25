@@ -240,7 +240,7 @@ export function parseNavarraOffersHtml(html){
   let candidate;try{candidate=new URL(link[1].replace(/&amp;/g,'&'),NAVARRA_SEARCH_URL);}catch{continue;}
   const detailId=candidate.pathname.match(/\/empleo\/(\d+)$/)?.[1]||'';
   if(!detailId||candidate.protocol!=='https:'||candidate.hostname!=='administracionelectronica.navarra.es'||!/^\/EmpleoIntermediacion\/empleo\/\d+$/.test(candidate.pathname)||seen.has(detailId))continue;
-  const before=html.slice(Math.max(0,link.index-4000),link.index),after=html.slice(link.index,link.index+1400),segment=before+after,plain=cleanText(segment);
+  const before=html.slice(Math.max(0,link.index-4000),link.index),segment=before+link[2],plain=cleanText(segment);
   const headings=[...before.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)];
   const codes=[...plain.matchAll(/\b15\/\d{4}\/\d{6}\b/g)],ranges=[...plain.matchAll(/(\d{2}\/\d{2}\/\d{4})\s*[-–]\s*(\d{2}\/\d{2}\/\d{4})/g)],localities=[...plain.matchAll(/\bhome\s+(.+?)\s+groups\b/gi)];
   const code=codes.at(-1)?.[0]||'',dateRange=ranges.at(-1),locality=localities.at(-1)?.[1]||'';
