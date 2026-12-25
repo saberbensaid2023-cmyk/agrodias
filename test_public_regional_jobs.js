@@ -141,7 +141,7 @@ assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
 const mergedWithSoib=mergePublicRegionalJobs(source,{soibPayload:soibParsed},now);
-assert.equal(mergedWithSoib.source_count,11);
+assert.equal(mergedWithSoib.source_count,14);
 assert.equal(mergedWithSoib.successful_sources,9);
 assert.equal(mergedWithSoib.jobs.length,2);
 const soibSource=mergedWithSoib.supplemental_sources.find(item=>item.name==='SOIB — ofertas privadas (Illes Balears)');
