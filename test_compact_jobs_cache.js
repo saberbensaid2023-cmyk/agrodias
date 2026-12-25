@@ -66,7 +66,7 @@ try {
   assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid'].sort());
   assert.equal(result.job_count, 19);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,000-item display cap');
+  assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
   assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) > 35 * 3600000, 'a stale source cache must remain visibly stale after compaction');
@@ -108,7 +108,7 @@ try {
 
   const expandedInput = path.join(dir, 'expanded-input.json');
   const expandedOutput = path.join(dir, 'expanded-output.json');
-  const expandedJobs = Array.from({ length: 2600 }, (_, index) => job('expanded-' + index, '', index / 200));
+  const expandedJobs = Array.from({ length: 2600 }, (_, index) => ({ ...job('expanded-' + index, '', index / 200), source: 'Expanded source ' + Math.floor(index / 250) }));
   fs.writeFileSync(expandedInput, JSON.stringify({ jobs: expandedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), expandedInput, expandedOutput], { stdio: 'pipe' });
   const expanded = JSON.parse(fs.readFileSync(expandedOutput, 'utf8'));
