@@ -129,7 +129,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.route("https://geocoding-api.open-meteo.com/v1/search**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"results":[{"name":"Madrid","admin1":"Comunidad de Madrid","country":"España","latitude":40.4168,"longitude":-3.7038}]}'))
-        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
+        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Operario en Lepe","d":"Oferta de almacén en Lepe, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/lepe-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Lepe","municipality":"Lepe","location":"Lepe, Huelva","date":"2026-12-18T12:00:00+00:00","src":"EURES"},{"t":"Operario en Huelva capital","d":"Oferta de almacén en Huelva capital.","u":"https://europa.eu/eures/portal/jv-se/jv-details/huelva-city-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Huelva","municipality":"Huelva","location":"Huelva, Huelva","date":"2026-12-18T11:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2005, longitude: -7.3233}})}})")
@@ -287,7 +287,9 @@ with sync_playwright() as p:
             params = parse_qs(urlparse(route.request.url).query)
             query = params.get('q', [''])[0].lower()
             if 'isla cristina' in query:
-                name, coords = 'Isla Cristina', [-7.32, 37.2]
+                name, coords = 'Isla Cristina', [-7.3233, 37.2005]
+            elif 'lepe' in query:
+                name, coords = 'Lepe', [-7.204, 37.254]
             elif 'sevilla' in query:
                 name, coords = 'Sevilla', [-5.9845, 37.3891]
             else:
@@ -311,23 +313,25 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsResults article').count() == 4
         assert 'Mostrando 4 de 4' in page.locator('#publishedJobsResultSummary').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
-        # A 25 km radius from Isla Cristina must not include province-wide Huelva jobs or Sevilla.
+        # A 25 km radius from Isla Cristina includes nearby Lepe, but not Huelva city, province-only ads or Sevilla.
         page.locator('#publishedJobsRadius').select_option('25')
         page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('localidad concreta')", timeout=15000)
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 1 de 1')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 1
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 2 de 2')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 2
         assert 'Isla Cristina' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Lepe' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Huelva capital' not in page.locator('#publishedJobsResults').inner_text()
         assert 'Sevilla' not in page.locator('#publishedJobsResults').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         assert 'sin municipio específico' not in page.locator('#publishedJobsResults').inner_text()
         # At 100 km, Huelva city is included (~34 km straight-line), but Sevilla (~120 km) is still excluded.
         page.locator('#publishedJobsRadius').select_option('100')
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 2 de 2')", timeout=15000)
-        assert page.locator('#publishedJobsResults article').count() == 2
-        assert 'Huelva' in page.locator('#publishedJobsResults').inner_text()
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 3 de 3')", timeout=15000)
+        assert page.locator('#publishedJobsResults article').count() == 3
+        assert 'Huelva capital' in page.locator('#publishedJobsResults').inner_text()
         assert 'Sevilla' not in page.locator('#publishedJobsResults').inner_text()
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
-        print('PASS: 25 km from Isla Cristina excludes Huelva province-wide and Sevilla; 100 km includes nearby Huelva city but still excludes Sevilla')
+        print('PASS: 25 km from Isla Cristina includes only Isla Cristina and Lepe; 100 km adds Huelva city but excludes Sevilla and province-only ads')
         page.locator('#publishedJobsReset').click()
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 5 de 5')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
