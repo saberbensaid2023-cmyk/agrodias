@@ -121,7 +121,7 @@ const todayJobCount = candidates.filter(job => {
   const published = Date.parse(publishedDateOf(job));
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
 }).length;
-const jobs = selectCoverageBalancedJobs(candidates, 1200)
+const jobs = selectCoverageBalancedJobs(candidates, 2000)
   .map(j => {
     const hasStructuredLocality = [j.city, j.town, j.municipality, j.location]
       .some(value => String(value || '').trim());
