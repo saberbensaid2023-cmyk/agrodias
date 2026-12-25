@@ -1543,7 +1543,7 @@ with sync_playwright() as p:
         # Log endpoint paths and response shapes only; never log auth values or personal data.
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('NAVARRA', 'https://administracionelectronica.navarra.es/EmpleoIntermediacion/listadodeofertas/1')
+            ('CEUTA', 'https://trabajaceuta.es/ofertas-de-empleo/')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
@@ -1562,7 +1562,8 @@ with sync_playwright() as p:
                         'query_keys': sorted(parse_qs(parsed.query).keys()),
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
-                        'authorization_present': bool(request.headers.get('authorization'))
+                        'authorization_present': bool(request.headers.get('authorization')),
+                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower()) else ''
                     })
 
             def capture_portal_response(response):
@@ -1581,7 +1582,8 @@ with sync_playwright() as p:
                     body_length: document.body?.innerText?.length || 0,
                     body_preview: (document.body?.innerText || '').slice(0, 900),
                     scripts: Array.from(document.scripts).map(s => s.src).filter(Boolean).slice(0, 30),
-                    forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20)
+                    forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20),
+                    links: Array.from(document.querySelectorAll('a[href]')).map(a => ({text: (a.innerText || '').trim().slice(0, 100), href: a.href})).filter(a => /oferta|empleo|trabajo/i.test(a.text + ' ' + a.href)).slice(0, 40)
                 })""")
                 response_summaries = []
                 for response in portal_responses[:80]:
@@ -1593,10 +1595,12 @@ with sync_playwright() as p:
                     if 'json' in item['content_type'].lower():
                         try:
                             payload = response.json()
+                            sample_fields = ['idOferta','fechaInicio','fechaFin','denominacionPuesto','pais','comunidadAutonoma','provincia','municipio','ofertaPublica','textoLibreDifusion','categoria','subcategoria','ocupacionPrincipal','tipoContrato','puestosOfertados','salarioMensualBrutoMinimo','jornadaLaboral','ubicacionesItinerantes','ubicacionesMultiples']
                             if isinstance(payload, list):
                                 item['count'] = len(payload)
                                 if payload and isinstance(payload[0], dict):
                                     item['first_item_keys'] = list(payload[0].keys())[:50]
+                                    item['first_item_sample'] = {key: payload[0].get(key) for key in sample_fields if key in payload[0]}
                             elif isinstance(payload, dict):
                                 item['top_keys'] = list(payload.keys())[:50]
                                 for key, value in payload.items():
@@ -1605,6 +1609,7 @@ with sync_playwright() as p:
                                         item['list_count'] = len(value)
                                         if value and isinstance(value[0], dict):
                                             item['first_item_keys'] = list(value[0].keys())[:50]
+                                            item['first_item_sample'] = {field: value[0].get(field) for field in sample_fields if field in value[0]}
                                         break
                         except Exception:
                             pass
