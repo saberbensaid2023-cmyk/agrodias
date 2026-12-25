@@ -149,7 +149,9 @@ const supplementalSources = (Array.isArray(source.supplemental_sources) ? source
   jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
 }));
 const result = {
-  updated_at: new Date().toISOString(),
+  // Preserve the source's last successful refresh time; compaction time is not data freshness.
+  updated_at: source.updated_at || null,
+  last_attempt_at: source.last_attempt_at || null,
   source_count: Number(source.source_count) || 0,
   successful_sources: Number(source.successful_sources) || 0,
   failed_source_count: sourceErrors.length,
