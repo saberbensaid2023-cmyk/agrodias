@@ -52,25 +52,38 @@ async function copyRequired(source, destination) {
 }
 
 async function fetchWithRetry(url, attempts = 3) {
-  let lastError;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 45_000);
-    try {
-      const response = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': 'AgroDias-asset-preparer/2.14' } });
-      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      // GitHub serves traineddata as raw binary. Reject HTML error pages and tiny/truncated responses.
-      if (bytes.length < 100_000 || (bytes[0] === 0x3c && bytes[1] === 0x21)) {
-        throw new Error(`Downloaded data is not a valid traineddata binary (${bytes.length} bytes)`);
+  const mirror = url.replace(
+    'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/',
+    'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main/'
+  );
+  const urls = [...new Set([url, mirror])];
+  const failures = [];
+  for (const candidate of urls) {
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45_000);
+      try {
+        const response = await fetch(candidate, {
+          signal: controller.signal,
+          headers: { 'User-Agent': 'AgroDias-asset-preparer/2.14' }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        // GitHub/CDN serves traineddata as raw binary. Reject HTML error pages and tiny/truncated responses.
+        if (bytes.length < 100_000 || (bytes[0] === 0x3c && bytes[1] === 0x21)) {
+          throw new Error(`Downloaded data is not a valid traineddata binary (${bytes.length} bytes)`);
+        }
+        console.log(`OCR_LANGUAGE_DOWNLOAD_OK ${candidate} bytes=${bytes.length}`);
+        return bytes;
+      } catch (error) {
+        failures.push(`${candidate} attempt ${attempt}: ${error?.message || error}`);
+        if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, attempt * 1200));
+      } finally {
+        clearTimeout(timeout);
       }
-      return bytes;
-    } catch (error) {
-      lastError = error;
-      if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, attempt * 1200));
-    } finally { clearTimeout(timeout); }
+    }
   }
-  throw new Error(`Failed to download ${url} after ${attempts} attempts: ${lastError?.message}`);
+  throw new Error(`Failed to download OCR language data from all mirrors: ${failures.join(' | ').slice(-900)}`);
 }
 
 await mkdir(pdfOut, { recursive: true });
