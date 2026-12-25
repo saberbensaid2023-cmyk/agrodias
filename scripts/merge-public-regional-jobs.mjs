@@ -561,7 +561,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
 export function parseLanbidePayload(text){
  const raw=String(text??'').trim();
  try{return JSON.parse(raw);}catch{}
- const match=raw.match(/^[A-Za-z_$][\\w$]*\\(([\\s\\S]*)\\)\\s*;?$/);
+ const match=raw.match(/^[A-Za-z_$][\w$]*\(([\s\S]*)\)\s*;?$/);
  if(match){try{return JSON.parse(match[1]);}catch{}}
  throw new Error('Lanbide response is neither JSON nor valid JSONP');
 }
