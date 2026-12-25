@@ -7,6 +7,9 @@ const GALICIA_PROVINCES=[['CORU','A Coruña'],['LUGO','Lugo'],['OURENSE','Ourens
 const CANTABRIA_NAME='Emplea Cantabria — ofertas en difusión',CANTABRIA_LABEL='Servicio Cántabro de Empleo — Emplea Cantabria';
 const CANTABRIA_SEARCH_URL='https://empleacantabria.es/ofertas-cantabria';
 const CANTABRIA_PORTLET='es_gobcantabria_liferay_empleacan_buscador_ofertas_EmpleacanBuscadorOfertasPortlet';
+const SOIB_NAME='SOIB — ofertas privadas (Illes Balears)',SOIB_LABEL='SOIB / Servicio de Ocupación de las Illes Balears';
+const SOIB_SEARCH_URL='https://intranet.caib.es/esoibfront/principal.xhtml?seleccion=aplicacions06&tipOf=TPOFE-PRIVADA';
+const SOIB_DETAIL_URL='https://intranet.caib.es/esoibfront/principal.xhtml';
 const LANBIDE_NAME='Lanbide — ofertas de empleo';
 const LANBIDE_LABEL='Lanbide / Servicio Vasco de Empleo · CC BY 4.0';
 const LANBIDE_PROVINCES=new Map([['alava','Álava'],['araba','Álava'],['bizkaia','Bizkaia'],['vizcaya','Bizkaia'],['gipuzkoa','Gipuzkoa'],['guipuzcoa','Gipuzkoa']]);
@@ -129,6 +132,43 @@ async function fetchCantabriaOffers(){
  const html=await response.text(),rows=parseCantabriaOffersHtml(html);
  if(!rows.length)throw new Error('Cantabria portal returned no parseable active offers');
  console.log('CANTABRIA_OFFERS_FETCH','offers='+rows.length);
+ return rows;
+}
+export function parseSoibPrivateOffersHtml(html){
+ if(typeof html!=='string')throw new TypeError('SOIB offers page is not HTML text');
+ const table=html.match(/<tbody\b[^>]*id=["']ofertaTreballFormList:llistat_data["'][^>]*>([\s\S]*?)<\/tbody>/i)?.[1]||'';
+ if(!table)throw new Error('SOIB private offers table was not found');
+ const rows=[],seen=new Set();
+ for(const match of table.matchAll(/<tr\b[^>]*data-ri=["']\d+["'][^>]*>([\s\S]*?)<\/tr>/gi)){
+  const cells=[...match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell=>cleanText(cell[1]));
+  if(cells.length<7)continue;
+  const id=(cells[0].match(/04\d{10}/)||[])[0]||'',start=parseDmy(cells[1]),deadline=parseDmy(cells[2]),entity=cells[3]||'',title=cells[4]||'',city=cells[5]||'',island=cells[6]||'';
+  if(!/^04\d{10}$/.test(id)||!start||!deadline||!title||!city||!island||seen.has(id))continue;
+  seen.add(id);
+  const url=SOIB_DETAIL_URL+'?oferta='+encodeURIComponent(id)+'&seleccion=aplicacions06&tipOf=TPOFE-PRIVADA';
+  rows.push({id,start,deadline,entity,title,city,island,url});
+ }
+ return rows;
+}
+export function mapSoibPrivateOffers(rows,now=new Date()){
+ if(!Array.isArray(rows))throw new TypeError('SOIB offers are not an array');
+ const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  const id=String(row.id||'').trim(),start=parseIsoDate(row.start),deadline=parseIsoDate(row.deadline),title=cleanText(row.title||''),entity=cleanText(row.entity||''),city=cleanText(row.city||''),island=cleanText(row.island||''),url=safeHttps(row.url,'intranet.caib.es',/^\/esoibfront\/principal\.xhtml$/);
+  if(!/^04\d{10}$/.test(id)||!start||start>today||!deadline||deadline<today||!title||!city||!island||!url||seen.has(id))continue;
+  seen.add(id);
+  const description=[entity?'Empresa: '+entity:'','Isla: '+island,'Solicitudes: '+start+' a '+deadline,'Oferta privada gestionada por SOIB. Consulta requisitos y condiciones en la ficha oficial.'].join(' · ');
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Empleo privado — Illes Balears',published:start+'T12:00:00.000Z',deadline:deadline+'T23:59:00.000Z',province_hits:['Illes Balears'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SOIB_LABEL});
+ }
+ return jobs;
+}
+async function fetchSoibPrivateOffers(){
+ const response=await fetch(SOIB_SEARCH_URL,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/xhtml+xml'},signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw new Error('SOIB private offers HTTP '+response.status);
+ const html=await response.text(),rows=parseSoibPrivateOffersHtml(html),active=mapSoibPrivateOffers(rows);
+ if(!active.length)throw new Error('SOIB portal returned no currently open private offers');
+ console.log('SOIB_PRIVATE_OFFERS_FETCH','received='+rows.length,'active='+active.length);
  return rows;
 }
 function parseLanbideDate(value){
@@ -264,6 +304,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  merged=mergeOne(merged,{name:ARAGON_NAME,label:ARAGON_LABEL,payload:payloads?.aragonPayload,mapper:mapAragonBoeOffers,now,previousCache,fetchError:payloads?.aragonError,scope:'Convocatorias BOE en España identificadas por el conjunto de datos de Aragón Open Data; no es un registro nacional exhaustivo',license:'CC BY 4.0',attribution:'Gobierno de Aragón Open Data',updateFrequency:'daily ETL'});
  if(payloads?.galiciaPayload||payloads?.galiciaError)merged=mergeOne(merged,{name:GALICIA_NAME,label:GALICIA_LABEL,payload:payloads?.galiciaPayload,mapper:mapGaliciaOffers,now,previousCache,fetchError:payloads?.galiciaError,scope:'Galicia — ofertas privadas de empleo en difusión en las cuatro provincias',attribution:'Xunta de Galicia — Emprego Galicia',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
  if(payloads?.cantabriaPayload||payloads?.cantabriaError)merged=mergeOne(merged,{name:CANTABRIA_NAME,label:CANTABRIA_LABEL,payload:payloads?.cantabriaPayload,mapper:mapCantabriaOffers,now,previousCache,fetchError:payloads?.cantabriaError,scope:'Cantabria — ofertas privadas actualmente en difusión en el portal oficial',attribution:'Servicio Cántabro de Empleo — Emplea Cantabria',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
+ if(payloads?.soibPayload||payloads?.soibError)merged=mergeOne(merged,{name:SOIB_NAME,label:SOIB_LABEL,payload:payloads?.soibPayload,mapper:mapSoibPrivateOffers,now,previousCache,fetchError:payloads?.soibError,scope:'Illes Balears — ofertas privadas gestionadas por SOIB',attribution:'Servei d’Ocupació de les Illes Balears (SOIB)',updateFrequency:'consulta diaria; fechas de solicitud abiertas en el portal'});
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
  return merged;
 }
@@ -283,10 +324,10 @@ async function fetchJson(url,attempts=2){
 async function main(){
  const [input,output,previousPath]=process.argv.slice(2);if(!input||!output)throw new Error('Usage: node merge-public-regional-jobs.mjs input.json output.json [previous-cache.json]');
  const source=JSON.parse(fs.readFileSync(input,'utf8'));let previousCache=null;if(previousPath&&fs.existsSync(previousPath)){try{previousCache=JSON.parse(fs.readFileSync(previousPath,'utf8'));}catch{}}
- const probes=await Promise.allSettled([fetch('https://intranet.caib.es/esoibfront/principal.xhtml?seleccion=aplicacions06&tipOf=TPOFE-PRIVADA',{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html'},signal:AbortSignal.timeout(20000)}),fetch('https://www.juntadeandalucia.es/ssdigitales/datasets/contentapi/1.0.0/search/ofertas_de_empleo_de_las_eeii.atom?_source=data&size=50&from=0&sort=date:desc',{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'application/atom+xml,application/xml'},signal:AbortSignal.timeout(15000)})]);for(let i=0;i<probes.length;i++){if(probes[i].status==='rejected'){console.log(i===0?'SOIB_PRIVATE_PROBE_ERROR':'ANDALUCIA_ATOM_PROBE_ERROR',String(probes[i].reason?.message||probes[i].reason).slice(0,200));continue;}const response=probes[i].value,body=await response.text(),needle=i===0?'042026003807':'entry';const index=body.indexOf(needle);console.log(i===0?'SOIB_PRIVATE_PROBE':'ANDALUCIA_ATOM_PROBE','status='+response.status,'bytes='+body.length,'needle='+index,'sample='+(index>=0?body.slice(Math.max(0,index-1200),Math.min(body.length,index+2500)):body.slice(0,2500)).replace(/\\s+/g,' '));}
- const [pub,murcia,aragon,galicia,cantabria,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
+
+ const [pub,murcia,aragon,galicia,cantabria,soib,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
