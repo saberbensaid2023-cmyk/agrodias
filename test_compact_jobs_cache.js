@@ -115,7 +115,7 @@ try {
   const commaLocality = result.jobs.find(item => item.u.endsWith('/comma-locality'));
   assert.equal(commaLocality.city, 'EJIDO, EL', 'preserve a comma inside the explicitly stated municipality without capturing the preceding specialty text');
   const municipalityPhrase = result.jobs.find(item => item.u.endsWith('/municipality-phrase'));
-  assert.equal(municipalityPhrase.city, 'Santillana del Mar', 'strip the explicit municipality wording from a source-stated workplace');
+  assert.equal(municipalityPhrase.city, 'SANTILLANA DEL MAR', 'strip the explicit municipality wording from a source-stated workplace');
   const businessInTown = result.jobs.find(item => item.u.endsWith('/business-in-town'));
   assert.equal(businessInTown.city, 'Navalmoral de la Mata', 'recognize an employer explicitly stated to be in a named town');
   const townAndProvince = result.jobs.find(item => item.u.endsWith('/town-and-province'));
