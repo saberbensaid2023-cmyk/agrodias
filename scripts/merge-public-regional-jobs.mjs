@@ -12,6 +12,9 @@ const SOIB_SEARCH_URL='https://intranet.caib.es/esoibfront/principal.xhtml?selec
 const SOIB_DETAIL_URL='https://intranet.caib.es/esoibfront/principal.xhtml';
 const MADRID_NAME='Ofertas de empleo — Comunidad de Madrid',MADRID_LABEL='Oficina Virtual de Empleo / Comunidad de Madrid';
 const MADRID_SEARCH_URL='https://oficinavirtualempleo.comunidad.madrid/AreaPublica/Ofertas/';
+const CLM_NAME='Empleo CLM — ofertas de empleo',CLM_LABEL='Empleo CLM / Junta de Comunidades de Castilla-La Mancha';
+const CLM_API_URL='https://empleabilidad-public.jccm.es/api/mostrar-ofertas-publicas';
+const CLM_DETAIL_URL='https://empleo.castillalamancha.es/public/oferta-publica/detalle;id=';
 const LANBIDE_NAME='Lanbide — ofertas de empleo';
 const LANBIDE_LABEL='Lanbide / Servicio Vasco de Empleo · CC BY 4.0';
 const LANBIDE_PROVINCES=new Map([['alava','Álava'],['araba','Álava'],['bizkaia','Bizkaia'],['vizcaya','Bizkaia'],['gipuzkoa','Gipuzkoa'],['guipuzcoa','Gipuzkoa']]);
@@ -213,6 +216,48 @@ async function fetchMadridOffers(){
  console.log('MADRID_OFFERS_FETCH','received='+rows.length,'recent='+jobs.length);
  return rows;
 }
+function parseClmDate(value){
+ const text=String(value||'').trim();
+ return parseIsoDate(text)||parseDmy(text);
+}
+function clmProvince(location){
+ const value=cleanText(location||'');
+ const match=value.match(/\\(([^)]+)\\)\\s*$/);
+ const raw=match?match[1].trim():value.trim();
+ const provinces=['Albacete','Ciudad Real','Cuenca','Guadalajara','Toledo'];
+ const province=provinces.find(name=>name.toLowerCase()===raw.toLowerCase());
+ return province||'';
+}
+export function mapClmOffers(rows,now=new Date()){
+ if(!Array.isArray(rows))throw new TypeError('Empleo CLM offers are not an array');
+ const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\\s*\\([^)]*\\)\\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
+  if(!/^\\d{3,10}$/.test(id)||!title||!location||seen.has(id)||(deadline&&deadline<today))continue;
+  seen.add(id);
+  const isPublic=row.itPublica===true||row.itPublica===1||String(row.itPublica).toLowerCase()==='true';
+  const url=CLM_DETAIL_URL+encodeURIComponent(id);
+  const description=[company?'Empresa: '+company:'','Localidad: '+city,province?'Provincia: '+province:'',schedule?'Jornada: '+schedule:'',contract?'Contrato: '+contract:'',salary?'Salario: '+salary:'',deadline?'Plazo de solicitud hasta: '+deadline:'','Oferta publicada en el portal oficial Empleo CLM. Comprueba requisitos y disponibilidad en la ficha original.'].filter(Boolean).join(' · ').slice(0,1800);
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location,url,sector:(isPublic?'Empleo público':'Empleo privado')+' — Castilla-La Mancha',...(deadline?{deadline:deadline+'T23:59:00.000Z'}:{}),...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:CLM_LABEL});
+ }
+ return jobs;
+}
+async function fetchClmOffers(){
+ const fetchPage=async page=>{
+  const response=await fetch(CLM_API_URL+'?page='+page+'&size=100',{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'application/json','Referer':'https://empleo.castillalamancha.es/ofertas-publica'},signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw new Error('Empleo CLM API HTTP '+response.status+' page '+page);
+  const payload=await response.json(),data=payload?.data;
+  if(!data||!Array.isArray(data.content))throw new Error('Empleo CLM API returned an unexpected page shape');
+  return data;
+ };
+ const first=await fetchPage(0),totalPages=Math.max(1,Math.min(10,Number(first.totalPages)||1));
+ const rest=await Promise.all(Array.from({length:totalPages-1},(_,index)=>fetchPage(index+1)));
+ const rows=[...first.content,...rest.flatMap(page=>page.content)];
+ if(!rows.length)throw new Error('Empleo CLM API returned no offers');
+ console.log('CLM_OFFERS_FETCH','pages='+totalPages,'received='+rows.length,'total='+first.totalElements);
+ return rows;
+}
 function parseLanbideDate(value){
  const raw=String(value??'').trim();
  if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return parseIsoDate(raw);
@@ -348,6 +393,7 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  if(payloads?.cantabriaPayload||payloads?.cantabriaError)merged=mergeOne(merged,{name:CANTABRIA_NAME,label:CANTABRIA_LABEL,payload:payloads?.cantabriaPayload,mapper:mapCantabriaOffers,now,previousCache,fetchError:payloads?.cantabriaError,scope:'Cantabria — ofertas privadas actualmente en difusión en el portal oficial',attribution:'Servicio Cántabro de Empleo — Emplea Cantabria',updateFrequency:'consulta periódica; ofertas en difusión al consultar el portal'});
  if(payloads?.soibPayload||payloads?.soibError)merged=mergeOne(merged,{name:SOIB_NAME,label:SOIB_LABEL,payload:payloads?.soibPayload,mapper:mapSoibPrivateOffers,now,previousCache,fetchError:payloads?.soibError,scope:'Illes Balears — ofertas privadas gestionadas por SOIB',attribution:'Servei d’Ocupació de les Illes Balears (SOIB)',updateFrequency:'consulta diaria; fechas de solicitud abiertas en el portal'});
  if(payloads?.madridPayload||payloads?.madridError)merged=mergeOne(merged,{name:MADRID_NAME,label:MADRID_LABEL,payload:payloads?.madridPayload,mapper:mapMadridOffers,now,previousCache,fetchError:payloads?.madridError,scope:'Comunidad de Madrid — ofertas gestionadas desde sus Oficinas de Empleo',attribution:'Comunidad de Madrid — Oficina Virtual de Empleo',updateFrequency:'consulta periódica; fecha de publicación visible en el portal'});
+ if(payloads?.clmPayload||payloads?.clmError)merged=mergeOne(merged,{name:CLM_NAME,label:CLM_LABEL,payload:payloads?.clmPayload,mapper:mapClmOffers,now,previousCache,fetchError:payloads?.clmError,scope:'Castilla-La Mancha — ofertas privadas y públicas publicadas en Empleo CLM',attribution:'Junta de Comunidades de Castilla-La Mancha — Empleo CLM',updateFrequency:'consulta periódica; ofertas activas en el buscador oficial'});
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
  return merged;
 }
@@ -378,13 +424,13 @@ async function main(){
 
 
 
- try{const response=await fetch('https://empleabilidad-public.jccm.es/api/mostrar-ofertas-publicas?page=0&size=100',{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'application/json','Referer':'https://empleo.castillalamancha.es/ofertas-publica'},signal:AbortSignal.timeout(15000)}),payload=await response.json(),data=payload?.data,content=Array.isArray(data?.content)?data.content:[],samples=content.slice(0,4).map(row=>({idOferta:row.idOferta,oferta:row.oferta,empresa:row.empresa,ubicacion:row.ubicacion,jornada:row.jornada,salario:row.salario,fechaPostulacionHasta:row.fechaPostulacionHasta,tipoContrato:row.tipoContrato,itPublica:row.itPublica,itInscripcionOfertaPublica:row.itInscripcionOfertaPublica}));console.log('CLM_PUBLIC_API_SAMPLE',JSON.stringify({status:response.status,size:data?.size,number:data?.number,numberOfElements:data?.numberOfElements,totalElements:data?.totalElements,totalPages:data?.totalPages,contentCount:content.length,samples}));}catch(error){console.log('CLM_PUBLIC_API_SAMPLE_ERROR',String(error.message||error).slice(0,200));}
 
 
 
- const [pub,murcia,aragon,galicia,cantabria,soib,madrid,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
+
+ const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
