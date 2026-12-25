@@ -33,7 +33,10 @@ try {
       { sector: 'Administración', error: 'URLError', detail: '<urlopen error timed out>' }
     ],
     max_age_days: 30,
-    supplemental_sources: [{ name: 'ECYL', job_source_label: 'ECYL', recent_records_accepted: 3 }],
+    supplemental_sources: [
+      { name: 'ECYL', job_source_label: 'ECYL', recent_records_accepted: 3 },
+      { name: 'SCE Canarias', job_source_label: 'SCE Canarias', status: 'success', checked_at: new Date(now - 2 * 3600000).toISOString() }
+    ],
     jobs: [
       job('a-new', 'Ávila', 1, { city: 'Arévalo', municipality: 'Arévalo', location: 'Arévalo, Ávila' }),
       job('a-second', 'Ávila', 2),
@@ -67,11 +70,18 @@ try {
   assert.equal(result.job_count, 19);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
-  assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
+  assert.equal(result.updated_at, source.supplemental_sources[1].checked_at, 'cache updated_at must reflect the newest successful supplemental source refresh, not stale primary data or compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
-  assert.ok(Date.now() - Date.parse(result.updated_at) > 35 * 3600000, 'a stale source cache must remain visibly stale after compaction');
+  assert.ok(Date.now() - Date.parse(result.updated_at) < 3 * 3600000, 'a newly refreshed supplemental source must prevent the whole cache from appearing stale');
   assert.ok(result.jobs.some(item => item.u.endsWith('/old-active')), 'retain an older listing while its application deadline is still open');
   assert.ok(!result.jobs.some(item => item.u.endsWith('/old-expired')), 'exclude an older listing after its application deadline has passed');
+  const staleInput = path.join(dir, 'stale-input.json');
+  const staleOutput = path.join(dir, 'stale-output.json');
+  const staleSource = { ...source, supplemental_sources: [{ name: 'ECYL', job_source_label: 'ECYL', status: 'stale_fallback', checked_at: new Date(now).toISOString() }] };
+  fs.writeFileSync(staleInput, JSON.stringify(staleSource));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), staleInput, staleOutput], { stdio: 'pipe' });
+  const staleResult = JSON.parse(fs.readFileSync(staleOutput, 'utf8'));
+  assert.equal(staleResult.updated_at, staleSource.updated_at, 'failed or stale-fallback checks must not make old job data look fresh');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
