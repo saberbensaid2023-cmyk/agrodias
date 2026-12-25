@@ -88,9 +88,9 @@ export function mapAragonBoeOffers(rows,now=new Date(),maxAgeDays=30){
 }
 function parseLanbideDate(value){
  const raw=String(value??'').trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return parseIsoDate(raw);
- if(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(raw))return parseDmy(raw);
- if(/^\\d{8}$/.test(raw))return parseIsoDate(raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8));
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return parseIsoDate(raw);
+ if(/^\d{2}\/\d{2}\/\d{4}$/.test(raw))return parseDmy(raw);
+ if(/^\d{8}$/.test(raw))return parseIsoDate(raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8));
  const timestamp=Date.parse(raw);
  return Number.isFinite(timestamp)?new Date(timestamp).toISOString().slice(0,10):'';
 }
