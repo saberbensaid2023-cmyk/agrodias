@@ -148,7 +148,9 @@ test('published jobs UI reports supplemental source health in all four languages
   if(!html.includes("x.status==='success'"))throw new Error('successful supplemental sources must be counted');
   if(!html.includes("['stale_fallback','partial_with_fallback'].includes(x.status)"))throw new Error('stale supplemental sources must be counted');
   if(!html.includes("['error','partial'].includes(x.status)"))throw new Error('failed supplemental sources must be counted');
-  if(!html.includes("l.supplementalHealth(supplementalOk,supplementalStale,supplementalFailed)"))throw new Error('supplemental source health must be rendered in jobs status');
+  if(!html.includes("l.supplementalHealth(supplementalOk,supplementalStale,supplementalFailed,supplementalFallbackRecords)"))throw new Error('supplemental source health must include retained fallback listing counts');
+  if(!html.includes('stale_records_reused'))throw new Error('fallback listing counts must come from source metadata');
+  for(const key of ['Anuncios antiguos conservados:','إعلانات قديمة محفوظة:','Older listings retained:','Annonces anciennes conservées :'])if(!html.includes(key))throw new Error('missing localized retained fallback count '+key);
 });
 
 
