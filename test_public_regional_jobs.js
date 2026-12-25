@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mapSaeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -294,4 +294,29 @@ assert.equal(sexpeSource.status,'success');
 assert.equal(sexpeSource.recent_records_accepted,1);
 
 
-console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM SEXPE and Lanbide employment integration tests passed.');
+
+const saeRows=[
+ {idOferta:'01-2026-55782',fechaInicio:'15-12-2026 13:17',fechaFin:'25-12-2026 23:59',denominacionPuesto:'RESPONSABLE DE ADMINISTRACION',pais:{id:'724',nombre:'ESPAÑA'},comunidadAutonoma:{id:'01',nombre:'ANDALUCÍA'},provincia:{id:'41',nombre:'SEVILLA'},municipio:{id:'41021',nombre:'CAMAS'},ofertaPublica:'N',textoLibreDifusion:'Se oferta puesto de trabajo para Responsable de administración. Contrato indefinido, jornada parcial y salario de 1718 euros/mes.',categoria:{id:'1',nombre:'ADMINISTRACIÓN'},tipoContrato:{id:'1',nombre:'LABORAL INDEFINIDO'},puestosOfertados:1,salarioMensualBrutoMinimo:1718,jornadaLaboral:{id:'2',nombre:'PARCIAL'}},
+ {idOferta:'01-2026-00002',fechaInicio:'15-12-2026 13:17',fechaFin:'20-12-2026 23:59',denominacionPuesto:'Oferta caducada',pais:{id:'724',nombre:'ESPAÑA'},provincia:{id:'41',nombre:'SEVILLA'},municipio:{nombre:'SEVILLA'}},
+ {idOferta:'01-2026-00003',fechaInicio:'15-12-2026 13:17',fechaFin:'25-12-2026 23:59',denominacionPuesto:'Oferta extranjera',pais:{id:'250',nombre:'FRANCIA'},provincia:{id:'41',nombre:'SEVILLA'},municipio:{nombre:'SEVILLA'}},
+ {idOferta:'bad-id',fechaInicio:'15-12-2026 13:17',fechaFin:'25-12-2026 23:59',denominacionPuesto:'Código incorrecto',pais:{id:'724',nombre:'ESPAÑA'},provincia:{id:'41',nombre:'SEVILLA'},municipio:{nombre:'SEVILLA'}},
+ {idOferta:'01-2026-00004',fechaInicio:'01-10-2026 09:00',fechaFin:'25-12-2026 23:59',denominacionPuesto:'Oferta antigua',pais:{id:'724',nombre:'ESPAÑA'},provincia:{id:'41',nombre:'SEVILLA'},municipio:{nombre:'SEVILLA'}}
+];
+const saeJobs=mapSaeOffers(saeRows,now);
+assert.equal(saeJobs.length,1);
+assert.equal(saeJobs[0].title,'RESPONSABLE DE ADMINISTRACION');
+assert.equal(saeJobs[0].city,'CAMAS');
+assert.deepEqual(saeJobs[0].province_hits,['Sevilla']);
+assert.equal(saeJobs[0].published,'2026-12-15T12:17:00.000Z');
+assert.equal(saeJobs[0].deadline,'2026-12-25T22:59:00.000Z');
+assert.equal(saeJobs[0].source,'Servicio Andaluz de Empleo — SAE');
+assert.match(saeJobs[0].description,/Salario bruto mensual mínimo: 1718 €/);
+assert.match(saeJobs[0].url,/saempleo\.es\/ags\/candidaturas\/lista-ofertas-publicas\/detalle-oferta\?ofertaId=01-2026-55782/);
+const mergedWithSae=mergePublicRegionalJobs(source,{saePayload:saeRows},now);
+const saeSource=mergedWithSae.supplemental_sources.find(item=>item.name==='SAE — ofertas publicadas');
+assert.equal(saeSource.status,'success');
+assert.equal(saeSource.recent_records_accepted,1);
+assert.equal(saeSource.job_source_label,'Servicio Andaluz de Empleo — SAE');
+assert.throws(()=>mapSaeOffers({},now),/not an array/);
+
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM SEXPE Lanbide and SAE employment integration tests passed.');
