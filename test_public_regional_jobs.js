@@ -268,17 +268,21 @@ assert.deepEqual(sexpePages,[{page:2,url:'https://sexpeemplea.juntaex.es/empleo_
 
 const navPages=parseNavarraPaginationLinks('<a href="/EmpleoIntermediacion/listadodeofertas/2">2</a><a href="/EmpleoIntermediacion/listadodeofertas/5">5</a><a href="https://evil.example/EmpleoIntermediacion/listadodeofertas/6">6</a>');
 assert.deepEqual(navPages,[{page:2,url:'https://administracionelectronica.navarra.es/EmpleoIntermediacion/listadodeofertas/2'},{page:5,url:'https://administracionelectronica.navarra.es/EmpleoIntermediacion/listadodeofertas/5'}]);
-const navHtml='<div class="offer-card"><h3>Operario/a de elaboración y fabricación de chin-chin y coated peanuts</h3><p>15/2026/006028</p><span>home</span> Ansoáin/Antsoain <span>groups</span> 1 <span>date_range</span> 23/12/2026 - 07/01/2027 <a href="/EmpleoIntermediacion/empleo/21529">Ver oferta</a></div>';
+const navHtml='<div class="offer-card"><h3>Operario/a de elaboración y fabricación de chin-chin y coated peanuts</h3><p>15/2026/006028</p><span>home</span> Ansoáin/Antsoain <span>groups</span> 1 <span>date_range</span> 23/12/2026 - 07/01/2027 <a href="/EmpleoIntermediacion/empleo/21529">Ver oferta</a></div><div class="offer-card"><h3>Especialista en ventas</h3><p>15/2026/006029</p><span>home</span> Pamplona/Iruña <span>groups</span> 1 <span>date_range</span> 23/12/2026 - 30/12/2026 <a href="/EmpleoIntermediacion/empleo/21530">Ver oferta</a></div>';
 const navParsed=parseNavarraOffersHtml(navHtml);
-assert.equal(navParsed.length,1);
+assert.equal(navParsed.length,2);
 assert.equal(navParsed[0].id,'21529');
 assert.equal(navParsed[0].code,'15/2026/006028');
 assert.equal(navParsed[0].title,'Operario/a de elaboración y fabricación de chin-chin y coated peanuts');
 assert.equal(navParsed[0].city,'Ansoáin/Antsoain');
 assert.equal(navParsed[0].start,'23/12/2026');
 assert.equal(navParsed[0].end,'07/01/2027');
+assert.equal(navParsed[1].id,'21530');
+assert.equal(navParsed[1].code,'15/2026/006029');
+assert.equal(navParsed[1].title,'Especialista en ventas');
+assert.equal(navParsed[1].city,'Pamplona/Iruña');
 const navJobs=mapNavarraOffers(navParsed,now);
-assert.equal(navJobs.length,1);
+assert.equal(navJobs.length,2);
 assert.deepEqual(navJobs[0].province_hits,['Navarra']);
 assert.equal(navJobs[0].source,'Servicio Navarro de Empleo — Nafar Lansare');
 assert.match(navJobs[0].description,/Código de oferta/);
@@ -287,10 +291,10 @@ assert.throws(()=>mapNavarraOffers({},now),/not an array/);
 const mergedWithNavarra=mergePublicRegionalJobs(source,{navarraPayload:navParsed},now);
 assert.equal(mergedWithNavarra.source_count,14);
 assert.equal(mergedWithNavarra.successful_sources,9);
-assert.equal(mergedWithNavarra.jobs.length,1);
+assert.equal(mergedWithNavarra.jobs.length,2);
 const navSource=mergedWithNavarra.supplemental_sources.find(item=>item.name==='Servicio Navarro de Empleo — Nafar Lansare');
 assert.equal(navSource.status,'success');
-assert.equal(navSource.recent_records_accepted,1);
+assert.equal(navSource.recent_records_accepted,2);
 
 const sexpeHtml=`
 <div class="offer-card"><h4>CONDUCTOR/A DE CAMIÓN</h4><p>Fecha Publicación: 20/12/2026</p><p>Localidad: ALBUERA, LA</p><p>Requisito: TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026025267&limite=&modulo=ofertas&pagina=datos.php">Acceder</a></div>
