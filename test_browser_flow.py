@@ -335,7 +335,16 @@ with sync_playwright() as p:
             features = [] if 'melilla' in query else [{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'county':county,'country':'Spain'}}]
             body = {'type':'FeatureCollection','features':features}
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
-        page.route("https://nominatim.openstreetmap.org/search?**", lambda route: route.fulfill(status=200, content_type="application/json", body=__import__('json').dumps(([{"name":"Melilla","lat":"35.292","lon":"-2.938","country_code":"es","address":{"city":"Melilla","province":"Melilla"}}] if "melilla" in parse_qs(urlparse(route.request.url).query).get("q", [""])[0].lower() else ([{"name":"Madrid","lat":"40.4168","lon":"-3.7038","country_code":"es","address":{"city":"Madrid","province":"Madrid"}}] if "madrid" in parse_qs(urlparse(route.request.url).query).get("q", [""])[0].lower() else []))))
+        def mock_nominatim(route):
+            query = parse_qs(urlparse(route.request.url).query).get('q', [''])[0].lower()
+            if 'melilla' in query:
+                results = [{"name":"Melilla","lat":"35.292","lon":"-2.938","country_code":"es","address":{"city":"Melilla","province":"Melilla"}}]
+            elif 'madrid' in query:
+                results = [{"name":"Madrid","lat":"40.4168","lon":"-3.7038","country_code":"es","address":{"city":"Madrid","province":"Madrid"}}]
+            else:
+                results = []
+            route.fulfill(status=200, content_type="application/json", body=__import__('json').dumps(results))
+        page.route("https://nominatim.openstreetmap.org/search?**", mock_nominatim)
         page.route("https://photon.komoot.io/api/**", mock_photon)
         official_sne = page.locator('#nationalJobsButtonLink')
         page.locator('#publishedJobsAdvancedFilters > summary').click()
