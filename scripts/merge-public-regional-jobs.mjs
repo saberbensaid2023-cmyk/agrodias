@@ -20,7 +20,6 @@ const SCE_NAME='SCE Canarias — ofertas de empleo',SCE_LABEL='Servicio Canario 
 const SCE_PAGE_URL='https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp';
 const SCE_API_URL='https://www3.gobiernodecanarias.org/empleo/SERELE-Inter/api/v2.0/ofertas/difusion?plataformaCliente=LGOPTIMUSL5::APPMOVIL::ANDROID-2.1::V2.0';
 const SCE_DETAIL_URL='https://www.gobiernodecanarias.org/empleo/sce/principal/areas_tematicas/empleo/demanda_y_ofertas_de_empleo/buscador_ofertas_empleo.html';
-const LARIOJA_NAME='La Rioja — ofertas de empleo',LARIOJA_LABEL='Servicio Riojano de Empleo — Gobierno de La Rioja',LARIOJA_URL='https://bi.larioja.org/pentaho/empleo_cae/ofertas/difusion/tabla_detalle.jsp';
 const LANBIDE_NAME='Lanbide — ofertas de empleo';
 const LANBIDE_LABEL='Lanbide / Servicio Vasco de Empleo · CC BY 4.0';
 const LANBIDE_PROVINCES=new Map([['alava','Álava'],['araba','Álava'],['bizkaia','Bizkaia'],['vizcaya','Bizkaia'],['gipuzkoa','Gipuzkoa'],['guipuzcoa','Gipuzkoa']]);
@@ -131,39 +130,6 @@ export function mapCantabriaOffers(rows,now=new Date(),maxAgeDays=30){
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Empleo privado — Cantabria',published:published+'T12:00:00.000Z',province_hits:['Cantabria'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:CANTABRIA_LABEL});
  }
  return jobs;
-}
-export function parseLaRiojaOffersHtml(html){
- if(typeof html!=='string')throw new TypeError('La Rioja offers page is not HTML text');
- const plain=cleanText(html),headers=[...plain.matchAll(/([A-ZÁÉÍÓÚÜÑ0-9][A-ZÁÉÍÓÚÜÑ0-9 /().,'ºª-]{2,140}?)\s+Lugar\s+(.{2,100}?)\s+Rango difusión\s+(\d{2}\/\d{2}\/\d{4})\s*[-–]\s*(\d{2}\/\d{2}\/\d{4})\s+Oferta\s+(17\d{10})/g)];
- const rows=[],seen=new Set();
- for(let i=0;i<headers.length;i++){
-  const match=headers[i],id=match[5],title=cleanText(match[1]),city=cleanText(match[2]).replace(/\s*\(LA RIOJA\)\s*$/i,'').trim(),start=parseDmy(match[3]),end=parseDmy(match[4]);
-  if(!/^17\d{10}$/.test(id)||!title||!city||!start||!end||seen.has(id))continue;
-  const detail=plain.slice(match.index+match[0].length,headers[i+1]?.index??plain.length).trim();
-  seen.add(id);rows.push({id,title,city,start,end,detail,url:LARIOJA_URL});
- }
- return rows;
-}
-export function mapLaRiojaOffers(rows,now=new Date()){
- if(!Array.isArray(rows))throw new TypeError('La Rioja offers are not an array');
- const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
- for(const row of rows){
-  if(!row||typeof row!=='object')continue;
-  const id=String(row.id||'').trim(),title=cleanText(row.title||''),city=cleanText(row.city||''),start=parseIsoDate(row.start),end=parseIsoDate(row.end),detail=cleanText(row.detail||''),url=safeHttps(row.url||LARIOJA_URL,'bi.larioja.org',/^\/pentaho\/empleo_cae\/ofertas\/difusion\/tabla_detalle\.jsp$/);
-  if(!/^17\d{10}$/.test(id)||!title||!city||!start||start>today||!end||end<today||!url||seen.has(id))continue;
-  seen.add(id);
-  const description=['Código de oferta: '+id,'Localidad: '+city,detail?'Información y requisitos: '+detail.slice(0,1450):'','Oferta publicada por el Servicio Riojano de Empleo. Comprueba condiciones y disponibilidad en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1800);
-  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Empleo — La Rioja',published:start+'T12:00:00.000Z',deadline:end+'T23:59:00.000Z',province_hits:['La Rioja'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:LARIOJA_LABEL});
- }
- return jobs;
-}
-async function fetchLaRiojaOffers(){
- const response=await fetch(LARIOJA_URL,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/xhtml+xml'},signal:AbortSignal.timeout(25000)});
- if(!response.ok)throw new Error('La Rioja employment portal HTTP '+response.status);
- const html=await response.text(),rows=parseLaRiojaOffersHtml(html),jobs=mapLaRiojaOffers(rows);
- if(!jobs.length)throw new Error('La Rioja portal returned no current parseable offers');
- console.log('LARIOJA_OFFERS_FETCH','received='+rows.length,'current='+jobs.length);
- return rows;
 }
 async function fetchCantabriaOffers(){
  const url=new URL(CANTABRIA_SEARCH_URL);
@@ -552,7 +518,6 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  if(payloads?.sexpePayload||payloads?.sexpeError)merged=mergeOne(merged,{name:SEXPE_NAME,label:SEXPE_LABEL,payload:payloads?.sexpePayload,mapper:mapSexpeOffers,now,previousCache,fetchError:payloads?.sexpeError,scope:'Extremadura — ofertas gestionadas por SEXPE',attribution:'Servicio Extremeño Público de Empleo (SEXPE)',updateFrequency:'consulta periódica; fecha de publicación visible en el portal'});
  if(payloads?.scePayload||payloads?.sceError)merged=mergeOne(merged,{name:SCE_NAME,label:SCE_LABEL,payload:payloads?.scePayload,mapper:mapSceOffers,now,previousCache,fetchError:payloads?.sceError,scope:'Canarias — ofertas en difusión del Servicio Canario de Empleo',attribution:'Servicio Canario de Empleo — Gobierno de Canarias',updateFrequency:'consulta periódica; ofertas en difusión del buscador oficial'});
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
- if(payloads?.lariojaPayload||payloads?.lariojaError)merged=mergeOne(merged,{name:LARIOJA_NAME,label:LARIOJA_LABEL,payload:payloads?.lariojaPayload,mapper:mapLaRiojaOffers,now,previousCache,fetchError:payloads?.lariojaError,scope:'La Rioja — ofertas de empleo en difusión publicadas por el Servicio Riojano de Empleo',attribution:'Gobierno de La Rioja — Servicio Riojano de Empleo',updateFrequency:'ofertas en difusión al consultar el portal oficial'});
  return merged;
 }
 async function fetchJson(url,attempts=2){
@@ -598,10 +563,9 @@ async function main(){
 
 
 
- const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide,larioja]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON'),fetchLaRiojaOffers()]);
- if(larioja.status==='rejected')console.log('LARIOJA_OFFERS_ERROR',String(larioja.reason?.message||larioja.reason).slice(0,500));
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',scePayload:sce.status==='fulfilled'?sce.value:null,sceError:sce.status==='rejected'?String(sce.reason?.message||sce.reason):'',sexpePayload:sexpe.status==='fulfilled'?sexpe.value:null,sexpeError:sexpe.status==='rejected'?String(sexpe.reason?.message||sexpe.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):'',lariojaPayload:larioja.status==='fulfilled'?larioja.value:null,lariojaError:larioja.status==='rejected'?String(larioja.reason?.message||larioja.reason):''},new Date(),previousCache);
+ const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',scePayload:sce.status==='fulfilled'?sce.value:null,sceError:sce.status==='rejected'?String(sce.reason?.message||sce.reason):'',sexpePayload:sexpe.status==='fulfilled'?sexpe.value:null,sexpeError:sexpe.status==='rejected'?String(sexpe.reason?.message||sexpe.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,SCE_NAME,SEXPE_NAME,LANBIDE_NAME,LARIOJA_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,SCE_NAME,SEXPE_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
