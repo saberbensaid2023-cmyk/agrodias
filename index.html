@@ -2011,15 +2011,15 @@ function parseMonthlyImportassRows(pages){
   const months={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
   const monthToken='(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)';
   const monthNumber='(?:0?[1-9]|1[0-2])';
-  const jornada='jornadas\s+reales(?:\s+trabajadas)?';
+  const jornada='jornadas\\s+reales(?:\\s+trabajadas)?';
   const out=[],seen=new Set();
   const patterns=[
-    {re:new RegExp('\\b('+monthToken+')\s+(20\\d{2})\\b.*?\\b(\\d{1,2})\s+'+jornada,'i'),kind:'named-first'},
-    {re:new RegExp('\\b(\\d{1,2})\s+'+jornada+'.*?\\b('+monthToken+')\s+(20\\d{2})\\b','i'),kind:'named-last'},
-    {re:new RegExp('\\b('+monthNumber+')[./-](20\\d{2})\\b.*?\\b(\\d{1,2})\s+'+jornada,'i'),kind:'numeric-first'},
-    {re:new RegExp('\\b(\\d{1,2})\s+'+jornada+'.*?\\b('+monthNumber+')[./-](20\\d{2})\\b','i'),kind:'numeric-last'},
-    {re:new RegExp('\\b('+monthToken+')\s*[|;]\s*(20\\d{2})\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'named-pipe'},
-    {re:new RegExp('\\b('+monthNumber+')\s*[|;]\s*(20\\d{2})\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'numeric-pipe'}
+    {re:new RegExp('\\b('+monthToken+')\\s+(20\\d{2})\\b.*?\\b(\\d{1,2})\\s+'+jornada,'i'),kind:'named-first'},
+    {re:new RegExp('\\b(\\d{1,2})\\s+'+jornada+'.*?\\b('+monthToken+')\\s+(20\\d{2})\\b','i'),kind:'named-last'},
+    {re:new RegExp('\\b('+monthNumber+')[./-](20\\d{2})\\b.*?\\b(\\d{1,2})\\s+'+jornada,'i'),kind:'numeric-first'},
+    {re:new RegExp('\\b(\\d{1,2})\\s+'+jornada+'.*?\\b('+monthNumber+')[./-](20\\d{2})\\b','i'),kind:'numeric-last'},
+    {re:new RegExp('\\b('+monthToken+')\\s*[|;]\\s*(20\\d{2})\\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'named-pipe'},
+    {re:new RegExp('\\b('+monthNumber+')\\s*[|;]\\s*(20\\d{2})\\s*[|;].*?\\b(\\d{1,2})\\b.*?\\b'+jornada,'i'),kind:'numeric-pipe'}
   ];
   const monthValue=v=>/^\d+$/.test(String(v))?Number(v):months[String(v).toLowerCase()];
   pages.forEach((lines,pi)=>{
@@ -2353,7 +2353,7 @@ renderDocumentHistory();
   const lines=clean.split(/\\n+/).map(x=>x.trim()).filter(x=>x.length>3);
   const sentences=clean.replace(/\\n/g,' ').match(/[^.!?؟。]+[.!?؟。]?/g)||[];
   const first=sentences.map(x=>x.trim()).filter(x=>x.length>18).slice(0,4);
-  const keyLines=lines.filter(x=>/(\\b\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}\\b|\\b\\d+[,.]\\d{2}\s*€|\\b(?:fecha|plazo|importe|total|salario|contrato|alta|baja|notificaci[oó]n|requerimiento|documentaci[oó]n|resoluci[oó]n)\\b|\\b(?:date|deadline|amount|total|salary|contract|notice|decision)\\b|(?:تاريخ|أجل|مبلغ|راتب|عقد|إشعار|قرار))/i.test(x)).slice(0,8);
+  const keyLines=lines.filter(x=>/(\\b\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}\\b|\\b\\d+[,.]\\d{2}\\s*€|\\b(?:fecha|plazo|importe|total|salario|contrato|alta|baja|notificaci[oó]n|requerimiento|documentaci[oó]n|resoluci[oó]n)\\b|\\b(?:date|deadline|amount|total|salary|contract|notice|decision)\\b|(?:تاريخ|أجل|مبلغ|راتب|عقد|إشعار|قرار))/i.test(x)).slice(0,8);
   const chosen=[...new Set([...first,...keyLines])].slice(0,10);
   return (chosen.length?chosen.join('\\n'):clean.slice(0,1100)).slice(0,2400);
  }
