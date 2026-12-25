@@ -58,6 +58,10 @@ try {
       { title: 'Oferta con para y provincia', description: 'Empresa selecciona personal para Olmedo (Valladolid). Funciones del puesto.', url: 'https://europa.eu/eures/test/town-and-province', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 7.87 * 3600000).toISOString(), source: 'ECYL', sector: 'Test' },
       { title: 'Oferta con varios lugares', description: 'Puesto para las residencias de la tercera edad de Villagonzalo (Burgos) y Burgos.', url: 'https://europa.eu/eures/test/multiple-towns', province_hits: ['Burgos'], published: new Date(todayNoonUtc - 7.88 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       { title: 'Oferta en polígono industrial', description: 'Empresa ubicada en el Polígono Malpica. Requisitos del puesto.', url: 'https://europa.eu/eures/test/industrial-estate', province_hits: ['Zaragoza'], published: new Date(todayNoonUtc - 7.89 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con localidad al final de frase', description: 'Residencia de mayores, en Ayamonte (Huelva). Se ofrece contrato indefinido.', url: 'https://europa.eu/eures/test/last-locality-marker', province_hits: ['Huelva'], published: new Date(todayNoonUtc - 7.91 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con especialidad antes del municipio', description: 'Servicios de urgencias hospitalarias para guardias, en Puerto Real (Cádiz). Jornada completa.', url: 'https://europa.eu/eures/test/last-locality-marker-2', province_hits: ['Cádiz'], published: new Date(todayNoonUtc - 7.92 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta de peluquería con municipio', description: 'Se necesita personal de peluquería en El Burgo de Osma (Soria). Contrato temporal.', url: 'https://europa.eu/eures/test/burgo-osma', province_hits: ['Soria'], published: new Date(todayNoonUtc - 7.93 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con horario que no es localidad', description: 'Horario de 9:00 a 14:00 horas indicando oferta Nº 24812.', url: 'https://europa.eu/eures/test/not-a-location', province_hits: ['León'], published: new Date(todayNoonUtc - 7.94 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       job('yesterday', 'Huelva', 36),
       { title: 'Old but still open', description: 'Open application', url: 'https://europa.eu/eures/test/old-active', province_hits: ['Illes Balears'], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc + 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'Old and expired', description: 'Closed application', url: 'https://europa.eu/eures/test/old-expired', province_hits: [], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc - 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
@@ -71,10 +75,10 @@ try {
   ], { stdio: 'pipe' });
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
-  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Burgos', 'Cáceres', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid', 'Zaragoza'].sort());
-  assert.equal(result.job_count, 24);
+  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Soria', 'Valencia', 'Valladolid', 'Zaragoza'].sort());
+  assert.equal(result.job_count, 28);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 22, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
+  assert.equal(result.today_job_count, 26, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
   assert.equal(result.updated_at, source.supplemental_sources[1].checked_at, 'cache updated_at must reflect the newest successful supplemental source refresh, not stale primary data or compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) < 3 * 3600000, 'a newly refreshed supplemental source must prevent the whole cache from appearing stale');
@@ -116,6 +120,14 @@ try {
   assert.equal(businessInTown.city, 'Navalmoral de la Mata', 'recognize an employer explicitly stated to be in a named town');
   const townAndProvince = result.jobs.find(item => item.u.endsWith('/town-and-province'));
   assert.equal(townAndProvince.city, 'Olmedo', 'accept a job-location phrase paired with its matching province');
+  const lastMarker = result.jobs.find(item => item.u.endsWith('/last-locality-marker'));
+  assert.equal(lastMarker.city, 'Ayamonte', 'choose the final source-stated municipality before its province suffix');
+  const lastMarkerTwo = result.jobs.find(item => item.u.endsWith('/last-locality-marker-2'));
+  assert.equal(lastMarkerTwo.city, 'Puerto Real', 'ignore preceding job-specialty text when the location follows a comma');
+  const burgoOsma = result.jobs.find(item => item.u.endsWith('/burgo-osma'));
+  assert.equal(burgoOsma.city, 'El Burgo de Osma', 'extract a multiword municipality from a source location phrase');
+  const notALocation = result.jobs.find(item => item.u.endsWith('/not-a-location'));
+  assert.equal(notALocation.city, '', 'do not mistake working hours or contact instructions for a municipality');
   const multipleTowns = result.jobs.find(item => item.u.endsWith('/multiple-towns'));
   assert.equal(multipleTowns.city, '', 'exclude a role that names more than one workplace');
   const industrialEstate = result.jobs.find(item => item.u.endsWith('/industrial-estate'));
