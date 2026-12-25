@@ -307,7 +307,7 @@ with sync_playwright() as p:
                 name, coords, county = 'Zaragoza', [-0.889, 41.648], 'Zaragoza'
             elif 'bilbao' in query:
                 name, coords, county = 'Bilbao', [-2.935, 43.263], 'Bizkaia'
-            elif 'palma' in query:
+            elif 'palma' in query and 'las palmas' not in query:
                 name, coords, county = 'Palma', [2.650, 39.570], 'Illes Balears'
             elif 'a coruna' in query or 'a coruña' in query:
                 name, coords, county = 'A Coruña', [-8.410, 43.360], 'A Coruña'
