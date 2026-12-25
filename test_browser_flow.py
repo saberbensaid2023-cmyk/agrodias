@@ -313,7 +313,7 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         # A 25 km radius from Isla Cristina must not include province-wide Huelva jobs or Sevilla.
         page.locator('#publishedJobsRadius').select_option('25')
-        page.wait_for_function("document.querySelector('#publishedJobsRadiusStatus')?.textContent.includes('localidad concreta')", timeout=15000)
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('localidad concreta')", timeout=15000)
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 1 de 1')", timeout=15000)
         assert page.locator('#publishedJobsResults article').count() == 1
         assert 'Isla Cristina' in page.locator('#publishedJobsResults').inner_text()
