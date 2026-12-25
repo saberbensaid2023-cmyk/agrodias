@@ -34,7 +34,7 @@ function selectCoverageBalancedJobs(candidates, limit) {
   const minimumPerProvince = 10;
   const maximumPerProvince = 50;
   const minimumPerSource = 10;
-  const maximumPerSource = 400;
+  const maximumPerSource = 450;
   const addIfBalanced = job => {
     const jobAreas = jobProvinces(job);
     if ((sourceCounts.get(jobSource(job)) || 0) >= maximumPerSource) return;
