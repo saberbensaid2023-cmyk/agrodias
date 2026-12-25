@@ -1539,6 +1539,84 @@ with sync_playwright() as p:
         finally:
             sce_probe_page.close()
 
+        # Diagnose official public employment portals before attempting a scraper.
+        # Log endpoint paths and response shapes only; never log auth values or personal data.
+        for portal_name, portal_url in [
+            ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
+            ('NAVARRA', 'https://administracionelectronica.navarra.es/EmpleoIntermediacion/listadodeofertas/1')
+        ]:
+            probe = browser.new_page(viewport={'width': 1280, 'height': 900})
+            portal_requests = []
+            portal_responses = []
+
+            def capture_portal_request(request):
+                url = request.url
+                lower = url.lower()
+                if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
+                    from urllib.parse import urlparse, parse_qs
+                    parsed = urlparse(url)
+                    portal_requests.append({
+                        'method': request.method,
+                        'host': parsed.netloc,
+                        'path': parsed.path,
+                        'query_keys': sorted(parse_qs(parsed.query).keys()),
+                        'resource_type': request.resource_type,
+                        'header_names': sorted(request.headers.keys()),
+                        'authorization_present': bool(request.headers.get('authorization'))
+                    })
+
+            def capture_portal_response(response):
+                request = response.request
+                if request.resource_type in ('xhr', 'fetch') or any(token in response.url.lower() for token in ('api', 'oferta', 'empleo', 'candidatura')):
+                    portal_responses.append(response)
+
+            try:
+                probe.on('request', capture_portal_request)
+                probe.on('response', capture_portal_response)
+                probe.goto(portal_url, wait_until='domcontentloaded', timeout=30000)
+                probe.wait_for_timeout(7000)
+                page_summary = probe.evaluate("""() => ({
+                    title: document.title,
+                    url: location.href,
+                    body_length: document.body?.innerText?.length || 0,
+                    body_preview: (document.body?.innerText || '').slice(0, 900),
+                    scripts: Array.from(document.scripts).map(s => s.src).filter(Boolean).slice(0, 30),
+                    forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20)
+                })""")
+                response_summaries = []
+                for response in portal_responses[:80]:
+                    item = {
+                        'url': response.url.split('?')[0],
+                        'status': response.status,
+                        'content_type': response.headers.get('content-type', '')
+                    }
+                    if 'json' in item['content_type'].lower():
+                        try:
+                            payload = response.json()
+                            if isinstance(payload, list):
+                                item['count'] = len(payload)
+                                if payload and isinstance(payload[0], dict):
+                                    item['first_item_keys'] = list(payload[0].keys())[:50]
+                            elif isinstance(payload, dict):
+                                item['top_keys'] = list(payload.keys())[:50]
+                                for key, value in payload.items():
+                                    if isinstance(value, list):
+                                        item['list_key'] = key
+                                        item['list_count'] = len(value)
+                                        if value and isinstance(value[0], dict):
+                                            item['first_item_keys'] = list(value[0].keys())[:50]
+                                        break
+                        except Exception:
+                            pass
+                    response_summaries.append(item)
+                print(portal_name + '_BROWSER_PAGE', page_summary)
+                print(portal_name + '_BROWSER_REQUESTS', portal_requests[:100])
+                print(portal_name + '_BROWSER_RESPONSES', response_summaries)
+            except Exception as error:
+                print(portal_name + '_BROWSER_PROBE_ERROR', str(error)[:300])
+            finally:
+                probe.close()
+
 
     finally:
         browser.close()
