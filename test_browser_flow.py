@@ -323,12 +323,12 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsProvince').input_value() == 'all'
         assert page.locator('#publishedJobsMunicipality').input_value() == ''
         assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
-        assert page.locator('#publishedJobsResults article').count() == 5
-        assert 'Total de ofertas: 5' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert page.locator('#publishedJobsResults article').count() == 6
+        assert 'Total de ofertas: 6' in page.locator('#publishedJobsResultSummary').inner_text()
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
-        # A 25 km radius from Isla Cristina includes nearby Lepe, but not Huelva city, province-only ads or Sevilla.
+        # A 25 km radius from Isla Cristina includes Ayamonte and Lepe; unknown-town Huelva offers stay below, while Huelva city and Sevilla are excluded.
         page.locator('#publishedJobsRadius').select_option('25')
         page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Ofertas cercanas a tu ubicación')", timeout=15000)
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 5')", timeout=15000)
