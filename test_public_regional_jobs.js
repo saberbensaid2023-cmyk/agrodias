@@ -285,7 +285,7 @@ assert.match(sexpeJobs[0].description,/Código de oferta: 112026025267/);
 assert.throws(()=>parseSexpeOffersHtml({}),/HTML text/);
 assert.throws(()=>mapSexpeOffers({},now),/not an array/);
 const mergedWithSexpe=mergePublicRegionalJobs(source,{sexpePayload:sexpeParsed},now);
-assert.equal(mergedWithSexpe.source_count,11);
+assert.equal(mergedWithSexpe.source_count,14);
 assert.equal(mergedWithSexpe.successful_sources,9);
 assert.equal(mergedWithSexpe.jobs.length,1);
 const sexpeSource=mergedWithSexpe.supplemental_sources.find(item=>item.name==='SEXPE — ofertas de empleo en Extremadura');
