@@ -85,35 +85,50 @@ const normalizeLocality = value => String(value || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const explicitLocalityOf = (description, provinceHits = []) => {
   const text = String(description || '');
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const cleanCandidate = value => {
+    let locality = String(value || '').replace(/\*{1,2}/g, '').replace(/['"“”]/g, '').replace(/\s+/g, ' ').replace(/[,. \t:;-]+$/g, '').trim();
+    locality = locality
+      .replace(/^(?:empresa|centro|residencia)\s+(?:situada|ubicada|localizada)\s+en\s+/i, '')
+      .replace(/^(?:las\s+)?residencias\s+de\s+la\s+tercera\s+edad\s+de\s+/i, '')
+      .replace(/^(?:centro\s+residencial|centro\s+de\s+salud|centro|residencia(?:\s+de\s+ancianos)?|empresa|planta\s+depuradora)\s+de\s+/i, '')
+      .replace(/^(?:el municipio de|el municio de|la localidad de|la población de)\s+/i, '')
+      .replace(/\s+capital$/i, '')
+      .trim();
+    if (locality.length < 2 || /\b(?:proximidades|inmediaciones|entorno|varias localidades|varios municipios|varias provincias|alrededores|zona de|comarca de|pol[ií]gono(?: industrial)?|empresa|centro|residencias?|planta)\b|\s+y\s+|\s+o\s+/i.test(locality)) return '';
+    if (/^(?:empresa|centro|residencia|planta)\s+de?$/i.test(locality)) return '';
+    return locality.slice(0, 100);
+  };
   const match = text.match(/(?:^|[\s.;])\*{0,2}(?:localidad|municipio|ubicaci[oó]n|localizaci[oó]n|lugar\s+de\s+trabajo)\*{0,2}\s*:\s*([\s\S]{2,140}?)(?=\s+\*{0,2}(?:REQUISITOS|SE OFRECE|FUNCIONES|CONDICIONES|PERFIL|CONTRATO|JORNADA|SALARIO|DATOS DE CONTACTO|HORARIO|TIPO DE CONTRATO|INCORPORACI[ÓO]N|EXPERIENCIA|TITULACI[ÓO]N|FORMACI[ÓO]N)\b|[.;\n\r—]|$)/i);
   if (match) {
-    let locality = match[1]
-      .replace(/\*{1,2}/g, '')
-      .replace(/\s+/g, ' ')
-      .replace(/[,. \t:;-]+$/g, '')
-      .trim();
-    locality = locality.replace(/^empresa\s+(?:situada|ubicada)\s+en\s+/i, '').trim();
+    let locality = cleanCandidate(match[1]);
     const suffix = locality.match(/\s*\(([^()]*)\)\s*$/);
-    if (suffix && provinceHits.some(province =>
-      normalizeLocality(province) === normalizeLocality(suffix[1])
-    )) locality = locality.slice(0, suffix.index).trim();
-    return locality.slice(0, 100);
+    if (suffix && provinceHits.some(province => normalize(province) === normalize(suffix[1]))) locality = locality.slice(0, suffix.index).trim();
+    if (locality) return locality;
   }
-  // Accept a municipality followed by its matching province in parentheses.
-  // This is a source-stated location, not a city inferred from the title.
-  const provinceLocations = [...text.matchAll(/[\s\S]*\bEN\s+['"“]?([^.;()]{2,70}?)['"”]?\s*\(\s*([^()]{2,40})\s*\)/gi)]
-    .filter(item => provinceHits.some(province => normalizeLocality(province) === normalizeLocality(item[2])));
-  // Use the last matching EN ... (province) phrase: earlier standalone "en" words
-  // may describe the role or specialty, while the final one identifies the workplace.
+  // Accept a source-stated municipality paired with its matching province.
+  // "para" is allowed for job-location phrases, but multi-location offers are excluded.
+  const provinceLocations = [...text.matchAll(/\b(?:EN|PARA)\s+['"“]?([^.;()]{2,90}?)['"”]?\s*\(\s*([^()]{2,40})\s*\)/gi)]
+    .filter(item => provinceHits.some(province => normalize(province) === normalize(item[2])));
   const provinceLocation = provinceLocations.at(-1);
-  if (provinceLocation) return provinceLocation[1].replace(/['"“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
-  // Accept explicit "ubicado/situado/localizado en" wording when it names one place.
-  const located = text.match(/\b(?:ubicad[oa]s?|situad[oa]s?|localizad[oa]s?)\s+en\s+([\s\S]{2,90}?)(?=\s+(?:C\.?\s*P\.?|INCORPORACI[ÓO]N|CONTRATO|JORNADA|HORARIO)\b|[.;\n\r]|$)/i);
+  if (provinceLocation) {
+    const tail = text.slice(provinceLocation.index + provinceLocation[0].length, provinceLocation.index + provinceLocation[0].length + 30);
+    const locality = /^\s*(?:y|o)\s+/i.test(tail) ? '' : cleanCandidate(provinceLocation[1]);
+    if (locality) return locality;
+  }
+  // Recognize explicit workplace statements, including a named municipality after
+  // "el municipio de" / "la localidad de". Stop before the job duties or hiring verb.
+  const stop = '(?:precisa|necesita|busca|requiere|para|con|incorporar|ofrece|solicita|dispone|cuenta|selecciona|seleccionan|contrata|contratar|incorporación|funciones|requisitos|horario|se ofrece|se requiere)';
+  const located = text.match(new RegExp('\\b(?:ubicad[oa]s?|situad[oa]s?|localizad[oa]s?)\\s+en\\s+(?:(?:el|la)\\s+(?:municipio|municio|localidad|población)\\s+de\\s+)?([\\s\\S]{2,90}?)(?=\\s+' + stop + '\\b|[.;,\\n\\r]|$)', 'i'));
   if (located) {
-    const locality = located[1].replace(/\s+/g, ' ').trim();
-    if (!/\b(?:proximidades|inmediaciones|entorno|varias localidades|varios municipios|localidad de|provincia de)\b|\s+y\s+/i.test(locality)) {
-      return locality.slice(0, 100);
-    }
+    const locality = cleanCandidate(located[1]);
+    if (locality) return locality;
+  }
+  // A direct "empresa/centro/residencia en [town]" construction is also explicit.
+  const workplace = text.match(new RegExp('\\b(?:empresa|centro|residencia|establecimiento|oficina|almac[eé]n|f[aá]brica)\\s+(?:de\\s+[^.;,]{1,45}\\s+)?(?:ubicad[oa]s?\\s+)?en\\s+(?:(?:el|la)\\s+(?:municipio|municio|localidad)\\s+de\\s+)?([\\s\\S]{2,70}?)(?=\\s+' + stop + '\\b|[.;,\\n\\r]|$)', 'i'));
+  if (workplace) {
+    const locality = cleanCandidate(workplace[1]);
+    if (locality) return locality;
   }
   return '';
 };
