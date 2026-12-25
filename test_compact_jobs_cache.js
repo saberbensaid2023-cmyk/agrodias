@@ -53,6 +53,11 @@ try {
       { title: 'Oferta con ubicación verbal explícita', description: 'Se necesita personal para centro ubicado en VILLADANGOS DEL PÁRAMO. Incorporación inmediata. CONTRATO indefinido.', url: 'https://europa.eu/eures/test/located-in', province_hits: ['León'], published: new Date(todayNoonUtc - 7.8 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       { title: 'Oferta con área geográfica ambigua', description: 'Centro ubicado en las proximidades de la localidad de Erla y Ejea de los Caballeros. Provincia de Zaragoza.', url: 'https://europa.eu/eures/test/ambiguous-area', province_hits: ['León'], published: new Date(todayNoonUtc - 7.9 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       { title: 'Trabajo en Huelva', description: 'Se busca personal para trabajar en Huelva.', url: 'https://europa.eu/eures/test/unlabelled-location', province_hits: [], published: new Date(todayNoonUtc - 8 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con municipio explícito', description: 'EMPRESA UBICADA EN EL MUNICIPIO DE SANTILLANA DEL MAR PRECISA INCORPORAR PERSONAL.', url: 'https://europa.eu/eures/test/municipality-phrase', province_hits: ['Cantabria'], published: new Date(todayNoonUtc - 7.85 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con empresa en localidad', description: 'Se necesita administrativo para empresa en Navalmoral de la Mata. Perfil del candidato y requisitos.', url: 'https://europa.eu/eures/test/business-in-town', province_hits: ['Cáceres'], published: new Date(todayNoonUtc - 7.86 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta con para y provincia', description: 'Empresa selecciona personal para Olmedo (Valladolid). Funciones del puesto.', url: 'https://europa.eu/eures/test/town-and-province', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 7.87 * 3600000).toISOString(), source: 'ECYL', sector: 'Test' },
+      { title: 'Oferta con varios lugares', description: 'Puesto para las residencias de la tercera edad de Villagonzalo (Burgos) y Burgos.', url: 'https://europa.eu/eures/test/multiple-towns', province_hits: ['Burgos'], published: new Date(todayNoonUtc - 7.88 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
+      { title: 'Oferta en polígono industrial', description: 'Empresa ubicada en el Polígono Malpica. Requisitos del puesto.', url: 'https://europa.eu/eures/test/industrial-estate', province_hits: ['Zaragoza'], published: new Date(todayNoonUtc - 7.89 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       job('yesterday', 'Huelva', 36),
       { title: 'Old but still open', description: 'Open application', url: 'https://europa.eu/eures/test/old-active', province_hits: ['Illes Balears'], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc + 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'Old and expired', description: 'Closed application', url: 'https://europa.eu/eures/test/old-expired', province_hits: [], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc - 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
@@ -66,10 +71,10 @@ try {
   ], { stdio: 'pipe' });
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
-  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid'].sort());
-  assert.equal(result.job_count, 19);
+  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Cáceres', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid'].sort());
+  assert.equal(result.job_count, 24);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
+  assert.equal(result.today_job_count, 22, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
   assert.equal(result.updated_at, source.supplemental_sources[1].checked_at, 'cache updated_at must reflect the newest successful supplemental source refresh, not stale primary data or compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) < 3 * 3600000, 'a newly refreshed supplemental source must prevent the whole cache from appearing stale');
@@ -105,6 +110,16 @@ try {
   assert.equal(provinceParenthetical.city, 'VILLADANGOS DEL PÁRAMO', 'accept a locality paired with its structured province');
   const commaLocality = result.jobs.find(item => item.u.endsWith('/comma-locality'));
   assert.equal(commaLocality.city, 'EJIDO, EL', 'preserve a comma inside the explicitly stated municipality without capturing the preceding specialty text');
+  const municipalityPhrase = result.jobs.find(item => item.u.endsWith('/municipality-phrase'));
+  assert.equal(municipalityPhrase.city, 'Santillana del Mar', 'strip the explicit municipality wording from a source-stated workplace');
+  const businessInTown = result.jobs.find(item => item.u.endsWith('/business-in-town'));
+  assert.equal(businessInTown.city, 'Navalmoral de la Mata', 'recognize an employer explicitly stated to be in a named town');
+  const townAndProvince = result.jobs.find(item => item.u.endsWith('/town-and-province'));
+  assert.equal(townAndProvince.city, 'Olmedo', 'accept a job-location phrase paired with its matching province');
+  const multipleTowns = result.jobs.find(item => item.u.endsWith('/multiple-towns'));
+  assert.equal(multipleTowns.city, '', 'exclude a role that names more than one workplace');
+  const industrialEstate = result.jobs.find(item => item.u.endsWith('/industrial-estate'));
+  assert.equal(industrialEstate.city, '', 'do not mistake an industrial estate for a municipality');
   const locatedIn = result.jobs.find(item => item.u.endsWith('/located-in'));
   assert.equal(locatedIn.city, 'VILLADANGOS DEL PÁRAMO', 'accept an explicit located-in phrase');
   const ambiguousArea = result.jobs.find(item => item.u.endsWith('/ambiguous-area'));
