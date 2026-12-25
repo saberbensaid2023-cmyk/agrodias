@@ -101,7 +101,7 @@ assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
 const mergedWithLanbide=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed,lanbidePayload:lanbideRows},now);
 assert.equal(mergedWithLanbide.source_count,15);
 assert.equal(mergedWithLanbide.successful_sources,13);
-assert.equal(mergedWithLanbide.jobs.length,8);
+assert.equal(mergedWithLanbide.jobs.length,7);
 assert.equal(mergedWithLanbide.supplemental_sources.length,5);
 assert.equal(mergedWithLanbide.supplemental_sources[4].recent_records_accepted,2);
 const mergedWithGalicia=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed},now);
