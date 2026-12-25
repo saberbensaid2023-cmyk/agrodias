@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mapSaeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseLanbidePayload,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mapSaeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -173,6 +173,11 @@ const lanbideRows=[
 {codigo:'162026011238',desEmpleo:'Old offer',provincia:'ÁLAVA',municipio:'VITORIA',fecPub:'01/11/2026',url:'https://lanbide.euskadi.eus/oferta/old'},
 {codigo:'162026011239',desEmpleo:'Bad host',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'20/12/2026',url:'https://evil.example/oferta'}
 ];
+const lanbideJson=parseLanbidePayload(JSON.stringify(lanbideRows));
+const lanbideJsonp=parseLanbidePayload('ofertasLanbide('+JSON.stringify(lanbideRows)+');');
+assert.deepEqual(lanbideJson,lanbideRows);
+assert.deepEqual(lanbideJsonp,lanbideRows);
+assert.throws(()=>parseLanbidePayload('not JSON'),/neither JSON nor valid JSONP/);
 const lanbideJobs=mapLanbideOffers(lanbideRows,now);
 assert.equal(lanbideJobs.length,2);
 assert.deepEqual(lanbideJobs[0].province_hits,['Gipuzkoa']);
