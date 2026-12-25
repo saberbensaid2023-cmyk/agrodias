@@ -170,7 +170,7 @@ function mergeOne(source,{name,label,payload,mapper,now,previousCache,fetchError
  }catch(error){
   const fallback=previousSourceJobs(previousCache,label,now),existing=new Set(merged.jobs.map(j=>j?.url).filter(Boolean)),reused=fallback.filter(j=>!existing.has(j.url));merged.jobs.push(...reused);
   merged.source_errors.push({sector:name,error:fetchError?'FetchError':(error.name||'Error'),detail:String(error.message||error).slice(0,180)});
-  merged.supplemental_sources.push({name,status:reused.length?'stale_fallback':'error',checked_at:now.toISOString(),geographic_scope:scope,stale_records_reused:reused.length,...(license?{license}:{}),...(attribution?{attribution}:{})});
+  merged.supplemental_sources.push({name,status:reused.length?'stale_fallback':'error',job_source_label:label,checked_at:now.toISOString(),geographic_scope:scope,stale_records_reused:reused.length,...(license?{license}:{}),...(attribution?{attribution}:{})});
  }
  return merged;
 }
