@@ -1543,7 +1543,7 @@ with sync_playwright() as p:
         # Log endpoint paths and response shapes only; never log auth values or personal data.
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('CEUTA', 'https://trabajaceuta.es/ofertas-de-empleo/')
+            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
@@ -1614,6 +1614,12 @@ with sync_playwright() as p:
                         except Exception:
                             pass
                     response_summaries.append(item)
+                if portal_name == 'CAMARA_CEUTA':
+                    ceuta_text = probe.locator('body').inner_text()
+                    assert 'Comercial de Desarrollo de Negocio' in ceuta_text and '23/12/2026' in ceuta_text, 'Ceuta Chamber current job listing is missing'
+                    assert 'Selección finalizada' in ceuta_text, 'Ceuta Chamber closed selections are not clearly marked'
+                    assert 'Publicado hace 5 años' not in ceuta_text, 'Stale Trabaja Ceuta listings detected in replacement portal'
+                    print('PASS: Ceuta Chamber portal shows current listings and marks closed selections')
                 print(portal_name + '_BROWSER_PAGE', page_summary)
                 print(portal_name + '_BROWSER_REQUESTS', portal_requests[:100])
                 print(portal_name + '_BROWSER_RESPONSES', response_summaries)
