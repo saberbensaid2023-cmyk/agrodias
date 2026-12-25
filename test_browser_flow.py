@@ -367,7 +367,7 @@ with sync_playwright() as p:
         # A 25 km radius from Isla Cristina includes Ayamonte and Lepe; unknown-town Huelva offers stay below, while Huelva city and Sevilla are excluded.
         page.locator('#publishedJobsRadius').select_option('25')
         page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Ofertas cercanas a tu ubicación')", timeout=15000)
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 5')", timeout=15000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas que coinciden con tus filtros: 5')", timeout=15000)
         assert page.locator('#publishedJobsResults article').count() == 5
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
@@ -398,7 +398,7 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         print('PASS: radius results are sorted by distance; unknown-location offers stay below and technical diagnostics stay hidden')
         page.locator('#publishedJobsReset').click()
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 19')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas que coinciden con tus filtros: 19')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
         assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
@@ -420,7 +420,7 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsResults article').count() == 1, 'A 25 km radius from manually selected Madrid must not include other provinces'
         assert page.evaluate('window.__geoCalls') == gps_calls_before_manual_search, 'Manual-city radius must not request GPS permission'
         page.locator('#publishedJobsReset').click()
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 19')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas que coinciden con tus filtros: 19')", timeout=10000)
         print('PASS: manual Madrid search and 25 km radius work without GPS')
 
         nationwide_cities = [
@@ -816,18 +816,18 @@ with sync_playwright() as p:
         page.locator('#publishedJobsProvince').select_option(label='Huelva')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
-        assert 'Total de ofertas: 1' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert 'Ofertas que coinciden con tus filtros: 1' in page.locator('#publishedJobsResultSummary').inner_text()
         page.locator('#publishedJobsQuery').fill('Isla Cristina')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 1
-        assert 'Total de ofertas: 1' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert 'Ofertas que coinciden con tus filtros: 1' in page.locator('#publishedJobsResultSummary').inner_text()
         page.locator('#publishedJobsQuery').fill('Moguer')
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 0
-        assert 'Total de ofertas: 0' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert 'Ofertas que coinciden con tus filtros: 0' in page.locator('#publishedJobsResultSummary').inner_text()
         page.locator('#publishedJobsQuery').fill('')
         page.locator('#publishedJobsApply').click()
-        assert 'Total de ofertas:' in page.locator('#publishedJobsStatus').text_content()
+        assert 'Ofertas que coinciden con tus filtros:' in page.locator('#publishedJobsStatus').text_content()
         switch_language(page, 'ar')
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "عرض عمل زراعي في هويلفا."
