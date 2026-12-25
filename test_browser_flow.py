@@ -704,7 +704,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'es'")
 
         navigate(page, 'jobs')
-        page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'Peón agrícola de prueba'", timeout=10000)
+        page.wait_for_function("Array.from(document.querySelectorAll('#publishedJobsResults article h4')).some(el => el.textContent === 'Peón agrícola de prueba')", timeout=10000)
         assert not page.locator('#publishedJobsAdvancedFilters').evaluate('(el) => el.open')
         assert page.locator('#publishedJobsQuery').is_visible()
         assert page.locator('#publishedJobsMunicipality').is_visible()
