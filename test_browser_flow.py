@@ -299,6 +299,8 @@ with sync_playwright() as p:
             county = 'Huelva'
             if 'madrid' in query:
                 name, coords, county = 'Madrid', [-3.7038, 40.4168], 'Madrid'
+            elif 'barcelona' in query:
+                name, coords, county = 'Barcelona', [2.1734, 41.3851], 'Barcelona'
             elif 'valencia' in query:
                 name, coords, county = 'Valencia', [-0.376, 39.469], 'Valencia'
             elif 'zaragoza' in query:
