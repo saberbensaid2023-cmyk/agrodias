@@ -108,12 +108,12 @@ try {
 
   const expandedInput = path.join(dir, 'expanded-input.json');
   const expandedOutput = path.join(dir, 'expanded-output.json');
-  const expandedJobs = Array.from({ length: 2100 }, (_, index) => job('expanded-' + index, '', index / 200));
+  const expandedJobs = Array.from({ length: 2600 }, (_, index) => job('expanded-' + index, '', index / 200));
   fs.writeFileSync(expandedInput, JSON.stringify({ jobs: expandedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), expandedInput, expandedOutput], { stdio: 'pipe' });
   const expanded = JSON.parse(fs.readFileSync(expandedOutput, 'utf8'));
-  assert.equal(expanded.job_count, 2000, 'retain up to 2,000 unique recent listings instead of truncating at 1,200');
-  assert.equal(expanded.today_job_count, 2100, 'report the full eligible candidate count before the 2,000-listing display cap');
+  assert.equal(expanded.job_count, 2500, 'retain up to 2,500 unique recent listings instead of truncating at 1,200');
+  assert.equal(expanded.today_job_count, 2600, 'report the full eligible candidate count before the 2,500-listing display cap');
 
   const balancedInput = path.join(dir, 'balanced-input.json');
   const balancedOutput = path.join(dir, 'balanced-output.json');
@@ -121,6 +121,8 @@ try {
   for (let i = 0; i < 80; i++) balancedJobs.push(job('barcelona-' + i, 'Barcelona', i / 10));
   for (let i = 0; i < 12; i++) balancedJobs.push(job('huelva-' + i, 'Huelva', 10 + i));
   for (let i = 0; i < 12; i++) balancedJobs.push(job('madrid-' + i, 'Madrid', 30 + i));
+  for (let i = 0; i < 40; i++) balancedJobs.push({ ...job('dominant-madrid-' + i, 'Madrid', i / 10), source: 'Dominant Madrid feed' });
+  for (let i = 0; i < 12; i++) balancedJobs.push({ ...job('new-madrid-' + i, 'Madrid', 20 + i), source: 'New official Madrid feed' });
   balancedJobs.push({ title: 'Oferta Galicia', description: 'Oferta privada en difusión', url: 'https://emprego.xunta.gal/openampro/UI/Login?goto=https%3A%2F%2Femprego.xunta.gal%2Fofivir%2Fgroup%2Fspeg_demandantes%2Fofertas-empleo%3FidOferta%3D12%252F2026%252F11104', source: 'Emprego Galicia / Xunta de Galicia', province_hits: ['A Coruña'], city: 'A Coruña', published: new Date(todayNoonUtc).toISOString(), sector: 'Emprego Galicia — ofertas privadas' });
   fs.writeFileSync(balancedInput, JSON.stringify({ jobs: balancedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), balancedInput, balancedOutput], { stdio: 'pipe' });
@@ -129,8 +131,9 @@ try {
   assert.ok(countFor('Huelva') >= 10, 'reserve at least ten recent listings for a lower-volume province when they exist');
   assert.ok(countFor('Madrid') >= 10, 'reserve at least ten recent listings for each province when available');
   assert.ok(countFor('Barcelona') <= 50, 'cap a high-volume province so it cannot dominate the nationwide cache');
+  assert.ok(balanced.jobs.filter(item => item.src === 'New official Madrid feed').length >= 10, 'reserve ten recent listings for a new official source even when another feed is newer');
   assert.ok(balanced.jobs.some(item => item.src === 'Emprego Galicia / Xunta de Galicia' && item.u.includes('emprego.xunta.gal')), 'allow official Galicia private employment application links in the nationwide cache');
-  console.log('PASS nationwide cache reserves ten recent listings per province and caps high-volume provinces');
+  console.log('PASS nationwide cache reserves ten recent listings per province and source and caps high-volume feeds');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
