@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -114,6 +114,27 @@ assert.equal(soibJobs[0].deadline,'2026-12-28T23:59:00.000Z');
 assert.equal(soibJobs[0].source,'SOIB / Servicio de Ocupación de las Illes Balears');
 assert.throws(()=>parseSoibPrivateOffersHtml({}),/HTML text/);
 assert.throws(()=>mapSoibPrivateOffers({},now),/not an array/);
+const madridHtml=`
+<table id="tablaTodasOfertas"><tbody>
+<tr><td>132026010156</td><td></td><td>EMPLEADOS ADMINISTRATIVOS CON TAREAS DE ATENCIÓN AL PÚBLICO</td><td><span class="fechaFormato">21/12/2026</span></td><td>ESTUDIOS PRIMARIOS COMPLETOS</td><td>TRES CANTOS</td><td>MADRID-BARRIO DE LA CONCEPCION</td><td></td><td><a href="/AreaPublica/Ofertas/DetalleOferta/?id=c7592484-53f0-4c24-929e-369046a6aef0&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
+<tr><td>132026010162</td><td></td><td>AGENTES DE SEGUROS</td><td>20/12/2026</td><td></td><td>GETAFE</td><td>GETAFE-CEGAT</td><td></td><td><a href="/AreaPublica/Ofertas/DetalleOferta/?id=7f2e5ad1-bd40-4f00-a77d-7fbe1edc3c0e&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
+<tr><td>132026009999</td><td></td><td>Old listing</td><td>01/10/2026</td><td></td><td>MADRID</td><td>OFICINA REGIONAL</td><td></td><td><a href="/AreaPublica/Ofertas/DetalleOferta/?id=6d4bb9b1-bd40-4f00-a77d-7fbe1edc3c0e&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
+<tr><td>132026010163</td><td></td><td>Future listing</td><td>22/12/2026</td><td></td><td>MADRID</td><td>OFICINA REGIONAL</td><td></td><td><a href="/AreaPublica/Ofertas/DetalleOferta/?id=8e4bb9b1-bd40-4f00-a77d-7fbe1edc3c0e&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
+<tr><td>132026010164</td><td></td><td>Bad host</td><td>21/12/2026</td><td></td><td>MADRID</td><td>OFICINA REGIONAL</td><td></td><td><a href="https://evil.example/AreaPublica/Ofertas/DetalleOferta/?id=9e4bb9b1-bd40-4f00-a77d-7fbe1edc3c0e&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
+</tbody></table>`;
+const madridParsed=parseMadridOffersHtml(madridHtml);
+assert.equal(madridParsed.length,5);
+assert.equal(madridParsed[0].id,'132026010156');
+assert.equal(madridParsed[0].title,'EMPLEADOS ADMINISTRATIVOS CON TAREAS DE ATENCIÓN AL PÚBLICO');
+assert.equal(madridParsed[0].city,'TRES CANTOS');
+assert.equal(madridParsed[0].url,'https://oficinavirtualempleo.comunidad.madrid/AreaPublica/Ofertas/DetalleOferta/?id=c7592484-53f0-4c24-929e-369046a6aef0&uag=134cc861-64ef-e811-a2cc-005056b54806');
+const madridJobs=mapMadridOffers(madridParsed,now);
+assert.equal(madridJobs.length,2);
+assert.deepEqual(madridJobs[0].province_hits,['Madrid']);
+assert.equal(madridJobs[0].city,'TRES CANTOS');
+assert.equal(madridJobs[0].source,'Oficina Virtual de Empleo / Comunidad de Madrid');
+assert.throws(()=>parseMadridOffersHtml({}),/HTML text/);
+assert.throws(()=>mapMadridOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
 {codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
@@ -140,7 +161,7 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
-const mergedWithSoib=mergePublicRegionalJobs(source,{soibPayload:soibParsed},now);
+const mergedWithMadrid=mergePublicRegionalJobs(source,{madridPayload:madridParsed},now);\nassert.equal(mergedWithMadrid.source_count,14);\nassert.equal(mergedWithMadrid.successful_sources,9);\nassert.equal(mergedWithMadrid.jobs.length,2);\nconst madridSource=mergedWithMadrid.supplemental_sources.find(item=>item.name==='Ofertas de empleo — Comunidad de Madrid');\nassert.equal(madridSource.status,'success');\nassert.equal(madridSource.recent_records_accepted,2);\nconst mergedWithSoib=mergePublicRegionalJobs(source,{soibPayload:soibParsed},now);
 assert.equal(mergedWithSoib.source_count,14);
 assert.equal(mergedWithSoib.successful_sources,9);
 assert.equal(mergedWithSoib.jobs.length,2);
@@ -187,4 +208,4 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB and Lanbide employment integration tests passed.');
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid and Lanbide employment integration tests passed.');
