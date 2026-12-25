@@ -15,7 +15,7 @@ const MADRID_SEARCH_URL='https://oficinavirtualempleo.comunidad.madrid/AreaPubli
 const CLM_NAME='Empleo CLM — ofertas de empleo',CLM_LABEL='Empleo CLM / Junta de Comunidades de Castilla-La Mancha';
 const CLM_API_URL='https://empleabilidad-public.jccm.es/api/mostrar-ofertas-publicas';
 const CLM_DETAIL_URL='https://empleo.castillalamancha.es/public/oferta-publica/detalle;id=';
-const SEXPE_NAME='SEXPE — ofertas de empleo en Extremadura',SEXPE_LABEL='SEXPE — Servicio Extremeño Público de Empleo';
+const SEXPE_NAME='SEXPE — ofertas de empleo en Extremadura',SEXPE_LABEL='SEXPE — Servicio Extremeño Público de Empleo',SEXPE_SEARCH_URL='https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/CF1353IWYU/pag/1';
 const SCE_NAME='SCE Canarias — ofertas de empleo',SCE_LABEL='Servicio Canario de Empleo — SCE';
 const SCE_PAGE_URL='https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp';
 const SCE_API_URL='https://www3.gobiernodecanarias.org/empleo/SERELE-Inter/api/v2.0/ofertas/difusion?plataformaCliente=LGOPTIMUSL5::APPMOVIL::ANDROID-2.1::V2.0';
@@ -221,6 +221,16 @@ async function fetchMadridOffers(){
  console.log('MADRID_OFFERS_FETCH','received='+rows.length,'recent='+jobs.length);
  return rows;
 }
+export function parseSexpePaginationLinks(html,baseUrl=SEXPE_SEARCH_URL){
+ if(typeof html!=='string')throw new TypeError('SEXPE pagination page is not HTML text');
+ const pages=new Map();
+ for(const match of html.matchAll(/<a\\b[^>]*href=["']([^"'<>]*\\/pag\\/\\d+[^"'<>]*)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)){
+  let url;try{url=new URL(match[1].replace(/&amp;/g,'&'),baseUrl);}catch{continue;}
+  const page=Number(url.pathname.match(/\\/pag\\/(\\d+)$/)?.[1]||0);
+  if(url.protocol==='https:'&&url.hostname==='sexpeemplea.juntaex.es'&&/^\\/empleo_ofertas_empleo\\/[^/]+\\/pag\\/\\d+$/.test(url.pathname)&&page>1&&page<=20&&!pages.has(page))pages.set(page,url.href);
+ }
+ return [...pages.entries()].sort((a,b)=>a[0]-b[0]).map(([page,url])=>({page,url}));
+}
 export function parseSexpeOffersHtml(html){
  if(typeof html!=='string')throw new TypeError('SEXPE offers page is not HTML text');
  const rows=[],seen=new Set();
@@ -258,12 +268,28 @@ export function mapSexpeOffers(rows,now=new Date(),maxAgeDays=30){
  return jobs;
 }
 async function fetchSexpeOffers(){
- const response=await fetch('https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/CF1353IWYU/pag/1',{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/xhtml+xml'},signal:AbortSignal.timeout(25000)});
- if(!response.ok)throw new Error('SEXPE employment portal HTTP '+response.status);
- const html=await response.text(),rows=parseSexpeOffersHtml(html),jobs=mapSexpeOffers(rows);
+ const headers={'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html,application/xhtml+xml'};
+ const pending=[{page:1,url:SEXPE_SEARCH_URL}],visited=new Set(),rows=[];
+ while(pending.length&&visited.size<20){
+  const batch=pending.splice(0,4).filter(item=>!visited.has(item.page));
+  if(!batch.length)continue;
+  const pages=await Promise.all(batch.map(async item=>{
+   const response=await fetch(item.url,{headers,signal:AbortSignal.timeout(25000)});
+   if(!response.ok)throw new Error('SEXPE employment portal HTTP '+response.status+' page '+item.page);
+   return{...item,html:await response.text()};
+  }));
+  for(const item of pages){
+   visited.add(item.page);
+   rows.push(...parseSexpeOffersHtml(item.html));
+   for(const next of parseSexpePaginationLinks(item.html,item.url)){
+    if(!visited.has(next.page)&&!pending.some(queued=>queued.page===next.page))pending.push(next);
+   }
+  }
+ }
+ const unique=[...new Map(rows.map(row=>[row.id,row])).values()],jobs=mapSexpeOffers(unique);
  if(!jobs.length)throw new Error('SEXPE portal returned no recent parseable offers');
- console.log('SEXPE_OFFERS_FETCH','received='+rows.length,'recent='+jobs.length);
- return rows;
+ console.log('SEXPE_OFFERS_FETCH','pages='+visited.size,'received='+unique.length,'recent='+jobs.length);
+ return unique;
 }
 function parseClmDate(value){
  const text=String(value||'').trim();
