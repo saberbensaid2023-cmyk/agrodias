@@ -175,16 +175,16 @@ async function fetchSoibPrivateOffers(){
 }
 export function parseMadridOffersHtml(html){
  if(typeof html!=='string')throw new TypeError('Madrid offers page is not HTML text');
- const table=html.match(/<table\\b[^>]*id=["']tablaTodasOfertas["'][^>]*>([\\s\\S]*?)<\\/table>/i)?.[1]||'';
+ const table=html.match(/<table\b[^>]*id=["']tablaTodasOfertas["'][^>]*>([\s\S]*?)<\/table>/i)?.[1]||'';
  if(!table)throw new Error('Madrid offers table was not found');
- const body=table.match(/<tbody\\b[^>]*>([\\s\\S]*?)<\\/tbody>/i)?.[1]||table;
+ const body=table.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i)?.[1]||table;
  const rows=[],seen=new Set();
- for(const match of body.matchAll(/<tr\\b[^>]*>([\\s\\S]*?)<\\/tr>/gi)){
-  const row=match[1],cells=[...row.matchAll(/<td\\b[^>]*>([\\s\\S]*?)<\\/td>/gi)].map(cell=>cleanText(cell[1]));
+ for(const match of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)){
+  const row=match[1],cells=[...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(cell=>cleanText(cell[1]));
   if(cells.length<8)continue;
-  const id=(cells[0].match(/13\\d{10}/)||[])[0]||'',title=cells[2]||'',published=parseDmy(cells[3]),education=cells[4]||'',city=cells[5]||'',office=cells[6]||'',disability=cells[7]||'';
-  const link=row.match(/<a\\b[^>]*href=["']([^"'<>]*AreaPublica\\/Ofertas\\/DetalleOferta\\/[^"'<>]*)["']/i);
-  if(!/^13\\d{10}$/.test(id)||!title||!published||!city||!link||seen.has(id))continue;
+  const id=(cells[0].match(/13\d{10}/)||[])[0]||'',title=cells[2]||'',published=parseDmy(cells[3]),education=cells[4]||'',city=cells[5]||'',office=cells[6]||'',disability=cells[7]||'';
+  const link=row.match(/<a\b[^>]*href=["']([^"'<>]*AreaPublica\/Ofertas\/DetalleOferta\/[^"'<>]*)["']/i);
+  if(!/^13\d{10}$/.test(id)||!title||!published||!city||!link||seen.has(id))continue;
   let url='';try{const candidate=new URL(link[1].replace(/&amp;/g,'&'),MADRID_SEARCH_URL);if(candidate.protocol==='https:'&&candidate.hostname==='oficinavirtualempleo.comunidad.madrid'&&candidate.pathname==='/AreaPublica/Ofertas/DetalleOferta/'&&candidate.searchParams.has('id'))url=candidate.href;}catch{}
   if(!url)continue;
   seen.add(id);
@@ -197,8 +197,8 @@ export function mapMadridOffers(rows,now=new Date(),maxAgeDays=30){
  const today=now.toISOString().slice(0,10),cutoff=new Date(now.getTime()-maxAgeDays*86400000).toISOString().slice(0,10),seen=new Set(),jobs=[];
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
-  const id=String(row.id||'').trim(),title=cleanText(row.title||''),published=parseIsoDate(row.published),city=cleanText(row.city||''),education=cleanText(row.education||''),office=cleanText(row.office||''),disability=cleanText(row.disability||''),url=safeHttps(row.url,'oficinavirtualempleo.comunidad.madrid',/^\\/AreaPublica\\/Ofertas\\/DetalleOferta\\/$/);
-  if(!/^13\\d{10}$/.test(id)||!title||!published||published<cutoff||published>today||!city||!url||seen.has(id))continue;
+  const id=String(row.id||'').trim(),title=cleanText(row.title||''),published=parseIsoDate(row.published),city=cleanText(row.city||''),education=cleanText(row.education||''),office=cleanText(row.office||''),disability=cleanText(row.disability||''),url=safeHttps(row.url,'oficinavirtualempleo.comunidad.madrid',/^\/AreaPublica\/Ofertas\/DetalleOferta\/$/);
+  if(!/^13\d{10}$/.test(id)||!title||!published||published<cutoff||published>today||!city||!url||seen.has(id))continue;
   seen.add(id);
   const description=['Código de oferta: '+id,'Localidad: '+city,office?'Oficina de empleo: '+office:'',education?'Formación requerida: '+education:'',disability?'Oferta con indicación para personas con discapacidad: '+disability:'','Oferta gestionada por las Oficinas de Empleo de la Comunidad de Madrid. Consulta el detalle y el contacto en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1500);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Empleo — Comunidad de Madrid',published:published+'T12:00:00.000Z',province_hits:['Madrid'],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:MADRID_LABEL});
