@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpeOffersHtml,mapSexpeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -262,6 +262,9 @@ assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
 
+
+const sexpePages=parseSexpePaginationLinks(`<a href="/empleo_ofertas_empleo/ABC123/pag/2">2</a><a href="/empleo_ofertas_empleo/ABC123/pag/7">Último</a><a href="https://evil.example/empleo_ofertas_empleo/ABC123/pag/8">8</a>`);
+assert.deepEqual(sexpePages,[{page:2,url:'https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/ABC123/pag/2'},{page:7,url:'https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/ABC123/pag/7'}]);
 const sexpeHtml=`
 <div class="offer-card"><h4>CONDUCTOR/A DE CAMIÓN</h4><p>Fecha Publicación: 20/12/2026</p><p>Localidad: ALBUERA, LA</p><p>Requisito: TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026025267&limite=&modulo=ofertas&pagina=datos.php">Acceder</a></div>
 <div class="offer-card"><h4>Oferta antigua</h4><p>Fecha Publicación: 01/10/2026</p><p>Localidad: BADAJOZ</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026020000">Acceder</a></div>
