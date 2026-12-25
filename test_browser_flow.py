@@ -1477,6 +1477,53 @@ with sync_playwright() as p:
         print('PASS: extracted text appears, copy enabled, no horizontal overflow')
         print('JS errors:', errors)
         print('Dimensions:', dims)
+        # Inspect the public SCE offers page's API calls without recording authorization values.
+        sce_probe_page = browser.new_page(viewport={'width': 1280, 'height': 900})
+        sce_requests = []
+        sce_responses = []
+
+        def capture_sce_request(request):
+            if 'serele-inter' in request.url.lower() or 'authtoken' in request.url.lower() or 'ofertas' in request.url.lower():
+                sce_requests.append({'method': request.method, 'url': request.url.split('?')[0], 'query_present': '?' in request.url, 'header_names': sorted(request.headers.keys())})
+
+        def capture_sce_response(response):
+            if 'serele-inter' in response.url.lower() or 'authtoken' in response.url.lower() or 'ofertas' in response.url.lower():
+                sce_responses.append(response)
+
+        try:
+            sce_probe_page.on('request', capture_sce_request)
+            sce_probe_page.on('response', capture_sce_response)
+            sce_probe_page.goto('https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp', wait_until='domcontentloaded', timeout=30000)
+            sce_probe_page.wait_for_timeout(8000)
+            print('SCE_BROWSER_REQUESTS', sce_requests[:60])
+            sce_response_summaries = []
+            for response in sce_responses[:60]:
+                item = {'url': response.url.split('?')[0], 'status': response.status, 'content_type': response.headers.get('content-type', '')}
+                if 'json' in item['content_type'].lower():
+                    try:
+                        payload = response.json()
+                        if isinstance(payload, list):
+                            item['count'] = len(payload)
+                            if payload and isinstance(payload[0], dict):
+                                item['first_item_keys'] = list(payload[0].keys())[:40]
+                        elif isinstance(payload, dict):
+                            item['top_keys'] = list(payload.keys())[:40]
+                            for key, value in payload.items():
+                                if isinstance(value, list):
+                                    item['list_key'] = key
+                                    item['list_count'] = len(value)
+                                    if value and isinstance(value[0], dict):
+                                        item['first_item_keys'] = list(value[0].keys())[:40]
+                                    break
+                    except Exception:
+                        pass
+                sce_response_summaries.append(item)
+            print('SCE_BROWSER_RESPONSES', sce_response_summaries)
+        except Exception as error:
+            print('SCE_BROWSER_PROBE_ERROR', str(error)[:300])
+        finally:
+            sce_probe_page.close()
+
 
     finally:
         browser.close()
