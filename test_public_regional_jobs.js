@@ -165,6 +165,7 @@ assert.deepEqual(sceJobs[0].province_hits,['Las Palmas']);
 assert.deepEqual(sceJobs[1].province_hits,['Santa Cruz de Tenerife']);
 assert.equal(sceJobs[0].url,'https://www.gobiernodecanarias.org/empleo/sce/principal/areas_tematicas/empleo/demanda_y_ofertas_de_empleo/buscador_ofertas_empleo.html?cod_buscar=008296&is_open=true');
 assert.ok(sceJobs[0].description.includes('Salario indicado: 1424 €'));
+assert.ok(!sceJobs.some(job=>job.description.includes('[object Object]')));
 assert.throws(()=>mapSceOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
