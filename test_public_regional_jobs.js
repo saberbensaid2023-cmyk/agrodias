@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -135,6 +135,23 @@ assert.equal(madridJobs[0].city,'TRES CANTOS');
 assert.equal(madridJobs[0].source,'Oficina Virtual de Empleo / Comunidad de Madrid');
 assert.throws(()=>parseMadridOffersHtml({}),/HTML text/);
 assert.throws(()=>mapMadridOffers({},now),/not an array/);
+const clmRows=[
+ {idOferta:17982,oferta:'ESTETICISTA',empresa:'CENTRO DE ESTETICA VICTORIA',ubicacion:'Quintanar de la Orden (Toledo)',jornada:'PARCIAL',salario:'1.150 € / Mensual prorrata pagas extra Bruto',fechaPostulacionHasta:null,tipoContrato:'TEMPORAL',itPublica:false,itInscripcionOfertaPublica:true},
+ {idOferta:18664,oferta:'auxiliar de jardineria',empresa:'AYUNTAMIENTO DE ALBARREAL DE TAJO',ubicacion:'Albarreal de Tajo (Toledo)',jornada:'COMPLETA',salario:'1.424,5 € / Mensual prorrata pagas extra Bruto',fechaPostulacionHasta:'2026-12-27',tipoContrato:'OTRO',itPublica:true,itInscripcionOfertaPublica:false},
+ {idOferta:18572,oferta:'Old expired',empresa:'Example',ubicacion:'Ciudad Real (Ciudad Real)',fechaPostulacionHasta:'2026-12-20',itPublica:false},
+ {idOferta:18601,oferta:'Técnico/a de Prevención de Riesgos Laborales',empresa:'JUNTA DE COMUNIDADES DE CASTILLA LA MANCHA',ubicacion:'Toledo (Toledo)',jornada:'COMPLETA',salario:'3.109,24 € / Mensual sin prorrata Bruto',fechaPostulacionHasta:null,tipoContrato:'OTRO',itPublica:true}
+];
+const clmJobs=mapClmOffers(clmRows,now);
+assert.equal(clmJobs.length,3);
+assert.equal(clmJobs[0].title,'ESTETICISTA');
+assert.equal(clmJobs[0].city,'Quintanar de la Orden');
+assert.deepEqual(clmJobs[0].province_hits,['Toledo']);
+assert.equal(clmJobs[0].sector,'Empleo privado — Castilla-La Mancha');
+assert.equal(clmJobs[0].url,'https://empleo.castillalamancha.es/public/oferta-publica/detalle;id=17982');
+assert.ok(clmJobs[1].description.includes('Salario: 1.424,5 €'));
+assert.equal(clmJobs[1].sector,'Empleo público — Castilla-La Mancha');
+assert.equal(clmJobs[1].deadline,'2026-12-27T23:59:00.000Z');
+assert.throws(()=>mapClmOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
 {codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
@@ -161,6 +178,13 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithClm=mergePublicRegionalJobs(source,{clmPayload:clmRows},now);
+assert.equal(mergedWithClm.source_count,14);
+assert.equal(mergedWithClm.successful_sources,9);
+assert.equal(mergedWithClm.jobs.length,3);
+const clmSource=mergedWithClm.supplemental_sources.find(item=>item.name==='Empleo CLM — ofertas de empleo');
+assert.equal(clmSource.status,'success');
+assert.equal(clmSource.recent_records_accepted,3);
 const mergedWithMadrid=mergePublicRegionalJobs(source,{madridPayload:madridParsed},now);
 assert.equal(mergedWithMadrid.source_count,14);
 assert.equal(mergedWithMadrid.successful_sources,9);
@@ -215,4 +239,4 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid and Lanbide employment integration tests passed.');
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM and Lanbide employment integration tests passed.');
