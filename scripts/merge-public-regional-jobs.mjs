@@ -242,11 +242,10 @@ export function parseNavarraOffersHtml(html){
   if(!detailId||candidate.protocol!=='https:'||candidate.hostname!=='administracionelectronica.navarra.es'||!/^\/EmpleoIntermediacion\/empleo\/\d+$/.test(candidate.pathname)||seen.has(detailId))continue;
   const before=html.slice(Math.max(0,link.index-4000),link.index),after=html.slice(link.index,link.index+1400),segment=before+after,plain=cleanText(segment);
   const headings=[...before.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)];
-  const code=plain.match(/\b15\/\d{4}\/\d{6}\b/)?.[0]||'';
-  const dateRange=plain.match(/(\d{2}\/\d{2}\/\d{4})\s*[-–]\s*(\d{2}\/\d{2}\/\d{4})/);
-  const locality=plain.match(/\bhome\s+(.+?)\s+groups\b/i)?.[1]||'';
+  const codes=[...plain.matchAll(/\b15\/\d{4}\/\d{6}\b/g)],ranges=[...plain.matchAll(/(\d{2}\/\d{2}\/\d{4})\s*[-–]\s*(\d{2}\/\d{2}\/\d{4})/g)],localities=[...plain.matchAll(/\bhome\s+(.+?)\s+groups\b/gi)];
+  const code=codes.at(-1)?.[0]||'',dateRange=ranges.at(-1),locality=localities.at(-1)?.[1]||'';
   const title=cleanText(headings.at(-1)?.[1]||link[2]||'');
-  const fallbackTitle=plain.match(/15\/\d{4}\/\d{6}\s+(.+?)\s+home\s+/i)?.[1]||'';
+  const fallbackTitles=[...plain.matchAll(/15\/\d{4}\/\d{6}\s+(.+?)\s+home\s+/gi)],fallbackTitle=fallbackTitles.at(-1)?.[1]||'';
   const finalTitle=title&&title.length>5?title:cleanText(fallbackTitle);
   const city=cleanText(locality);
   if(!code||!dateRange||!city||!finalTitle)continue;
