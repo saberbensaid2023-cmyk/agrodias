@@ -428,7 +428,7 @@ async function main(){
 
 
 
- try{const url='https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp',response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0'},signal:AbortSignal.timeout(15000)}),html=await response.text(),lower=html.toLowerCase(),snippets=[];let cursor=0;while((cursor=lower.indexOf('token',cursor))>=0){snippets.push(html.slice(Math.max(0,cursor-140),Math.min(html.length,cursor+260)).replace(/"[^"]*"/g,'"REDACTED"').replace(/'[^']*'/g,"'REDACTED'"));cursor+=5;}console.log('SCE_TOKEN_HTML_CONTEXT','status='+response.status,'snippets='+snippets.join(' || '));}catch(error){console.log('SCE_TOKEN_HTML_CONTEXT_ERROR',String(error.message||error).slice(0,200));}
+
 
 
 
