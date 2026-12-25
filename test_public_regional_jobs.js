@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -92,6 +92,28 @@ assert.equal(cantabriaJobs[0].source,'Servicio Cántabro de Empleo — Emplea Ca
 assert.equal(cantabriaJobs[0].published,'2026-12-20T12:00:00.000Z');
 assert.throws(()=>parseCantabriaOffersHtml({}),/HTML text/);
 assert.throws(()=>mapCantabriaOffers({},now),/not an array/);
+const soibHtml=`
+<table><tbody id="ofertaTreballFormList:llistat_data">
+<tr data-ri="0" data-rk="115606"><td><span title="042026003807">042026003807</span></td><td>20/12/2026</td><td>28/12/2026</td><td>Centre de jardineria / Centro de jardinería</td><td><span title="conductor_a de camió">conductor_a de camió</span></td><td><span title="Calvià">Calvià</span></td><td><span title="Mallorca">Mallorca</span></td></tr>
+<tr data-ri="1" data-rk="115760"><td>042026003875</td><td>15/10/2026</td><td>27/12/2026</td><td>Empresa de ascensores</td><td>Técnico/a de ascensores</td><td>Maó</td><td>Menorca</td></tr>
+<tr data-ri="2" data-rk="113275"><td>042026002793</td><td>15/12/2026</td><td>20/12/2026</td><td>Empresa construcción</td><td>Oficial de pintura</td><td>Calvià</td><td>Mallorca</td></tr>
+<tr data-ri="3" data-rk="113276"><td>042026002794</td><td>22/12/2026</td><td>30/12/2026</td><td>Empresa construcción</td><td>Future offer</td><td>Palma</td><td>Mallorca</td></tr>
+</tbody></table>`;
+const soibParsed=parseSoibPrivateOffersHtml(soibHtml);
+assert.equal(soibParsed.length,4);
+assert.equal(soibParsed[0].id,'042026003807');
+assert.equal(soibParsed[0].title,'conductor_a de camió');
+assert.equal(soibParsed[0].city,'Calvià');
+assert.equal(soibParsed[0].island,'Mallorca');
+assert.equal(soibParsed[0].url,'https://intranet.caib.es/esoibfront/principal.xhtml?oferta=042026003807&seleccion=aplicacions06&tipOf=TPOFE-PRIVADA');
+const soibJobs=mapSoibPrivateOffers(soibParsed,now);
+assert.equal(soibJobs.length,2);
+assert.deepEqual(soibJobs[0].province_hits,['Illes Balears']);
+assert.equal(soibJobs[0].city,'Calvià');
+assert.equal(soibJobs[0].deadline,'2026-12-28T23:59:00.000Z');
+assert.equal(soibJobs[0].source,'SOIB / Servicio de Ocupación de las Illes Balears');
+assert.throws(()=>parseSoibPrivateOffersHtml({}),/HTML text/);
+assert.throws(()=>mapSoibPrivateOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
 {codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
@@ -118,6 +140,13 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithSoib=mergePublicRegionalJobs(source,{soibPayload:soibParsed},now);
+assert.equal(mergedWithSoib.source_count,11);
+assert.equal(mergedWithSoib.successful_sources,9);
+assert.equal(mergedWithSoib.jobs.length,2);
+const soibSource=mergedWithSoib.supplemental_sources.find(item=>item.name==='SOIB — ofertas privadas (Illes Balears)');
+assert.equal(soibSource.status,'success');
+assert.equal(soibSource.recent_records_accepted,2);
 const mergedWithCantabria=mergePublicRegionalJobs(source,{cantabriaPayload:cantabriaParsed},now);
 assert.equal(mergedWithCantabria.source_count,14);
 assert.equal(mergedWithCantabria.successful_sources,9);
@@ -158,4 +187,4 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF, BOE, Galicia and Lanbide employment integration tests passed.');
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB and Lanbide employment integration tests passed.');
