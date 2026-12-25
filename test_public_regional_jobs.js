@@ -263,7 +263,7 @@ assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
 
 const sexpeHtml=`
-<div class="offer-card"><h4>CONDUCTOR/A DE CAMIÓN</h4><p>Fecha Publicación: 23/12/2026</p><p>Localidad: ALBUERA, LA</p><p>Requisito: TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026025267&limite=&modulo=ofertas&pagina=datos.php">Acceder</a></div>
+<div class="offer-card"><h4>CONDUCTOR/A DE CAMIÓN</h4><p>Fecha Publicación: 20/12/2026</p><p>Localidad: ALBUERA, LA</p><p>Requisito: TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026025267&limite=&modulo=ofertas&pagina=datos.php">Acceder</a></div>
 <div class="offer-card"><h4>Oferta antigua</h4><p>Fecha Publicación: 01/10/2026</p><p>Localidad: BADAJOZ</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026020000">Acceder</a></div>
 <div class="offer-card"><h4>Bad host</h4><p>Fecha Publicación: 23/12/2026</p><p>Localidad: CÁCERES</p><a href="https://evil.example/index.php?codigo_oferta=112026025268">Acceder</a></div>`;
 const sexpeParsed=parseSexpeOffersHtml(sexpeHtml);
