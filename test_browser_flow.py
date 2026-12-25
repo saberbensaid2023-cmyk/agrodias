@@ -1543,7 +1543,7 @@ with sync_playwright() as p:
         # Log endpoint paths and response shapes only; never log auth values or personal data.
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/')
+            ('CEUTA', 'https://trabajaceuta.es/ofertas-de-empleo/')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
@@ -1563,7 +1563,7 @@ with sync_playwright() as p:
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
                         'authorization_present': bool(request.headers.get('authorization')),
-                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'camaradeceuta' in parsed.netloc.lower()) else ''
+                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower()) else ''
                     })
 
             def capture_portal_response(response):
