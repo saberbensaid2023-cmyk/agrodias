@@ -64,7 +64,7 @@ try {
   assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid'].sort());
   assert.equal(result.job_count, 18);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 1,200-item display cap');
+  assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,000-item display cap');
   assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) > 35 * 3600000, 'a stale source cache must remain visibly stale after compaction');
@@ -101,6 +101,15 @@ try {
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
   assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
+
+  const expandedInput = path.join(dir, 'expanded-input.json');
+  const expandedOutput = path.join(dir, 'expanded-output.json');
+  const expandedJobs = Array.from({ length: 2100 }, (_, index) => job('expanded-' + index, '', index / 100));
+  fs.writeFileSync(expandedInput, JSON.stringify({ jobs: expandedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), expandedInput, expandedOutput], { stdio: 'pipe' });
+  const expanded = JSON.parse(fs.readFileSync(expandedOutput, 'utf8'));
+  assert.equal(expanded.job_count, 2000, 'retain up to 2,000 unique recent listings instead of truncating at 1,200');
+  assert.equal(expanded.today_job_count, 2100, 'report the full eligible candidate count before the 2,000-listing display cap');
 
   const balancedInput = path.join(dir, 'balanced-input.json');
   const balancedOutput = path.join(dir, 'balanced-output.json');
