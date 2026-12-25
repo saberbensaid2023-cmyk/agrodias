@@ -31,7 +31,18 @@ jobs:
         with:
           node-version: 20
       - name: Download public source cache
-        run: curl --fail --location --retry 2 --max-time 90 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json" -o source-jobs-cache.json
+        run: |
+          SOURCE_RAW="https://raw.githubusercontent.com/saberbensaid2023-cmyk/tu-oportunidad-espana/jobs-cache/jobs_cache.json"
+          SOURCE_API="https://api.github.com/repos/saberbensaid2023-cmyk/tu-oportunidad-espana/contents/jobs_cache.json?ref=jobs-cache"
+          if curl --fail --location --retry 2 --max-time 90 "$SOURCE_RAW" -o source-jobs-cache.json; then
+            echo "Primary public source cache downloaded from raw GitHub"
+          elif curl --fail --location --retry 2 --max-time 90 -H "Accept: application/vnd.github.raw+json" "$SOURCE_API" -o source-jobs-cache.json; then
+            echo "Primary raw host unavailable; downloaded the same source cache through GitHub API"
+          else
+            echo "::error::Both primary cache delivery endpoints are unavailable"
+            exit 1
+          fi
+          node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('source-jobs-cache.json','utf8'));if(!Array.isArray(data.jobs))throw new Error('Downloaded source cache has no jobs array');console.log('Validated primary source cache:',data.jobs.length,'jobs')"
       - name: Download previous compact cache for safe fallback
         run: |
           if curl --fail --location --retry 1 --max-time 45 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/jobs-live-cache/jobs-cache.json" -o previous-jobs-cache.json; then
