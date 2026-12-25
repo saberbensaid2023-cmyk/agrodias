@@ -360,7 +360,7 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsMunicipality').input_value() == ''
         assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
         assert page.locator('#publishedJobsResults article').count() == 6
-        assert 'Total de ofertas: 6' in page.locator('#publishedJobsResultSummary').inner_text()
+        assert 'Ofertas que coinciden con tus filtros: 6' in page.locator('#publishedJobsResultSummary').inner_text()
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
@@ -387,7 +387,7 @@ with sync_playwright() as p:
         print('PASS: interactive map pins only precise municipality centres and omits unknown-town listings')
         # At 100 km, Huelva city is included (~34 km straight-line), but Sevilla (~120 km) is still excluded.
         page.locator('#publishedJobsRadius').select_option('100')
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 6')", timeout=15000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas que coinciden con tus filtros: 6')", timeout=15000)
         assert page.locator('#publishedJobsResults article').count() == 6
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert 'Huelva capital' in page.locator('#publishedJobsResults').inner_text()
