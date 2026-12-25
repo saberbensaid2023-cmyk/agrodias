@@ -8,6 +8,7 @@ const checks=[
  ['compresses raw traineddata into gzip files',script.includes('gzipSync(rawBytes')&&script.includes('`${lang}.traineddata.gz`')],
  ['packages all four OCR languages',script.includes("['spa', 'ara', 'eng', 'fra']")],
  ['retries downloads with timeout',script.includes('attempts = 3')&&script.includes('AbortController')],
+ ['falls back to jsDelivr when GitHub raw is unavailable',script.includes('cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main/')&&script.includes('all mirrors')],
  ['copies local PDF.js worker',script.includes("'pdf.worker.min.mjs'")],
  ['copies Tesseract WASM core',script.includes("'tesseract-core.wasm.js'")],
  ['writes SHA-256 asset manifest',script.includes('createHash(\'sha256\')')&&script.includes('asset-manifest.json')]
