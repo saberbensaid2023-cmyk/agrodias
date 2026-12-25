@@ -274,6 +274,12 @@ function sceProvince(island){
  if(['FUERTEVENTURA','GRAN CANARIA','LANZAROTE'].includes(value))return 'Las Palmas';
  return '';
 }
+function formatSceField(value){
+ if(value==null)return '';
+ if(Array.isArray(value))return value.map(formatSceField).filter(Boolean).join(', ');
+ if(typeof value==='object')return Object.values(value).map(formatSceField).filter(Boolean).join(', ');
+ return cleanText(value);
+}
 export function mapSceOffers(rows,now=new Date(),maxAgeDays=30){
  if(!Array.isArray(rows))throw new TypeError('SCE offers are not an array');
  const today=now.toISOString().slice(0,10),cutoff=new Date(now.getTime()-maxAgeDays*86400000).toISOString().slice(0,10),seen=new Set(),jobs=[];
@@ -283,7 +289,7 @@ export function mapSceOffers(rows,now=new Date(),maxAgeDays=30){
   const id=[regionCode,year,code].join('-');
   if(!/^\d{4,8}$/.test(code)||!title||!city||!island||!published||published<cutoff||published>today||seen.has(id))continue;
   seen.add(id);
-  const company=cleanText(row.razonSocialEmpresario||''),salaryMin=cleanText(row.salarioMinimo||'').replace(/^[-–—]$/,''),salaryMax=cleanText(row.salarioMaximo||'').replace(/^[-–—]$/,''),salary=salaryMin&&salaryMax?(salaryMin===salaryMax?salaryMin:salaryMin+'–'+salaryMax):(salaryMin||salaryMax),contract=cleanText(row.tipoRelacionContractual||''),schedule=cleanText(row.horarioTrabajo||''),positions=cleanText(row.numeroPuestosOfrecidos||''),experience=cleanText(row.experienciaMinimaSolicitada||''),education=cleanText(row.nivelAcademicoSolicitado||row.titulacionSolicitada||''),languages=cleanText(Array.isArray(row.idiomas)?row.idiomas.join(', '):row.idiomas||''),skills=cleanText(Array.isArray(row.conocimientosEspecificos)?row.conocimientosEspecificos.join(', '):row.conocimientosEspecificos||''),driving=cleanText(Array.isArray(row.permisosDeConducir)?row.permisosDeConducir.join(', '):row.permisosDeConducir||'');
+  const company=cleanText(row.razonSocialEmpresario||''),salaryMin=cleanText(row.salarioMinimo||'').replace(/^[-–—]$/,''),salaryMax=cleanText(row.salarioMaximo||'').replace(/^[-–—]$/,''),salary=salaryMin&&salaryMax?(salaryMin===salaryMax?salaryMin:salaryMin+'–'+salaryMax):(salaryMin||salaryMax),contract=cleanText(row.tipoRelacionContractual||''),schedule=cleanText(row.horarioTrabajo||''),positions=cleanText(row.numeroPuestosOfrecidos||''),experience=cleanText(row.experienciaMinimaSolicitada||''),education=cleanText(row.nivelAcademicoSolicitado||row.titulacionSolicitada||''),languages=formatSceField(row.idiomas),skills=formatSceField(row.conocimientosEspecificos),driving=formatSceField(row.permisosDeConducir);
   const description=[company?'Empresa: '+company:'','Municipio: '+city,'Isla: '+island,province?'Provincia: '+province:'',contract?'Contrato: '+contract:'',schedule?'Horario: '+schedule:'',salary?'Salario indicado: '+salary+' €':'',positions?'Puestos: '+positions:'',experience&&experience!=='-'?'Experiencia indicada: '+experience:'',education&&education!=='-'?'Formación: '+education:'',languages&&languages!=='-'?'Idiomas: '+languages:'',skills&&skills!=='-'?'Conocimientos: '+skills:'',driving&&driving!=='-'?'Permiso de conducir: '+driving:'','Oferta en difusión publicada por el Servicio Canario de Empleo. Comprueba disponibilidad y requisitos en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1800);
   const url=SCE_DETAIL_URL+'?cod_buscar='+encodeURIComponent(code)+'&is_open=true';
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city+' ('+island+')',url,sector:'Empleo — Canarias',published,...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SCE_LABEL});
