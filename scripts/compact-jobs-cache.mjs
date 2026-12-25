@@ -176,9 +176,16 @@ const supplementalSources = (Array.isArray(source.supplemental_sources) ? source
   ...item,
   jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
 }));
+const successfulRefreshTimes = [
+  source.updated_at,
+  ...supplementalSources.filter(item => item.status === 'success').map(item => item.checked_at)
+].map(value => Date.parse(value || '')).filter(Number.isFinite);
+const latestSuccessfulRefresh = successfulRefreshTimes.length
+  ? new Date(Math.max(...successfulRefreshTimes)).toISOString()
+  : source.updated_at || null;
 const result = {
-  // Preserve the source's last successful refresh time; compaction time is not data freshness.
-  updated_at: source.updated_at || null,
+  // Use the newest real successful source refresh, never the compaction time.
+  updated_at: latestSuccessfulRefresh,
   last_attempt_at: source.last_attempt_at || null,
   source_count: Number(source.source_count) || 0,
   successful_sources: Number(source.successful_sources) || 0,
