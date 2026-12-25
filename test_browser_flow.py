@@ -412,6 +412,8 @@ with sync_playwright() as p:
                 arg=[city, province], timeout=10000
             )
             result_text = page.locator('#publishedJobsResults').inner_text()
+            page.wait_for_function('(city) => document.querySelector("#publishedJobsResults")?.innerText.includes("Operario en " + city)', arg=city, timeout=10000)
+            result_text = page.locator('#publishedJobsResults').inner_text()
             assert f'Operario en {city}' in result_text, f'{city}: local offers should appear'
             assert 'Operario en Madrid' not in result_text or city == 'Madrid', f'{city}: Madrid must not leak into another city search'
         print('PASS: manual city search and province resolution work across mainland, islands, Ceuta and Melilla without GPS')
