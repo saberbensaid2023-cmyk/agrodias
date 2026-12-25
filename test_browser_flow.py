@@ -329,8 +329,10 @@ with sync_playwright() as p:
                 county = 'Huelva'
             elif 'sevilla' in query:
                 county = 'Sevilla'
-            body = {'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'county':county,'country':'Spain'}}]}
+            features = [] if 'melilla' in query else [{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'county':county,'country':'Spain'}}]
+            body = {'type':'FeatureCollection','features':features}
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
+        page.route("https://nominatim.openstreetmap.org/search?**", lambda route: route.fulfill(status=200, content_type="application/json", body=__import__('json').dumps([{"name":"Melilla","lat":"35.292","lon":"-2.938","country_code":"es","address":{"city":"Melilla","province":"Melilla"}}]) if "melilla" in parse_qs(urlparse(route.request.url).query).get("q", [""])[0].lower() else "[]"))
         page.route("https://photon.komoot.io/api/**", mock_photon)
         official_sne = page.locator('#nationalJobsButtonLink')
         page.locator('#publishedJobsAdvancedFilters > summary').click()
