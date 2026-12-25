@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpePaginationLinks,parseSexpeOffersHtml,mapSexpeOffers,parseLaRiojaOffersHtml,mapLaRiojaOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -293,4 +293,34 @@ const sexpeSource=mergedWithSexpe.supplemental_sources.find(item=>item.name==='S
 assert.equal(sexpeSource.status,'success');
 assert.equal(sexpeSource.recent_records_accepted,1);
 
-console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM SEXPE and Lanbide employment integration tests passed.');
+
+const laRiojaHtml=`<html><body>
+<h2>ELECTROMECANICO Lugar CALAHORRA (LA RIOJA) Rango difusión 20/12/2026 - 30/12/2026 Oferta 172026002326</h2>
+<h3>Datos Puesto</h3><p>Contrato indefinido. Mantenimiento electromecánico de bombas y motores. Jornada completa.</p>
+<h2>TRABAJADOR/A AGRÍCOLA DE VIÑEDO Lugar FUENMAYOR (LA RIOJA) Rango difusión 18/12/2026 - 17/02/2027 Oferta 172026002302</h2>
+<p>Se precisa peón agrícola de viñedo. Experiencia y permiso B.</p>
+<h2>OFERTA CADUCADA Lugar LOGROÑO (LA RIOJA) Rango difusión 01/10/2026 - 10/10/2026 Oferta 172026002001</h2>
+</body></html>`;
+const laRiojaParsed=parseLaRiojaOffersHtml(laRiojaHtml);
+assert.equal(laRiojaParsed.length,3);
+assert.equal(laRiojaParsed[0].id,'172026002326');
+assert.equal(laRiojaParsed[0].title,'ELECTROMECANICO');
+assert.equal(laRiojaParsed[0].city,'CALAHORRA');
+assert.equal(laRiojaParsed[0].start,'2026-12-20');
+assert.match(laRiojaParsed[0].detail,/Mantenimiento electromecánico/);
+const laRiojaJobs=mapLaRiojaOffers(laRiojaParsed,now);
+assert.equal(laRiojaJobs.length,2);
+assert.deepEqual(laRiojaJobs[0].province_hits,['La Rioja']);
+assert.equal(laRiojaJobs[0].source,'Servicio Riojano de Empleo — Gobierno de La Rioja');
+assert.match(laRiojaJobs[0].description,/Código de oferta: 172026002326/);
+assert.throws(()=>parseLaRiojaOffersHtml({}),/HTML text/);
+assert.throws(()=>mapLaRiojaOffers({},now),/not an array/);
+const mergedWithLaRioja=mergePublicRegionalJobs(source,{lariojaPayload:laRiojaParsed},now);
+assert.equal(mergedWithLaRioja.source_count,14);
+assert.equal(mergedWithLaRioja.successful_sources,9);
+assert.equal(mergedWithLaRioja.jobs.length,2);
+const laRiojaSource=mergedWithLaRioja.supplemental_sources.find(item=>item.name==='La Rioja — ofertas de empleo');
+assert.equal(laRiojaSource.status,'success');
+assert.equal(laRiojaSource.recent_records_accepted,2);
+
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM SEXPE La Rioja, and Lanbide employment integration tests passed.');
