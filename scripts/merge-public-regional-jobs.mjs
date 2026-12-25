@@ -224,10 +224,10 @@ async function fetchMadridOffers(){
 export function parseSexpePaginationLinks(html,baseUrl=SEXPE_SEARCH_URL){
  if(typeof html!=='string')throw new TypeError('SEXPE pagination page is not HTML text');
  const pages=new Map();
- for(const match of html.matchAll(/<a\\b[^>]*href=["']([^"'<>]*\\/pag\\/\\d+[^"'<>]*)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)){
+ for(const match of html.matchAll(/<a\b[^>]*href=["']([^"'<>]*\/pag\/\d+[^"'<>]*)["'][^>]*>([\s\S]*?)<\/a>/gi)){
   let url;try{url=new URL(match[1].replace(/&amp;/g,'&'),baseUrl);}catch{continue;}
-  const page=Number(url.pathname.match(/\\/pag\\/(\\d+)$/)?.[1]||0);
-  if(url.protocol==='https:'&&url.hostname==='sexpeemplea.juntaex.es'&&/^\\/empleo_ofertas_empleo\\/[^/]+\\/pag\\/\\d+$/.test(url.pathname)&&page>1&&page<=20&&!pages.has(page))pages.set(page,url.href);
+  const page=Number(url.pathname.match(/\/pag\/(\d+)$/)?.[1]||0);
+  if(url.protocol==='https:'&&url.hostname==='sexpeemplea.juntaex.es'&&/^\/empleo_ofertas_empleo\/[^/]+\/pag\/\d+$/.test(url.pathname)&&page>1&&page<=20&&!pages.has(page))pages.set(page,url.href);
  }
  return [...pages.entries()].sort((a,b)=>a[0]-b[0]).map(([page,url])=>({page,url}));
 }
