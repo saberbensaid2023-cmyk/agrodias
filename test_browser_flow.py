@@ -405,12 +405,17 @@ with sync_playwright() as p:
             ('Las Palmas de Gran Canaria', 'Las Palmas'), ('Ceuta', 'Ceuta'), ('Melilla', 'Melilla')
         ]
         for city, province in nationwide_cities:
+            print(f'TESTING NATIONAL CITY: {city} / {province}', flush=True)
             page.locator('#publishedJobsMunicipality').fill(city)
             page.locator('#publishedJobsCitySearch').click()
-            page.wait_for_function(
-                "([city, province]) => document.querySelector('#publishedJobsMunicipality')?.value === city && document.querySelector('#publishedJobsProvince')?.value === province",
-                arg=[city, province], timeout=10000
-            )
+            try:
+                page.wait_for_function(
+                    "([city, province]) => document.querySelector('#publishedJobsMunicipality')?.value === city && document.querySelector('#publishedJobsProvince')?.value === province",
+                    arg=[city, province], timeout=10000
+                )
+            except Exception:
+                print('CITY LOOKUP FAILURE:', city, 'province=', page.locator('#publishedJobsProvince').input_value(), 'input=', page.locator('#publishedJobsMunicipality').input_value(), 'status=', page.locator('#publishedJobsLocationStatus').inner_text(), flush=True)
+                raise
             result_text = page.locator('#publishedJobsResults').inner_text()
             page.wait_for_function('(city) => document.querySelector("#publishedJobsResults")?.innerText.includes("Operario en " + city)', arg=city, timeout=10000)
             result_text = page.locator('#publishedJobsResults').inner_text()
