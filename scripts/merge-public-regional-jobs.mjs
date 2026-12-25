@@ -369,7 +369,7 @@ async function main(){
  const source=JSON.parse(fs.readFileSync(input,'utf8'));let previousCache=null;if(previousPath&&fs.existsSync(previousPath)){try{previousCache=JSON.parse(fs.readFileSync(previousPath,'utf8'));}catch{}}
 
 
- const apiPaths=['/api//mostrar-ofertas-publicas','/api/v1/mostrar-ofertas-publicas','/api/mostrar-ofertas-publicas'];const apiResults=await Promise.allSettled(apiPaths.map(path=>fetch('https://empleo.castillalamancha.es'+path,{method:'POST',headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'application/json','Content-Type':'application/json','Origin':'https://empleo.castillalamancha.es','Referer':'https://empleo.castillalamancha.es/ofertas-publica'},body:JSON.stringify({}),signal:AbortSignal.timeout(10000)})));for(let i=0;i<apiResults.length;i++){if(apiResults[i].status==='rejected'){console.log('CLM_API_POST_ERROR',apiPaths[i],String(apiResults[i].reason?.message||apiResults[i].reason).slice(0,160));continue;}const response=apiResults[i].value,body=await response.text();console.log('CLM_API_POST',apiPaths[i],'status='+response.status,'type='+response.headers.get('content-type'),'bytes='+body.length,'body='+body.slice(0,1200).replaceAll('\n',' ').replaceAll('\r',' '));}
+
 
 
 
