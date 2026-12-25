@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -72,6 +72,22 @@ const fallbackGalicia=mapGaliciaOffers([{id:'12/2026/12000',title:'Operario',cit
 assert.equal(fallbackGalicia[0].url,'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia#oferta-12-2026-12000');
 assert.throws(()=>parseGaliciaAjaxCommands({},'CORU'),/command array/);
 assert.throws(()=>parseGaliciaAjaxCommands(galiciaCommands,'MADRID'),/Unknown Galicia province code/);
+const lanbideRows=[
+{codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
+{codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
+{codigo:'162026011238',desEmpleo:'Old offer',provincia:'ÁLAVA',municipio:'VITORIA',fecPub:'01/11/2026',url:'https://lanbide.euskadi.eus/oferta/old'},
+{codigo:'162026011239',desEmpleo:'Bad host',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'20/12/2026',url:'https://evil.example/oferta'}
+];
+const lanbideJobs=mapLanbideOffers(lanbideRows,now);
+assert.equal(lanbideJobs.length,2);
+assert.deepEqual(lanbideJobs[0].province_hits,['Gipuzkoa']);
+assert.equal(lanbideJobs[0].city,'BEASAIN');
+assert.equal(lanbideJobs[0].published,'2026-12-21T12:00:00.000Z');
+assert.match(lanbideJobs[0].url,/^https:\/\//);
+assert.equal(lanbideJobs[0].source,'Lanbide / Servicio Vasco de Empleo · CC BY 4.0');
+assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
+assert.throws(()=>mapLanbideOffers({},now),/offer array/);
+
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
 const merged=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows},now);
 assert.equal(merged.source_count,13);
@@ -82,12 +98,23 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithLanbide=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed,lanbidePayload:lanbideRows},now);
+assert.equal(mergedWithLanbide.source_count,15);
+assert.equal(mergedWithLanbide.successful_sources,13);
+assert.equal(mergedWithLanbide.jobs.length,7);
+assert.equal(mergedWithLanbide.supplemental_sources.length,5);
+assert.equal(mergedWithLanbide.supplemental_sources[4].recent_records_accepted,2);
 const mergedWithGalicia=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed},now);
 assert.equal(mergedWithGalicia.source_count,14);
 assert.equal(mergedWithGalicia.successful_sources,12);
 assert.equal(mergedWithGalicia.jobs.length,5);
 assert.equal(mergedWithGalicia.supplemental_sources.length,4);
 assert.equal(mergedWithGalicia.supplemental_sources[3].recent_records_accepted,1);
+const staleLanbide=mergePublicRegionalJobs(source,{lanbideError:'temporary timeout'},now,{jobs:[{t:'Old Lanbide offer',d:'Old detail',u:'https://lanbide.euskadi.eus/oferta/old',s:'Lanbide — País Vasco',p:['Bizkaia'],city:'Bilbao',municipality:'Bilbao',location:'Bilbao',date:'2026-12-19',src:'Lanbide / Servicio Vasco de Empleo · CC BY 4.0'}]});
+const staleLanbideSource=staleLanbide.supplemental_sources.find(item=>item.name==='Lanbide — ofertas de empleo');
+assert.equal(staleLanbideSource.status,'stale_fallback');
+assert.equal(staleLanbideSource.stale_records_reused,1);
+assert.equal(staleLanbide.jobs.length,1);
 const staleGalicia=mergePublicRegionalJobs(source,{galiciaError:'temporary timeout'},now,{jobs:[{t:'Old Galicia offer',d:'Old detail',u:'https://emprego.xunta.gal/openampro/UI/Login?goto=old',s:'Emprego Galicia — ofertas privadas',p:['Lugo'],city:'LUGO',municipality:'LUGO',location:'LUGO',date:'2026-12-19',src:'Emprego Galicia / Xunta de Galicia'}]});
 const staleGaliciaSource=staleGalicia.supplemental_sources.find(item=>item.name==='Emprego Galicia — ofertas privadas');
 assert.equal(staleGaliciaSource.status,'stale_fallback');
@@ -104,4 +131,4 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF, BOE and Galicia private employment integration tests passed.');
+console.log('Public employment, Murcia SEF, BOE, Galicia and Lanbide employment integration tests passed.');
