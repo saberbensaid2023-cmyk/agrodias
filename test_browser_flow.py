@@ -1477,52 +1477,6 @@ with sync_playwright() as p:
         print('PASS: extracted text appears, copy enabled, no horizontal overflow')
         print('JS errors:', errors)
         print('Dimensions:', dims)
-        # Inspect the public Empleo CLM page's public API calls without storing personal data.
-        clm_probe_page = browser.new_page(viewport={'width': 1280, 'height': 900})
-        clm_requests = []
-        clm_responses = []
-
-        def capture_clm_request(request):
-            if '/api/' in request.url.lower() or 'oferta' in request.url.lower():
-                clm_requests.append({'method': request.method, 'url': request.url})
-
-        def capture_clm_response(response):
-            if '/api/' in response.url.lower() or 'oferta' in response.url.lower():
-                clm_responses.append(response)
-
-        try:
-            clm_probe_page.on('request', capture_clm_request)
-            clm_probe_page.on('response', capture_clm_response)
-            clm_probe_page.goto('https://empleo.castillalamancha.es/ofertas-publica', wait_until='domcontentloaded', timeout=30000)
-            clm_probe_page.wait_for_timeout(10000)
-            print('CLM_BROWSER_REQUESTS', clm_requests[:80])
-            clm_response_summaries = []
-            for response in clm_responses[:80]:
-                item = {'url': response.url, 'status': response.status, 'content_type': response.headers.get('content-type', '')}
-                if 'json' in item['content_type'].lower():
-                    try:
-                        payload = response.json()
-                        if isinstance(payload, list):
-                            item['count'] = len(payload)
-                            if payload and isinstance(payload[0], dict):
-                                item['first_item_keys'] = list(payload[0].keys())[:40]
-                        elif isinstance(payload, dict):
-                            item['top_keys'] = list(payload.keys())[:40]
-                            for key, value in payload.items():
-                                if isinstance(value, list):
-                                    item['list_key'] = key
-                                    item['list_count'] = len(value)
-                                    if value and isinstance(value[0], dict):
-                                        item['first_item_keys'] = list(value[0].keys())[:40]
-                                    break
-                    except Exception:
-                        pass
-                clm_response_summaries.append(item)
-            print('CLM_BROWSER_RESPONSES', clm_response_summaries)
-        except Exception as error:
-            print('CLM_BROWSER_PROBE_ERROR', str(error)[:300])
-        finally:
-            clm_probe_page.close()
 
     finally:
         browser.close()
