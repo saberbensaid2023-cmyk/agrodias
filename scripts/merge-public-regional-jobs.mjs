@@ -15,6 +15,7 @@ const MADRID_SEARCH_URL='https://oficinavirtualempleo.comunidad.madrid/AreaPubli
 const CLM_NAME='Empleo CLM — ofertas de empleo',CLM_LABEL='Empleo CLM / Junta de Comunidades de Castilla-La Mancha';
 const CLM_API_URL='https://empleabilidad-public.jccm.es/api/mostrar-ofertas-publicas';
 const CLM_DETAIL_URL='https://empleo.castillalamancha.es/public/oferta-publica/detalle;id=';
+const SAE_NAME='SAE — ofertas publicadas',SAE_LABEL='Servicio Andaluz de Empleo — SAE',SAE_API_URL='https://saempleo.es/ags/api/MS-HERMES/hermes/ofertas/ofertaspublicadas',SAE_DETAIL_URL='https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/detalle-oferta';
 const SEXPE_NAME='SEXPE — ofertas de empleo en Extremadura',SEXPE_LABEL='SEXPE — Servicio Extremeño Público de Empleo',SEXPE_SEARCH_URL='https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/CF1353IWYU/pag/1';
 const SCE_NAME='SCE Canarias — ofertas de empleo',SCE_LABEL='Servicio Canario de Empleo — SCE';
 const SCE_PAGE_URL='https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp';
@@ -44,6 +45,22 @@ for(const [alias,name] of [['alicante/alacant','Alicante'],['alacant','Alicante'
 function provinceFromBoeTitle(title){for(const match of String(title??'').matchAll(/\(([^()]*)\)/g)){const province=PROVINCE_ALIASES.get(normalizeProvince(match[1]));if(province)return province;}return '';}
 function parseIsoDate(value){const raw=String(value??'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return '';const d=new Date(raw+'T12:00:00.000Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===raw?raw:'';}
 function parseDmy(value){const m=String(value??'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?parseIsoDate(m[3]+'-'+m[2]+'-'+m[1]):'';}
+function parseSaeDateTime(value){
+ const raw=String(value??'').trim(),match=raw.match(/^(\\d{2})-(\\d{2})-(\\d{4})(?:\\s+(\\d{2}):(\\d{2}))?$/);
+ if(!match)return '';
+ const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]),hour=match[4]===undefined?12:Number(match[4]),minute=match[5]===undefined?0:Number(match[5]);
+ const date=parseIsoDate(year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'));
+ if(!date||hour>23||minute>59)return '';
+ if(match[4]===undefined)return date+'T12:00:00.000Z';
+ const naive=Date.UTC(year,month-1,day,hour,minute);
+ const format=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const parts=Object.fromEntries(format.formatToParts(new Date(naive)).map(part=>[part.type,part.value]));
+ const represented=Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day),Number(parts.hour),Number(parts.minute));
+ const result=new Date(naive-(represented-naive));
+ const check=Object.fromEntries(format.formatToParts(result).map(part=>[part.type,part.value]));
+ if(Number(check.year)!==year||Number(check.month)!==month||Number(check.day)!==day||Number(check.hour)!==hour||Number(check.minute)!==minute)return '';
+ return result.toISOString();
+}
 function cleanText(value){return String(value??'').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|div|li|h\d)>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n)||32)).replace(/\s+/g,' ').trim();}
 function safeHttps(raw,hostname,pathPattern){try{const u=new URL(String(raw??''));return u.protocol==='https:'&&u.hostname===hostname&&pathPattern.test(u.pathname)?u.href:'';}catch{return '';}}
 export function mapPublicEmploymentOffers(payload,now=new Date(),maxAgeDays=30){
@@ -264,6 +281,26 @@ export function mapSexpeOffers(rows,now=new Date(),maxAgeDays=30){
   seen.add(id);
   const description=['Código de oferta: '+id,'Localidad: '+city,province?'Provincia: '+province:'',requirement?'Requisito indicado: '+requirement:'','Oferta publicada por SEXPE. Comprueba condiciones, contacto y disponibilidad en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1500);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:province?city+' ('+province+')':city,url,sector:'Empleo — Extremadura',published:published+'T12:00:00.000Z',...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SEXPE_LABEL});
+ }
+ return jobs;
+}
+export function mapSaeOffers(rows,now=new Date(),maxAgeDays=30){
+ if(!Array.isArray(rows))throw new TypeError('SAE offers are not an array');
+ const cutoff=now.getTime()-maxAgeDays*86400000,nowMs=now.getTime(),seen=new Set(),jobs=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue;
+  const id=String(row.idOferta??'').trim(),title=cleanText(row.denominacionPuesto||''),published=parseSaeDateTime(row.fechaInicio),deadline=parseSaeDateTime(row.fechaFin);
+  const countryId=String(row.pais?.id??'').trim(),countryName=normalizeProvince(row.pais?.nombre||'');
+  if((countryId&&countryId!=='724')||(!countryId&&countryName&&!['espana','spain'].includes(countryName))||(!countryId&&!countryName))continue;
+  const provinceId=String(row.provincia?.id??'').trim().padStart(2,'0');
+  const province=PROVINCE_BY_INE.get(provinceId)||PROVINCE_ALIASES.get(normalizeProvince(row.provincia?.nombre||row.provincia||''))||'';
+  const city=cleanText(row.municipio?.nombre||row.municipio||''),url=SAE_DETAIL_URL+'?ofertaId='+encodeURIComponent(id)+'&origin=portal-candidatura';
+  if(!/^\\d{2}-\\d{4}-\\d{3,8}$/.test(id)||!title||!published||!deadline||Date.parse(published)<cutoff||Date.parse(published)>nowMs||Date.parse(deadline)<nowMs||!province||seen.has(id))continue;
+  seen.add(id);
+  const contract=cleanText(row.tipoContrato?.nombre||''),schedule=cleanText(row.jornadaLaboral?.nombre||''),category=cleanText(row.categoria?.nombre||''),details=cleanText(row.textoLibreDifusion||'');
+  const salary=Number(row.salarioMensualBrutoMinimo),vacancies=Number(row.puestosOfertados);
+  const description=[details,'Código SAE: '+id,contract?'Contrato: '+contract:'',schedule?'Jornada: '+schedule:'',Number.isFinite(salary)&&salary>0?'Salario bruto mensual mínimo: '+salary+' €':'',Number.isFinite(vacancies)&&vacancies>0?'Vacantes: '+vacancies:''].filter(Boolean).join(' · ').slice(0,2600);
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city?city+' ('+province+')':province,url,sector:category?'Empleo — '+category:'Empleo — SAE',published,deadline,province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SAE_LABEL});
  }
  return jobs;
 }
@@ -516,9 +553,32 @@ export function mergePublicRegionalJobs(source,payloads,now=new Date(),previousC
  if(payloads?.madridPayload||payloads?.madridError)merged=mergeOne(merged,{name:MADRID_NAME,label:MADRID_LABEL,payload:payloads?.madridPayload,mapper:mapMadridOffers,now,previousCache,fetchError:payloads?.madridError,scope:'Comunidad de Madrid — ofertas gestionadas desde sus Oficinas de Empleo',attribution:'Comunidad de Madrid — Oficina Virtual de Empleo',updateFrequency:'consulta periódica; fecha de publicación visible en el portal'});
  if(payloads?.clmPayload||payloads?.clmError)merged=mergeOne(merged,{name:CLM_NAME,label:CLM_LABEL,payload:payloads?.clmPayload,mapper:mapClmOffers,now,previousCache,fetchError:payloads?.clmError,scope:'Castilla-La Mancha — ofertas privadas y públicas publicadas en Empleo CLM',attribution:'Junta de Comunidades de Castilla-La Mancha — Empleo CLM',updateFrequency:'consulta periódica; ofertas activas en el buscador oficial'});
  if(payloads?.sexpePayload||payloads?.sexpeError)merged=mergeOne(merged,{name:SEXPE_NAME,label:SEXPE_LABEL,payload:payloads?.sexpePayload,mapper:mapSexpeOffers,now,previousCache,fetchError:payloads?.sexpeError,scope:'Extremadura — ofertas gestionadas por SEXPE',attribution:'Servicio Extremeño Público de Empleo (SEXPE)',updateFrequency:'consulta periódica; fecha de publicación visible en el portal'});
+ if(payloads?.saePayload||payloads?.saeError)merged=mergeOne(merged,{name:SAE_NAME,label:SAE_LABEL,payload:payloads?.saePayload,mapper:mapSaeOffers,now,previousCache,fetchError:payloads?.saeError,scope:'España — ofertas publicadas en el buscador oficial del Servicio Andaluz de Empleo, con provincia indicada en cada ficha',attribution:'Servicio Andaluz de Empleo (SAE)',updateFrequency:'consulta periódica; ofertas con plazo abierto en el buscador oficial'});
  if(payloads?.scePayload||payloads?.sceError)merged=mergeOne(merged,{name:SCE_NAME,label:SCE_LABEL,payload:payloads?.scePayload,mapper:mapSceOffers,now,previousCache,fetchError:payloads?.sceError,scope:'Canarias — ofertas en difusión del Servicio Canario de Empleo',attribution:'Servicio Canario de Empleo — Gobierno de Canarias',updateFrequency:'consulta periódica; ofertas en difusión del buscador oficial'});
  if(payloads?.lanbidePayload||payloads?.lanbideError)merged=mergeOne(merged,{name:LANBIDE_NAME,label:LANBIDE_LABEL,payload:payloads?.lanbidePayload,mapper:mapLanbideOffers,now,previousCache,fetchError:payloads?.lanbideError,scope:'País Vasco — ofertas gestionadas por Lanbide',license:'CC BY 4.0',attribution:'Lanbide — Servicio Vasco de Empleo',updateFrequency:'diaria según Open Data Euskadi'});
  return merged;
+}
+async function fetchSaeOffers(attempts=2){
+ let lastError;
+ for(let attempt=1;attempt<=attempts;attempt++){
+  try{
+   const response=await fetch(SAE_API_URL,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'},body:'{}',signal:AbortSignal.timeout(25000)});
+   if(!response.ok)throw new Error('SAE public offers API HTTP '+response.status);
+   const rows=await response.json();
+   if(!Array.isArray(rows))throw new Error('SAE public offers API did not return an array');
+   const jobs=mapSaeOffers(rows);
+   if(!jobs.length)throw new Error('SAE API returned no current parseable Spanish offers');
+   const provinces=[...new Set(jobs.flatMap(job=>job.province_hits||[]))].length;
+   console.log('SAE_OFFERS_FETCH','received='+rows.length,'recent='+jobs.length,'provinces='+provinces);
+   return rows;
+  }catch(error){
+   lastError=error;
+   if(attempt===attempts)throw error;
+   console.log('EMPLOYMENT_FEED_RETRY','saempleo.es','attempt='+attempt,'reason='+String(error.message||error).slice(0,120));
+   await new Promise(resolve=>setTimeout(resolve,750*attempt));
+  }
+ }
+ throw lastError||new Error('SAE employment feed failed');
 }
 async function fetchJson(url,attempts=2){
  let lastError;
@@ -563,9 +623,9 @@ async function main(){
 
 
 
- const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON')]);
- const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',scePayload:sce.status==='fulfilled'?sce.value:null,sceError:sce.status==='rejected'?String(sce.reason?.message||sce.reason):'',sexpePayload:sexpe.status==='fulfilled'?sexpe.value:null,sexpeError:sexpe.status==='rejected'?String(sexpe.reason?.message||sexpe.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):''},new Date(),previousCache);
+ const [pub,murcia,aragon,galicia,cantabria,soib,madrid,clm,sce,sexpe,lanbide,sae]=await Promise.allSettled([fetchJson('https://alertapublica.es/api/ofertas.json'),fetchJson('https://sefapps.carm.es/sefApps/rest/ofertas/ofertas'),fetchJson('https://opendata.aragon.es/GA_OD_Core/download?resource_id=308&formato=json'),fetchGaliciaOffers(),fetchCantabriaOffers(),fetchSoibPrivateOffers(),fetchMadridOffers(),fetchClmOffers(),fetchSceOffers(),fetchSexpeOffers(),fetchJson('https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON'),fetchSaeOffers()]);
+ const merged=mergePublicRegionalJobs(source,{publicPayload:pub.status==='fulfilled'?pub.value:null,publicError:pub.status==='rejected'?String(pub.reason?.message||pub.reason):'',murciaPayload:murcia.status==='fulfilled'?murcia.value:null,murciaError:murcia.status==='rejected'?String(murcia.reason?.message||murcia.reason):'',aragonPayload:aragon.status==='fulfilled'?aragon.value:null,aragonError:aragon.status==='rejected'?String(aragon.reason?.message||aragon.reason):'',galiciaPayload:galicia.status==='fulfilled'?galicia.value:null,galiciaError:galicia.status==='rejected'?String(galicia.reason?.message||galicia.reason):'',cantabriaPayload:cantabria.status==='fulfilled'?cantabria.value:null,cantabriaError:cantabria.status==='rejected'?String(cantabria.reason?.message||cantabria.reason):'',soibPayload:soib.status==='fulfilled'?soib.value:null,soibError:soib.status==='rejected'?String(soib.reason?.message||soib.reason):'',madridPayload:madrid.status==='fulfilled'?madrid.value:null,madridError:madrid.status==='rejected'?String(madrid.reason?.message||madrid.reason):'',clmPayload:clm.status==='fulfilled'?clm.value:null,clmError:clm.status==='rejected'?String(clm.reason?.message||clm.reason):'',scePayload:sce.status==='fulfilled'?sce.value:null,sceError:sce.status==='rejected'?String(sce.reason?.message||sce.reason):'',sexpePayload:sexpe.status==='fulfilled'?sexpe.value:null,sexpeError:sexpe.status==='rejected'?String(sexpe.reason?.message||sexpe.reason):'',lanbidePayload:lanbide.status==='fulfilled'?lanbide.value:null,lanbideError:lanbide.status==='rejected'?String(lanbide.reason?.message||lanbide.reason):'',saePayload:sae.status==='fulfilled'?sae.value:null,saeError:sae.status==='rejected'?String(sae.reason?.message||sae.reason):''},new Date(),previousCache);
  fs.writeFileSync(output,JSON.stringify(merged),'utf8');
- for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,SCE_NAME,SEXPE_NAME,LANBIDE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
+ for(const item of merged.supplemental_sources.filter(x=>[PUBLIC_NAME,MURCIA_NAME,ARAGON_NAME,GALICIA_NAME,CANTABRIA_NAME,SOIB_NAME,MADRID_NAME,CLM_NAME,SCE_NAME,SEXPE_NAME,LANBIDE_NAME,SAE_NAME].includes(x.name)))console.log(item.name+': '+item.status+'; accepted '+(item.recent_records_accepted??0)+'; reused '+(item.stale_records_reused??0));
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1])await main();
