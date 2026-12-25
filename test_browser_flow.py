@@ -393,7 +393,9 @@ with sync_playwright() as p:
         gps_calls_before_manual_search = page.evaluate('window.__geoCalls')
         page.locator('#publishedJobsMunicipality').fill('Madrid')
         page.locator('#publishedJobsCitySearch').click()
-        page.wait_for_function("document.querySelector('#publishedJobsProvince')?.value === 'Madrid' && document.querySelector('#publishedJobsMunicipality')?.value === 'Madrid'", timeout=10000)
+        page.wait_for_function("!document.querySelector('#publishedJobsCitySearch')?.disabled && document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Buscando ofertas en Madrid')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResults')?.innerText.includes('Operario en Madrid')", timeout=10000)
+        assert page.locator('#publishedJobsProvince').input_value() == 'Madrid'
         assert page.locator('#publishedJobsRadius').input_value() == '', 'Manual city search must not require GPS or a radius'
         assert page.evaluate('window.__geoCalls') == gps_calls_before_manual_search, 'Manual city search must not request GPS permission'
         assert page.locator('#publishedJobsResults').inner_text().count('Operario en Madrid') == 1
@@ -411,6 +413,10 @@ with sync_playwright() as p:
             page.locator('#publishedJobsMunicipality').fill(city)
             page.locator('#publishedJobsCitySearch').click()
             try:
+                page.wait_for_function(
+                    "(city) => !document.querySelector('#publishedJobsCitySearch')?.disabled && document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Buscando ofertas en ' + city)",
+                    arg=city, timeout=10000
+                )
                 page.wait_for_function(
                     "([city, province]) => document.querySelector('#publishedJobsMunicipality')?.value === city && document.querySelector('#publishedJobsProvince')?.value === province",
                     arg=[city, province], timeout=10000
