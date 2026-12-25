@@ -329,11 +329,11 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         assert 'sin municipio específico' in page.locator('#publishedJobsResults').inner_text()
         # The map only pins precise town centres and keeps unknown-location listings off-map.
-        page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', lambda route: route.fulfill(status=200, content_type='application/javascript', body='''window.__mapMarkers=[];window.L={map:function(){return {setView:function(){return this},fitBounds:function(){return this},invalidateSize:function(){}}},tileLayer:function(){return {addTo:function(){}}},layerGroup:function(){return {addTo:function(){return this},clearLayers:function(){window.__mapMarkers=[]},addLayer:function(m){window.__mapMarkers.push(m)},getBounds:function(){return {isValid:function(){return true}}}}},marker:function(coords){return {coords:coords,bindPopup:function(){return this}}}};'''))
+        page.route('https://tile.openstreetmap.org/**', lambda route: route.fulfill(status=200, content_type='image/png', body=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=')))
         page.locator('#publishedJobsMapToggle').click()
-        page.wait_for_function("document.querySelector('#publishedJobsMapWrap') && !document.querySelector('#publishedJobsMapWrap').hidden && window.__mapMarkers?.length === 2", timeout=15000)
+        page.wait_for_function("document.querySelector('#publishedJobsMapWrap') && !document.querySelector('#publishedJobsMapWrap').hidden && document.querySelectorAll('#publishedJobsMap .agro-map-marker').length === 2", timeout=15000)
         assert page.locator('#publishedJobsMapStatus').inner_text().find('centro aproximado') >= 0
-        assert len(page.evaluate('window.__mapMarkers.map(m => m.coords)')) == 2
+        assert page.locator('#publishedJobsMap .agro-map-marker').count() == 2
         print('PASS: interactive map pins only precise municipality centres and omits unknown-town listings')
         # At 100 km, Huelva city is included (~34 km straight-line), but Sevilla (~120 km) is still excluded.
         page.locator('#publishedJobsRadius').select_option('100')
