@@ -129,7 +129,7 @@ with sync_playwright() as p:
             route.fulfill(status=200, content_type="application/json", body='{"current":{"time":"2026-12-20T12:00","temperature_2m":32.2,"apparent_temperature":36.4,"precipitation":0,"weather_code":1,"wind_speed_10m":18},"daily":{"temperature_2m_max":[38],"precipitation_probability_max":[10],"uv_index_max":[9]}}')
         page.route("https://api.open-meteo.com/v1/forecast**", mock_weather)
         page.route("https://geocoding-api.open-meteo.com/v1/search**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"results":[{"name":"Madrid","admin1":"Comunidad de Madrid","country":"España","latitude":40.4168,"longitude":-3.7038}]}'))
-        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Operario en Lepe","d":"Oferta de almacén en Lepe, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/lepe-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Lepe","municipality":"Lepe","location":"Lepe, Huelva","date":"2026-12-18T12:00:00+00:00","src":"EURES"},{"t":"Operario en Huelva capital","d":"Oferta de almacén en Huelva capital.","u":"https://europa.eu/eures/portal/jv-se/jv-details/huelva-city-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Huelva","municipality":"Huelva","location":"Huelva, Huelva","date":"2026-12-20T13:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
+        jobs_cache='{"updated_at":"2026-12-20T18:57:51+00:00","source_count":45,"successful_sources":20,"today_job_count":1,"jobs":[{"t":"Peón agrícola de prueba","d":"Oferta de trabajo agrícola en Huelva para recolección y campo.","u":"https://europa.eu/eures/portal/jv-se/jv-details/test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Isla Cristina","municipality":"Isla Cristina","location":"Isla Cristina, Huelva","date":"2026-12-20T10:00:00+00:00","src":"EURES"},{"t":"Operario de almacén sin municipio","d":"Oferta de almacén en la provincia de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/warehouse-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"date":"2026-12-19T10:00:00+00:00","src":"EURES"},{"t":"Peón provincial sin localidad","d":"Oferta agrícola en Huelva sin municipio específico.","u":"https://europa.eu/eures/portal/jv-se/jv-details/province-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"location":"Huelva","date":"2026-12-18T10:00:00+00:00","src":"EURES"},{"t":"Operario en Lepe","d":"Oferta de almacén en Lepe, Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/lepe-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Lepe","municipality":"Lepe","location":"Lepe, Huelva","date":"2026-12-18T12:00:00+00:00","src":"EURES"},{"t":"Operario en Huelva capital","d":"Oferta de almacén en Huelva capital.","u":"https://europa.eu/eures/portal/jv-se/jv-details/huelva-city-test?lang=es","s":"EURES — Andalucía","p":["Huelva"],"city":"Huelva","municipality":"Huelva","location":"Huelva, Huelva","date":"2026-12-20T13:00:00+00:00","src":"EURES"},{"t":"Peón agrícola en Sevilla","d":"Oferta cercana fuera de Huelva.","u":"https://europa.eu/eures/portal/jv-se/jv-details/sevilla-test?lang=es","s":"EURES — Andalucía","p":["Sevilla"],"city":"Sevilla","municipality":"Sevilla","location":"Sevilla","date":"2026-12-17T10:00:00+00:00","src":"EURES"},{"t":"Operario en Madrid","d":"Oferta de trabajo en Madrid.","u":"https://europa.eu/eures/portal/jv-se/jv-details/madrid-test?lang=es","s":"EURES — Madrid","p":["Madrid"],"city":"Madrid","municipality":"Madrid","location":"Madrid","date":"2026-12-19T10:00:00+00:00","src":"EURES","t":"Operario en Barcelona","d":"Oferta lejana fuera de Andalucía.","u":"https://europa.eu/eures/portal/jv-se/jv-details/barcelona-test?lang=es","s":"EURES — Cataluña","p":["Barcelona"],"city":"Barcelona","municipality":"Barcelona","location":"Barcelona","date":"2026-12-16T10:00:00+00:00","src":"EURES"}]}'
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => success({coords: {latitude: 37.2005, longitude: -7.3233}})}})")
@@ -294,7 +294,16 @@ with sync_playwright() as p:
                 name, coords = 'Sevilla', [-5.9845, 37.3891]
             else:
                 name, coords = 'Huelva', [-6.9447, 37.2614]
-            body = {'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'country':'Spain'}}]}
+            county = 'Huelva'
+            if 'madrid' in query:
+                name, coords, county = 'Madrid', [-3.7038, 40.4168], 'Madrid'
+            elif 'isla cristina' in query:
+                county = 'Huelva'
+            elif 'lepe' in query:
+                county = 'Huelva'
+            elif 'sevilla' in query:
+                county = 'Sevilla'
+            body = {'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':coords},'properties':{'name':name,'county':county,'country':'Spain'}}]}
             route.fulfill(status=200, content_type='application/json', body=__import__('json').dumps(body))
         page.route("https://photon.komoot.io/api/**", mock_photon)
         official_sne = page.locator('#nationalJobsButtonLink')
@@ -348,11 +357,19 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         print('PASS: radius results are sorted by distance; unknown-location offers stay below and technical diagnostics stay hidden')
         page.locator('#publishedJobsReset').click()
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 7')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 8')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
         assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
         assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
+        assert 'Madrid' in page.locator('#publishedJobsResults').inner_text()
+        page.locator('#publishedJobsMunicipality').fill('Madrid')
+        page.locator('#publishedJobsCitySearch').click()
+        page.wait_for_function("document.querySelector('#publishedJobsProvince')?.value === 'Madrid' && document.querySelector('#publishedJobsMunicipality')?.value === 'Madrid'", timeout=10000)
+        assert page.locator('#publishedJobsRadius').input_value() == '', 'Manual city search must not require GPS or a radius'
+        assert page.locator('#publishedJobsResults').inner_text().count('Operario en Madrid') == 1
+        assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
+        print('PASS: manual Madrid search works without GPS and filters to Madrid')
         print('PASS: resetting job filters clears the previous GPS radius and restores all-Spain results')
         # Reload to clear successful translations cached on the in-memory job objects;
         # otherwise this failure-path test could reuse a prior Arabic translation.
