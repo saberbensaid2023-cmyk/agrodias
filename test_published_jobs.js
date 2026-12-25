@@ -15,6 +15,7 @@ if(!publicMapper.includes('function resolvePublicLocality')||!publicMapper.inclu
 for(const label of ['Ofertas de empleo publicadas en España','عروض العمل المنشورة في إسبانيا','Published jobs in Spain','Offres d’emploi publiées en Espagne'])if(!html.includes(label))throw new Error('Missing translation: '+label);
 if(!workflow.includes('tu-oportunidad-espana/jobs-cache/jobs_cache.json'))throw new Error('Missing original cache source');
 if(!html.includes('jobs-live-cache/jobs-cache.json'))throw new Error('Missing compact cache branch');
+for(const phrase of ['publishedJobsMapToggle','publishedJobsMapWrap','publishedJobsMapStatus','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png','town centre','centro aproximado','مركز البلدية تقريبياً','centre approximatif'])if(!html.includes(phrase))throw new Error('Missing interactive jobs map requirement: '+phrase);
 if(!Array.isArray(cache.jobs)||cache.jobs.length===0||cache.jobs.length>2500)throw new Error('Invalid compact cache size');
 for(const job of cache.jobs){if(!job.t||!job.u?.startsWith('https://'))throw new Error('Invalid listing record');}
 for(const token of ['2500','successful_sources','published','province_hits','sistemanacionalempleo.es','europa.eu'])if(!script.includes(token))throw new Error('Missing cache compaction safeguard: '+token);
