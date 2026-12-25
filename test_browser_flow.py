@@ -360,6 +360,7 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsMunicipality').input_value() == ''
         assert 'Isla Cristina, Huelva' in page.locator('#publishedJobsLocationStatus').inner_text()
         assert page.locator('#publishedJobsResults article').count() == 6
+        print('DEBUG RESULT SUMMARY:', page.locator('#publishedJobsResultSummary').inner_text(), flush=True)
         assert 'Ofertas con ubicación precisa que coinciden con tus filtros: 5' in page.locator('#publishedJobsResultSummary').inner_text()
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
