@@ -147,7 +147,7 @@ try {
   assert.equal(unlabelled.location, '');
   assert.ok(result.jobs.some(item => item.u.includes('datosabiertos.jcyl.es')));
   assert.ok(result.jobs.some(item => item.u.includes('www.boe.es')));
-  assert.equal(result.supplemental_sources[0].jobs_in_cache, 1);
+  assert.equal(result.supplemental_sources[0].jobs_in_cache, 4);
 
   const expandedInput = path.join(dir, 'expanded-input.json');
   const expandedOutput = path.join(dir, 'expanded-output.json');
