@@ -333,7 +333,7 @@ with sync_playwright() as p:
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         print('PASS: 25 km from Isla Cristina includes only Isla Cristina and Lepe; 100 km adds Huelva city but excludes Sevilla and province-only ads')
         page.locator('#publishedJobsReset').click()
-        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 5 de 5')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Mostrando 7 de 7')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
         assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
         assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
