@@ -94,8 +94,10 @@ const explicitLocalityOf = (description, provinceHits = []) => {
       .replace(/^(?:centro\s+residencial|centro\s+de\s+salud|centro|residencia(?:\s+de\s+ancianos)?|empresa|planta\s+depuradora)\s+de\s+/i, '')
       .replace(/^(?:el municipio de|el municio de|la localidad de|la población de)\s+/i, '')
       .replace(/\s+capital$/i, '')
+      .replace(/\s+(?:CONTRATO|JORNADA|HORARIO|FUNCIONES|REQUISITOS|DATOS DE CONTACTO|INCORPORACI[ÓO]N|INTERESADOS|PERSONAS INTERESADAS)\b[\s\S]*$/i, '')
       .trim();
-    if (locality.length < 2 || /\b(?:proximidades|inmediaciones|entorno|varias localidades|varios municipios|varias provincias|alrededores|zona de|comarca de|pol[ií]gono(?: industrial)?|empresa|centro|residencias?|planta)\b|\s+y\s+|\s+o\s+/i.test(locality)) return '';
+    if (locality.length < 2 || /^(?:horario|m[aá]s informaci[oó]n|para m[aá]s informaci[oó]n|interesados|datos de contacto)\b/i.test(locality)) return '';
+    if (/\b(?:proximidades|inmediaciones|entorno|varias localidades|varios municipios|varias provincias|alrededores|zona de|comarca de|pol[ií]gono(?: industrial)?|empresa|centro|residencias?|planta)\b|\s+y\s+|\s+o\s+/i.test(locality)) return '';
     if (/^(?:empresa|centro|residencia|planta)\s+de?$/i.test(locality)) return '';
     return locality.slice(0, 100);
   };
