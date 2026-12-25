@@ -108,7 +108,7 @@ const explicitLocalityOf = (description, provinceHits = []) => {
   }
   // Accept a source-stated municipality paired with its matching province.
   // "para" is allowed for job-location phrases, but multi-location offers are excluded.
-  const provinceLocations = [...text.matchAll(/\b(?:EN|PARA)\s+['"“]?([^.;()]{2,90}?)['"”]?\s*\(\s*([^()]{2,40})\s*\)/gi)]
+  const provinceLocations = [...text.matchAll(/[\s\S]*\b(?:EN|PARA)\s+['"“]?([^.;()]{2,90}?)['"”]?\s*\(\s*([^()]{2,40})\s*\)/gi)]
     .filter(item => provinceHits.some(province => normalize(province) === normalize(item[2])));
   const provinceLocation = provinceLocations.at(-1);
   if (provinceLocation) {
