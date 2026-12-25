@@ -166,7 +166,7 @@
     if(!date||!company||!result){$('salaryDayPreview').textContent=t('invalid');return;}
     saveSettings();setupPanel.dataset.saved='1';delete setupPanel.dataset.editing;renderSetupPanel();
     const record={id:(Date.now()+'-'+Math.random().toString(36).slice(2)),date,company,method,description:method,formula:method==='day'?String(result.regularHours)+' h × '+money(result.hourRate)+' + '+String(result.extraHours)+' h extra':String(result.quantity)+' × '+money(result.unitRate),hours:method==='day'?Number($('salaryHours').value):0,regularHours:result.regularHours||0,overtimeHours:result.extraHours||0,quantity:result.quantity||0,unitRate:result.unitRate||Number($('salaryRate').value)||0,base:Number($('salaryBase').value)||0,standardHours:Number($('salaryStandardHours').value)||0,overtimeRate:Number($('salaryOvertimeRate').value)||result.hourRate||0,overtime:Number(result.overtime)||0,regular:Number(result.regular)||0,total:Number(result.total.toFixed(2))};
-    const old=state.days.findIndex(x=>x.date===date&&String(x.company||'').toLowerCase()===company.toLowerCase());
+    const old=state.days.findIndex(x=>x.date===date&&String(x.company||'').toLowerCase()===company.toLowerCase()&&x.method===method);
     if(old>=0)state.days[old]=record;else state.days.push(record);
     if(!save()){$('salaryDayPreview').textContent=t('invalid');return;}
     $('salaryDayPreview').textContent=t('saved')+' '+t('earned')+': '+money(result.total)+(extraHours?' · '+extraHours+' '+t('hours')+' extra':'');
