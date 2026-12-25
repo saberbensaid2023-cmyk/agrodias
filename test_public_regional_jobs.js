@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,parseSoibPrivateOffersHtml,mapSoibPrivateOffers,parseMadridOffersHtml,mapMadridOffers,mapClmOffers,mapSceOffers,parseSexpeOffersHtml,mapSexpeOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -261,4 +261,32 @@ assert.equal(fallback.jobs[0].municipality,'Lepe');
 assert.equal(fallback.jobs.length,2);
 assert.throws(()=>mapPublicEmploymentOffers({},now),/ofertas array/);
 assert.throws(()=>mapMurciaSefOffers({},now),/not an array/);
-console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM and Lanbide employment integration tests passed.');
+
+const sexpeHtml=`
+<div class="offer-card"><h4>CONDUCTOR/A DE CAMIÓN</h4><p>Fecha Publicación: 23/12/2026</p><p>Localidad: ALBUERA, LA</p><p>Requisito: TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026025267&limite=&modulo=ofertas&pagina=datos.php">Acceder</a></div>
+<div class="offer-card"><h4>Oferta antigua</h4><p>Fecha Publicación: 01/10/2026</p><p>Localidad: BADAJOZ</p><a href="/index.php?accion_buscar=1&codigo_oferta=112026020000">Acceder</a></div>
+<div class="offer-card"><h4>Bad host</h4><p>Fecha Publicación: 23/12/2026</p><p>Localidad: CÁCERES</p><a href="https://evil.example/index.php?codigo_oferta=112026025268">Acceder</a></div>`;
+const sexpeParsed=parseSexpeOffersHtml(sexpeHtml);
+assert.equal(sexpeParsed.length,2);
+assert.equal(sexpeParsed[0].id,'112026025267');
+assert.equal(sexpeParsed[0].title,'CONDUCTOR/A DE CAMIÓN');
+assert.equal(sexpeParsed[0].city,'ALBUERA, LA');
+assert.equal(sexpeParsed[0].requirement,'TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA');
+assert.match(sexpeParsed[0].url,/sexpeemplea\\.juntaex\\.es\\/index\\.php/);
+const sexpeJobs=mapSexpeOffers(sexpeParsed,now);
+assert.equal(sexpeJobs.length,1);
+assert.equal(sexpeJobs[0].city,'ALBUERA, LA');
+assert.deepEqual(sexpeJobs[0].province_hits,[]);
+assert.equal(sexpeJobs[0].source,'SEXPE — Servicio Extremeño Público de Empleo');
+assert.match(sexpeJobs[0].description,/Código de oferta: 112026025267/);
+assert.throws(()=>parseSexpeOffersHtml({}),/HTML text/);
+assert.throws(()=>mapSexpeOffers({},now),/not an array/);
+const mergedWithSexpe=mergePublicRegionalJobs(source,{sexpePayload:sexpeParsed},now);
+assert.equal(mergedWithSexpe.source_count,11);
+assert.equal(mergedWithSexpe.successful_sources,9);
+assert.equal(mergedWithSexpe.jobs.length,1);
+const sexpeSource=mergedWithSexpe.supplemental_sources.find(item=>item.name==='SEXPE — ofertas de empleo en Extremadura');
+assert.equal(sexpeSource.status,'success');
+assert.equal(sexpeSource.recent_records_accepted,1);
+
+console.log('Public employment, Murcia SEF, BOE, Galicia, Cantabria, SOIB, Madrid, Empleo CLM SEXPE and Lanbide employment integration tests passed.');
