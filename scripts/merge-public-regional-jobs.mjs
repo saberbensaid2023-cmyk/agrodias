@@ -224,18 +224,18 @@ async function fetchMadridOffers(){
 export function parseSexpeOffersHtml(html){
  if(typeof html!=='string')throw new TypeError('SEXPE offers page is not HTML text');
  const rows=[],seen=new Set();
- const links=[...html.matchAll(/<a\\b[^>]*href=["']([^"'<>]*codigo_oferta=\\d+[^"'<>]*)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
+ const links=[...html.matchAll(/<a\b[^>]*href=["']([^"'<>]*codigo_oferta=\d+[^"'<>]*)["'][^>]*>([\s\S]*?)<\/a>/gi)];
  for(const link of links){
   let candidate;try{candidate=new URL(link[1].replace(/&amp;/g,'&'),'https://sexpeemplea.juntaex.es/empleo_ofertas_empleo/CF1353IWYU/pag/1');}catch{continue;}
   const id=candidate.searchParams.get('codigo_oferta')||'';
-  if(!/^\\d{10,14}$/.test(id)||candidate.protocol!=='https:'||candidate.hostname!=='sexpeemplea.juntaex.es'||candidate.pathname!=='/index.php'||seen.has(id))continue;
+  if(!/^\d{10,14}$/.test(id)||candidate.protocol!=='https:'||candidate.hostname!=='sexpeemplea.juntaex.es'||candidate.pathname!=='/index.php'||seen.has(id))continue;
   const before=html.slice(Math.max(0,link.index-3500),link.index);
-  const headings=[...before.matchAll(/<h[1-6]\\b[^>]*>([\\s\\S]*?)<\\/h[1-6]>/gi)];
+  const headings=[...before.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)];
   const title=cleanText(headings.at(-1)?.[1]||'');
-  const dateMatches=[...before.matchAll(/Fecha\\s*(?:de\\s*)?Publicaci[oó]n\\s*:\\s*(\\d{2}\\/\\d{2}\\/\\d{4})/gi)];
-  const cityMatches=[...before.matchAll(/Localidad\\s*:\\s*([^<\\r\\n]+)/gi)];
-  const requirementMatches=[...before.matchAll(/Requisito\\s*:\\s*([^<\\r\\n]+)/gi)];
-  const provinceMatches=[...before.matchAll(/Provincia\\s*:\\s*([^<\\r\\n]+)/gi)];
+  const dateMatches=[...before.matchAll(/Fecha\s*(?:de\s*)?Publicaci[oó]n\s*:\s*(\d{2}\/\d{2}\/\d{4})/gi)];
+  const cityMatches=[...before.matchAll(/Localidad\s*:\s*([^<\r\n]+)/gi)];
+  const requirementMatches=[...before.matchAll(/Requisito\s*:\s*([^<\r\n]+)/gi)];
+  const provinceMatches=[...before.matchAll(/Provincia\s*:\s*([^<\r\n]+)/gi)];
   const published=parseDmy(dateMatches.at(-1)?.[1]||''),city=cleanText(cityMatches.at(-1)?.[1]||''),requirement=cleanText(requirementMatches.at(-1)?.[1]||''),province=cleanText(provinceMatches.at(-1)?.[1]||'');
   if(!title||!published||!city)continue;
   seen.add(id);
@@ -249,8 +249,8 @@ export function mapSexpeOffers(rows,now=new Date(),maxAgeDays=30){
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
   const id=String(row.id||'').trim(),title=cleanText(row.title||''),published=parseIsoDate(row.published),city=cleanText(row.city||''),requirement=cleanText(row.requirement||''),provinceRaw=normalizeProvince(row.province||''),province=PROVINCE_ALIASES.get(provinceRaw)||'';
-  const url=safeHttps(row.url,'sexpeemplea.juntaex.es',/^\\/index\\.php$/);
-  if(!/^\\d{10,14}$/.test(id)||!title||!published||published<cutoff||published>today||!city||!url||seen.has(id))continue;
+  const url=safeHttps(row.url,'sexpeemplea.juntaex.es',/^\/index\.php$/);
+  if(!/^\d{10,14}$/.test(id)||!title||!published||published<cutoff||published>today||!city||!url||seen.has(id))continue;
   seen.add(id);
   const description=['Código de oferta: '+id,'Localidad: '+city,province?'Provincia: '+province:'',requirement?'Requisito indicado: '+requirement:'','Oferta publicada por SEXPE. Comprueba condiciones, contacto y disponibilidad en la ficha oficial.'].filter(Boolean).join(' · ').slice(0,1500);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:province?city+' ('+province+')':city,url,sector:'Empleo — Extremadura',published:published+'T12:00:00.000Z',...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:SEXPE_LABEL});
