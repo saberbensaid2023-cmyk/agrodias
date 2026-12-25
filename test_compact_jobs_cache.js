@@ -153,7 +153,7 @@ try {
   fs.writeFileSync(sourceCapInput, JSON.stringify({ jobs: sourceCapJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), sourceCapInput, sourceCapOutput], { stdio: 'pipe' });
   const sourceCap = JSON.parse(fs.readFileSync(sourceCapOutput, 'utf8'));
-  assert.equal(sourceCap.job_count, 400, 'allow a verified high-volume official source up to 400 listings while preserving province caps');
+  assert.equal(sourceCap.job_count, 450, 'allow a verified high-volume official source up to 450 listings while preserving province caps');
   assert.ok(sourceCap.jobs.every(item => item.src === 'Single verified official feed'));
   assert.ok(sourceCapProvinces.every(province => sourceCap.jobs.filter(item => item.p.includes(province)).length <= 50));
 
