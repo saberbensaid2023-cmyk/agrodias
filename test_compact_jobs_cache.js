@@ -51,6 +51,8 @@ try {
       { title: 'Oferta con área geográfica ambigua', description: 'Centro ubicado en las proximidades de la localidad de Erla y Ejea de los Caballeros. Provincia de Zaragoza.', url: 'https://europa.eu/eures/test/ambiguous-area', province_hits: ['León'], published: new Date(todayNoonUtc - 7.9 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       { title: 'Trabajo en Huelva', description: 'Se busca personal para trabajar en Huelva.', url: 'https://europa.eu/eures/test/unlabelled-location', province_hits: [], published: new Date(todayNoonUtc - 8 * 3600000).toISOString(), source: 'EURES', sector: 'Test' },
       job('yesterday', 'Huelva', 36),
+      { title: 'Old but still open', description: 'Open application', url: 'https://europa.eu/eures/test/old-active', province_hits: ['Illes Balears'], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc + 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
+      { title: 'Old and expired', description: 'Closed application', url: 'https://europa.eu/eures/test/old-expired', province_hits: [], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc - 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
       { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' }
     ]
@@ -62,12 +64,14 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Valencia', 'Valladolid'].sort());
-  assert.equal(result.job_count, 18);
+  assert.equal(result.job_count, 19);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.equal(result.today_job_count, 17, 'count all unique candidate listings published today in Spain before the 2,000-item display cap');
   assert.equal(result.updated_at, source.updated_at, 'cache updated_at must preserve the last successful source refresh, not the compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) > 35 * 3600000, 'a stale source cache must remain visibly stale after compaction');
+  assert.ok(result.jobs.some(item => item.u.endsWith('/old-active')), 'retain an older listing while its application deadline is still open');
+  assert.ok(!result.jobs.some(item => item.u.endsWith('/old-expired')), 'exclude an older listing after its application deadline has passed');
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
