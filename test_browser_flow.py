@@ -400,7 +400,15 @@ with sync_playwright() as p:
         assert page.evaluate('window.__geoCalls') == gps_calls_before_manual_search, 'Manual city search must not request GPS permission'
         assert page.locator('#publishedJobsResults').inner_text().count('Operario en Madrid') == 1
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
-        print('PASS: manual Madrid search works without GPS and filters to Madrid')
+        page.locator('#publishedJobsRadius').select_option('25')
+        page.wait_for_function("document.querySelector('#publishedJobsLocationStatus')?.textContent.includes('Ofertas cercanas a tu ubicación')", timeout=10000)
+        page.wait_for_function("document.querySelector('#publishedJobsResults')?.innerText.includes('Operario en Madrid')", timeout=10000)
+        assert page.locator('#publishedJobsResults article').count() == 1, 'A 25 km radius from manually selected Madrid must not include other provinces'
+        assert page.evaluate('window.__geoCalls') == gps_calls_before_manual_search, 'Manual-city radius must not request GPS permission'
+        page.locator('#publishedJobsReset').click()
+        page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Total de ofertas: 19')", timeout=10000)
+        print('PASS: manual Madrid search and 25 km radius work without GPS')
+
         nationwide_cities = [
             ('Madrid', 'Madrid'), ('Barcelona', 'Barcelona'), ('Valencia', 'Valencia'),
             ('Zaragoza', 'Zaragoza'), ('Bilbao', 'Bizkaia'), ('Palma', 'Illes Balears'),
