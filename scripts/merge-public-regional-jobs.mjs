@@ -428,7 +428,8 @@ async function main(){
 
 
 
- try{const urls=['https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp','https://www.gobiernodecanarias.org/empleo/sce/principal/areas_tematicas/empleo/demanda_y_ofertas_de_empleo/buscador_ofertas_empleo.html'];for(const url of urls){const response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0','Accept':'text/html'},signal:AbortSignal.timeout(15000)}),html=await response.text(),iframes=html.split('<iframe').map(chunk=>chunk.split('src="')[1]?.split('"')[0]).filter(Boolean).map(value=>value.replace(/([?&]token=)[^&]+/gi,'$1REDACTED')),tokenCount=(html.match(/token/gi)||[]).length;console.log('SCE_PAGE_TOKEN_PROBE','url='+url,'status='+response.status,'bytes='+html.length,'tokenCount='+tokenCount,'hasNoToken='+html.includes('NO_TOKEN'),'iframes='+iframes.join('|'),'tokenNearby='+html.toLowerCase().includes('token='));}}catch(error){console.log('SCE_PAGE_TOKEN_PROBE_ERROR',String(error.message||error).slice(0,200));}
+ try{const url='https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp',response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0'},signal:AbortSignal.timeout(15000)}),html=await response.text(),lower=html.toLowerCase(),snippets=[];let cursor=0;while((cursor=lower.indexOf('token',cursor))>=0){snippets.push(html.slice(Math.max(0,cursor-140),Math.min(html.length,cursor+260)).replace(/"[^"]*"/g,'"REDACTED"').replace(/'[^']*'/g,"'REDACTED'"));cursor+=5;}console.log('SCE_TOKEN_HTML_CONTEXT','status='+response.status,'snippets='+snippets.join(' || '));}catch(error){console.log('SCE_TOKEN_HTML_CONTEXT_ERROR',String(error.message||error).slice(0,200));}
+
 
 
 
