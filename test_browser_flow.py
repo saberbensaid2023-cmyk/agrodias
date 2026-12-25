@@ -362,7 +362,7 @@ with sync_playwright() as p:
         assert page.locator('#publishedJobsResults article').count() == 6
         assert 'Ofertas con ubicación precisa que coinciden con tus filtros: 4' in page.locator('#publishedJobsResultSummary').inner_text()
         assert page.locator('#publishedJobsResults .job-unknown-section').count() == 1
-        assert '2 دون مدينة دقيقة' not in page.locator('#publishedJobsResultSummary').inner_text() # Spanish UI reports two unlocated listings below
+        assert '2 sin municipio exacto, abajo' in page.locator('#publishedJobsResultSummary').inner_text()
         assert page.locator('#publishedJobsResults .job-unknown-section').evaluate('(el) => el.nextElementSibling?.textContent.includes("Operario de almacén sin municipio")')
         assert 'Barcelona' not in page.locator('#publishedJobsResults').inner_text()
         # A 25 km radius from Isla Cristina includes Ayamonte and Lepe; unknown-town Huelva offers stay below, while Huelva city and Sevilla are excluded.
