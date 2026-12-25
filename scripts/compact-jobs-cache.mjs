@@ -50,6 +50,14 @@ function selectCoverageBalancedJobs(candidates, limit) {
 }
 
 const publishedDateOf = job => job.published || job.date || '';
+const spainDateKey = value => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(value);
+  const fields = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+  return fields.year + '-' + fields.month + '-' + fields.day;
+};
+const todayInSpain = spainDateKey(new Date());
 // Only accept an explicitly labelled locality from the source description.
 // Never infer a municipality from a title, free-form sentence, or province name.
 const normalizeLocality = value => String(value || '')
@@ -97,6 +105,13 @@ const candidates = source.jobs
     } catch { return false; }
   })
   .filter(j => {
+    const rawDeadline = String(j.deadline || j.end || '').trim();
+    if (rawDeadline) {
+      const deadlineDate = rawDeadline.slice(0, 10);
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(deadlineDate)) return deadlineDate >= todayInSpain;
+      const deadline = Date.parse(rawDeadline);
+      if (Number.isFinite(deadline)) return deadline >= Date.now();
+    }
     const rawDate = publishedDateOf(j);
     if (!rawDate) return true;
     const date = Date.parse(rawDate);
@@ -109,14 +124,6 @@ const candidates = source.jobs
     return true;
   })
   ;
-const spainDateKey = value => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(value);
-  const fields = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
-  return fields.year + '-' + fields.month + '-' + fields.day;
-};
-const todayInSpain = spainDateKey(new Date());
 const todayJobCount = candidates.filter(job => {
   const published = Date.parse(publishedDateOf(job));
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
