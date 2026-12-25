@@ -1483,11 +1483,13 @@ with sync_playwright() as p:
         sce_responses = []
 
         def capture_sce_request(request):
-            if 'serele-inter' in request.url.lower() or 'authtoken' in request.url.lower() or 'ofertas' in request.url.lower():
-                sce_requests.append({'method': request.method, 'url': request.url.split('?')[0], 'query_present': '?' in request.url, 'header_names': sorted(request.headers.keys())})
+            if request.resource_type in ('xhr', 'fetch') or 'serele-inter' in request.url.lower() or 'authtoken' in request.url.lower() or 'ofertas' in request.url.lower():
+                headers = request.headers
+                authorization = headers.get('authorization', '')
+                sce_requests.append({'method': request.method, 'url': request.url.split('?')[0], 'query_present': '?' in request.url, 'resource_type': request.resource_type, 'header_names': sorted(headers.keys()), 'authorization_present': bool(authorization), 'authorization_scheme': authorization.split(' ')[0] if authorization else '', 'authorization_length': len(authorization)})
 
         def capture_sce_response(response):
-            if 'serele-inter' in response.url.lower() or 'authtoken' in response.url.lower() or 'ofertas' in response.url.lower():
+            if response.request.resource_type in ('xhr', 'fetch') or 'serele-inter' in response.url.lower() or 'authtoken' in response.url.lower() or 'ofertas' in response.url.lower():
                 sce_responses.append(response)
 
         try:
@@ -1519,6 +1521,19 @@ with sync_playwright() as p:
                         pass
                 sce_response_summaries.append(item)
             print('SCE_BROWSER_RESPONSES', sce_response_summaries)
+            try:
+                storage_info = sce_probe_page.evaluate("""() => {
+                    const inspect = store => Object.keys(store).map(key => ({key, value_length: (store.getItem(key) || '').length}));
+                    return {
+                        local_storage: inspect(localStorage),
+                        session_storage: inspect(sessionStorage),
+                        cookie_names: document.cookie.split(';').map(item => item.trim().split('=')[0]).filter(Boolean),
+                        window_auth_keys: Object.keys(window).filter(key => /token|auth/i.test(key)).slice(0, 40)
+                    };
+                }""")
+                print('SCE_BROWSER_STORAGE', storage_info)
+            except Exception as error:
+                print('SCE_BROWSER_STORAGE_ERROR', str(error)[:200])
         except Exception as error:
             print('SCE_BROWSER_PROBE_ERROR', str(error)[:300])
         finally:
