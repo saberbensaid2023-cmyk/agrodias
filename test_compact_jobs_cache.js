@@ -143,6 +143,20 @@ try {
   assert.ok(countFor('Barcelona') <= 50, 'cap a high-volume province so it cannot dominate the nationwide cache');
   assert.ok(balanced.jobs.filter(item => item.src === 'New official Madrid feed').length >= 10, 'reserve ten recent listings for a new official source even when another feed is newer');
   assert.ok(balanced.jobs.some(item => item.src === 'Emprego Galicia / Xunta de Galicia' && item.u.includes('emprego.xunta.gal')), 'allow official Galicia private employment application links in the nationwide cache');
+  const sourceCapInput = path.join(dir, 'source-cap-input.json');
+  const sourceCapOutput = path.join(dir, 'source-cap-output.json');
+  const sourceCapProvinces = ['Huelva','Sevilla','Córdoba','Almería','Badajoz','Cádiz','Granada','Jaén','Málaga','Madrid'];
+  const sourceCapJobs = Array.from({ length: 500 }, (_, index) => ({
+    ...job('source-cap-' + index, sourceCapProvinces[Math.floor(index / 50)], index / 20),
+    source: 'Single verified official feed'
+  }));
+  fs.writeFileSync(sourceCapInput, JSON.stringify({ jobs: sourceCapJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), sourceCapInput, sourceCapOutput], { stdio: 'pipe' });
+  const sourceCap = JSON.parse(fs.readFileSync(sourceCapOutput, 'utf8'));
+  assert.equal(sourceCap.job_count, 320, 'allow a verified high-volume official source up to 320 listings while preserving province caps');
+  assert.ok(sourceCap.jobs.every(item => item.src === 'Single verified official feed'));
+  assert.ok(sourceCapProvinces.every(province => sourceCap.jobs.filter(item => item.p.includes(province)).length <= 50));
+
   console.log('PASS nationwide cache reserves ten recent listings per province and source and caps high-volume feeds');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
