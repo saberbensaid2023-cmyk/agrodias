@@ -46,7 +46,7 @@ function provinceFromBoeTitle(title){for(const match of String(title??'').matchA
 function parseIsoDate(value){const raw=String(value??'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return '';const d=new Date(raw+'T12:00:00.000Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===raw?raw:'';}
 function parseDmy(value){const m=String(value??'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?parseIsoDate(m[3]+'-'+m[2]+'-'+m[1]):'';}
 function parseSaeDateTime(value){
- const raw=String(value??'').trim(),match=raw.match(/^(\\d{2})-(\\d{2})-(\\d{4})(?:\\s+(\\d{2}):(\\d{2}))?$/);
+ const raw=String(value??'').trim(),match=raw.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
  if(!match)return '';
  const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]),hour=match[4]===undefined?12:Number(match[4]),minute=match[5]===undefined?0:Number(match[5]);
  const date=parseIsoDate(year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'));
@@ -295,7 +295,7 @@ export function mapSaeOffers(rows,now=new Date(),maxAgeDays=30){
   const provinceId=String(row.provincia?.id??'').trim().padStart(2,'0');
   const province=PROVINCE_BY_INE.get(provinceId)||PROVINCE_ALIASES.get(normalizeProvince(row.provincia?.nombre||row.provincia||''))||'';
   const city=cleanText(row.municipio?.nombre||row.municipio||''),url=SAE_DETAIL_URL+'?ofertaId='+encodeURIComponent(id)+'&origin=portal-candidatura';
-  if(!/^\\d{2}-\\d{4}-\\d{3,8}$/.test(id)||!title||!published||!deadline||Date.parse(published)<cutoff||Date.parse(published)>nowMs||Date.parse(deadline)<nowMs||!province||seen.has(id))continue;
+  if(!/^\d{2}-\d{4}-\d{3,8}$/.test(id)||!title||!published||!deadline||Date.parse(published)<cutoff||Date.parse(published)>nowMs||Date.parse(deadline)<nowMs||!province||seen.has(id))continue;
   seen.add(id);
   const contract=cleanText(row.tipoContrato?.nombre||''),schedule=cleanText(row.jornadaLaboral?.nombre||''),category=cleanText(row.categoria?.nombre||''),details=cleanText(row.textoLibreDifusion||'');
   const salary=Number(row.salarioMensualBrutoMinimo),vacancies=Number(row.puestosOfertados);
