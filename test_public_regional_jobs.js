@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
+import {mapPublicEmploymentOffers,mapMurciaSefOffers,mapAragonBoeOffers,parseGaliciaAjaxCommands,mapGaliciaOffers,mapLanbideOffers,parseCantabriaOffersHtml,mapCantabriaOffers,mergePublicRegionalJobs} from './scripts/merge-public-regional-jobs.mjs';
 const now=new Date('2026-12-21T12:00:00.000Z');
 const publicPayload={ofertas:[
 {id:'sepi:1',estado:'abierta',pais:'ES',ccaa:'01',provincia:'21',municipio:'21041',localidad:'Lepe',titulo:'Técnico agrícola',empresa:'SEPI',publicada:'2026-12-10',plazo_fin:'2026-12-30',url:'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26597',url_inscripcion:'https://official.example/apply/1',url_portal:'https://alertapublica.es/ofertas/sepi-1/'},
@@ -72,6 +72,26 @@ const fallbackGalicia=mapGaliciaOffers([{id:'12/2026/12000',title:'Operario',cit
 assert.equal(fallbackGalicia[0].url,'https://emprego.xunta.gal/es/demandantes/busca-empleo/busca-trabajo-en-galicia#oferta-12-2026-12000');
 assert.throws(()=>parseGaliciaAjaxCommands({},'CORU'),/command array/);
 assert.throws(()=>parseGaliciaAjaxCommands(galiciaCommands,'MADRID'),/Unknown Galicia province code/);
+const cantabriaHtml=`
+<table><tbody>
+<tr><td><a href="/ofertas-cantabria/-/oferta/062026004058">062026004058</a></td><td>1 COCINERO/A</td><td>SANTILLANA DEL MAR</td><td>20/12/2026</td></tr>
+<tr><td><a href="/ofertas-cantabria/-/oferta/062026004056">062026004056</a></td><td>DEPENDIENTE/A DE FLORISTERÍA</td><td>TORRELAVEGA</td><td>19/12/2026</td></tr>
+<tr><td><a href="/ofertas-cantabria/-/oferta/062026003465">062026003465</a></td><td>CONDUCTOR/A</td><td>VAL DE SAN VICENTE</td><td>02/11/2026</td></tr>
+<tr><td><a href="https://evil.example/ofertas-cantabria/-/oferta/062026004057">062026004057</a></td><td>Bad host</td><td>SANTANDER</td><td>20/12/2026</td></tr>
+</tbody></table>`;
+const cantabriaParsed=parseCantabriaOffersHtml(cantabriaHtml);
+assert.equal(cantabriaParsed.length,3);
+assert.equal(cantabriaParsed[0].id,'062026004058');
+assert.equal(cantabriaParsed[0].city,'SANTILLANA DEL MAR');
+assert.equal(cantabriaParsed[0].url,'https://empleacantabria.es/ofertas-cantabria/-/oferta/062026004058');
+const cantabriaJobs=mapCantabriaOffers(cantabriaParsed,now);
+assert.equal(cantabriaJobs.length,2);
+assert.deepEqual(cantabriaJobs[0].province_hits,['Cantabria']);
+assert.equal(cantabriaJobs[0].city,'SANTILLANA DEL MAR');
+assert.equal(cantabriaJobs[0].source,'Servicio Cántabro de Empleo — Emplea Cantabria');
+assert.equal(cantabriaJobs[0].published,'2026-12-20T12:00:00.000Z');
+assert.throws(()=>parseCantabriaOffersHtml({}),/HTML text/);
+assert.throws(()=>mapCantabriaOffers({},now),/not an array/);
 const lanbideRows=[
 {codigo:'162026011236',desEmpleo:'TÉCNICO ADMINISTRATIVO - CALL CENTER',desPuesto:'Atención de llamadas y gestión de talleres',tipo:'Ordinaria',provincia:'GIPUZKOA',municipio:'BEASAIN',fecPub:'21/12/2026',fecMod:'24/12/2026',url:'http://apps.lanbide.euskadi.net/apps/OF_DETALLE?codigo=162026011236'},
 {codigo:'162026011237',desEmpleo:'Operario de almacén',desPuesto:'Preparación de pedidos',provincia:'BIZKAIA',municipio:'BILBAO',fecPub:'2026-12-19',url:'https://lanbide.euskadi.eus/oferta/162026011237'},
@@ -98,6 +118,11 @@ assert.equal(merged.supplemental_sources[0].recent_records_accepted,3);
 assert.equal(merged.supplemental_sources[1].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].recent_records_accepted,1);
 assert.equal(merged.supplemental_sources[2].duplicates_skipped,1);
+const mergedWithCantabria=mergePublicRegionalJobs(source,{cantabriaPayload:cantabriaParsed},now);
+assert.equal(mergedWithCantabria.source_count,11);
+assert.equal(mergedWithCantabria.successful_sources,9);
+assert.equal(mergedWithCantabria.jobs.length,2);
+assert.equal(mergedWithCantabria.supplemental_sources[0].recent_records_accepted,2);
 const mergedWithLanbide=mergePublicRegionalJobs(source,{publicPayload,murciaPayload:murciaRows,aragonPayload:aragonRows,galiciaPayload:galiciaParsed,lanbidePayload:lanbideRows},now);
 assert.equal(mergedWithLanbide.source_count,15);
 assert.equal(mergedWithLanbide.successful_sources,13);
