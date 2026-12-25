@@ -123,7 +123,7 @@ const madridHtml=`
 <tr><td>132026010164</td><td></td><td>Bad host</td><td>21/12/2026</td><td></td><td>MADRID</td><td>OFICINA REGIONAL</td><td></td><td><a href="https://evil.example/AreaPublica/Ofertas/DetalleOferta/?id=9e4bb9b1-bd40-4f00-a77d-7fbe1edc3c0e&amp;uag=134cc861-64ef-e811-a2cc-005056b54806">Detalle</a></td></tr>
 </tbody></table>`;
 const madridParsed=parseMadridOffersHtml(madridHtml);
-assert.equal(madridParsed.length,5);
+assert.equal(madridParsed.length,4);
 assert.equal(madridParsed[0].id,'132026010156');
 assert.equal(madridParsed[0].title,'EMPLEADOS ADMINISTRATIVOS CON TAREAS DE ATENCIÓN AL PÚBLICO');
 assert.equal(madridParsed[0].city,'TRES CANTOS');
