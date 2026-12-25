@@ -104,7 +104,7 @@ try {
 
   const expandedInput = path.join(dir, 'expanded-input.json');
   const expandedOutput = path.join(dir, 'expanded-output.json');
-  const expandedJobs = Array.from({ length: 2100 }, (_, index) => job('expanded-' + index, '', index / 100));
+  const expandedJobs = Array.from({ length: 2100 }, (_, index) => job('expanded-' + index, '', index / 200));
   fs.writeFileSync(expandedInput, JSON.stringify({ jobs: expandedJobs, source_count: 1, successful_sources: 1, source_errors: [], supplemental_sources: [] }));
   execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), expandedInput, expandedOutput], { stdio: 'pipe' });
   const expanded = JSON.parse(fs.readFileSync(expandedOutput, 'utf8'));
