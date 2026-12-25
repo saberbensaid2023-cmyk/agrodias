@@ -272,7 +272,7 @@ assert.equal(sexpeParsed[0].id,'112026025267');
 assert.equal(sexpeParsed[0].title,'CONDUCTOR/A DE CAMIÓN');
 assert.equal(sexpeParsed[0].city,'ALBUERA, LA');
 assert.equal(sexpeParsed[0].requirement,'TÉCNICOS Y SIN CATEGORÍA LABORAL DETERMINADA');
-assert.match(sexpeParsed[0].url,/sexpeemplea\\.juntaex\\.es\\/index\\.php/);
+assert.ok(sexpeParsed[0].url.includes('sexpeemplea.juntaex.es/index.php'));
 const sexpeJobs=mapSexpeOffers(sexpeParsed,now);
 assert.equal(sexpeJobs.length,1);
 assert.equal(sexpeJobs[0].city,'ALBUERA, LA');
