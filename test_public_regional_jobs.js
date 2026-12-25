@@ -279,7 +279,7 @@ assert.ok(sexpeParsed[0].url.includes('sexpeemplea.juntaex.es/index.php'));
 const sexpeJobs=mapSexpeOffers(sexpeParsed,now);
 assert.equal(sexpeJobs.length,1);
 assert.equal(sexpeJobs[0].city,'ALBUERA, LA');
-assert.deepEqual(sexpeJobs[0].province_hits,[]);
+assert.equal(sexpeJobs[0].province_hits,undefined);
 assert.equal(sexpeJobs[0].source,'SEXPE — Servicio Extremeño Público de Empleo');
 assert.match(sexpeJobs[0].description,/Código de oferta: 112026025267/);
 assert.throws(()=>parseSexpeOffersHtml({}),/HTML text/);
