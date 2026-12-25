@@ -142,12 +142,13 @@ test('business viability calculator rejects incomplete estimates and hides an em
   for(const lang of ['Completa el coste inicial','أكمل تكلفة البداية','Enter the start-up cost','Saisissez le coût initial'])if(!html.includes(lang))throw new Error('missing localized viability validation '+lang);
 });
 
-test('published jobs UI warns about stale SNE regional data in all four languages',()=>{
-  const keys=['Aviso SNE:','تنبيه SNE:','SNE notice:','Avis SNE :'];
-  for(const key of keys)if(!html.includes(key))throw new Error('missing localized SNE freshness warning '+key);
-  if(!html.includes("['stale_fallback','partial_with_fallback'].includes(x.status)"))throw new Error('stale SNE fallback status must be counted');
-  if(!html.includes("['error','partial'].includes(x.status)"))throw new Error('failed SNE regions must be counted');
-  if(!html.includes("l.sneStale(sneStale,sneFailed)"))throw new Error('SNE freshness warning must be rendered in jobs status');
+test('published jobs UI reports supplemental source health in all four languages',()=>{
+  const keys=['Fuentes adicionales:','المصادر الإضافية:','Additional sources:','Sources supplémentaires :'];
+  for(const key of keys)if(!html.includes(key))throw new Error('missing localized supplemental source health '+key);
+  if(!html.includes("x.status==='success'"))throw new Error('successful supplemental sources must be counted');
+  if(!html.includes("['stale_fallback','partial_with_fallback'].includes(x.status)"))throw new Error('stale supplemental sources must be counted');
+  if(!html.includes("['error','partial'].includes(x.status)"))throw new Error('failed supplemental sources must be counted');
+  if(!html.includes("l.supplementalHealth(supplementalOk,supplementalStale,supplementalFailed)"))throw new Error('supplemental source health must be rendered in jobs status');
 });
 
 
