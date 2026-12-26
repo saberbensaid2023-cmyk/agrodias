@@ -6,7 +6,7 @@ const llms = fs.readFileSync('public/llms.txt','utf8');
 const key = fs.readFileSync('public/indexnow-key.txt','utf8').trim();
 const workflow = fs.readFileSync('.github/workflows/indexnow.yml','utf8');
 const html = fs.readFileSync('index.html','utf8');
-const urls = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(x=>x[1]);
+const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);
 assert.ok(/^[a-f0-9]{32}$/.test(key),'IndexNow key must be 32 hexadecimal characters');
 assert.ok(urls.length >= 10,'Sitemap should contain the SEO landing pages');
 assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique');

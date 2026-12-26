@@ -34,7 +34,7 @@ jobs:
           }
           if (!keyIsLive) throw new Error('The IndexNow key is not live on agrodias.es yet; submission stopped.');
           const sitemap = await readFile('public/sitemap.xml', 'utf8');
-          const urlList = [...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(match => match[1]);
+          const urlList = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
           if (!urlList.length || urlList.some(url => !url.startsWith('https://agrodias.es/'))) {
             throw new Error('The sitemap is empty or contains a non-canonical URL.');
           }
