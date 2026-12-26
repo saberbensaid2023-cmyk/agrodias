@@ -40,7 +40,7 @@ function bootCommunity() {
       emptyListings:'Todavía no hay anuncios publicados.',emptyPosts:'Todavía no hay conversaciones publicadas.',
       moderation:'Para proteger a la comunidad, los anuncios y mensajes nuevos quedan pendientes hasta que una persona moderadora los revise.',moderationTitle:'Revisión de publicaciones',publishAction:'Aprobar y publicar',removeAction:'Rechazar',queueEmpty:'No hay publicaciones pendientes.',
       noContact:'No compartas DNI, TIE, pasaporte, nóminas, cuentas bancarias ni teléfonos públicos. No hay chat privado todavía.',
-      report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
+      reply:'Respuesta',comment:'Comentario',comments:'Respuestas',sendComment:'Enviar respuesta',report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
       saved:'Guardado correctamente.',sent:'Enviado. Quedará pendiente de revisión.',error:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.',
       accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',member:'Miembro de AgroDías',edit:'Guardar cambios'
     },
@@ -61,7 +61,7 @@ function bootCommunity() {
       emptyListings:'لا توجد إعلانات منشورة بعد.',emptyPosts:'لا توجد نقاشات منشورة بعد.',
       moderation:'لحماية المجتمع، تبقى الإعلانات والمواضيع الجديدة معلّقة حتى يراجعها مشرف.',moderationTitle:'مراجعة المنشورات',publishAction:'الموافقة والنشر',removeAction:'رفض',queueEmpty:'لا توجد منشورات بانتظار المراجعة.',
       noContact:'لا تنشر رقم الهوية أو TIE أو جواز السفر أو كشوف الأجر أو الحساب البنكي أو رقم الهاتف علناً. لا توجد رسائل خاصة حالياً.',
-      report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
+      reply:'رد',comment:'تعليق',comments:'الردود',sendComment:'إرسال الرد',report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
       saved:'تم الحفظ بنجاح.',sent:'تم الإرسال، وسيبقى قيد المراجعة.',error:'تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.',
       accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',member:'عضو في AgroDías',edit:'حفظ التعديلات'
     },
@@ -82,7 +82,7 @@ function bootCommunity() {
       emptyListings:'No published listings yet.',emptyPosts:'No published discussions yet.',
       moderation:'To protect the community, new listings and posts stay pending until a moderator reviews them.',moderationTitle:'Moderation queue',publishAction:'Approve and publish',removeAction:'Reject',queueEmpty:'No content is waiting for review.',
       noContact:'Do not post ID, TIE, passport, payslips, bank details or public phone numbers. Private messaging is not available yet.',
-      report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
+      reply:'Reply',comment:'Comment',comments:'Replies',sendComment:'Send reply',report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
       saved:'Saved successfully.',sent:'Submitted. It will remain pending review.',error:'The action could not be completed. Check your details and try again.',
       accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',member:'AgroDías member',edit:'Save changes'
     },
@@ -103,7 +103,7 @@ function bootCommunity() {
       emptyListings:'Aucune annonce publiée pour le moment.',emptyPosts:'Aucune discussion publiée pour le moment.',
       moderation:'Pour protéger la communauté, les nouvelles annonces et discussions restent en attente jusqu’à leur vérification.',moderationTitle:'File de modération',publishAction:'Approuver et publier',removeAction:'Rejeter',queueEmpty:'Aucun contenu en attente.',
       noContact:'Ne publiez pas de DNI, TIE, passeport, fiches de paie, coordonnées bancaires ni numéro de téléphone public. La messagerie privée n’est pas encore disponible.',
-      report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
+      reply:'Réponse',comment:'Commentaire',comments:'Réponses',sendComment:'Envoyer la réponse',report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
       saved:'Enregistré.',sent:'Envoyé. Le contenu reste en attente de vérification.',error:'Impossible de terminer l’opération. Vérifiez les informations et réessayez.',
       accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',member:'Membre AgroDías',edit:'Enregistrer les modifications'
     }
@@ -243,7 +243,9 @@ function bootCommunity() {
       const type=kind==='listing'?t(row.listing_type):t(row.topic);
       const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';
       const author=row.author?.is_public?row.author.display_name:t('member');
-      return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+esc(author)+'</span><span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+'</article>';
+      const comments=(row.comments||[]).map(comment=>'<div class="community-comment"><div class="community-meta"><span class="community-tag">'+t('reply')+'</span><span>'+esc(comment.author?.is_public?comment.author.display_name:t('member'))+'</span><span>'+new Date(comment.created_at).toLocaleDateString(lang())+'</span>'+(comment.status!=='published'?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><p>'+esc(comment.body)+'</p>'+(comment.status==='published'?'<button class="mini" type="button" data-report-kind="comment" data-report-id="'+esc(comment.id)+'">'+t('report')+'</button>':'')+'</div>').join('');
+      const replyForm=pending?'':'<form class="community-comment-form" data-comment-kind="'+kind+'" data-comment-parent="'+esc(row.id)+'"><label class="community-comment-label" for="communityReply-'+esc(row.id)+'">'+t('comments')+'</label><textarea id="communityReply-'+esc(row.id)+'" name="body" minlength="10" maxlength="1200" required placeholder="'+t('body')+'"></textarea><button class="mini" type="submit">'+t('sendComment')+'</button></form>';
+      return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+esc(author)+'</span><span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+comments+replyForm+'</article>';
     }).join('');
   }
 
@@ -253,9 +255,20 @@ function bootCommunity() {
       supabase.from('community_posts').select('id,topic,title,body,status,created_at,author:community_profiles!community_posts_author_id_fkey(display_name,is_public,account_type)').order('created_at',{ascending:false}).limit(30)
     ]);
     if(listings.error||posts.error){setStatus(errorMessage(listings.error||posts.error),true);return;}
-    renderItems('communityListingsFeed',listings.data||[],'listing');
-    renderItems('communityPostsFeed',posts.data||[],'post');
+    const listingIds=(listings.data||[]).map(x=>x.id),postIds=(posts.data||[]).map(x=>x.id);
+    const commentSelect='id,listing_id,post_id,body,status,created_at,author:community_profiles!community_comments_author_id_fkey(display_name,is_public,account_type)';
+    const [listingComments,postComments]=await Promise.all([
+      listingIds.length?supabase.from('community_comments').select(commentSelect).in('listing_id',listingIds).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),
+      postIds.length?supabase.from('community_comments').select(commentSelect).in('post_id',postIds).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null})
+    ]);
+    if(listingComments.error||postComments.error){setStatus(errorMessage(listingComments.error||postComments.error),true);return;}
+    const byListing=new Map(),byPost=new Map();
+    (listingComments.data||[]).forEach(x=>{const a=byListing.get(x.listing_id)||[];a.push(x);byListing.set(x.listing_id,a);});
+    (postComments.data||[]).forEach(x=>{const a=byPost.get(x.post_id)||[];a.push(x);byPost.set(x.post_id,a);});
+    renderItems('communityListingsFeed',(listings.data||[]).map(x=>({...x,comments:byListing.get(x.id)||[]})),'listing');
+    renderItems('communityPostsFeed',(posts.data||[]).map(x=>({...x,comments:byPost.get(x.id)||[]})),'post');
     root.querySelectorAll('[data-report-id]').forEach(button=>button.addEventListener('click',()=>reportContent(button.dataset.reportKind,button.dataset.reportId)));
+    root.querySelectorAll('.community-comment-form').forEach(form=>form.addEventListener('submit',createComment));
   }
 
   async function moderatorRequest(method, payload) {
@@ -277,7 +290,7 @@ function bootCommunity() {
     if(!target)return;
     try {
       const data=await moderatorRequest('GET');
-      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)}))];
+      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply')}))];
       if(!items.length){target.innerHTML='<div class="community-empty">'+t('queueEmpty')+'</div>';return;}
       target.innerHTML=items.map(x=>'<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(x.category)+'</span><span>'+esc(x.kind)+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="community-actions"><button class="mini" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="published">'+t('publishAction')+'</button><button class="mini delete" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="removed">'+t('removeAction')+'</button></div></article>').join('');
       target.querySelectorAll('[data-moderate-id]').forEach(button=>button.addEventListener('click',async()=>{
@@ -290,11 +303,26 @@ function bootCommunity() {
     }
   }
 
+  async function createComment(event) {
+    event.preventDefault();
+    const form=event.currentTarget,kind=form.dataset.commentKind,parent=form.dataset.commentParent;
+    const body=form.elements.body.value.trim();
+    const payload={author_id:user.id,body,status:'pending'};
+    if(kind==='listing')payload.listing_id=parent;else payload.post_id=parent;
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try {
+      const {error}=await supabase.from('community_comments').insert(payload);
+      if(error)throw error;
+      form.reset();setStatus(t('sent'));await loadFeeds();
+    } catch(error){setStatus(errorMessage(error),true);}
+    finally{button.disabled=false;}
+  }
+
   async function reportContent(kind,id) {
     const reason=window.prompt(t('reportPrompt'));
     if(!reason||reason.trim().length<5)return;
     const payload={reporter_id:user.id,reason:reason.trim().slice(0,500)};
-    if(kind==='listing')payload.listing_id=id;else payload.post_id=id;
+    if(kind==='listing')payload.listing_id=id;else if(kind==='post')payload.post_id=id;else payload.comment_id=id;
     const {error}=await supabase.from('community_reports').insert(payload);
     if(error)setStatus(errorMessage(error),true);else setStatus(t('reported'));
   }
