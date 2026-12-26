@@ -20,8 +20,7 @@ assert.ok(hub.includes('/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'Tools h
 assert.ok(sitemap.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in sitemap');
 assert.ok(llms.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in llms.txt');
 assert.ok(sw.includes("agrodias-shell-v44")&&sw.includes("'/reclamar-horas-extra-no-pagadas-paso-a-paso/'"),'New guide must be in the PWA shell cache');
-const scriptStart=page.lastIndexOf('<script>');
-const scriptEnd=page.indexOf('</script>',scriptStart);
-assert.ok(scriptStart>=0&&scriptEnd>scriptStart,'Guide must have executable JavaScript');
-assert.doesNotThrow(()=>new vm.Script(page.slice(scriptStart+8,scriptEnd)),'Guide JavaScript must parse');
+const start=page.lastIndexOf('<script>'),end=page.indexOf('</script>',start);
+assert.ok(start>=0&&end>start,'Guide must have executable JavaScript');
+assert.doesNotThrow(()=>new vm.Script(page.slice(start+8,end)),'Guide JavaScript must parse');
 console.log('PASS overtime claim guide: SEO, legal sources, internal links, privacy disclosure, PWA cache and script syntax');
