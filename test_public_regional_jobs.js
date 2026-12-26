@@ -157,11 +157,15 @@ const clmWithPublishedDate=mapClmOffers([
  {idOferta:19003,oferta:'Oferta con fecha y hora',empresa:'Empresa de prueba',ubicacion:'Albacete (Albacete)',fechaPublicacion:'2026-12-21T10:00:00Z'},
  {idOferta:19004,oferta:'Sin fecha de publicación',empresa:'Empresa de prueba',ubicacion:'Ciudad Real (Ciudad Real)',fechaAlta:'2026-12-20',fechaCreacion:'2026-12-19'}
 ],now);
-assert.equal(clmWithPublishedDate[0].published,'2026-12-23T12:00:00.000Z');
-assert.equal(clmWithPublishedDate[1].published,'2026-12-22T12:00:00.000Z');
-assert.equal(clmWithPublishedDate[2].published,'2026-12-21T12:00:00.000Z');
-assert.equal(clmWithPublishedDate[3].published,undefined,'do not mislabel creation or registration dates as publication dates');
-assert.ok(clmWithPublishedDate[0].description.includes('Publicada: 2026-12-23'));
+const clmIsoPublished=clmWithPublishedDate.find(job=>job.title==='Oferta con fecha ISO');
+const clmSpanishPublished=clmWithPublishedDate.find(job=>job.title==='Oferta con fecha española');
+const clmTimestampPublished=clmWithPublishedDate.find(job=>job.title==='Oferta con fecha y hora');
+const clmUndated=clmWithPublishedDate.find(job=>job.title==='Sin fecha de publicación');
+assert.equal(clmIsoPublished.published,'2026-12-23T12:00:00.000Z');
+assert.equal(clmSpanishPublished.published,'2026-12-22T12:00:00.000Z');
+assert.equal(clmTimestampPublished.published,'2026-12-21T12:00:00.000Z');
+assert.equal(clmUndated.published,undefined,'do not mislabel creation or registration dates as publication dates');
+assert.ok(clmIsoPublished.description.includes('Publicada: 2026-12-23'));
 assert.throws(()=>mapClmOffers({},now),/not an array/);
 const sceRows=[
  {codigoCAOferta:'05',codigoAnioOferta:'2026',codigoSecuenciaOferta:'008296',ocupacionSolicitadaDefinicion:'DEPENDIENTES DE CARNICERÍA Y/O CHARCUTERÍA',municipioUbicacionPuesto:'TEGUISE',islaUbicacionPuesto:'LANZAROTE',salarioMinimo:'1424',salarioMaximo:'1424',tipoRelacionContractual:'LABORAL INDEFINIDO',horarioTrabajo:'De L a D turnos rotativos',fechaPublicacion:'15-12-2026 08:49',razonSocialEmpresario:'SUPERMERCADOS MARCIAL SL',numeroPuestosOfrecidos:1,experienciaMinimaSolicitada:'6',nivelAcademicoSolicitado:'ESO'},
@@ -197,6 +201,26 @@ assert.equal(lanbideJobs[0].published,'2026-12-21T12:00:00.000Z');
 assert.match(lanbideJobs[0].url,/^https:\/\//);
 assert.equal(lanbideJobs[0].source,'Lanbide / Servicio Vasco de Empleo · CC BY 4.0');
 assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
+
+const lanbidePublicApiPayload={numOfertasLanbide:4,lstOfertasEmpleo:[
+ {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'21/12/2026',fechaPublicacion_ISO:'2026-12-21T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
+ {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-20T00:00:00+01:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
+, {codigo:162026014145,descEmpleo:'OPERARIO',descPuesto:'Trabajo industrial',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-19T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014145'}
+, {codigo:162026014144,descEmpleo:'LIMPIADOR/A',descPuesto:'Limpieza de instalaciones',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-18T00:00:00',urlAmigable:null}
+]};
+const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
+assert.equal(lanbideApiJobs.length,4,'accept the current Lanbide public API response envelope');
+assert.equal(lanbideApiJobs[0].title,'TÉCNICO EN SEGURIDAD Y SALUD');
+assert.equal(lanbideApiJobs[0].description.includes('Coordinación de prevención en obra'),true);
+assert.deepEqual(lanbideApiJobs[0].province_hits,['Gipuzkoa']);
+assert.equal(lanbideApiJobs[0].city,'Pasaia');
+assert.equal(lanbideApiJobs[0].published,'2026-12-21T12:00:00.000Z');
+assert.equal(lanbideApiJobs[0].url,'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014147');
+assert.equal(lanbideApiJobs[1].province_hits[0],'Bizkaia');
+assert.equal(lanbideApiJobs[1].published,'2026-12-20T12:00:00.000Z','preserve the publication calendar date despite an ISO timezone offset');
+assert.equal(lanbideApiJobs[1].url.startsWith('https://www.lanbide.euskadi.eus/'),true);
+assert.equal(lanbideApiJobs[2].province_hits[0],'Álava','accept Araba/Álava province labels');
+assert.equal(lanbideApiJobs[3].url,'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/162026014144?CTRG=1','construct the official detail URL when urlAmigable is absent');
 assert.throws(()=>mapLanbideOffers({},now),/offer array/);
 
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
