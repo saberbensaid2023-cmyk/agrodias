@@ -300,6 +300,10 @@ with sync_playwright() as p:
         page.locator('#salaryAddPayment').click()
         assert '200,00' in page.locator('#salaryReceived').inner_text()
         assert '79,20' in page.locator('#salaryDifference').inner_text()
+        assert page.locator('#workerBudget').is_visible()
+        assert '200,00' in page.locator('#budgetReceived').inner_text()
+        page.locator('#budgetRent').fill('50')
+        assert '150,00' in page.locator('#budgetLeft').inner_text()
         saved = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
         assert len(saved['days']) == 4 and len(saved['payments']) == 1, saved
         page.reload(wait_until='domcontentloaded')
