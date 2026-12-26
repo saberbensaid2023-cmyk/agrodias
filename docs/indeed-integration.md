@@ -14,7 +14,7 @@ Before enabling an embedded Indeed widget or importing any Indeed records, AgroD
 1. Contact Indeed and request approval for the publisher integration.
 2. Confirm eligibility, permitted display, attribution, geographic coverage, and any fees or traffic requirements in writing.
 3. Obtain the official integration instructions and credentials from Indeed.
-4. Implement only the approved front-end plugin or documented partner endpoint.
+4. Obtain the partner app ID, placement ID, and approved production/test domains from Indeed; implement only the approved front-end plugin and follow its 16px layout spacing, search criteria, attribution, and load-event guidance.
 5. Keep Indeed-origin listings separate from other providers, retain Indeed's required attribution and application links, and follow its cache/retention rules.
 
 ## Explicit non-goals
@@ -25,6 +25,7 @@ Before enabling an embedded Indeed widget or importing any Indeed records, AgroD
 - Do not store credentials in browser code or commit them to GitHub.
 
 Official documentation:
+- https://docs.indeed.com/indeed-plus/publisher-js-plugin
 - https://docs.indeed.com/job-postings
 - https://docs.indeed.com/getstarted
 - https://www.indeed.com/legal
