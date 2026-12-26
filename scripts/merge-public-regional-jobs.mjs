@@ -330,7 +330,12 @@ async function fetchSexpeOffers(){
 }
 function parseClmDate(value){
  const text=String(value||'').trim();
- return parseIsoDate(text)||parseDmy(text);
+ const dmyTime=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+ if(dmyTime)return parseDmy(dmyTime[1].padStart(2,'0')+'/'+dmyTime[2].padStart(2,'0')+'/'+dmyTime[3]);
+ const direct=parseIsoDate(text)||parseDmy(text);
+ if(direct)return direct;
+ const timestamp=Date.parse(text);
+ return Number.isFinite(timestamp)?new Date(timestamp).toISOString().slice(0,10):'';
 }
 function clmProvince(location){
  const value=cleanText(location||'');
@@ -345,13 +350,13 @@ export function mapClmOffers(rows,now=new Date()){
  const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
-  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\s*\([^)]*\)\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
+  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\s*\([^)]*\)\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),published=parseClmDate(row.fechaPublicacion??row.fechaPublicacionOferta??row.fechaPublicacionAnuncio),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
   if(!/^\d{3,10}$/.test(id)||!title||!location||seen.has(id)||(deadline&&deadline<today))continue;
   seen.add(id);
   const isPublic=row.itPublica===true||row.itPublica===1||String(row.itPublica).toLowerCase()==='true';
   const url=CLM_DETAIL_URL+encodeURIComponent(id);
-  const description=[company?'Empresa: '+company:'','Localidad: '+city,province?'Provincia: '+province:'',schedule?'Jornada: '+schedule:'',contract?'Contrato: '+contract:'',salary?'Salario: '+salary:'',deadline?'Plazo de solicitud hasta: '+deadline:'','Oferta publicada en el portal oficial Empleo CLM. Comprueba requisitos y disponibilidad en la ficha original.'].filter(Boolean).join(' · ').slice(0,1800);
-  jobs.push({title:title.slice(0,240),description,city,municipality:city,location,url,sector:(isPublic?'Empleo público':'Empleo privado')+' — Castilla-La Mancha',...(deadline?{deadline:deadline+'T23:59:00.000Z'}:{}),...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:CLM_LABEL});
+  const description=[company?'Empresa: '+company:'','Localidad: '+city,province?'Provincia: '+province:'',published?'Publicada: '+published:'',schedule?'Jornada: '+schedule:'',contract?'Contrato: '+contract:'',salary?'Salario: '+salary:'',deadline?'Plazo de solicitud hasta: '+deadline:'','Oferta publicada en el portal oficial Empleo CLM. Comprueba requisitos y disponibilidad en la ficha original.'].filter(Boolean).join(' · ').slice(0,1800);
+  jobs.push({title:title.slice(0,240),description,city,municipality:city,location,url,sector:(isPublic?'Empleo público':'Empleo privado')+' — Castilla-La Mancha',...(published?{published:published+'T12:00:00.000Z'}:{}),...(deadline?{deadline:deadline+'T23:59:00.000Z'}:{}),...(province?{province_hits:[province]}:{}),checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:CLM_LABEL});
  }
  return jobs;
 }
@@ -367,7 +372,8 @@ async function fetchClmOffers(){
  const rest=await Promise.all(Array.from({length:totalPages-1},(_,index)=>fetchPage(index+1)));
  const rows=[...first.content,...rest.flatMap(page=>page.content)];
  if(!rows.length)throw new Error('Empleo CLM API returned no offers');
- console.log('CLM_OFFERS_FETCH','pages='+totalPages,'received='+rows.length,'total='+first.totalElements);
+ const dateFields=[...new Set(rows.flatMap(row=>Object.keys(row||{}).filter(key=>/fecha|date|alta|public/i.test(key))))].sort();
+ console.log('CLM_OFFERS_FETCH','pages='+totalPages,'received='+rows.length,'total='+first.totalElements,'date_fields='+dateFields.join(','));
  return rows;
 }
 function parseSceDate(value){
@@ -534,7 +540,7 @@ function mergeOne(source,{name,label,payload,mapper,now,previousCache,fetchError
   if(fetchError)throw new Error(fetchError);
   const added=mapper(payload,now),existing=new Set(merged.jobs.map(j=>j?.url).filter(Boolean)),unique=added.filter(j=>!existing.has(j.url)&&!merged.jobs.some(oldJob=>String(oldJob?.description||'').includes(j.url)));
   merged.jobs.push(...unique);merged.successful_sources=(Number(source.successful_sources)||0)+1;
-  merged.supplemental_sources.push({name,status:'success',records_received:Array.isArray(payload?.ofertas)?payload.ofertas.length:Array.isArray(payload)?payload.length:0,recent_records_accepted:added.length,duplicates_skipped:added.length-unique.length,job_source_label:label,checked_at:now.toISOString(),update_frequency:updateFrequency,geographic_scope:scope,...(license?{license}:{}),...(attribution?{attribution}:{})});
+  merged.supplemental_sources.push({name,status:'success',records_received:Array.isArray(payload?.ofertas)?payload.ofertas.length:Array.isArray(payload)?payload.length:0,recent_records_accepted:added.length,published_date_records:added.filter(job=>Boolean(job.published)).length,undated_active_records:added.filter(job=>!job.published).length,duplicates_skipped:added.length-unique.length,job_source_label:label,checked_at:now.toISOString(),update_frequency:updateFrequency,geographic_scope:scope,...(license?{license}:{}),...(attribution?{attribution}:{})});
  }catch(error){
   console.log('EMPLOYMENT_SOURCE_ERROR',name,String(error.message||error).slice(0,240));
   const fallback=previousSourceJobs(previousCache,label,now),existing=new Set(merged.jobs.map(j=>j?.url).filter(Boolean)),reused=fallback.filter(j=>!existing.has(j.url));merged.jobs.push(...reused);

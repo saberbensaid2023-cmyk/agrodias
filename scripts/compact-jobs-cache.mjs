@@ -181,6 +181,7 @@ const jobs = selectCoverageBalancedJobs(candidates, 2500)
       municipality: String(j.municipality || explicitLocality || '').trim().slice(0, 100),
       location: String(j.location || explicitLocality || '').trim().slice(0, 120),
       date: publishedDateOf(j),
+      checked_at: j.checked_at || '',
       end: j.deadline || '',
       src: String(j.source || '').slice(0, 100)
     };
