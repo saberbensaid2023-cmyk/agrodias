@@ -42,8 +42,13 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
-  const { error: revokeError } = await authClient.auth.signOut({ scope: "global" });
-  if (revokeError) return json({ error: "Could not revoke active sessions. Try again." }, 500, origin);
+  const revokeResponse = await fetch(url + "/auth/v1/logout?scope=global", {
+    method: "POST",
+    headers: { apikey: anonKey, Authorization: authorization }
+  });
+  if (!revokeResponse.ok && ![401, 403, 404].includes(revokeResponse.status)) {
+    return json({ error: "Could not revoke active sessions. Try again." }, 500, origin);
+  }
   const { error } = await admin.auth.admin.deleteUser(data.user.id);
   if (error) return json({ error: "Account deletion failed. Contact support before trying again." }, 500, origin);
   return json({ success: true }, 200, origin);
