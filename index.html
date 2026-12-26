@@ -366,6 +366,7 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .agro-inner-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 0;background:rgba(248,250,247,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 /* Keep in-page jump targets visible below the sticky navigation bar. */
 .agro-page :is(.card,details,form,section)[id],.agro-page #dailyAmount{scroll-margin-top:88px}
+.agro-inner-brand{display:inline-flex;align-items:center;gap:7px;min-width:0;color:#24563c;font-size:.92rem;font-weight:850;letter-spacing:-.025em;white-space:nowrap}.agro-inner-brand>span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#e8f1e8;color:#176b50;font-size:1.05rem}
 .agro-inner-topbar[hidden]{display:none!important}
 .agro-back-button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .inner-language-switch{display:flex;align-items:center;gap:4px}
@@ -631,6 +632,7 @@ textarea:focus-visible{
 <div class="nav-backdrop" id="navBackdrop" hidden></div>
 <div id="agroPages" tabindex="-1">
 <div class="agro-inner-topbar" id="agroInnerTopbar" hidden>
+   <div class="agro-inner-brand" aria-label="AgroDías"><span aria-hidden="true">✳</span><strong>AgroDías</strong></div>
    <button class="agro-back-button" id="agroBackButton" type="button"><span aria-hidden="true">←</span> <span data-page-i18n="backNav">Volver</span></button>
    <div class="inner-language-switch" role="group" aria-label="Choose language" data-page-i18n-aria="chooseLanguage"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="ar" aria-pressed="false">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button></div>
   </div>
