@@ -2,6 +2,7 @@
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const checks=[
+ ['AgroDías keeps the broad official-government services directory outside the worker platform',()=>!html.includes('agroPageServices')&&!html.includes('data-nav="services"')&&!html.includes('agroServicesWords')&&!html.includes('portal.seg-social.gob.es/wps/portal/importass')],
  ['home quick-access section avoids repeating the hero introduction',()=>{const start=html.indexOf('id="agroPageHome"'),end=html.indexOf('</section>',start),home=html.slice(start,end);return home.includes('data-page-i18n="welcome"')&&!home.includes('data-page-i18n="welcomeLead"')&&home.includes('class="agro-home-grid"');}],
  ['mobile navigation uses a clear sections label instead of the rejected hamburger glyph',()=>html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">Secciones</button>')&&!html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">☰ Menú</button>')&&html.includes("mobileMenu:'Secciones'")&&html.includes("mobileMenu:'الأقسام'")&&html.includes("mobileMenu:'Sections'")&&html.includes("mobileMenu:'Rubriques'")],
  ['inner page back and language bar stays visible while scrolling',/\.agro-inner-topbar\{position:sticky;top:0;z-index:20;/.test(html)&&/\.agro-inner-topbar\[hidden\]\{display:none!important\}/.test(html)],
@@ -19,7 +20,7 @@ const checks=[
  ['user can clear extracted text',/id="clearPdfText"/.test(html)&&/addEventListener\('click',clearPdf\)/.test(html)],
  ['reader processes file bytes in browser via PDF.js',/file\.arrayBuffer\(\)/.test(html)&&/pdfjsLib\.getDocument\(\{data:bytes\.slice\(0\),isEvalSupported:false\}\)/.test(html)],
  ['OCR is explicitly user-triggered',/id="runOcr"/.test(html)&&/runOcr\.addEventListener\('click'/.test(html)],
- ['all dedicated pages support direct links on refresh',/agroPage\(Home\|News\|Daily\|Worker\|Documents\|Benefits\|Jobs\|Training\|Services\)/.test(html)],
+ ['all dedicated pages support direct links on refresh',/agroPage\(Home\|News\|Daily\|Worker\|Documents\|Benefits\|Jobs\|Training\)/.test(html)],
  ['browser back and forward update the active page',/window\.addEventListener\('hashchange'/.test(html)&&/location\.hash='#agroPage'/.test(html)],
  ['main navigation has translations for all four languages',/data-page-i18n="homeNav"/.test(html)&&/homeNav:'Inicio'/.test(html)&&/homeNav:'الرئيسية'/.test(html)&&/homeNav:'Home'/.test(html)&&/homeNav:'Accueil'/.test(html)&&/data-nav="news"/.test(html)&&/newsNav:'Noticias'/.test(html)&&/newsNav:'الأخبار'/.test(html)&&/newsNav:'News'/.test(html)&&/newsNav:'Actualités'/.test(html)&&/data-nav="documents"/.test(html)&&/documentsNav:'Mis documentos'/.test(html)&&/documentsNav:'الوثائق والمستندات'/.test(html)&&/documentsNav:'My documents'/.test(html)&&/documentsNav:'Mes documents'/.test(html)],
  ['language indicator names all four languages in every locale',/trust3:'◎ Cuatro idiomas'/.test(html)&&/trust3:'◎ أربع لغات'/.test(html)&&/trust3:"◎ Four languages"/.test(html)&&/trust3:"◎ Quatre langues"/.test(html)],
