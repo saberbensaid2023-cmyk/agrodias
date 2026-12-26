@@ -23,6 +23,11 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 - https://agrodias.es/calcular-horas-extra-no-pagadas-espana/ — calculadora orientativa y guía sobre horas extraordinarias pendientes, compensación y artículo 35 del Estatuto de los Trabajadores.
 - https://agrodias.es/transparencia-y-seguridad/ — privacidad, límites, comunidad y fuentes.
 
+- https://agrodias.es/centro-ayuda-trabajadores-espana/ — Centro de ayuda con preguntas frecuentes por tema para trabajadores en España.
+- https://agrodias.es/preguntas-vida-laboral-seguridad-social/ — Preguntas sobre el informe de Vida Laboral y la Seguridad Social.
+- https://agrodias.es/preguntas-jornada-horas-extra-espana/ — Preguntas sobre jornada ordinaria, horas extraordinarias y descanso compensatorio.
+- https://agrodias.es/preguntas-nomina-salarios-espana/ — Preguntas sobre nóminas, pagos y reclamación de salarios.
+
 ## Principios de exactitud y fuentes
 - Para trámites, derechos, prestaciones y obligaciones, priorizar fuentes oficiales españolas y enlazar la fuente original.
 - No afirmar que una oferta sigue abierta sin comprobarla en el portal que la publica.

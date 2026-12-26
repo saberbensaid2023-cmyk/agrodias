@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const hub=fs.readFileSync('public/centro-ayuda-trabajadores-espana/index.html','utf8');
+const vida=fs.readFileSync('public/preguntas-vida-laboral-seguridad-social/index.html','utf8');
+const jornada=fs.readFileSync('public/preguntas-jornada-horas-extra-espana/index.html','utf8');
+const salario=fs.readFileSync('public/preguntas-nomina-salarios-espana/index.html','utf8');
+const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
+const llms=fs.readFileSync('public/llms.txt','utf8');
+const sw=fs.readFileSync('public/sw.js','utf8');
+const home=fs.readFileSync('index.html','utf8');
+for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario]]){
+ assert.equal((page.match(/<h1\\b/g)||[]).length,1,name+' must have exactly one H1');
+ assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
+ assert.ok(page.includes('BreadcrumbList'),name+' must include breadcrumbs');
+ assert.ok(page.includes('AgroDías'),name+' must identify the publisher');
+}
+for(const [url,page] of [['/centro-ayuda-trabajadores-espana/',hub],['/preguntas-vida-laboral-seguridad-social/',vida],['/preguntas-jornada-horas-extra-espana/',jornada],['/preguntas-nomina-salarios-espana/',salario]]){
+ assert.ok(sitemap.includes('https://agrodias.es'+url),'Sitemap missing '+url);
+ assert.ok(llms.includes('https://agrodias.es'+url),'llms.txt missing '+url);
+ assert.ok(sw.includes("'"+url+"'"),'PWA shell missing '+url);
+}
+assert.ok(home.includes('data-page-i18n="guideHelpCenter"'),'Home must link to the help centre');
+for(const [name,page,min] of [['vida',vida,5],['jornada',jornada,6],['salarios',salario,6]]){
+ assert.ok(page.includes('"@type":"FAQPage"'),name+' must include FAQ structured data');
+ assert.ok((page.match(/<details>/g)||[]).length>=min,name+' must expose the same FAQs to readers');
+}
+assert.ok(jornada.includes('40 horas semanales')&&jornada.includes('cuatro meses')&&jornada.includes('80 horas'),'Jornada guide must explain annual average, rest compensation and annual cap');
+assert.ok(vida.includes('no acredita por sí mismo el pago'),'Vida Laboral guide must not overstate what the document proves');
+assert.ok(salario.includes('al año desde que pudo ejercitarse'),'Salary guide must explain the general one-year limitation');
+console.log('PASS worker help centre: four pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell, translations and legal guardrails');
