@@ -18,6 +18,9 @@ assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup conf
 assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
 assert.ok(client.includes('community_reports'),'Users must be able to report published content');
+assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
+assert.ok(schema.includes('create table public.community_comments')&&schema.includes('comment_id uuid'),'Replies and comment reports must be part of the reproducible schema');
+assert.ok(moderator.includes('community_comments')&&moderator.includes('"comment"'),'Replies must pass through the moderator queue');
 assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Moderator UI must rely on trusted app metadata');
 assert.ok(!client.includes('service_role')&&!client.includes('sb_secret_'),'No privileged key may be shipped to the browser');
 assert.ok(css.includes('.community-card')&&css.includes('@media(max-width:620px)'),'Community UI must have responsive styles');
