@@ -1674,17 +1674,13 @@ with sync_playwright() as p:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
             portal_responses = []
-            captured_lanbide_api_key = {'value': ''}
 
-            def capture_portal_request(request, current_portal=portal_name):
+            def capture_portal_request(request):
                 url = request.url
                 lower = url.lower()
                 if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
                     from urllib.parse import urlparse, parse_qs
                     parsed = urlparse(url)
-                    if current_portal == 'LANBIDE' and 'consultaofertasempleo' in parsed.path.lower():
-                        request_headers = request.all_headers()
-                        captured_lanbide_api_key['value'] = request.header_value('api_key') or next((value for name, value in request_headers.items() if name.lower() == 'api_key'), '')
                     portal_requests.append({
                         'method': request.method,
                         'host': parsed.netloc,
