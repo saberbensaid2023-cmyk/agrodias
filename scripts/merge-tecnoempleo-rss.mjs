@@ -61,8 +61,8 @@ export function parseTecnoempleoFeed(xml,province,now=new Date()){
    const atom=block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
    if(atom)url=itemLink('<link>'+decodeXml(atom[1])+'</link>');
   }
-  const published=parseDate(textTag(block,'pubDate')||textTag(block,'published')||textTag(block,'updated')||textTag(block,'dc:date'),now);
-  if(!title||!url||seen.has(url))continue;
+  const rawDate=textTag(block,'pubDate')||textTag(block,'published')||textTag(block,'updated')||textTag(block,'dc:date'),published=parseDate(rawDate,now);
+  if(!title||!url||seen.has(url)||(rawDate&&!published))continue;
   seen.add(url);
   const cityMatch=description.match(/(?:localidad|ubicaci[oó]n|municipio|lugar de trabajo)\s*:\s*([^.;|]{2,70})/i);
   const city=cityMatch?cityMatch[1].trim():'';
