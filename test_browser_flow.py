@@ -2,6 +2,7 @@ from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -129,7 +130,10 @@ def probe_lanbide_public_api():
         print('LANBIDE_DETAIL_PROBE', {'error': type(error).__name__, 'detail': str(error)[:180]})
 
 
-probe_lanbide_public_api()
+if os.environ.get('AGRODIAS_LIVE_PORTAL_PROBES') == '1':
+    probe_lanbide_public_api()
+else:
+    print('SKIP: live Lanbide probe (set AGRODIAS_LIVE_PORTAL_PROBES=1 to run separately)')
 
 
 def navigate(page, name):
@@ -1658,159 +1662,164 @@ with sync_playwright() as p:
         print('PASS: extracted text appears, copy enabled, no horizontal overflow')
         print('JS errors:', errors)
         print('Dimensions:', dims)
-        # Inspect the public SCE offers page's API calls without recording authorization values.
-        sce_probe_page = browser.new_page(viewport={'width': 1280, 'height': 900})
-        sce_requests = []
-        sce_responses = []
+        if os.environ.get('AGRODIAS_LIVE_PORTAL_PROBES') == '1':
+            # Inspect the public SCE offers page's API calls without recording authorization values.
+            sce_probe_page = browser.new_page(viewport={'width': 1280, 'height': 900})
+            sce_requests = []
+            sce_responses = []
 
-        def capture_sce_request(request):
-            if request.resource_type in ('xhr', 'fetch') or 'serele-inter' in request.url.lower() or 'authtoken' in request.url.lower() or 'ofertas' in request.url.lower():
-                headers = request.headers
-                authorization = headers.get('authorization', '')
-                sce_requests.append({'method': request.method, 'url': request.url.split('?')[0], 'query_present': '?' in request.url, 'resource_type': request.resource_type, 'header_names': sorted(headers.keys()), 'authorization_present': bool(authorization), 'authorization_scheme': authorization.split(' ')[0] if authorization else '', 'authorization_length': len(authorization)})
+            def capture_sce_request(request):
+                if request.resource_type in ('xhr', 'fetch') or 'serele-inter' in request.url.lower() or 'authtoken' in request.url.lower() or 'ofertas' in request.url.lower():
+                    headers = request.headers
+                    authorization = headers.get('authorization', '')
+                    sce_requests.append({'method': request.method, 'url': request.url.split('?')[0], 'query_present': '?' in request.url, 'resource_type': request.resource_type, 'header_names': sorted(headers.keys()), 'authorization_present': bool(authorization), 'authorization_scheme': authorization.split(' ')[0] if authorization else '', 'authorization_length': len(authorization)})
 
-        def capture_sce_response(response):
-            if response.request.resource_type in ('xhr', 'fetch') or 'serele-inter' in response.url.lower() or 'authtoken' in response.url.lower() or 'ofertas' in response.url.lower():
-                sce_responses.append(response)
-
-        try:
-            sce_probe_page.on('request', capture_sce_request)
-            sce_probe_page.on('response', capture_sce_response)
-            sce_probe_page.goto('https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp', wait_until='domcontentloaded', timeout=30000)
-            sce_probe_page.wait_for_timeout(8000)
-            print('SCE_BROWSER_REQUESTS', sce_requests[:60])
-            sce_response_summaries = []
-            for response in sce_responses[:60]:
-                item = {'url': response.url.split('?')[0], 'status': response.status, 'content_type': response.headers.get('content-type', '')}
-                if 'json' in item['content_type'].lower():
-                    try:
-                        payload = response.json()
-                        if isinstance(payload, list):
-                            item['count'] = len(payload)
-                            if payload and isinstance(payload[0], dict):
-                                item['first_item_keys'] = list(payload[0].keys())[:40]
-                        elif isinstance(payload, dict):
-                            item['top_keys'] = list(payload.keys())[:40]
-                            for key, value in payload.items():
-                                if isinstance(value, list):
-                                    item['list_key'] = key
-                                    item['list_count'] = len(value)
-                                    if value and isinstance(value[0], dict):
-                                        item['first_item_keys'] = list(value[0].keys())[:40]
-                                    break
-                    except Exception:
-                        pass
-                sce_response_summaries.append(item)
-            print('SCE_BROWSER_RESPONSES', sce_response_summaries)
-            try:
-                storage_info = sce_probe_page.evaluate("""() => {
-                    const inspect = store => Object.keys(store).map(key => ({key, value_length: (store.getItem(key) || '').length}));
-                    return {
-                        local_storage: inspect(localStorage),
-                        session_storage: inspect(sessionStorage),
-                        cookie_names: document.cookie.split(';').map(item => item.trim().split('=')[0]).filter(Boolean),
-                        window_auth_keys: Object.keys(window).filter(key => /token|auth/i.test(key)).slice(0, 40)
-                    };
-                }""")
-                print('SCE_BROWSER_STORAGE', storage_info)
-            except Exception as error:
-                print('SCE_BROWSER_STORAGE_ERROR', str(error)[:200])
-        except Exception as error:
-            print('SCE_BROWSER_PROBE_ERROR', str(error)[:300])
-        finally:
-            sce_probe_page.close()
-
-        # Diagnose official public employment portals before attempting a scraper.
-        # Log endpoint paths and response shapes only; never log auth values or personal data.
-        for portal_name, portal_url in [
-            ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
-        ]:
-            probe = browser.new_page(viewport={'width': 1280, 'height': 900})
-            portal_requests = []
-            portal_responses = []
-
-            def capture_portal_request(request):
-                url = request.url
-                lower = url.lower()
-                if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
-                    from urllib.parse import urlparse, parse_qs
-                    parsed = urlparse(url)
-                    portal_requests.append({
-                        'method': request.method,
-                        'host': parsed.netloc,
-                        'path': parsed.path,
-                        'query_keys': sorted(parse_qs(parsed.query).keys()),
-                        'query_preview': {key: parse_qs(parsed.query).get(key, [''])[0] for key in ('codIdioma', 'numRegistros', 'registroInicial') if key in parse_qs(parsed.query)},
-                        'resource_type': request.resource_type,
-                        'header_names': sorted(request.headers.keys()),
-                        'api_key_length': len(request.header_value('api_key') or ''),
-                        'authorization_present': bool(request.headers.get('authorization')),
-                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower() or 'lanbide-api/ofertasempleo/consultaofertasempleo' in parsed.path.lower()) else ''
-                    })
-
-            def capture_portal_response(response):
-                request = response.request
-                if request.resource_type in ('xhr', 'fetch') or any(token in response.url.lower() for token in ('api', 'oferta', 'empleo', 'candidatura')):
-                    portal_responses.append(response)
+            def capture_sce_response(response):
+                if response.request.resource_type in ('xhr', 'fetch') or 'serele-inter' in response.url.lower() or 'authtoken' in response.url.lower() or 'ofertas' in response.url.lower():
+                    sce_responses.append(response)
 
             try:
-                probe.on('request', capture_portal_request)
-                probe.on('response', capture_portal_response)
-                probe.goto(portal_url, wait_until='domcontentloaded', timeout=30000)
-                probe.wait_for_timeout(7000)
-                page_summary = probe.evaluate("""() => ({
-                    title: document.title,
-                    url: location.href,
-                    body_length: document.body?.innerText?.length || 0,
-                    body_preview: (document.body?.innerText || '').slice(0, 900),
-                    scripts: Array.from(document.scripts).map(s => s.src).filter(Boolean).slice(0, 30),
-                    forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20),
-                    links: Array.from(document.querySelectorAll('a[href]')).map(a => ({text: (a.innerText || '').trim().slice(0, 100), href: a.href})).filter(a => /oferta|empleo|trabajo/i.test(a.text + ' ' + a.href)).slice(0, 40)
-                })""")
-                response_summaries = []
-                for response in portal_responses[:80]:
-                    item = {
-                        'url': response.url.split('?')[0],
-                        'status': response.status,
-                        'content_type': response.headers.get('content-type', '')
-                    }
+                sce_probe_page.on('request', capture_sce_request)
+                sce_probe_page.on('response', capture_sce_response)
+                sce_probe_page.goto('https://www.gobiernodecanarias.org/empleo/sce/principal/componentes/buscadores_angular/index_ofertas_empleo.jsp', wait_until='domcontentloaded', timeout=30000)
+                sce_probe_page.wait_for_timeout(8000)
+                print('SCE_BROWSER_REQUESTS', sce_requests[:60])
+                sce_response_summaries = []
+                for response in sce_responses[:60]:
+                    item = {'url': response.url.split('?')[0], 'status': response.status, 'content_type': response.headers.get('content-type', '')}
                     if 'json' in item['content_type'].lower():
                         try:
                             payload = response.json()
-                            sample_fields = ['codigo','tipoOferta','referencia','fechaInicio','fechaFin','fechaPublicacion','fechaModificacion','descEmpleo','descPuesto','codPais','descPais','descProvincia','codMunicipio','descMunicipio','modalidadContratacion','discapacidad','numPlazas','medio','urlAmigable','fechaPublicacion_ISO','fechaInicio_ISO','fechaModificacion_ISO','idOferta','denominacionPuesto','pais','provincia','municipio','tipoContrato','salarioMensualBrutoMinimo','jornadaLaboral']
                             if isinstance(payload, list):
                                 item['count'] = len(payload)
                                 if payload and isinstance(payload[0], dict):
-                                    item['first_item_keys'] = list(payload[0].keys())[:50]
-                                    item['first_item_sample'] = {key: payload[0].get(key) for key in sample_fields if key in payload[0]}
+                                    item['first_item_keys'] = list(payload[0].keys())[:40]
                             elif isinstance(payload, dict):
-                                item['top_keys'] = list(payload.keys())[:50]
+                                item['top_keys'] = list(payload.keys())[:40]
                                 for key, value in payload.items():
                                     if isinstance(value, list):
                                         item['list_key'] = key
                                         item['list_count'] = len(value)
                                         if value and isinstance(value[0], dict):
-                                            item['first_item_keys'] = list(value[0].keys())[:50]
-                                            item['first_item_sample'] = {field: value[0].get(field) for field in sample_fields if field in value[0]}
+                                            item['first_item_keys'] = list(value[0].keys())[:40]
                                         break
                         except Exception:
                             pass
-                    response_summaries.append(item)
-                if portal_name == 'CAMARA_CEUTA':
-                    ceuta_text = probe.locator('body').inner_text()
-                    assert 'Comercial de Desarrollo de Negocio' in ceuta_text and '23/12/2026' in ceuta_text, 'Ceuta Chamber current job listing is missing'
-                    assert 'Selección finalizada' in ceuta_text, 'Ceuta Chamber closed selections are not clearly marked'
-                    assert 'Publicado hace 5 años' not in ceuta_text, 'Stale Trabaja Ceuta listings detected in replacement portal'
-                    print('PASS: Ceuta Chamber portal shows current listings and marks closed selections')
-                print(portal_name + '_BROWSER_PAGE', page_summary)
-                print(portal_name + '_BROWSER_REQUESTS', portal_requests[:100])
-                print(portal_name + '_BROWSER_RESPONSES', response_summaries)
+                    sce_response_summaries.append(item)
+                print('SCE_BROWSER_RESPONSES', sce_response_summaries)
+                try:
+                    storage_info = sce_probe_page.evaluate("""() => {
+                        const inspect = store => Object.keys(store).map(key => ({key, value_length: (store.getItem(key) || '').length}));
+                        return {
+                            local_storage: inspect(localStorage),
+                            session_storage: inspect(sessionStorage),
+                            cookie_names: document.cookie.split(';').map(item => item.trim().split('=')[0]).filter(Boolean),
+                            window_auth_keys: Object.keys(window).filter(key => /token|auth/i.test(key)).slice(0, 40)
+                        };
+                    }""")
+                    print('SCE_BROWSER_STORAGE', storage_info)
+                except Exception as error:
+                    print('SCE_BROWSER_STORAGE_ERROR', str(error)[:200])
             except Exception as error:
-                print(portal_name + '_BROWSER_PROBE_ERROR', str(error)[:300])
+                print('SCE_BROWSER_PROBE_ERROR', str(error)[:300])
             finally:
-                probe.close()
+                sce_probe_page.close()
 
+            # Diagnose official public employment portals before attempting a scraper.
+            # Log endpoint paths and response shapes only; never log auth values or personal data.
+            for portal_name, portal_url in [
+                ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
+                ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
+            ]:
+                probe = browser.new_page(viewport={'width': 1280, 'height': 900})
+                portal_requests = []
+                portal_responses = []
+
+                def capture_portal_request(request):
+                    url = request.url
+                    lower = url.lower()
+                    if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
+                        from urllib.parse import urlparse, parse_qs
+                        parsed = urlparse(url)
+                        portal_requests.append({
+                            'method': request.method,
+                            'host': parsed.netloc,
+                            'path': parsed.path,
+                            'query_keys': sorted(parse_qs(parsed.query).keys()),
+                            'query_preview': {key: parse_qs(parsed.query).get(key, [''])[0] for key in ('codIdioma', 'numRegistros', 'registroInicial') if key in parse_qs(parsed.query)},
+                            'resource_type': request.resource_type,
+                            'header_names': sorted(request.headers.keys()),
+                            'api_key_length': len(request.header_value('api_key') or ''),
+                            'authorization_present': bool(request.headers.get('authorization')),
+                            'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower() or 'lanbide-api/ofertasempleo/consultaofertasempleo' in parsed.path.lower()) else ''
+                        })
+
+                def capture_portal_response(response):
+                    request = response.request
+                    if request.resource_type in ('xhr', 'fetch') or any(token in response.url.lower() for token in ('api', 'oferta', 'empleo', 'candidatura')):
+                        portal_responses.append(response)
+
+                try:
+                    probe.on('request', capture_portal_request)
+                    probe.on('response', capture_portal_response)
+                    probe.goto(portal_url, wait_until='domcontentloaded', timeout=30000)
+                    probe.wait_for_timeout(7000)
+                    page_summary = probe.evaluate("""() => ({
+                        title: document.title,
+                        url: location.href,
+                        body_length: document.body?.innerText?.length || 0,
+                        body_preview: (document.body?.innerText || '').slice(0, 900),
+                        scripts: Array.from(document.scripts).map(s => s.src).filter(Boolean).slice(0, 30),
+                        forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20),
+                        links: Array.from(document.querySelectorAll('a[href]')).map(a => ({text: (a.innerText || '').trim().slice(0, 100), href: a.href})).filter(a => /oferta|empleo|trabajo/i.test(a.text + ' ' + a.href)).slice(0, 40)
+                    })""")
+                    response_summaries = []
+                    for response in portal_responses[:80]:
+                        item = {
+                            'url': response.url.split('?')[0],
+                            'status': response.status,
+                            'content_type': response.headers.get('content-type', '')
+                        }
+                        if 'json' in item['content_type'].lower():
+                            try:
+                                payload = response.json()
+                                sample_fields = ['codigo','tipoOferta','referencia','fechaInicio','fechaFin','fechaPublicacion','fechaModificacion','descEmpleo','descPuesto','codPais','descPais','descProvincia','codMunicipio','descMunicipio','modalidadContratacion','discapacidad','numPlazas','medio','urlAmigable','fechaPublicacion_ISO','fechaInicio_ISO','fechaModificacion_ISO','idOferta','denominacionPuesto','pais','provincia','municipio','tipoContrato','salarioMensualBrutoMinimo','jornadaLaboral']
+                                if isinstance(payload, list):
+                                    item['count'] = len(payload)
+                                    if payload and isinstance(payload[0], dict):
+                                        item['first_item_keys'] = list(payload[0].keys())[:50]
+                                        item['first_item_sample'] = {key: payload[0].get(key) for key in sample_fields if key in payload[0]}
+                                elif isinstance(payload, dict):
+                                    item['top_keys'] = list(payload.keys())[:50]
+                                    for key, value in payload.items():
+                                        if isinstance(value, list):
+                                            item['list_key'] = key
+                                            item['list_count'] = len(value)
+                                            if value and isinstance(value[0], dict):
+                                                item['first_item_keys'] = list(value[0].keys())[:50]
+                                                item['first_item_sample'] = {field: value[0].get(field) for field in sample_fields if field in value[0]}
+                                            break
+                            except Exception:
+                                pass
+                        response_summaries.append(item)
+                    if portal_name == 'CAMARA_CEUTA':
+                        ceuta_text = probe.locator('body').inner_text()
+                        assert 'Comercial de Desarrollo de Negocio' in ceuta_text and '23/12/2026' in ceuta_text, 'Ceuta Chamber current job listing is missing'
+                        assert 'Selección finalizada' in ceuta_text, 'Ceuta Chamber closed selections are not clearly marked'
+                        assert 'Publicado hace 5 años' not in ceuta_text, 'Stale Trabaja Ceuta listings detected in replacement portal'
+                        print('PASS: Ceuta Chamber portal shows current listings and marks closed selections')
+                    print(portal_name + '_BROWSER_PAGE', page_summary)
+                    print(portal_name + '_BROWSER_REQUESTS', portal_requests[:100])
+                    print(portal_name + '_BROWSER_RESPONSES', response_summaries)
+                except Exception as error:
+                    print(portal_name + '_BROWSER_PROBE_ERROR', str(error)[:300])
+                finally:
+                    probe.close()
+
+
+
+        else:
+            print('SKIP: live SCE/SAE/Ceuta portal probes (set AGRODIAS_LIVE_PORTAL_PROBES=1 to run separately)')
 
     finally:
         browser.close()
