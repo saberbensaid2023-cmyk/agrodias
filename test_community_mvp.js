@@ -8,6 +8,7 @@ const schema=fs.readFileSync('supabase/migrations/202612260001_community_mvp.sql
 const provinceMigration=fs.readFileSync('supabase/migrations/202612260002_community_province_codes_and_api_grants.sql','utf8');
 const commentsMigration=fs.readFileSync('supabase/migrations/202612260004_community_moderated_comments.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
+const accountFunction=fs.readFileSync('supabase/functions/community-account/index.ts','utf8');
 
 assert.ok(home.includes('data-nav="community"'),'Community must be reachable from the main navigation');
 assert.ok(home.includes('id="agroPageCommunity"'),'Community page container must exist');
@@ -35,6 +36,9 @@ const provinceCodes=[...provinceBlock[1].matchAll(/\['(ES-[A-Z]{1,2})'/g)].map(x
 assert.equal(new Set(provinceCodes).size,52,'Province selector must cover 50 provinces, Ceuta and Melilla without duplicates');
 assert.ok(moderator.includes('user.app_metadata?.community_moderator !== true'),'Server must authorize moderators from trusted app metadata');
 assert.ok(moderator.includes('SUPABASE_SERVICE_ROLE_KEY'),'Moderator server function must use server-side service key');
+assert.ok(client.includes("/functions/v1/community-account")&&client.includes("confirmation:'DELETE'"),'Users must have an explicit self-service account deletion action');
+assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('authClient.auth.signOut({ scope: "global" })')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
+assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
 assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
 assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator status transitions must be allowlisted');
 console.log('PASS community navigation, auth, RLS assumptions, privacy defaults, 52 provinces and moderator authorization');
