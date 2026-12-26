@@ -115,11 +115,9 @@ const textStart=html.indexOf('const text={',html.indexOf('Multi-document compari
 const textEnd=html.indexOf('\\n };',textStart);
 if(textStart<0||textEnd<0)throw new Error('Document comparison language dictionary was not found');
 const evidenceDictionary=html.slice(textStart,textEnd);
-for(const key of optionalEvidenceLanguage){const matches=evidenceDictionary.match(new RegExp(key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\const textStart=html.indexOf('const text={');
-for(const lang of ['es','ar','en','fr']){
- const start=html.indexOf(lang+':{',textStart),end=html.indexOf('}',start);
- if(start<0||end<0)throw new Error('Missing document-comparison language dictionary: '+lang);
- const block=html.slice(start,end);
- for(const key of optionalEvidenceLanguage)if(!block.includes(key))throw new Error('Missing optional evidence translation in '+lang+': '+key);
-}'),'g'))||[];if(matches.length!==4)throw new Error('Expected four translations for optional evidence key '+key+', found '+matches.length);}
+for(const key of optionalEvidenceLanguage){const matches=evidenceDictionary.match(new RegExp(key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\const textStart=html.indexOf('const text={',html.indexOf('Multi-document comparison v2'));
+const textEnd=html.indexOf('const current=()=>',textStart);
+if(textStart<0||textEnd<0)throw new Error('Document comparison language dictionary was not found');
+const evidenceDictionary=html.slice(textStart,textEnd);
+for(const key of optionalEvidenceLanguage){const count=evidenceDictionary.split(key).length-1;if(count!==4)throw new Error('Expected four translations for optional evidence key '+key+', found '+count);}
 console.log('PASS: single-document Vida Laboral and Jornadas Reales show extracted evidence, period/day context and PDF references in all four languages.');
