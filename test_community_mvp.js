@@ -37,7 +37,7 @@ assert.equal(new Set(provinceCodes).size,52,'Province selector must cover 50 pro
 assert.ok(moderator.includes('user.app_metadata?.community_moderator !== true'),'Server must authorize moderators from trusted app metadata');
 assert.ok(moderator.includes('SUPABASE_SERVICE_ROLE_KEY'),'Moderator server function must use server-side service key');
 assert.ok(client.includes("/functions/v1/community-account")&&client.includes("confirmation:'DELETE'"),'Users must have an explicit self-service account deletion action');
-assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('authClient.auth.signOut({ scope: "global" })')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
+assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('/auth/v1/logout?scope=global')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
 assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
 assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
 assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator status transitions must be allowlisted');
