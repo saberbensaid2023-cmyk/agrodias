@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'agrodias-shell-v43';
+const CACHE_NAME = 'agrodias-shell-v42';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
@@ -19,9 +19,7 @@ const SHELL_URLS = [
   '/centro-ayuda-trabajadores-espana/',
   '/preguntas-vida-laboral-seguridad-social/',
   '/preguntas-jornada-horas-extra-espana/',
-  '/preguntas-nomina-salarios-espana/',
-  '/preguntas-contratos-vacaciones-espana/',
-  '/preguntas-trabajo-agricola-jornadas-reales/'
+  '/preguntas-nomina-salarios-espana/'
 ];
 
 self.addEventListener('install', event => {

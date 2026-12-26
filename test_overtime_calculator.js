@@ -20,7 +20,7 @@ assert.ok(page.includes('salary/annualHours')&&page.includes('extraHour*unpaidHo
 assert.ok(!page.includes('1,25 × — valor de una hora ordinaria (mínimo legal de pago)'),'Default multiplier must not imply a universal 25% premium');
 assert.ok(sitemap.includes('https://agrodias.es/calcular-horas-extra-no-pagadas-espana/'),'Calculator must be in sitemap');
 assert.ok(llms.includes('https://agrodias.es/calcular-horas-extra-no-pagadas-espana/'),'AI overview must describe calculator');
-assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v42'")&&offline.includes("'/calcular-horas-extra-no-pagadas-espana/'"),'Calculator must be cached in updated PWA shell');
+assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v43'")&&offline.includes("'/calcular-horas-extra-no-pagadas-espana/'"),'Calculator must be cached in updated PWA shell');
 assert.ok(hub.includes('/calcular-horas-extra-no-pagadas-espana/'),'Workers tools hub must link to calculator');
 assert.ok(salary.includes('/calcular-horas-extra-no-pagadas-espana/'),'Salary guide must link to calculator');
 assert.ok(unpaid.includes('/calcular-horas-extra-no-pagadas-espana/'),'Unpaid wages guide must link to calculator');
