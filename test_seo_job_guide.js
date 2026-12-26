@@ -85,3 +85,25 @@ assert.ok(sitemap.includes('/reclamar-salarios-impagados-espana/'),'Unpaid wages
 assert.ok(llms.includes('/reclamar-salarios-impagados-espana/'),'AI-readable overview must list the unpaid wages guide');
 assert.ok(salary.includes('/reclamar-salarios-impagados-espana/') && docs.includes('/reclamar-salarios-impagados-espana/') && hub.includes('/reclamar-salarios-impagados-espana/'),'Wage recovery guide must be linked from related content');
 console.log('PASS SEO guides, wage recovery content cluster, official legal sources, structured data, sitemap and internal linking');
+
+const wageEs=fs.readFileSync('public/reclamar-salarios-impagados-espana/index.html','utf8');
+const wageFr=fs.readFileSync('public/fr/reclamer-salaires-impayes-espagne/index.html','utf8');
+const wageAr=fs.readFileSync('public/ar/al-mataliba-bil-ujur-ghayr-al-madfua/index.html','utf8');
+for(const [name,page,lang,canonical] of [
+ ['Spanish wage guide',wageEs,'es','https://agrodias.es/reclamar-salarios-impagados-espana/'],
+ ['French wage guide',wageFr,'fr','https://agrodias.es/fr/reclamer-salaires-impayes-espagne/'],
+ ['Arabic wage guide',wageAr,'ar','https://agrodias.es/ar/al-mataliba-bil-ujur-ghayr-al-madfua/']
+]){
+ assert.ok(page.includes('<html lang="'+lang+'"'),' '+name+' must declare its language');
+ assert.ok(page.includes('rel="canonical" href="'+canonical+'"'),' '+name+' must have a self-referencing canonical');
+ assert.ok(page.includes('hreflang="fr"') && page.includes('hreflang="ar"') && page.includes('hreflang="es-ES"'),' '+name+' must have reciprocal language alternates');
+ assert.equal(page.split('<h1').length-1,1,' '+name+' must have one H1');
+ assert.ok(page.includes('name="description"') && page.includes('FAQPage') && page.includes('BreadcrumbList'),' '+name+' must have metadata and structured data');
+ assert.ok(page.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),' '+name+' must cite the official Spanish Workers Statute');
+ assert.ok(page.includes('target="_blank" rel="noopener noreferrer"'),' '+name+' must open official external sources safely');
+}
+assert.ok(wageAr.includes('dir="rtl"') && wageAr.includes('lang="ar"'),'Arabic guide must use RTL layout and Arabic language metadata');
+for(const p of ['/reclamar-salarios-impagados-espana/','/fr/reclamer-salaires-impayes-espagne/','/ar/al-mataliba-bil-ujur-ghayr-al-madfua/']) assert.ok(sitemap.includes(p),'All language versions must be in sitemap');
+assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') && (sitemap.match(/hreflang="fr"/g)||[]).length>=3,'Sitemap must expose reciprocal hreflang alternates');
+assert.ok(llms.includes('/fr/reclamer-salaires-impayes-espagne/') && llms.includes('/ar/al-mataliba-bil-ujur-ghayr-al-madfua/'),'AI overview must list French and Arabic editorial versions');
+console.log('PASS multilingual SEO: Spanish, French and Arabic pages, reciprocal hreflang, RTL, canonical URLs, sitemap and official sources');
