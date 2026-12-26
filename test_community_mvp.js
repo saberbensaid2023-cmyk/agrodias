@@ -31,25 +31,13 @@ assert.ok(css.includes('.community-card')&&css.includes('@media(max-width:620px)
 assert.ok(schema.includes('is_public boolean not null default false'),'Profiles must be private by default');
 assert.ok(schema.includes('enable row level security'),'RLS must be enabled');
 assert.ok(schema.includes("status = 'pending'"),'New user content must require moderation');
-assert.ok(provinceMigration.includes("'^ES-[A-Z]{1,2}
-const provinceBlock=client.match(/const provinces = \[([\s\S]*?)\n  \];/);
-assert.ok(provinceBlock,'Province options must be defined');
-const provinceCodes=[...provinceBlock[1].matchAll(/\['(ES-[A-Z]{1,2})'/g)].map(x=>x[1]);
-assert.equal(new Set(provinceCodes).size,52,'Province selector must cover 50 provinces, Ceuta and Melilla without duplicates');
-assert.ok(moderator.includes('user.app_metadata?.community_moderator !== true'),'Server must authorize moderators from trusted app metadata');
-assert.ok(moderator.includes('SUPABASE_SERVICE_ROLE_KEY'),'Moderator server function must use server-side service key');
-assert.ok(client.includes("/functions/v1/community-account")&&client.includes("confirmation:'DELETE'"),'Users must have an explicit self-service account deletion action');
-assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('/auth/v1/logout?scope=global')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
-assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
-assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
-assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator status transitions must be allowlisted');
-console.log('PASS community navigation, auth, RLS assumptions, privacy defaults, 52 provinces and moderator authorization');
-"),'Province validation must accept one- and two-letter ISO codes');
+assert.ok(provinceMigration.includes('ES-[A-Z]{1,2}'),'Province validation must accept one- and two-letter ISO codes');
 assert.ok(privilegeMigration.includes('revoke all on table')&&privilegeMigration.includes('from anon, authenticated'),'Community tables must remove broad default API grants');
 assert.ok(privilegeMigration.includes('grant select, insert on public.community_reports')&&!/grant[^;]*truncate/i.test(privilegeMigration),'Reports must receive only the privileges they need');
-const provinceBlock=client.match(/const provinces = \[([\s\S]*?)\n  \];/);
-assert.ok(provinceBlock,'Province options must be defined');
-const provinceCodes=[...provinceBlock[1].matchAll(/\['(ES-[A-Z]{1,2})'/g)].map(x=>x[1]);
+const provinceStart=client.indexOf('const provinces = [');
+const provinceEnd=client.indexOf('\n  ];',provinceStart);
+assert.ok(provinceStart>=0&&provinceEnd>provinceStart,'Province options must be defined');
+const provinceCodes=client.slice(provinceStart,provinceEnd).match(/'ES-[A-Z]{1,2}'/g)||[];
 assert.equal(new Set(provinceCodes).size,52,'Province selector must cover 50 provinces, Ceuta and Melilla without duplicates');
 assert.ok(moderator.includes('user.app_metadata?.community_moderator !== true'),'Server must authorize moderators from trusted app metadata');
 assert.ok(moderator.includes('SUPABASE_SERVICE_ROLE_KEY'),'Moderator server function must use server-side service key');
@@ -57,5 +45,5 @@ assert.ok(client.includes("/functions/v1/community-account")&&client.includes("c
 assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('/auth/v1/logout?scope=global')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
 assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
 assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
-assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator status transitions must be allowlisted');
-console.log('PASS community navigation, auth, RLS assumptions, privacy defaults, 52 provinces and moderator authorization');
+assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator content transitions must be allowlisted');
+console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
