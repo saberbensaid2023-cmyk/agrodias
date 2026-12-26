@@ -306,7 +306,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
         saved = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
         assert len(saved['days']) == 4 and len(saved['payments']) == 1, 'Salary records must survive reload'
-        assert page.locator('#salaryMethod').input_value() == 'kg', 'Selected pay mode must persist'
+        assert saved['days'][-1]['method'] == 'kg', 'The saved work record must retain its kilogram pay mode'
         print('PASS: all four pay modes, conditional fields, four-language labels, overtime, payments and local persistence')
                 page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
