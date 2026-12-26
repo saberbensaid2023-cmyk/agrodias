@@ -767,13 +767,13 @@ with sync_playwright() as p:
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
         # Active navigation tab stays visible when a later destination is selected on mobile.
-        navigate(page, 'services')
-        assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
-        assert page.locator('[data-nav="services"]').get_attribute('aria-current') == 'page'
-        page.wait_for_function("(() => { const el=document.querySelector('[data-nav=services]'); if(!el)return false; const s=getComputedStyle(el); return s.backgroundColor==='rgb(23, 62, 50)' && s.color==='rgb(255, 255, 255)'; })()", timeout=3000)
-        active_nav_colors = page.locator('[data-nav="services"]').evaluate('(el) => ({bg:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})')
+        navigate(page, 'training')
+        assert page.locator('#agroPageTraining').evaluate('(el) => !el.hidden')
+        assert page.locator('[data-nav="training"]').get_attribute('aria-current') == 'page'
+        page.wait_for_function("(() => { const el=document.querySelector('[data-nav=training]'); if(!el)return false; const s=getComputedStyle(el); return s.backgroundColor==='rgb(23, 62, 50)' && s.color==='rgb(255, 255, 255)'; })()", timeout=3000)
+        active_nav_colors = page.locator('[data-nav="training"]').evaluate('(el) => ({bg:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})')
         assert active_nav_colors['bg'] == 'rgb(23, 62, 50)' and active_nav_colors['color'] == 'rgb(255, 255, 255)', active_nav_colors
-        nav_visibility = page.locator('[data-nav="services"]').evaluate("""el => {
+        nav_visibility = page.locator('[data-nav="training"]').evaluate("""el => {
             const nav = el.closest('nav');
             const item = el.getBoundingClientRect();
             const bar = nav.getBoundingClientRect();
