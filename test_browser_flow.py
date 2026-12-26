@@ -109,7 +109,7 @@ def probe_lanbide_public_api():
         with urllib.request.urlopen(detail_request, timeout=15) as response:
             detail_html = response.read(50000).decode('utf-8', 'replace')
             title_match = re.search(r'<title[^>]*>(.*?)</title>', detail_html, re.I | re.S)
-            print('LANBIDE_DETAIL_PROBE', {'status': response.status, 'final_url': response.geturl(), 'title': re.sub(r'\\s+', ' ', title_match.group(1)).strip()[:140] if title_match else 'no title', 'bytes_sampled': len(detail_html)})
+            print('LANBIDE_DETAIL_PROBE', {'status': response.status, 'final_url': response.geturl(), 'title': re.sub(r'\s+', ' ', title_match.group(1)).strip()[:140] if title_match else 'no title', 'bytes_sampled': len(detail_html)})
     except Exception as error:
         print('LANBIDE_DETAIL_PROBE', {'error': type(error).__name__, 'detail': str(error)[:180]})
 
