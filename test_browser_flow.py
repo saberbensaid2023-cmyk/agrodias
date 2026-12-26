@@ -1711,6 +1711,24 @@ with sync_playwright() as p:
                     forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20),
                     links: Array.from(document.querySelectorAll('a[href]')).map(a => ({text: (a.innerText || '').trim().slice(0, 100), href: a.href})).filter(a => /oferta|empleo|trabajo/i.test(a.text + ' ' + a.href)).slice(0, 40)
                 })""")
+                if portal_name == 'LANBIDE':
+                    no_key_probe = probe.evaluate("""async () => {
+                        try {
+                            const url = new URL('/lanbide-api/ofertasempleo/consultaOfertasEmpleo', location.origin);
+                            url.searchParams.set('codIdioma', 'es');
+                            url.searchParams.set('numRegistros', '10');
+                            url.searchParams.set('registroInicial', '0');
+                            const response = await fetch(url.toString(), {
+                                method: 'POST',
+                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin }
+                            });
+                            const payload = await response.json().catch(() => ({}));
+                            return {status: response.status, ok: response.ok, top_keys: Object.keys(payload).slice(0, 20), total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, list_count: payload.lstOfertasEmpleo?.length || 0};
+                        } catch (error) {
+                            return {error: String(error).slice(0, 240)};
+                        }
+                    }""")
+                    print('LANBIDE_NO_KEY_PROBE', no_key_probe)
                 response_summaries = []
                 for response in portal_responses[:80]:
                     item = {
