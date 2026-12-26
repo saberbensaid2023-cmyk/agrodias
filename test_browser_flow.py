@@ -907,8 +907,17 @@ with sync_playwright() as p:
             'buffer': payslip_pdf
         })
         page.locator('#runDocumentComparison').click()
-        page.wait_for_function("document.querySelector('#comparisonResults')?.innerText.includes('1234.56')")
+        try:
+            page.wait_for_function(
+                "document.querySelector('#comparisonStatus')?.innerText.includes('Análisis terminado') || document.querySelector('#comparisonStatus')?.innerText.includes('No se pudo analizar')",
+                timeout=15000
+            )
+        except Exception:
+            print('PAYSLIP DEBUG status:', page.locator('#comparisonStatus').inner_text())
+            print('PAYSLIP DEBUG results:', page.locator('#comparisonResults').inner_text())
+            raise
         payroll_report = page.locator('#comparisonResults').inner_text()
+        assert '1234.56' in payroll_report, 'Payslip values missing: ' + payroll_report
         assert '1100.00' in payroll_report and 'Datos económicos de nómina' in payroll_report, payroll_report
         assert 'Has subido un documento' in payroll_report, payroll_report
         assert 'Guardar días en mi historial' not in payroll_report, payroll_report
