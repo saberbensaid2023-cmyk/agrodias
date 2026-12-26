@@ -30,6 +30,10 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
             '/buscar-trabajo-sin-experiencia-espana/', '/calcular-salario-dia-hora-caja-kilo/',
             '/calcular-horas-extra-no-pagadas-espana/',
+            '/centro-ayuda-trabajadores-espana/',
+            '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
+            '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
+            '/preguntas-trabajo-agricola-jornadas-reales/',
             '/worker-money.js'
         )
         if clean in public_routes:
