@@ -330,7 +330,12 @@ async function fetchSexpeOffers(){
 }
 function parseClmDate(value){
  const text=String(value||'').trim();
- return parseIsoDate(text)||parseDmy(text)||(/\d{4}-\d{2}-\d{2}T/.test(text)&&Number.isFinite(Date.parse(text))?new Date(text).toISOString().slice(0,10):'');
+ const dmyTime=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T].*)?$/);
+ if(dmyTime)return parseDmy(dmyTime[1].padStart(2,'0')+'/'+dmyTime[2].padStart(2,'0')+'/'+dmyTime[3]);
+ const direct=parseIsoDate(text)||parseDmy(text);
+ if(direct)return direct;
+ const timestamp=Date.parse(text);
+ return Number.isFinite(timestamp)?new Date(timestamp).toISOString().slice(0,10):'';
 }
 function clmProvince(location){
  const value=cleanText(location||'');
@@ -345,7 +350,7 @@ export function mapClmOffers(rows,now=new Date()){
  const today=now.toISOString().slice(0,10),seen=new Set(),jobs=[];
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
-  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\s*\([^)]*\)\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),published=parseClmDate(row.fechaPublicacion??row.fechaAlta??row.fechaCreacion??row.fechaRegistro??row.fechaOferta??row.fechaModificacion??row.fechaActualizacion),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
+  const id=String(row.idOferta??'').trim(),title=cleanText(row.oferta||''),company=cleanText(row.empresa||''),location=cleanText(row.ubicacion||''),city=location.replace(/\s*\([^)]*\)\s*$/,'').trim(),province=clmProvince(location),deadline=parseClmDate(row.fechaPostulacionHasta),published=parseClmDate(row.fechaPublicacion??row.fechaPublicacionOferta??row.fechaPublicacionAnuncio),salary=cleanText(row.salario||''),contract=cleanText(row.tipoContrato||''),schedule=cleanText(row.jornada||'');
   if(!/^\d{3,10}$/.test(id)||!title||!location||seen.has(id)||(deadline&&deadline<today))continue;
   seen.add(id);
   const isPublic=row.itPublica===true||row.itPublica===1||String(row.itPublica).toLowerCase()==='true';
