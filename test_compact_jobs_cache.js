@@ -206,7 +206,32 @@ try {
   assert.ok(sourceCap.jobs.every(item => item.src === 'Single verified official feed'));
   assert.ok(sourceCapProvinces.every(province => sourceCap.jobs.filter(item => item.p.includes(province)).length <= 50));
 
-  console.log('PASS nationwide cache reserves ten recent listings per province and source and caps high-volume feeds');
+
+  const tecnoInput = path.join(dir, 'tecno-input.json');
+  const tecnoOutput = path.join(dir, 'tecno-output.json');
+  const tecnoLabel = 'Tecnoempleo · RSS (fuente original)';
+  fs.writeFileSync(tecnoInput, JSON.stringify({
+    jobs: [{
+      title: 'Backend Developer PHP / TypeScript',
+      description: 'Oferta de prueba publicada por Tecnoempleo.',
+      url: 'https://www.tecnoempleo.com/backend-developer-php-typescript-codery/javascript-api-rest/rf-e29c1f1d12be7341a542',
+      sector: 'Empleo — Informática y telecomunicaciones',
+      province_hits: ['Huelva'],
+      published: new Date().toISOString(),
+      source: tecnoLabel
+    }],
+    source_count: 1,
+    successful_sources: 1,
+    source_errors: [],
+    supplemental_sources: [{ name: 'Tecnoempleo — ofertas RSS', job_source_label: tecnoLabel, status: 'success' }]
+  }));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), tecnoInput, tecnoOutput], { stdio: 'pipe' });
+  const tecno = JSON.parse(fs.readFileSync(tecnoOutput, 'utf8'));
+  assert.equal(tecno.job_count, 1, 'allow explicitly permitted Tecnoempleo RSS listings in the compact nationwide cache');
+  assert.equal(tecno.jobs[0].src, tecnoLabel);
+  assert.equal(tecno.supplemental_sources[0].jobs_in_cache, 1);
+
+  console.log('PASS nationwide cache reserves ten recent listings per province and source, caps high-volume feeds, and retains permitted Tecnoempleo RSS listings');
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }
