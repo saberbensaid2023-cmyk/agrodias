@@ -6,7 +6,7 @@ create extension if not exists pgcrypto;
 create type public.community_account_type as enum ('worker','employer');
 create type public.community_listing_type as enum ('job_search','job_offer','housing','transport','service');
 create type public.community_post_topic as enum ('rights','companies','housing_transport','seasonal_work','benefits','general');
-create type public.community_content_status as enum ('published','hidden','removed');
+create type public.community_content_status as enum ('pending','published','hidden','removed');
 
 create table public.community_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -19,8 +19,6 @@ create table public.community_profiles (
   languages text[] not null default '{}',
   available_for_work boolean not null default false,
   bio text check (bio is null or char_length(bio) <= 500),
-  contact_public boolean not null default false,
-  contact_method text check (contact_method is null or char_length(contact_method) <= 120),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -35,7 +33,7 @@ create table public.community_listings (
   municipality text check (municipality is null or char_length(municipality) <= 80),
   profession text check (profession is null or char_length(profession) <= 80),
   contact_public boolean not null default false,
-  status public.community_content_status not null default 'published',
+  status public.community_content_status not null default 'pending',
   expires_at timestamptz not null default (now() + interval '30 days'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -84,11 +82,11 @@ create policy "users update own profile" on public.community_profiles
   for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
 create policy "published listings visible to signed-in users" on public.community_listings
-  for select to authenticated using (status = 'published' and expires_at > now() or author_id = auth.uid());
+  for select to authenticated using ((status = 'published' and expires_at > now()) or author_id = auth.uid());
 create policy "users create own listings" on public.community_listings
-  for insert to authenticated with check (author_id = auth.uid());
+  for insert to authenticated with check (author_id = auth.uid() and status = 'pending');
 create policy "authors update own listings" on public.community_listings
-  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid() and status = 'pending');
 create policy "authors delete own listings" on public.community_listings
   for delete to authenticated using (author_id = auth.uid());
 
@@ -97,7 +95,7 @@ create policy "published posts visible to signed-in users" on public.community_p
 create policy "users create own posts" on public.community_posts
   for insert to authenticated with check (author_id = auth.uid());
 create policy "authors update own posts" on public.community_posts
-  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid() and status = 'pending');
 create policy "authors delete own posts" on public.community_posts
   for delete to authenticated using (author_id = auth.uid());
 
@@ -106,5 +104,6 @@ create policy "users submit reports" on public.community_reports
 create policy "users read own reports" on public.community_reports
   for select to authenticated using (reporter_id = auth.uid());
 
--- Deliberately absent from MVP: public phone numbers by default, private chat,
+-- User-generated content starts pending; publishing requires a trusted server-side moderator.
+-- Deliberately absent from MVP: public phone numbers, private chat,
 -- document uploads, identity/TIE fields, and client-side moderation bypasses.
