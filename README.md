@@ -1,7 +1,7 @@
 # AgroDías 2.22 — interfaz en cuatro idiomas\n\n## Comunidad AgroDías (MVP en preparación)
 - Cuenta opcional para trabajadores y empresas con autenticación por correo y contraseña mediante Supabase Auth.
 - Perfil profesional mínimo y privado por defecto; la visibilidad requiere consentimiento explícito. Los perfiles de empresa y trabajador no están verificados.
-- Anuncios de búsqueda de empleo, ofertas, vivienda, transporte y servicios; conversaciones por temas laborales.
+- Anuncios de búsqueda de empleo, ofertas, vivienda, transporte y servicios; conversaciones por temas laborales con respuestas públicas moderadas.
 - Los anuncios y temas se guardan como pendientes y no se publican sin revisión moderadora. Los usuarios pueden denunciar contenido ya publicado.
 - No se solicitan ni publican teléfonos, documentos de identidad, TIE, pasaportes, nóminas ni datos bancarios. La mensajería privada y la carga de documentos no forman parte de esta primera fase.
 - La interfaz usa Supabase JS fijado a una versión concreta y solo una clave publishable; la clave privilegiada permanece en la función del servidor.
