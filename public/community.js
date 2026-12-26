@@ -311,7 +311,7 @@ function bootCommunity() {
     if(!target)return;
     try {
       const data=await moderatorRequest('GET');
-      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply'),title:t('reply')})),...(data.reports||[]).map(x=>({...x,kind:'report',category:t('report'),title:t('report'),body:x.reason}))];
+      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply'),title:t('reply')})),...(data.reports||[]).map(x=>({...x,kind:'report',category:t('report'),title:t('report'),body:[x.reason,x.reported_content?.title,x.reported_content?.body].filter(Boolean).join('\n\n')}))];
       if(!items.length){target.innerHTML='<div class="community-empty">'+t('queueEmpty')+'</div>';return;}
       target.innerHTML=items.map(x=>{
         const actions=x.kind==='report'
