@@ -19,6 +19,7 @@ create table public.community_profiles (
   languages text[] not null default '{}',
   available_for_work boolean not null default false,
   bio text check (bio is null or char_length(bio) <= 500),
+  is_public boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -72,9 +73,9 @@ alter table public.community_listings enable row level security;
 alter table public.community_posts enable row level security;
 alter table public.community_reports enable row level security;
 
--- A profile is visible only after its owner chooses to publish it through the app.
-create policy "profiles readable to signed-in users" on public.community_profiles
-  for select to authenticated using (true);
+-- Profiles are private by default; each owner explicitly opts into discoverability.
+create policy "owners and opted-in profiles readable" on public.community_profiles
+  for select to authenticated using (auth.uid() = id or is_public = true);
 create policy "users create own profile" on public.community_profiles
   for insert to authenticated with check (auth.uid() = id);
 create policy "users update own profile" on public.community_profiles
