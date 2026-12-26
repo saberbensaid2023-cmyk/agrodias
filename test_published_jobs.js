@@ -64,3 +64,8 @@ const lanbideLink='href="https://www.lanbide.euskadi.eus/weblan01-empleo/es/empl
 if(html.split(lanbideLink).length-1!==1)throw new Error('Show exactly one current official Lanbide jobs portal link');
 if(html.includes('https://apps.lanbide.euskadi.net/apps/OF_BUSQUEDA_OFERTAS'))throw new Error('Do not keep the obsolete duplicate Lanbide portal link');
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
+
+if(!html.includes('id="indeedJobsButtonLink"')||!html.includes('https://es.indeed.com/jobs?l=España'))throw new Error('Missing direct Indeed search shortcut');
+for(const phrase of ['indeedSearch:\'Buscar también en Indeed\'','indeedSearch:\'ابحث أيضاً في Indeed\'','indeedSearch:\'Also search Indeed\'','indeedSearch:\'Rechercher aussi sur Indeed\''])if(!html.includes(phrase))throw new Error('Missing Indeed search translation: '+phrase);
+for(const phrase of ["const updateIndeedJobsLink=()=>","params.set('q',query)","params.set('l',location)","https://es.indeed.com/jobs?"])if(!html.includes(phrase))throw new Error("Indeed search link must preserve worker keyword and location: "+phrase);
+if(!html.includes("$('publishedJobsQuery').addEventListener('input',updateIndeedJobsLink)")||!html.includes("$('publishedJobsSector').addEventListener('change',updateIndeedJobsLink)"))throw new Error('Indeed link must update when the worker changes search filters');
