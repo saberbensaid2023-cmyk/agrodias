@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const home=fs.readFileSync('index.html','utf8');
 const salary=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
+const docs=fs.readFileSync('public/entender-documentos-laborales/index.html','utf8');
 const guide=fs.readFileSync('public/buscar-trabajo-sin-experiencia-espana/index.html','utf8');
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const robots=fs.readFileSync('public/robots.txt','utf8');
