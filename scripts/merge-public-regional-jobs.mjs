@@ -330,7 +330,7 @@ async function fetchSexpeOffers(){
 }
 function parseClmDate(value){
  const text=String(value||'').trim();
- const dmyTime=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T].*)?$/);
+ const dmyTime=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
  if(dmyTime)return parseDmy(dmyTime[1].padStart(2,'0')+'/'+dmyTime[2].padStart(2,'0')+'/'+dmyTime[3]);
  const direct=parseIsoDate(text)||parseDmy(text);
  if(direct)return direct;
