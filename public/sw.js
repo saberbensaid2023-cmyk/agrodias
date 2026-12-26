@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'agrodias-shell-v39';
+const CACHE_NAME = 'agrodias-shell-v40';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
@@ -12,7 +12,9 @@ const SHELL_URLS = [
   '/comparar-dias-importass/',
   '/entender-documentos-laborales/',
   '/ofertas-empleo-espana/',
-  '/formacion-profesional-espana/'
+  '/formacion-profesional-espana/',
+  '/buscar-trabajo-sin-experiencia-espana/',
+  '/calcular-salario-dia-hora-caja-kilo/'
 ];
 
 self.addEventListener('install', event => {
