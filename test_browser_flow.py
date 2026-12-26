@@ -91,6 +91,21 @@ def probe_lanbide_public_api():
                     })
             except urllib.error.HTTPError as error:
                 results.append({'page_size': page_size, 'api_status': error.code})
+        page_query = urllib.parse.urlencode({'codIdioma': 'C', 'numRegistros': '100', 'registroInicial': '101'})
+        page_request = urllib.request.Request(
+            base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + page_query,
+            data=json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8'),
+            headers={
+                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                'Referer': search_page, 'Accept': 'application/json', 'Accept-Language': 'es',
+                'Content-Type': 'application/json', 'API_KEY': api_key, 'X-Origin': 'WEB'
+            },
+            method='POST'
+        )
+        with urllib.request.urlopen(page_request, timeout=20) as response:
+            page_payload = json.loads(response.read().decode('utf-8', 'replace'))
+            page_rows = page_payload.get('lstOfertasEmpleo') or []
+            results.append({'page_start': 101, 'api_status': response.status, 'list_count': len(page_rows), 'first_code': page_rows[0].get('codigo') if page_rows else None, 'last_code': page_rows[-1].get('codigo') if page_rows else None})
         print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': True, 'results': results})
 
     except urllib.error.HTTPError as error:
