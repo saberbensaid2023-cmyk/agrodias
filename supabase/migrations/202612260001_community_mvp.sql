@@ -32,7 +32,6 @@ create table public.community_listings (
   province_code text not null check (province_code ~ '^(ES-[A-Z]{2}|ES-CE|ES-ML)$'),
   municipality text check (municipality is null or char_length(municipality) <= 80),
   profession text check (profession is null or char_length(profession) <= 80),
-  contact_public boolean not null default false,
   status public.community_content_status not null default 'pending',
   expires_at timestamptz not null default (now() + interval '30 days'),
   created_at timestamptz not null default now(),
@@ -45,7 +44,7 @@ create table public.community_posts (
   topic public.community_post_topic not null,
   title text not null check (char_length(title) between 8 and 120),
   body text not null check (char_length(body) between 20 and 3000),
-  status public.community_content_status not null default 'published',
+  status public.community_content_status not null default 'pending',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -93,7 +92,7 @@ create policy "authors delete own listings" on public.community_listings
 create policy "published posts visible to signed-in users" on public.community_posts
   for select to authenticated using (status = 'published' or author_id = auth.uid());
 create policy "users create own posts" on public.community_posts
-  for insert to authenticated with check (author_id = auth.uid());
+  for insert to authenticated with check (author_id = auth.uid() and status = 'pending');
 create policy "authors update own posts" on public.community_posts
   for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid() and status = 'pending');
 create policy "authors delete own posts" on public.community_posts
