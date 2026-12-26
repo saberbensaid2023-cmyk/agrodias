@@ -26,3 +26,10 @@
 .community-check{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;color:#40584b}
 .community-check input{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
 @media(max-width:620px){.community-grid{grid-template-columns:1fr}.community-field.full{grid-column:auto}.community-card{padding:14px}}
+
+.community-comment{margin:10px 0 0 14px;padding:10px 12px;border-inline-start:3px solid #d5e5dc;background:#f8fbf8;border-radius:8px}
+.community-comment p{margin:5px 0;font-size:.84rem}
+.community-comment-label{display:block;font-size:.76rem;font-weight:750;color:#40584b;margin:10px 0 5px}
+.community-comment-form{display:grid;gap:7px;margin:12px 0 0;padding-top:10px;border-top:1px solid #e8eee9}
+.community-comment-form textarea{width:100%;min-height:64px;border:1px solid #cbd9de;border-radius:9px;padding:9px 10px;font:inherit;font-size:.82rem;resize:vertical}
+.community-comment-form button{justify-self:start}
