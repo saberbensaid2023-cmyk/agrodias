@@ -2,7 +2,7 @@
 - Cuenta opcional para trabajadores y empresas con autenticación por correo y contraseña mediante Supabase Auth.
 - Perfil profesional mínimo y privado por defecto; la visibilidad requiere consentimiento explícito. Los perfiles de empresa y trabajador no están verificados.
 - Anuncios de búsqueda de empleo, ofertas, vivienda, transporte y servicios; conversaciones por temas laborales con respuestas públicas moderadas.
-- Los anuncios y temas se guardan como pendientes y no se publican sin revisión moderadora. Los usuarios pueden denunciar contenido ya publicado.
+- Los anuncios y temas se guardan como pendientes y no se publican sin revisión moderadora. Los usuarios pueden denunciar contenido ya publicado. Las denuncias solo aceptan contenido publicado de otra cuenta y cada usuario solo puede denunciar una vez cada elemento.
 - No se solicitan ni publican teléfonos, documentos de identidad, TIE, pasaportes, nóminas ni datos bancarios. La mensajería privada y la carga de documentos no forman parte de esta primera fase.
 - Cada usuario puede eliminar su propia cuenta; la operación revoca las sesiones activas y elimina en cascada su perfil, anuncios, temas, respuestas y denuncias.
 - Antes de probar el registro real, configurar en Supabase Authentication → URL Configuration: Site URL `https://agrodias.onrender.com` y Redirect URL `https://agrodias.onrender.com/**`. Para abrir el sitio con un dominio propio, actualizar también esa lista. El correo integrado de Supabase tiene límites reducidos; configurar SMTP propio antes de abrir el registro al público.
