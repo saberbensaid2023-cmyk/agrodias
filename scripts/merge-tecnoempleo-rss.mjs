@@ -102,7 +102,8 @@ export function mergeTecnoempleoRss(source,result,now=new Date(),previousCache=n
  merged.source_count=(Number(source.source_count)||0)+1;
  merged.source_errors=merged.source_errors.filter(item=>item.sector!==SOURCE_NAME);
  merged.supplemental_sources=merged.supplemental_sources.filter(item=>item.name!==SOURCE_NAME);
- const existing=new Set(merged.jobs.map(job=>job?.url).filter(Boolean));
+ const existingByUrl=new Map(merged.jobs.filter(job=>job?.url).map(job=>[job.url,job]));
+ const existing=new Set(existingByUrl.keys());
  if(!result||!Array.isArray(result.jobs)||!result.successful?.length){
   const fallback=previousSourceJobs(previousCache),reused=fallback.filter(job=>!existing.has(job.url));merged.jobs.push(...reused);
   const detail=String(result?.error||'No successful Tecnoempleo RSS feed').slice(0,180);
@@ -110,13 +111,27 @@ export function mergeTecnoempleoRss(source,result,now=new Date(),previousCache=n
   merged.supplemental_sources.push({name:SOURCE_NAME,status:reused.length?'stale_fallback':'error',job_source_label:SOURCE_LABEL,checked_at:now.toISOString(),geographic_scope:'España — RSS provincial de ofertas de informática y telecomunicaciones',stale_records_reused:reused.length,license:'Publisher page explicitly permits adding RSS content to another website',attribution:'Tecnoempleo',source_url:DIRECTORY_URL});
   return merged;
  }
- const fresh=result.jobs.filter(job=>!existing.has(job.url));merged.jobs.push(...fresh);
- const fallback=result.failed?.length?previousSourceJobs(previousCache).filter(job=>!existing.has(job.url)&&!fresh.some(item=>item.url===job.url)):[],reused=fallback.length;
+ const freshByUrl=new Map();let duplicateUrls=0;
+ for(const job of result.jobs){
+  if(!job?.url)continue;
+  const prior=existingByUrl.get(job.url)||freshByUrl.get(job.url);
+  if(prior){
+   prior.province_hits=[...new Set([...(prior.province_hits||[]),...(job.province_hits||[])])];
+   if(String(job.description||'').length>String(prior.description||'').length)prior.description=job.description;
+   if(!prior.published&&job.published)prior.published=job.published;
+   if(!prior.city&&job.city){prior.city=job.city;prior.municipality=job.municipality||job.city;prior.location=job.location||job.city;}
+   duplicateUrls++;continue;
+  }
+  freshByUrl.set(job.url,{...job,province_hits:[...new Set(job.province_hits||[])]});
+ }
+ const fresh=[...freshByUrl.values()];merged.jobs.push(...fresh);
+ const freshUrls=new Set(fresh.map(job=>job.url));
+ const fallback=result.failed?.length?previousSourceJobs(previousCache).filter(job=>!existing.has(job.url)&&!freshUrls.has(job.url)):[],reused=fallback.length;
  merged.jobs.push(...fallback);
  const partial=Boolean(result.failed?.length);
  merged.successful_sources=(Number(source.successful_sources)||0)+1;
  if(partial)merged.source_errors.push({sector:SOURCE_NAME,error:'PartialFeedError',detail:result.failed.slice(0,12).map(item=>item.feed.province+': '+item.error).join('; ').slice(0,180)});
- merged.supplemental_sources.push({name:SOURCE_NAME,status:partial?'partial_success':'success',records_received:result.jobs.length,recent_records_accepted:fresh.length,published_date_records:fresh.filter(job=>Boolean(job.published)).length,undated_active_records:fresh.filter(job=>!job.published).length,duplicates_skipped:result.jobs.length-fresh.length,job_source_label:SOURCE_LABEL,checked_at:now.toISOString(),update_frequency:'consulta automática cada seis horas',geographic_scope:'España — RSS provincial de ofertas de informática y telecomunicaciones',license:'Publisher page explicitly permits adding RSS content to another website',attribution:'Tecnoempleo',source_url:DIRECTORY_URL,feeds_discovered:result.feeds.length,feeds_successful:result.successful.length,feeds_failed:result.failed.length,stale_records_reused:reused});
+ merged.supplemental_sources.push({name:SOURCE_NAME,status:partial?'partial_success':'success',records_received:result.jobs.length,recent_records_accepted:fresh.length,published_date_records:fresh.filter(job=>Boolean(job.published)).length,undated_active_records:fresh.filter(job=>!job.published).length,duplicates_skipped:duplicateUrls,job_source_label:SOURCE_LABEL,checked_at:now.toISOString(),update_frequency:'consulta automática cada seis horas',geographic_scope:'España — RSS provincial de ofertas de informática y telecomunicaciones',license:'Publisher page explicitly permits adding RSS content to another website',attribution:'Tecnoempleo',source_url:DIRECTORY_URL,feeds_discovered:result.feeds.length,feeds_successful:result.successful.length,feeds_failed:result.failed.length,stale_records_reused:reused});
  return merged;
 }
 async function main(){
