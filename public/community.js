@@ -29,7 +29,7 @@ function bootCommunity() {
       verify:'Revisa tu correo para confirmar la cuenta. Después vuelve aquí e inicia sesión.',
       profileTitle:'Crea tu perfil',profileLead:'Solo pedimos datos profesionales básicos. No publiques documentos, teléfono ni datos bancarios.',
       account:'Tipo de cuenta',worker:'Trabajador/a',employer:'Empresa o empleador',displayName:'Nombre visible',profession:'Profesión o sector',
-      experience:'Años de experiencia',province:'Provincia',municipality:'Municipio',languages:'Idiomas (separados por comas)',bio:'Presentación breve',
+      experience:'Años de experiencia',province:'Provincia',municipality:'Municipio',languages:'Idiomas (separados por comas)',bio:'Presentación breve',workerBioLabel:'Sobre mí',employerBioLabel:'Descripción de la empresa',
       available:'Estoy disponible para trabajar',publicProfile:'Permitir que otros usuarios registrados vean mi perfil',saveProfile:'Guardar perfil',
       profilePrivacy:'Tu perfil permanece privado hasta que actives la opción de visibilidad. Las cuentas de empresa y trabajador no están verificadas.',
       unverifiedAccounts:'Los perfiles y las empresas se identifican por lo que declaran sus usuarios; AgroDías todavía no verifica identidades ni ofertas.',
@@ -51,7 +51,7 @@ function bootCommunity() {
       verify:'تحقق من بريدك لتأكيد الحساب، ثم ارجع إلى هنا وسجّل الدخول.',
       profileTitle:'أنشئ ملفك المهني',profileLead:'نطلب معلومات مهنية أساسية فقط. لا تنشر وثائقك أو هاتفك أو بياناتك البنكية.',
       account:'نوع الحساب',worker:'عامل/ة',employer:'شركة أو مشغّل',displayName:'الاسم الظاهر',profession:'المهنة أو القطاع',
-      experience:'سنوات الخبرة',province:'المقاطعة',municipality:'البلدية',languages:'اللغات (افصل بينها بفواصل)',bio:'نبذة قصيرة',
+      experience:'سنوات الخبرة',province:'المقاطعة',municipality:'البلدية',languages:'اللغات (افصل بينها بفواصل)',bio:'نبذة قصيرة',workerBioLabel:'نبذة عني',employerBioLabel:'وصف الشركة أو النشاط',
       available:'أنا متاح للعمل',publicProfile:'السماح للمستخدمين المسجلين برؤية ملفي',saveProfile:'حفظ الملف',
       profilePrivacy:'يبقى ملفك خاصاً حتى تفعيل خيار الظهور. حسابات العمال والشركات غير موثّقة.',
       unverifiedAccounts:'المعلومات والشركات يصرّح بها أصحاب الحسابات؛ AgroDías لا يتحقق حالياً من الهوية أو صحة عروض العمل.',
@@ -73,7 +73,7 @@ function bootCommunity() {
       verify:'Check your email to confirm your account, then return here and sign in.',
       profileTitle:'Create your profile',profileLead:'We only ask for basic work information. Do not post documents, phone numbers or bank details.',
       account:'Account type',worker:'Worker',employer:'Company or employer',displayName:'Display name',profession:'Profession or sector',
-      experience:'Years of experience',province:'Province',municipality:'Town',languages:'Languages (comma-separated)',bio:'Short introduction',
+      experience:'Years of experience',province:'Province',municipality:'Town',languages:'Languages (comma-separated)',bio:'Short introduction',workerBioLabel:'About me',employerBioLabel:'Company description',
       available:'I am available for work',publicProfile:'Let other signed-in users view my profile',saveProfile:'Save profile',
       profilePrivacy:'Your profile stays private until you opt in to visibility. Worker and employer accounts are not verified.',
       unverifiedAccounts:'Profiles and employers are self-declared; AgroDías does not currently verify identities or job offers.',
@@ -95,7 +95,7 @@ function bootCommunity() {
       verify:'Consultez votre e-mail pour confirmer le compte, puis revenez ici pour vous connecter.',
       profileTitle:'Créer votre profil',profileLead:'Nous demandons uniquement des informations professionnelles de base. Ne publiez aucun document, téléphone ou donnée bancaire.',
       account:'Type de compte',worker:'Travailleur/euse',employer:'Entreprise ou employeur',displayName:'Nom affiché',profession:'Métier ou secteur',
-      experience:'Années d’expérience',province:'Province',municipality:'Commune',languages:'Langues (séparées par des virgules)',bio:'Courte présentation',
+      experience:'Années d’expérience',province:'Province',municipality:'Commune',languages:'Langues (séparées par des virgules)',bio:'Courte présentation',workerBioLabel:'À propos de moi',employerBioLabel:'Description de l’entreprise',
       available:'Je suis disponible pour travailler',publicProfile:'Autoriser les utilisateurs connectés à voir mon profil',saveProfile:'Enregistrer le profil',
       profilePrivacy:'Votre profil reste privé jusqu’à l’activation de sa visibilité. Les comptes travailleurs et entreprises ne sont pas vérifiés.',
       unverifiedAccounts:'Les profils et les entreprises sont déclarés par leurs utilisateurs ; AgroDías ne vérifie pas encore les identités ni les offres.',
@@ -146,8 +146,17 @@ function bootCommunity() {
 
   function renderProfileForm() {
     const p=profile||{};
-    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('profileTitle')+'</h2><p class="community-muted">'+t('profileLead')+'</p><form id="communityProfileForm" class="community-grid"><div class="community-field"><label for="communityType">'+t('account')+'</label><select id="communityType" required><option value="worker" '+(p.account_type!=='employer'?'selected':'')+'>'+t('worker')+'</option><option value="employer" '+(p.account_type==='employer'?'selected':'')+'>'+t('employer')+'</option></select></div><div class="community-field"><label for="communityDisplay">'+t('displayName')+'</label><input id="communityDisplay" required minlength="2" maxlength="60" value="'+esc(p.display_name||'')+'"></div><div class="community-field"><label for="communityProfession">'+t('profession')+'</label><input id="communityProfession" maxlength="80" value="'+esc(p.profession||'')+'"></div><div class="community-field"><label for="communityExperience">'+t('experience')+'</label><input id="communityExperience" type="number" min="0" max="60" value="'+esc(p.experience_years??'')+'"></div><div class="community-field"><label for="communityProvince">'+t('province')+'</label><select id="communityProvince">'+provinceOptions(p.province_code)+'</select></div><div class="community-field"><label for="communityMunicipality">'+t('municipality')+'</label><input id="communityMunicipality" maxlength="80" value="'+esc(p.municipality||'')+'"></div><div class="community-field full"><label for="communityLanguages">'+t('languages')+'</label><input id="communityLanguages" maxlength="180" value="'+esc((p.languages||[]).join(', '))+'"></div><div class="community-field full"><label for="communityBio">'+t('bio')+'</label><textarea id="communityBio" maxlength="500">'+esc(p.bio||'')+'</textarea></div><div class="community-field full"><label class="community-check"><input id="communityAvailable" type="checkbox" '+(p.available_for_work?'checked':'')+'><span>'+t('available')+'</span></label><label class="community-check"><input id="communityPublic" type="checkbox" '+(p.is_public?'checked':'')+'><span>'+t('publicProfile')+'</span></label></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('saveProfile')+'</button><button class="btn outline" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('profilePrivacy')+'</div></div>';
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('profileTitle')+'</h2><p class="community-muted">'+t('profileLead')+'</p><form id="communityProfileForm" class="community-grid"><div class="community-field"><label for="communityType">'+t('account')+'</label><select id="communityType" required><option value="worker" '+(p.account_type!=='employer'?'selected':'')+'>'+t('worker')+'</option><option value="employer" '+(p.account_type==='employer'?'selected':'')+'>'+t('employer')+'</option></select></div><div class="community-field"><label for="communityDisplay">'+t('displayName')+'</label><input id="communityDisplay" required minlength="2" maxlength="60" value="'+esc(p.display_name||'')+'"></div><div class="community-field"><label for="communityProfession">'+t('profession')+'</label><input id="communityProfession" maxlength="80" value="'+esc(p.profession||'')+'"></div><div class="community-field" id="communityExperienceField"><label for="communityExperience">'+t('experience')+'</label><input id="communityExperience" type="number" min="0" max="60" value="'+esc(p.experience_years??'')+'"></div><div class="community-field"><label for="communityProvince">'+t('province')+'</label><select id="communityProvince">'+provinceOptions(p.province_code)+'</select></div><div class="community-field"><label for="communityMunicipality">'+t('municipality')+'</label><input id="communityMunicipality" maxlength="80" value="'+esc(p.municipality||'')+'"></div><div class="community-field full"><label for="communityLanguages">'+t('languages')+'</label><input id="communityLanguages" maxlength="180" value="'+esc((p.languages||[]).join(', '))+'"></div><div class="community-field full"><label for="communityBio" id="communityBioLabel">'+t(p.account_type==='employer'?'employerBioLabel':'workerBioLabel')+'</label><textarea id="communityBio" maxlength="500">'+esc(p.bio||'')+'</textarea></div><div class="community-field full"><label class="community-check" id="communityAvailableField"><input id="communityAvailable" type="checkbox" '+(p.available_for_work?'checked':'')+'><span>'+t('available')+'</span></label><label class="community-check"><input id="communityPublic" type="checkbox" '+(p.is_public?'checked':'')+'><span>'+t('publicProfile')+'</span></label></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('saveProfile')+'</button><button class="btn outline" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('profilePrivacy')+'</div></div>';
     root.querySelector('#communityProfileForm').addEventListener('submit',saveProfile);
+    const accountType=root.querySelector('#communityType');
+    const updateAccountFields=()=>{
+      const employer=accountType.value==='employer';
+      root.querySelector('#communityExperienceField').hidden=employer;
+      root.querySelector('#communityAvailableField').hidden=employer;
+      root.querySelector('#communityBioLabel').textContent=t(employer?'employerBioLabel':'workerBioLabel');
+    };
+    accountType.addEventListener('change',updateAccountFields);
+    updateAccountFields();
     root.querySelector('#communitySignout').addEventListener('click',signOut);
     root.querySelector('#communityDeleteAccount').addEventListener('click',deleteAccount);
   }
@@ -160,11 +169,11 @@ function bootCommunity() {
       account_type:root.querySelector('#communityType').value,
       display_name:root.querySelector('#communityDisplay').value.trim(),
       profession:root.querySelector('#communityProfession').value.trim()||null,
-      experience_years:experience===''?null:Number(experience),
+      experience_years:root.querySelector('#communityType').value==='employer'||experience===''?null:Number(experience),
       province_code:root.querySelector('#communityProvince').value||null,
       municipality:root.querySelector('#communityMunicipality').value.trim()||null,
       languages:root.querySelector('#communityLanguages').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),
-      available_for_work:root.querySelector('#communityAvailable').checked,
+      available_for_work:root.querySelector('#communityType').value==='worker'&&root.querySelector('#communityAvailable').checked,
       bio:root.querySelector('#communityBio').value.trim()||null,
       is_public:root.querySelector('#communityPublic').checked
     };
