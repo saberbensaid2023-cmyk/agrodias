@@ -527,6 +527,7 @@ with sync_playwright() as p:
         page.locator('#salarySetupEdit').click()
         page.locator('#salaryMethod').select_option('box')
         page.locator('#salaryDate').fill('2026-12-25')
+        page.locator('#salaryPeriodDate').fill('2026-12-25')
         page.locator('#salaryRate').fill('1.2')
         page.locator('#salaryQty').fill('10')
         page.locator('#salaryAddDay').click()
@@ -534,6 +535,7 @@ with sync_playwright() as p:
         assert page.locator('#salaryHistory > .insight').count() == 3, 'The agenda should retain both workdays and the payment entry'
         page.locator('#salaryPeriodDate').fill('2020-01-15')
         assert page.locator('#salaryHistory > .insight').count() == 3, 'Changing the review period must not hide older agenda entries'
+        page.locator('#salaryPeriodDate').fill('2020-01-15')
         assert '0,00' in page.locator('#salaryEarned').inner_text(), 'Period totals should follow the selected date'
         page.locator('#salarySetupEdit').click()
         page.locator('#salaryCycle').select_option('fortnight')
