@@ -2549,7 +2549,7 @@ pdfInput.addEventListener('change',async()=>{
     }
    } else if(docs.length>=2){checks.push('<article class="audit-entry"><strong>'+w.partial+'</strong><p>'+w.partialText+'</p></article>')}
    if(payroll.length)checks.push('<article class="audit-entry"><strong>'+w.payroll+'</strong><p>'+payroll.map(x=>safe(x.field)+': '+safe(x.value)+' · '+safe(x.file)+' · '+w.page+' '+x.page).join('<br>')+'</p><small>'+w.payrollNote+'</small></article>');
-   const comparison=docs.length<2?'<div class="audit-empty">'+w.single+'</div>':checks.length?'<div class="audit-list">'+checks.join('')+'</div>':'<div class="audit-empty">'+w.noData+'</div>';
+   const comparison=docs.length<2?(checks.length?'<div class="audit-list">'+checks.join('')+'</div><div class="audit-empty">'+w.single+'</div>':'<div class="audit-empty">'+w.single+'</div>'):checks.length?'<div class="audit-list">'+checks.join('')+'</div>':'<div class="audit-empty">'+w.noData+'</div>';
    const importAction=jornadas.length?'<div class="actions no-print"><button class="btn primary" type="button" id="saveJornadasToHistory">'+w.save+'</button></div><p class="hint">'+w.saveNote+'</p>':'';
    results.innerHTML='<section class="compare-box" style="margin-top:12px"><h3 class="compare-title">'+w.recognized+'</h3><div class="audit-list">'+cards+'</div>'+extractedHtml+'<h3 class="compare-title" style="margin-top:16px">'+w.result+'</h3>'+comparison+importAction+'</section>';
    status.textContent=w.finished+': '+docs.length+' · '+w.private;
