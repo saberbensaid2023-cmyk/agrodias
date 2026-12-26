@@ -36,23 +36,24 @@ Deno.serve(async (request: Request) => {
   });
 
   if (request.method === "GET") {
-    const [listings, posts] = await Promise.all([
+    const [listings, posts, comments] = await Promise.all([
       admin.from("community_listings").select("id,listing_type,title,body,province_code,municipality,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(50),
-      admin.from("community_posts").select("id,topic,title,body,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(50)
+      admin.from("community_posts").select("id,topic,title,body,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(50),
+      admin.from("community_comments").select("id,listing_id,post_id,body,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100)
     ]);
-    if (listings.error || posts.error) return json({ error: "Could not load moderation queue" }, 500);
-    return json({ listings: listings.data ?? [], posts: posts.data ?? [] });
+    if (listings.error || posts.error || comments.error) return json({ error: "Could not load moderation queue" }, 500);
+    return json({ listings: listings.data ?? [], posts: posts.data ?? [], comments: comments.data ?? [] });
   }
 
   let payload: { kind?: string; id?: string; status?: string };
   try { payload = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
-  if (!["listing", "post"].includes(payload.kind ?? "") ||
+  if (!["listing", "post", "comment"].includes(payload.kind ?? "") ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id ?? "") ||
       !["published", "hidden", "removed"].includes(payload.status ?? "")) {
     return json({ error: "Invalid moderation action" }, 400);
   }
 
-  const table = payload.kind === "listing" ? "community_listings" : "community_posts";
+  const table = payload.kind === "listing" ? "community_listings" : payload.kind === "post" ? "community_posts" : "community_comments";
   const { data, error } = await admin.from(table)
     .update({ status: payload.status, updated_at: new Date().toISOString() })
     .eq("id", payload.id)
