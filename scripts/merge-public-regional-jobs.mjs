@@ -583,7 +583,7 @@ async function fetchLanbideOffers(){
  const scriptResponse=await fetch(scriptUrl,{headers:{'User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':searchPage,'Accept':'application/javascript,text/javascript,*/*'},signal:AbortSignal.timeout(15000)});
  if(!scriptResponse.ok)throw new Error('Lanbide public configuration HTTP '+scriptResponse.status);
  const scriptText=await scriptResponse.text();
- const keyMatch=scriptText.match(/\\bvar\\s+API_KEY\\s*=\\s*['"]([^'"]+)['"]/i);
+ const keyMatch=scriptText.match(/\bvar\s+API_KEY\s*=\\s*['"]([^'"]+)['"]/i);
  if(!keyMatch)throw new Error('Lanbide public API key was not found in its public website script');
  const apiKey=keyMatch[1],pageSize=100;
  async function fetchPage(start){
