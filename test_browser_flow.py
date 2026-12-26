@@ -1,6 +1,10 @@
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
+import json
+import re
+import urllib.error
+import urllib.request
 import threading
 import zlib
 from playwright.sync_api import sync_playwright
@@ -32,6 +36,64 @@ class AgroHandler(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), AgroHandler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
+
+def probe_lanbide_public_api():
+    base = 'https://www.lanbide.euskadi.eus'
+    search_page = base + '/weblan01-empleo/es/empleo/buscar-empleo'
+    script_url = base + '/scripts/lanbide-custom/user/weblan01-personas.js'
+    api_key = ''
+    try:
+        script_request = urllib.request.Request(script_url, headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+            'Referer': search_page,
+            'Accept': 'application/javascript,text/javascript,*/*'
+        })
+        with urllib.request.urlopen(script_request, timeout=15) as response:
+            script_text = response.read().decode('utf-8', 'replace')
+        match = re.search(r"\bvar\s+API_KEY\s*=\s*['\"]([^'\"]+)['\"]", script_text, re.I)
+        api_key = match.group(1) if match else ''
+        if not api_key:
+            print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': False})
+            return
+        query = urllib.parse.urlencode({'codIdioma': 'es', 'numRegistros': '100', 'registroInicial': '0'})
+        body = json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8')
+        api_request = urllib.request.Request(
+            base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + query,
+            data=body,
+            headers={
+                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                'Referer': search_page,
+                'Accept': 'application/json',
+                'Accept-Language': 'es',
+                'Content-Type': 'application/json',
+                'API_KEY': api_key,
+                'X-Origin': 'WEB'
+            },
+            method='POST'
+        )
+        with urllib.request.urlopen(api_request, timeout=20) as response:
+            payload = json.loads(response.read().decode('utf-8', 'replace'))
+            status = response.status
+        rows = payload.get('lstOfertasEmpleo') or []
+        first = rows[0] if rows else {}
+        print('LANBIDE_API_PROBE', {
+            'script_status': 200,
+            'key_found': True,
+            'api_status': status,
+            'list_count': len(rows),
+            'num_ofertas_lanbide': payload.get('numOfertasLanbide'),
+            'total_ofertas': payload.get('totalOfertas'),
+            'first_code': first.get('codigo'),
+            'first_fields': sorted(first.keys()),
+            'publication_date_present': bool(first.get('fechaPublicacion') or first.get('fechaPublicacion_ISO'))
+        })
+    except urllib.error.HTTPError as error:
+        print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'api_status': error.code, 'error': 'HTTPError'})
+    except Exception as error:
+        print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'error': type(error).__name__, 'detail': str(error)[:180]})
+
+
+probe_lanbide_public_api()
 
 
 def navigate(page, name):
@@ -1712,49 +1774,6 @@ with sync_playwright() as p:
                     forms: Array.from(document.forms).map(f => ({action: f.action, method: f.method})).slice(0, 20),
                     links: Array.from(document.querySelectorAll('a[href]')).map(a => ({text: (a.innerText || '').trim().slice(0, 100), href: a.href})).filter(a => /oferta|empleo|trabajo/i.test(a.text + ' ' + a.href)).slice(0, 40)
                 })""")
-                if portal_name == 'LANBIDE':
-                    no_key_probe = probe.evaluate("""async () => {
-                        try {
-                            const url = new URL('/lanbide-api/ofertasempleo/consultaOfertasEmpleo', location.origin);
-                            url.searchParams.set('codIdioma', 'es');
-                            url.searchParams.set('numRegistros', '10');
-                            url.searchParams.set('registroInicial', '0');
-                            const response = await fetch(url.toString(), {
-                                method: 'POST',
-                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin },
-                                signal: AbortSignal.timeout(20000)
-                            });
-                            const payload = await response.json().catch(() => ({}));
-                            return {status: response.status, ok: response.ok, top_keys: Object.keys(payload).slice(0, 20), total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, list_count: payload.lstOfertasEmpleo?.length || 0};
-                        } catch (error) {
-                            return {error: String(error).slice(0, 240)};
-                        }
-                    }""")
-                    print('LANBIDE_NO_KEY_PROBE', no_key_probe)
-                    keyed_probe = probe.evaluate("""async () => {
-                        try {
-                            const scriptResponse = await fetch('/scripts/lanbide-custom/user/weblan01-personas.js', {signal: AbortSignal.timeout(8000)});
-                            const scriptText = await scriptResponse.text();
-                            const keyMatch = scriptText.match(/var\\s+API_KEY\\s*=\\s*['\"]([^'\"]+)['\"]/i);
-                            const apiKey = keyMatch?.[1] || '';
-                            const url = new URL('/lanbide-api/ofertasempleo/consultaOfertasEmpleo', location.origin);
-                            url.searchParams.set('codIdioma', 'es');
-                            url.searchParams.set('numRegistros', '100');
-                            url.searchParams.set('registroInicial', '0');
-                            const response = await fetch(url.toString(), {
-                                method: 'POST',
-                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': 'WEB', 'API_KEY': apiKey },
-                                body: JSON.stringify({tipoOferta: 1, lstActividad: []}),
-                                signal: AbortSignal.timeout(20000)
-                            });
-                            const payload = await response.json().catch(() => ({}));
-                            return {status: response.status, ok: response.ok, key_found: Boolean(apiKey), key_length: apiKey.length, list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
-                        } catch (error) {
-                            return {error: String(error).slice(0, 240)};
-                        }
-                    }""")
-
-
                 response_summaries = []
                 for response in portal_responses[:80]:
                     item = {
