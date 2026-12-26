@@ -183,6 +183,48 @@ for offset in offsets[1:]:
 pdf += f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n'.encode()
 pdf_b64 = base64.b64encode(pdf).decode('ascii')
 
+
+# Additional one-document fixtures: Importass actual workdays and a payslip.
+def make_text_pdf(lines):
+    commands = ['BT /F1 10 Tf 10 155 Td']
+    for index, line in enumerate(lines):
+        safe_line = line.replace('\\\\', '\\\\\\\\').replace('(', '\\\\(').replace(')', '\\\\)')
+        if index:
+            commands.append('0 -14 Td')
+        commands.append('(' + safe_line + ') Tj')
+    stream = ' '.join(commands + ['ET']).encode('ascii')
+    objects = [
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 220] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        b'<< /Length ' + str(len(stream)).encode() + b' >>\\nstream\\n' + stream + b'\\nendstream',
+    ]
+    pdf_bytes = b'%PDF-1.4\\n'
+    offsets = [0]
+    for number, obj in enumerate(objects, start=1):
+        offsets.append(len(pdf_bytes))
+        pdf_bytes += str(number).encode() + b' 0 obj\\n' + obj + b'\\nendobj\\n'
+    xref_offset = len(pdf_bytes)
+    pdf_bytes += b'xref\\n0 6\\n0000000000 65535 f \\n'
+    for offset in offsets[1:]:
+        pdf_bytes += f'{offset:010d} 00000 n \\n'.encode()
+    pdf_bytes += f'trailer\\n<< /Size 6 /Root 1 0 R >>\\nstartxref\\n{xref_offset}\\n%%EOF\\n'.encode()
+    return pdf_bytes
+
+jornadas_pdf = make_text_pdf([
+    'JUSTIFICANTE DE JORNADAS REALES',
+    'RAZON SOCIAL: FINCA PRUEBA SL',
+    '2026',
+    'enero',
+    '1 2 3 4',
+])
+payslip_pdf = make_text_pdf([
+    'RECIBO DE SALARIOS NOMINA',
+    'TOTAL DEVENGADO: 1234.56 EUR',
+    'LIQUIDO A PERCIBIR: 1100.00 EUR',
+])
+
 # A valid, minimal one-page PDF fixture for the single-source journey.
 # Newline bytes are explicit so the generated PDF has a valid xref and stream.
 NL = bytes([10])
@@ -871,6 +913,37 @@ with sync_playwright() as p:
         assert 'Días computados en esta situación' in single_report, single_report
         assert 'Has subido un documento' in single_report, single_report
         assert 'no demuestra por sí sola jornadas agrícolas' in single_report, single_report
+        page.locator('#clearDocumentComparison').click()
+        # A Jornadas Reales PDF alone must expose its month/day evidence without
+        # pretending that a Vida Laboral or payslip was supplied.
+        page.locator('#compareJornadasFile').set_input_files({
+            'name': 'jornadas-reales-demo.pdf',
+            'mimeType': 'application/pdf',
+            'buffer': jornadas_pdf
+        })
+        page.locator('#runDocumentComparison').click()
+        page.wait_for_function("document.querySelector('#comparisonResults')?.innerText.includes('enero')")
+        jornadas_report = page.locator('#comparisonResults').inner_text()
+        assert 'FINCA PRUEBA SL' in jornadas_report and '1, 2, 3, 4' in jornadas_report, jornadas_report
+        assert 'Has subido un documento' in jornadas_report, jornadas_report
+        assert 'Jornadas Reales' in jornadas_report, jornadas_report
+        assert page.locator('#saveJornadasToHistory').is_visible(), jornadas_report
+        assert 'Vida Laboral' not in jornadas_report, jornadas_report
+        page.locator('#clearDocumentComparison').click()
+        # A payslip alone must show candidate financial values, not invent days
+        # or offer to save an Importass monthly statement.
+        page.locator('#compareNominaFile').set_input_files({
+            'name': 'nomina-demo.pdf',
+            'mimeType': 'application/pdf',
+            'buffer': payslip_pdf
+        })
+        page.locator('#runDocumentComparison').click()
+        page.wait_for_function("document.querySelector('#comparisonResults')?.innerText.includes('1234.56')")
+        payroll_report = page.locator('#comparisonResults').inner_text()
+        assert '1100.00' in payroll_report and 'Datos económicos de nómina' in payroll_report, payroll_report
+        assert 'Has subido un documento' in payroll_report, payroll_report
+        assert 'Guardar días en mi historial' not in payroll_report, payroll_report
+        assert 'Vida Laboral' not in payroll_report and 'Jornadas Reales' not in payroll_report, payroll_report
         page.locator('#clearDocumentComparison').click()
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
