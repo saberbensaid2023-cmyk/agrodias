@@ -69,7 +69,10 @@ try {
       { title: 'Old and expired', description: 'Closed application', url: 'https://europa.eu/eures/test/old-expired', province_hits: [], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc - 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
       { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' },
-      { title: 'Undated but recently checked', description: 'Publication date not supplied by the source', url: 'https://europa.eu/eures/test/undated-checked', province_hits: ['Huelva'], checked_at: new Date(now - 60 * 60000).toISOString(), source: 'CLM', sector: 'Empleo — Castilla-La Mancha' }
+      { title: 'Undated but recently checked', description: 'Publication date not supplied by the source', url: 'https://europa.eu/eures/test/undated-checked', province_hits: ['Huelva'], checked_at: new Date(now - 60 * 60000).toISOString(), source: 'CLM', sector: 'Empleo — Castilla-La Mancha' },
+      { title: 'COCINERO DE KEBAB', description: 'Funciones: preparar kebab y atender al público. CÓDIGO DE OFERTA: 112026025301', url: 'https://europa.eu/eures/test/eures-shared-code', province_hits: ['Badajoz'], published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), source: 'EURES / Autoridad Laboral Europea', sector: 'Hostelería' },
+      { title: 'COCINERO DE KEBAB', description: 'Código de oferta: 112026025301 · Localidad: MÉRIDA', url: 'https://sexpeemplea.juntaex.es/index.php?codigo_oferta=112026025301', province_hits: [], city: 'MÉRIDA', municipality: 'Mérida', location: 'Mérida', published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), checked_at: new Date(now - 30 * 60000).toISOString(), source: 'SEXPE — Servicio Extremeño Público de Empleo', sector: 'Hostelería' },
+      { title: 'AUXILIAR ADMINISTRATIVO', description: 'Código de oferta: 112026025301 · Título distinto, no deduplicar', url: 'https://europa.eu/eures/test/shared-code-different-title', province_hits: ['Cáceres'], published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), source: 'EURES / Autoridad Laboral Europea', sector: 'Administración' }
     ]
   };
   fs.writeFileSync(input, JSON.stringify(source));
@@ -78,10 +81,10 @@ try {
   ], { stdio: 'pipe' });
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
-  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Soria', 'Valencia', 'Valladolid', 'Zaragoza'].sort());
-  assert.equal(result.job_count, 31);
+  assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Badajoz', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Soria', 'Valencia', 'Valladolid', 'Zaragoza'].sort());
+  assert.equal(result.job_count, 33);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
-  assert.equal(result.today_job_count, 28, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
+  assert.equal(result.today_job_count, 30, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
   assert.equal(result.updated_at, source.supplemental_sources[1].checked_at, 'cache updated_at must reflect the newest successful supplemental source refresh, not stale primary data or compaction time');
   assert.equal(result.last_attempt_at, source.last_attempt_at, 'cache should preserve the last source-attempt timestamp separately');
   assert.ok(Date.now() - Date.parse(result.updated_at) < 3 * 3600000, 'a newly refreshed supplemental source must prevent the whole cache from appearing stale');
@@ -97,6 +100,14 @@ try {
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
+  const mergedOffer = result.jobs.find(item => item.u.includes('sexpeemplea.juntaex.es') && item.u.includes('112026025301'));
+  assert.ok(mergedOffer, 'keep the regional official listing as the application destination');
+  assert.equal(mergedOffer.city, 'MÉRIDA', 'preserve the precise locality from the regional source');
+  assert.ok(mergedOffer.p.includes('Badajoz'), 'merge the province supplied by the EURES copy');
+  assert.ok(mergedOffer.d.includes('Funciones: preparar kebab'), 'preserve useful details from the EURES description');
+  assert.equal(result.jobs.some(item => item.u.endsWith('/eures-shared-code')), false, 'remove the duplicate EURES copy when an exact regional offer code and title match');
+  assert.equal(result.jobs.some(item => item.u.endsWith('/shared-code-different-title')), true, 'do not deduplicate when the title differs even if a code matches');
+  assert.equal(result.duplicate_offer_code_records_removed, 1, 'report the number of EURES duplicates removed by exact offer code and title');
   const undatedChecked = result.jobs.find(item => item.u.endsWith('/undated-checked'));
   assert.ok(undatedChecked, 'keep an active listing when the source provides no publication date');
   assert.equal(undatedChecked.date, '', 'do not invent a publication date');

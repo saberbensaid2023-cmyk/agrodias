@@ -134,7 +134,7 @@ const explicitLocalityOf = (description, provinceHits = []) => {
   }
   return '';
 };
-const candidates = source.jobs
+const eligibleJobs = source.jobs
   .filter(j => j && typeof j.title === 'string' && typeof j.url === 'string')
   .filter(j => {
     try {
@@ -155,13 +155,59 @@ const candidates = source.jobs
     const date = Date.parse(rawDate);
     return Number.isFinite(date) && date >= cutoff;
   })
-  .sort((a,b) => Date.parse(publishedDateOf(b) || 0) - Date.parse(publishedDateOf(a) || 0))
   .filter(j => {
     if (seen.has(j.url)) return false;
     seen.add(j.url);
     return true;
-  })
-  ;
+  });
+const offerCodeOf = job => {
+  const match = String(job.description || '').match(/\bC[oó]digo\s+de\s+oferta\s*[:#-]?\s*([0-9][0-9\s./-]{7,20})/i);
+  return match ? match[1].replace(/\D/g, '') : '';
+};
+const normalizeTitle = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const offerGroups = new Map();
+const candidates = [];
+for (const job of eligibleJobs) {
+  const code = offerCodeOf(job);
+  if (!code) {
+    candidates.push(job);
+    continue;
+  }
+  const key = code + '|' + normalizeTitle(job.title);
+  const group = offerGroups.get(key) || [];
+  group.push(job);
+  offerGroups.set(key, group);
+}
+let duplicateOfferCodeRecordsRemoved = 0;
+for (const group of offerGroups.values()) {
+  const euresJobs = group.filter(job => /\bEURES\b/i.test(String(job.source || '')));
+  const regionalJobs = group.filter(job => !/\bEURES\b/i.test(String(job.source || '')));
+  if (!euresJobs.length || !regionalJobs.length) {
+    candidates.push(...group);
+    continue;
+  }
+  const bestEures = [...euresJobs].sort((a, b) => {
+    const score = job => String(job.description || '').length + (job.deadline || job.end ? 200 : 0) + (Array.isArray(job.province_hits) ? job.province_hits.length * 50 : 0);
+    return score(b) - score(a);
+  })[0];
+  for (const regional of regionalJobs) {
+    const merged = { ...bestEures, ...regional };
+    merged.province_hits = [...new Set([
+      ...(Array.isArray(regional.province_hits) ? regional.province_hits : []),
+      ...(Array.isArray(bestEures.province_hits) ? bestEures.province_hits : [])
+    ])];
+    merged.city = regional.city || regional.municipality || regional.location || bestEures.city || bestEures.municipality || bestEures.location || '';
+    merged.municipality = regional.municipality || bestEures.municipality || bestEures.city || '';
+    merged.location = regional.location || bestEures.location || regional.city || bestEures.city || '';
+    merged.deadline = regional.deadline || regional.end || bestEures.deadline || bestEures.end || '';
+    merged.published = regional.published || regional.date || bestEures.published || bestEures.date || '';
+    merged.checked_at = regional.checked_at || bestEures.checked_at || '';
+    merged.description = [bestEures.description, regional.description].filter(Boolean).join(' · ');
+    candidates.push(merged);
+  }
+  duplicateOfferCodeRecordsRemoved += euresJobs.length;
+}
+candidates.sort((a, b) => Date.parse(publishedDateOf(b) || 0) - Date.parse(publishedDateOf(a) || 0));
 const todayJobCount = candidates.filter(job => {
   const published = Date.parse(publishedDateOf(job));
   return Number.isFinite(published) && spainDateKey(new Date(published)) === todayInSpain;
@@ -209,6 +255,7 @@ const result = {
   successful_sources: Number(source.successful_sources) || 0,
   failed_source_count: sourceErrors.length,
   failed_source_timeout_count: timeoutErrors.length,
+  duplicate_offer_code_records_removed: duplicateOfferCodeRecordsRemoved,
   failed_source_names: sourceErrors.map(item => String(item.sector || 'Unknown source').slice(0, 100)).slice(0, 45),
   supplemental_sources: supplementalSources,
   max_age_days: maxAgeDays,
