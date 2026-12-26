@@ -7,7 +7,16 @@ const canaries = REGIONS.find(region => region.code === '05');
 assert.equal(REGIONS.length, 19);
 const skippedResults = makeSkippedSNEResults();
 assert.equal(skippedResults.length, 19);
-assert.ok(skippedResults.every(item => item.error && item.recordsReceived === 0 && item.jobs.length === 0));
+assert.ok(skippedResults.every(item => item.skipped && item.skipStatus === 'unavailable' && item.recordsReceived === 0 && item.jobs.length === 0));
+const maintenanceResults = makeSkippedSNEResults('Official SNE portal reports scheduled maintenance', 'maintenance');
+const maintenanceMerge = mergeSNEIslandData(
+  { source_count: 46, successful_sources: 21, jobs: [], source_errors: [], supplemental_sources: [] },
+  maintenanceResults,
+  now
+);
+assert.equal(maintenanceMerge.source_errors.length, 0, 'planned SNE maintenance must not be reported as 19 source failures');
+assert.ok(maintenanceMerge.supplemental_sources.every(item => item.status === 'maintenance'));
+assert.ok(maintenanceMerge.supplemental_sources.every(item => /scheduled maintenance/i.test(item.detail)));
 assert.deepEqual(REGIONS.map(region => region.code), Array.from({ length: 19 }, (_, index) => String(index + 1).padStart(2, '0')));
 const expectedProvinces = ['A Coruña','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Barcelona','Bizkaia','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ceuta','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Illes Balears','Jaén','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Melilla','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Zamora','Zaragoza','Álava'];
 const mappedProvinces = new Set(REGIONS.flatMap(region => [...region.provinceMap.values()]));

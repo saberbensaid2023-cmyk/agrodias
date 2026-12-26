@@ -46,8 +46,8 @@ export async function mapWithConcurrency(items, limit, worker) {
   return results;
 }
 
-export function makeSkippedSNEResults(reason = 'SNE portal preflight failed; regional requests skipped') {
-  return REGIONS.map(region => ({ region, jobs: [], recordsReceived: 0, detailFailures: 0, error: reason }));
+export function makeSkippedSNEResults(reason = 'SNE portal preflight failed; regional requests skipped', status = 'unavailable') {
+  return REGIONS.map(region => ({ region, jobs: [], recordsReceived: 0, detailFailures: 0, skipped: true, skipStatus: status, skipReason: reason }));
 }
 const USER_AGENT = 'AgroDiasPublicJobs/1.0 (+https://agrodias.onrender.com)';
 
@@ -240,7 +240,7 @@ export function mergeSNEIslandData(source, results, now = new Date(), previousCa
   for (const item of results) {
     const region = item.region;
     const freshJobs = item.jobs || [];
-    const fallbackJobs = (item.error || item.detailFailures) ? previousJobsForRegion(previousCache, region, now) : [];
+    const fallbackJobs = (item.error || item.skipped || item.detailFailures) ? previousJobsForRegion(previousCache, region, now) : [];
     const combined = [...freshJobs, ...fallbackJobs];
     const accepted = combined.filter(job => {
       if (existing.has(job.id)) return false;
@@ -249,10 +249,11 @@ export function mergeSNEIslandData(source, results, now = new Date(), previousCa
     });
     jobs.push(...accepted);
     if (!item.error && item.recordsReceived > 0) successCount++;
-    if (item.error) errors.push({ sector: 'SNE — ' + region.name, error: 'SourceError', detail: String(item.error).slice(0, 180) });
+    if (item.error && !item.skipped) errors.push({ sector: 'SNE — ' + region.name, error: 'SourceError', detail: String(item.error).slice(0, 180) });
     metas.push({
       name: 'SNE — ' + region.name,
-      status: item.error ? (accepted.length ? 'stale_fallback' : 'error') : item.detailFailures ? (fallbackJobs.length ? 'partial_with_fallback' : 'partial') : freshJobs.length ? 'success' : 'no_recent_offers',
+      status: item.skipped ? (item.skipStatus || 'unavailable') : item.error ? (accepted.length ? 'stale_fallback' : 'error') : item.detailFailures ? (fallbackJobs.length ? 'partial_with_fallback' : 'partial') : freshJobs.length ? 'success' : 'no_recent_offers',
+      ...(item.skipped ? { detail: String(item.skipReason || 'Regional requests skipped').slice(0, 180) } : {}),
       records_received: Number(item.recordsReceived) || 0,
       valid_recent_records: freshJobs.length,
       recent_records_accepted: accepted.length,
@@ -284,8 +285,12 @@ async function main() {
   const now = new Date();
   const results = [];
   if (process.env.SNE_SKIP_FETCH === 'true') {
-    results.push(...makeSkippedSNEResults());
-    console.warn('SNE portal preflight failed; skipped 19 regional requests and will use only eligible previous-cache fallback records');
+    const reason = process.env.SNE_SKIP_REASON === 'maintenance'
+      ? 'Official SNE portal reports scheduled maintenance; regional requests skipped'
+      : 'SNE portal preflight unavailable; regional requests skipped';
+    const status = process.env.SNE_SKIP_REASON === 'maintenance' ? 'maintenance' : 'unavailable';
+    results.push(...makeSkippedSNEResults(reason, status));
+    console.warn(reason + '; skipped 19 regional requests and will use only eligible previous-cache fallback records');
   } else {
     // Query four regions concurrently: one slow region must not delay every other region.
     const regionalResults = await mapWithConcurrency(REGIONS, 4, async region => {
@@ -296,7 +301,7 @@ async function main() {
   }
   const merged = mergeSNEIslandData(source, results, now, previousCache);
   fs.writeFileSync(output, JSON.stringify(merged), 'utf8');
-  for (const item of results) console.log('SNE ' + item.region.name + ': ' + (item.error ? 'ERROR ' + item.error : item.jobs.length + '/' + item.recordsReceived + ' recent offers; detail failures ' + item.detailFailures));
+  for (const item of results) console.log('SNE ' + item.region.name + ': ' + (item.skipped ? 'SKIPPED ' + item.skipStatus + ' — ' + item.skipReason : item.error ? 'ERROR ' + item.error : item.jobs.length + '/' + item.recordsReceived + ' recent offers; detail failures ' + item.detailFailures));
   if (!results.some(item => item.jobs.length)) console.warn('SNE yielded no accepted offers; primary cache remains intact');
 }
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) await main();
