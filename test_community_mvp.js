@@ -24,6 +24,7 @@ assert.ok(client.includes('community_reports'),'Users must be able to report pub
 assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
 assert.ok(commentsMigration.includes('create table public.community_comments')&&commentsMigration.includes('comment_id uuid'),'Replies and comment reports must be part of the reproducible schema');
 assert.ok(moderator.includes('community_comments')&&moderator.includes('"comment"'),'Replies must pass through the moderator queue');
+assert.ok(moderator.includes('community_reports')&&moderator.includes('remove_reported')&&client.includes('markReviewed'),'Moderators must be able to review reports and remove reported content');
 assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Moderator UI must rely on trusted app metadata');
 assert.ok(!client.includes('service_role')&&!client.includes('sb_secret_'),'No privileged key may be shipped to the browser');
 assert.ok(css.includes('.community-card')&&css.includes('@media(max-width:620px)'),'Community UI must have responsive styles');
