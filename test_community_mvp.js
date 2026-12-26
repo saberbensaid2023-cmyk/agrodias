@@ -6,6 +6,7 @@ const client=fs.readFileSync('public/community.js','utf8');
 const css=fs.readFileSync('public/community.css','utf8');
 const schema=fs.readFileSync('supabase/migrations/202612260001_community_mvp.sql','utf8');
 const provinceMigration=fs.readFileSync('supabase/migrations/202612260002_community_province_codes_and_api_grants.sql','utf8');
+const commentsMigration=fs.readFileSync('supabase/migrations/202612260004_community_moderated_comments.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
 
 assert.ok(home.includes('data-nav="community"'),'Community must be reachable from the main navigation');
@@ -19,7 +20,7 @@ assert.ok(client.includes('author:community_profiles!community_listings_author_i
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
 assert.ok(client.includes('community_reports'),'Users must be able to report published content');
 assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
-assert.ok(schema.includes('create table public.community_comments')&&schema.includes('comment_id uuid'),'Replies and comment reports must be part of the reproducible schema');
+assert.ok(commentsMigration.includes('create table public.community_comments')&&commentsMigration.includes('comment_id uuid'),'Replies and comment reports must be part of the reproducible schema');
 assert.ok(moderator.includes('community_comments')&&moderator.includes('"comment"'),'Replies must pass through the moderator queue');
 assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Moderator UI must rely on trusted app metadata');
 assert.ok(!client.includes('service_role')&&!client.includes('sb_secret_'),'No privileged key may be shipped to the browser');
