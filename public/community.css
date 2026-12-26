@@ -90,3 +90,7 @@
 @media(prefers-reduced-motion:reduce){
   #communityApp *,#communityApp *::before,#communityApp *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+.community-owner-edit-form input{width:100%;min-height:44px;border:1px solid #cbd9de;border-radius:9px;padding:9px 10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.community-owner-edit-form :where(input,textarea):focus-visible{outline:3px solid #28734e;outline-offset:3px}
+.community-owner-edit-form .community-actions{margin-top:4px}
