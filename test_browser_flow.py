@@ -27,7 +27,9 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/sw.js', '/worker-money.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png',
             '/registro-jornadas-trabajo/', '/registro-jornadas-trabajo-agricola/',
             '/comparar-dias-importass/', '/entender-documentos-laborales/',
-            '/ofertas-empleo-espana/', '/formacion-profesional-espana/', '/worker-money.js'
+            '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
+            '/buscar-trabajo-sin-experiencia-espana/', '/calcular-salario-dia-hora-caja-kilo/',
+            '/worker-money.js'
         )
         if clean in public_routes:
             path = '/public' + clean
