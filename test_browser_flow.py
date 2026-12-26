@@ -308,6 +308,30 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: print('BROWSER PAGE ERROR:', error))
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
+        # Exercise the published overtime calculator as a real mobile page.
+        overtime_page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
+        try:
+            overtime_response = overtime_page.goto(origin + '/calcular-horas-extra-no-pagadas-espana/', wait_until='domcontentloaded')
+            assert overtime_response and overtime_response.ok, 'overtime calculator page did not load'
+            assert 'horas extra no pagadas' in overtime_page.title().lower()
+            assert overtime_page.locator('h1').count() == 1
+            assert overtime_page.locator('#ot-multiplier').input_value() == '1', 'default multiplier must be the legal minimum reference, not a presumed premium'
+            overtime_page.locator('#ot-salary').fill('22400')
+            overtime_page.locator('#ot-annual-hours').fill('1780')
+            overtime_page.locator('#ot-unpaid-hours').fill('12')
+            overtime_page.locator('#ot-multiplier').select_option('1.25')
+            overtime_page.get_by_role('button', name='Calcular importe orientativo').click()
+            overtime_page.locator('#ot-result').wait_for(state='visible')
+            assert '188,76' in overtime_page.locator('#ot-total').inner_text(), overtime_page.locator('#ot-total').inner_text()
+            assert 'no confirma una deuda legal' in overtime_page.locator('#ot-result').inner_text().lower()
+            dimensions = overtime_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+            assert dimensions['client'] == dimensions['scroll'], dimensions
+            overtime_page.get_by_role('button', name='Borrar datos').click()
+            assert not overtime_page.locator('#ot-result').is_visible()
+            print('PASS: overtime calculator loads and calculates correctly on a 390px mobile viewport')
+        finally:
+            overtime_page.close()
+
         # The current salary tracker is implemented in the main page. The old
         # worker-money.js module targeted removed setup/budget controls and caused
         # runtime errors; the four-mode UI is tested directly here.
@@ -959,30 +983,6 @@ with sync_playwright() as p:
         assert 'افهم وثيقتك' in page.locator('#understandTitle').inner_text()
         switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
-
-        # Exercise the published overtime calculator as a real mobile page.
-        overtime_page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
-        try:
-            overtime_response = overtime_page.goto(origin + '/calcular-horas-extra-no-pagadas-espana/', wait_until='domcontentloaded')
-            assert overtime_response and overtime_response.ok, 'overtime calculator page did not load'
-            assert 'horas extra no pagadas' in overtime_page.title().lower()
-            assert overtime_page.locator('h1').count() == 1
-            assert overtime_page.locator('#ot-multiplier').input_value() == '1', 'default multiplier must be the legal minimum reference, not a presumed premium'
-            overtime_page.locator('#ot-salary').fill('22400')
-            overtime_page.locator('#ot-annual-hours').fill('1780')
-            overtime_page.locator('#ot-unpaid-hours').fill('12')
-            overtime_page.locator('#ot-multiplier').select_option('1.25')
-            overtime_page.get_by_role('button', name='Calcular importe orientativo').click()
-            overtime_page.locator('#ot-result').wait_for(state='visible')
-            assert '188,76' in overtime_page.locator('#ot-total').inner_text(), overtime_page.locator('#ot-total').inner_text()
-            assert 'no confirma una deuda legal' in overtime_page.locator('#ot-result').inner_text().lower()
-            dimensions = overtime_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
-            assert dimensions['client'] == dimensions['scroll'], dimensions
-            overtime_page.get_by_role('button', name='Borrar datos').click()
-            assert not overtime_page.locator('#ot-result').is_visible()
-            print('PASS: overtime calculator loads and calculates correctly on a 390px mobile viewport')
-        finally:
-            overtime_page.close()
 
         # Verify the real service worker installs, controls a page, and serves
         # a precached public guide after the browser goes offline.
