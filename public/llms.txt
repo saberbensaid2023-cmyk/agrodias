@@ -28,6 +28,9 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 - https://agrodias.es/preguntas-jornada-horas-extra-espana/ — Preguntas sobre jornada ordinaria, horas extraordinarias y descanso compensatorio.
 - https://agrodias.es/preguntas-nomina-salarios-espana/ — Preguntas sobre nóminas, pagos y reclamación de salarios.
 
+- https://agrodias.es/preguntas-contratos-vacaciones-espana/ — Preguntas sobre contratos a tiempo parcial, horas complementarias, fijo discontinuo y vacaciones.
+- https://agrodias.es/preguntas-trabajo-agricola-jornadas-reales/ — Preguntas sobre altas, cotización y jornadas reales del trabajo agrícola.
+
 ## Principios de exactitud y fuentes
 - Para trámites, derechos, prestaciones y obligaciones, priorizar fuentes oficiales españolas y enlazar la fuente original.
 - No afirmar que una oferta sigue abierta sin comprobarla en el portal que la publica.
