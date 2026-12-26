@@ -61,6 +61,7 @@ jobs:
             { code: '09', name: 'Cataluña' },
             { code: '13', name: 'Madrid' }
           ];
+          let maintenanceDetected = false;
           async function probe(region) {
             const url = 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?CA=' + region.code + '&modo=inicio';
             for (let attempt = 1; attempt <= 2; attempt++) {
@@ -68,6 +69,7 @@ jobs:
                 const response = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'AgroDiasPublicJobs/1.0', 'Accept': 'text/html,application/xhtml+xml' } });
                 const html = await response.text();
                 const reachable = response.ok && /busquedaOfertasForm/i.test(html);
+                if (/mantenimiento programado del portal del SNE/i.test(html)) maintenanceDetected = true;
                 const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || '(no title)';
                 const fingerprint = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220);
                 console.log('SNE_PREFLIGHT', region.name, 'attempt=' + attempt, 'status=' + response.status, 'reachable=' + reachable, 'bytes=' + html.length, 'server=' + (response.headers.get('server') || '(none)'), 'contentType=' + (response.headers.get('content-type') || '(none)'), 'title=' + title, 'body=' + fingerprint);
@@ -87,6 +89,7 @@ jobs:
       - name: Merge official SNE island employment listings
         env:
           SNE_SKIP_FETCH: ${{ steps.sne-preflight.outputs.skip }}
+          SNE_SKIP_REASON: ${{ steps.sne-preflight.outputs.reason }}
         run: node scripts/merge-sne-islands.mjs source-jobs-cache.json source-with-sne.json previous-jobs-cache.json
       - name: Merge official Castilla y León open employment data
         run: node scripts/merge-ecyl-open-data.mjs source-with-sne.json source-with-ecyl.json
