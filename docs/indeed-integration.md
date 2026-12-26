@@ -4,7 +4,7 @@ AgroDías does not currently import Indeed job records into its own cache.
 
 ## Available implementation
 
-The job-search page provides a localized outbound link to Indeed Spain. It carries the worker's current keyword, selected sector, city, province, and selected radius into an Indeed search URL. The user opens Indeed directly and applies or reviews jobs there.
+The job-search page provides a localized outbound link to Indeed Spain. It carries the worker's current keyword, selected sector, city, and province into an Indeed search URL. The user opens Indeed directly and applies or reviews jobs there.
 
 ## Official integration route
 
