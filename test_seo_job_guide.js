@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const home=fs.readFileSync('index.html','utf8');
+const salary=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
 const guide=fs.readFileSync('public/buscar-trabajo-sin-experiencia-espana/index.html','utf8');
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const offers=fs.readFileSync('public/ofertas-empleo-espana/index.html','utf8');
@@ -12,4 +14,9 @@ assert.ok(guide.includes('https://www.empleate.gob.es/empleo'),'SEO guide must l
 assert.ok(guide.includes('https://eures.europa.eu/jobseekers_es'),'SEO guide must link to EURES');
 assert.ok(sitemap.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must be in the sitemap');
 assert.ok(offers.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must have an internal contextual link');
-console.log('PASS job-search SEO guide, metadata, official links, sitemap and internal linking');
+for(const [name,page] of [['homepage',home],['job guide',guide],['salary guide',salary],['job listings',offers]]) {
+ assert.ok(page.includes('property="og:image"'),' '+name+' must define a social preview image');
+ assert.ok(page.includes('name="twitter:image"'),' '+name+' must define a Twitter/X preview image');
+ assert.ok(page.includes('name="twitter:card" content="summary_large_image"'),' '+name+' must use a large social preview card');
+}
+console.log('PASS job-search SEO guide, metadata, official links, sitemap, internal linking and social previews');
