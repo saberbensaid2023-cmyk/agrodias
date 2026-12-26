@@ -46,3 +46,47 @@
 .community-auth-link{border:0;background:transparent;color:#276647;text-decoration:underline;font:inherit;font-size:.86rem;font-weight:700;padding:12px 8px;cursor:pointer}
 .community-auth-card .community-grid{text-align:start}
 .community-auth-card .community-actions{justify-content:center}
+
+/* Mobile-first usability and accessibility refinements */
+#communityApp{scroll-margin-top:16px}
+#communityApp :where(button,input,select,textarea,a){touch-action:manipulation}
+#communityApp :where(input,select,textarea){font-size:16px}
+#communityApp :where(button,.btn,.mini,.community-auth-link){min-height:44px}
+#communityApp :where(button,.btn,.mini){line-height:1.35}
+#communityApp :where(button,.btn,.mini):focus-visible,
+#communityApp :where(a,input,select,textarea):focus-visible{outline:3px solid #28734e;outline-offset:3px}
+#communityApp :where(button,.btn,.mini):disabled{cursor:wait;opacity:.62}
+.community-shell{min-width:0}
+.community-card{overflow-wrap:anywhere}
+.community-card>h2{font-size:clamp(1.02rem,2.2vw,1.18rem);line-height:1.35}
+.community-profile-line>div:first-child{min-width:min(100%,220px);flex:1}
+.community-profile-line h2{line-height:1.3}
+.community-profile-line .community-actions{margin-top:0}
+.community-field input,.community-field select,.community-field textarea,
+.community-comment-form textarea{min-height:46px;line-height:1.45}
+.community-field textarea{min-height:124px}
+.community-item{display:grid;gap:5px}
+.community-item h3{line-height:1.4}
+.community-item p{line-height:1.6}
+.community-meta{line-height:1.5}
+.community-tag{max-width:100%;overflow-wrap:anywhere}
+.community-comment{margin-inline-start:clamp(4px,2vw,14px)}
+.community-comment-form button{min-width:112px}
+.community-disclaimer{line-height:1.55}
+.community-status{line-height:1.5}
+.community-auth-shell{width:100%;padding-inline:10px}
+.community-auth-card{overflow-wrap:anywhere}
+@media(max-width:620px){
+  .community-shell{gap:11px}
+  .community-card{border-radius:13px;padding:14px}
+  .community-profile-line{align-items:flex-start}
+  .community-profile-line .community-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .community-profile-line .community-actions .btn{width:100%;justify-content:center}
+  .community-item{padding:12px}
+  .community-meta{gap:6px}
+  .community-comment{padding:9px}
+  .community-auth-shell{margin:12px auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #communityApp *,#communityApp *::before,#communityApp *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
