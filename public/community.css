@@ -1,0 +1,28 @@
+#communityApp{margin-top:16px;min-width:0;color:var(--ink)}
+.community-shell{display:grid;gap:14px}
+.community-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.community-card h2{margin:0 0 6px;font-size:1.05rem}
+.community-muted{color:var(--muted);font-size:.84rem;margin:0 0 12px}
+.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.community-field{display:grid;gap:5px;min-width:0}
+.community-field.full{grid-column:1/-1}
+.community-field label{font-size:.8rem;font-weight:750;color:#344d5a}
+.community-field input,.community-field select,.community-field textarea{width:100%;min-width:0;border:1px solid #cbd9de;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+.community-field textarea{min-height:110px;resize:vertical}
+.community-field input:focus,.community-field select:focus,.community-field textarea:focus{outline:3px solid #d6ebe0;border-color:var(--teal)}
+.community-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.community-status{padding:10px 12px;border-radius:10px;background:#eef5f0;color:#24513d;font-size:.84rem}
+.community-status.error{background:#faeeee;color:#963c43}
+.community-feed{display:grid;gap:9px}
+.community-item{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;min-width:0}
+.community-item h3{margin:0 0 7px;font-size:.98rem;overflow-wrap:anywhere}
+.community-item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem}
+.community-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;color:var(--muted);font-size:.73rem}
+.community-tag{display:inline-flex;padding:4px 8px;border-radius:99px;background:#edf4ef;color:#315d45;font-weight:750}
+.community-tag.pending{background:#fbf2e3;color:#875b25}
+.community-empty{padding:16px;border:1px dashed #cbd9d0;border-radius:11px;color:var(--muted);font-size:.84rem;text-align:center}
+.community-disclaimer{padding:12px;border:1px solid #eadfcf;border-radius:11px;background:#fff9ef;color:#70572f;font-size:.8rem}
+.community-profile-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.community-check{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;color:#40584b}
+.community-check input{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+@media(max-width:620px){.community-grid{grid-template-columns:1fr}.community-field.full{grid-column:auto}.community-card{padding:14px}}
