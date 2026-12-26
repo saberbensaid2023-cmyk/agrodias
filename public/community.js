@@ -24,7 +24,7 @@ function bootCommunity() {
   ];
   const words = {
     es: {
-      authTitle:'Entra en la comunidad',authLead:'Crea una cuenta para publicar anuncios y participar. Tu correo no se muestra en tu perfil.',
+      authTitle:'Entra en la comunidad',authLead:'Crea una cuenta para publicar anuncios y participar. Tu correo no se muestra en tu perfil.',welcomeTitle:'Bienvenido a AgroDías',welcomeLead:'Entra en tu comunidad de trabajadores y empresas en España.',forgotPassword:'¿Has olvidado tu contraseña?',back:'Volver',resetTitle:'Recuperar contraseña',resetSend:'Enviar enlace',resetSent:'Si el correo es válido, recibirás un enlace para crear una nueva contraseña.',newPassword:'Nueva contraseña',confirmPassword:'Repite la nueva contraseña',updatePassword:'Guardar nueva contraseña',passwordMismatch:'Las contraseñas no coinciden.',passwordUpdated:'Contraseña actualizada. Ya puedes entrar.',
       email:'Correo electrónico',password:'Contraseña (mínimo 8 caracteres)',signup:'Crear cuenta',signin:'Entrar',signout:'Cerrar sesión',deleteAccount:'Eliminar mi cuenta',markReviewed:'Marcar como revisado',removeReported:'Eliminar contenido denunciado',deleteAccountConfirm:'¿Eliminar tu cuenta y todos tus anuncios, temas y respuestas? Esta acción no se puede deshacer.',accountDeleted:'Tu cuenta y tus datos de comunidad se han eliminado.',
       verify:'Revisa tu correo para confirmar la cuenta. Después vuelve aquí e inicia sesión.',
       profileTitle:'Crea tu perfil',profileLead:'Solo pedimos datos profesionales básicos. No publiques documentos, teléfono ni datos bancarios.',
@@ -46,7 +46,7 @@ function bootCommunity() {
       accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',member:'Miembro de AgroDías',edit:'Guardar cambios',grantModerator:'Activar mi cuenta de moderador',moderatorGranted:'Permiso de moderador concedido. Actualizando sesión…'
     },
     ar: {
-      authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',
+      authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',welcomeTitle:'مرحباً بك في AgroDías',welcomeLead:'مجتمع العمال والشركات في إسبانيا.',forgotPassword:'نسيت كلمة المرور؟',back:'رجوع',resetTitle:'استعادة كلمة المرور',resetSend:'إرسال الرابط',resetSent:'إذا كان البريد صحيحاً، ستصلك رسالة برابط لإنشاء كلمة مرور جديدة.',newPassword:'كلمة المرور الجديدة',confirmPassword:'أعد كتابة كلمة المرور الجديدة',updatePassword:'حفظ كلمة المرور الجديدة',passwordMismatch:'كلمتا المرور غير متطابقتين.',passwordUpdated:'تم تغيير كلمة المرور. يمكنك الآن الدخول.',
       email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',signup:'إنشاء حساب',signin:'دخول',signout:'تسجيل الخروج',deleteAccount:'حذف حسابي',markReviewed:'وضع علامة تمت المراجعة',removeReported:'حذف المحتوى المُبلّغ عنه',deleteAccountConfirm:'هل تريد حذف حسابك وجميع إعلاناتك ومواضيعك وردودك؟ لا يمكن التراجع عن ذلك.',accountDeleted:'تم حذف حسابك وبيانات المجتمع.',
       verify:'تحقق من بريدك لتأكيد الحساب، ثم ارجع إلى هنا وسجّل الدخول.',
       profileTitle:'أنشئ ملفك المهني',profileLead:'نطلب معلومات مهنية أساسية فقط. لا تنشر وثائقك أو هاتفك أو بياناتك البنكية.',
@@ -68,7 +68,7 @@ function bootCommunity() {
       accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',member:'عضو في AgroDías',edit:'حفظ التعديلات',grantModerator:'تفعيل صلاحية مشرف المجتمع',moderatorGranted:'تم منح صلاحية المشرف. جارٍ تحديث الجلسة…'
     },
     en: {
-      authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',
+      authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',welcomeTitle:'Welcome to AgroDías',welcomeLead:'A community for workers and employers across Spain.',forgotPassword:'Forgot your password?',back:'Back',resetTitle:'Reset password',resetSend:'Send link',resetSent:'If the email is valid, you will receive a link to create a new password.',newPassword:'New password',confirmPassword:'Confirm new password',updatePassword:'Save new password',passwordMismatch:'The passwords do not match.',passwordUpdated:'Your password has been updated. You can now sign in.',
       email:'Email address',password:'Password (at least 8 characters)',signup:'Create account',signin:'Sign in',signout:'Sign out',deleteAccount:'Delete my account',markReviewed:'Mark reviewed',removeReported:'Remove reported content',deleteAccountConfirm:'Delete your account and all your listings, posts and replies? This cannot be undone.',accountDeleted:'Your account and community data have been deleted.',
       verify:'Check your email to confirm your account, then return here and sign in.',
       profileTitle:'Create your profile',profileLead:'We only ask for basic work information. Do not post documents, phone numbers or bank details.',
@@ -90,7 +90,7 @@ function bootCommunity() {
       accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',member:'AgroDías member',edit:'Save changes',grantModerator:'Activate my moderator account',moderatorGranted:'Moderator permission granted. Refreshing session…'
     },
     fr: {
-      authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',
+      authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',welcomeTitle:'Bienvenue sur AgroDías',welcomeLead:'Une communauté de travailleurs et d’employeurs dans toute l’Espagne.',forgotPassword:'Mot de passe oublié ?',back:'Retour',resetTitle:'Récupérer le mot de passe',resetSend:'Envoyer le lien',resetSent:'Si l’adresse est valide, vous recevrez un lien pour créer un nouveau mot de passe.',newPassword:'Nouveau mot de passe',confirmPassword:'Confirmer le nouveau mot de passe',updatePassword:'Enregistrer le nouveau mot de passe',passwordMismatch:'Les mots de passe ne correspondent pas.',passwordUpdated:'Votre mot de passe a été modifié. Vous pouvez vous connecter.',
       email:'Adresse e-mail',password:'Mot de passe (8 caractères minimum)',signup:'Créer un compte',signin:'Se connecter',signout:'Se déconnecter',deleteAccount:'Supprimer mon compte',markReviewed:'Marquer comme vérifié',removeReported:'Supprimer le contenu signalé',deleteAccountConfirm:'Supprimer votre compte, vos annonces, vos sujets et vos réponses ? Cette action est irréversible.',accountDeleted:'Votre compte et vos données communautaires ont été supprimés.',
       verify:'Consultez votre e-mail pour confirmer le compte, puis revenez ici pour vous connecter.',
       profileTitle:'Créer votre profil',profileLead:'Nous demandons uniquement des informations professionnelles de base. Ne publiez aucun document, téléphone ou donnée bancaire.',
@@ -120,28 +120,65 @@ function bootCommunity() {
   const setStatus = (message, error=false) => { statusText=message; statusError=error; const el=root.querySelector('.community-status'); if(el){el.textContent=message;el.classList.toggle('error',error);el.hidden=!message;} };
   const errorMessage = error => { console.error('AgroDias community:', error); return t('error'); };
 
-  function renderAuth() {
-    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('authTitle')+'</h2><p class="community-muted">'+t('authLead')+'</p><form id="communityAuthForm" class="community-grid"><div class="community-field full"><label for="communityEmail">'+t('email')+'</label><input id="communityEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div><div class="community-field full"><label for="communityPassword">'+t('password')+'</label><input id="communityPassword" name="password" type="password" autocomplete="new-password" minlength="8" required maxlength="128"></div><div class="community-actions full"><button class="btn primary" type="submit" data-mode="signup">'+t('signup')+'</button><button class="btn outline" type="submit" data-mode="signin">'+t('signin')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('noContact')+'</div></div>';
-    root.querySelector('#communityAuthForm').addEventListener('submit', async event => {
+  let authView = 'welcome';
+  function renderAuth(view='welcome') {
+    authView=view;
+    const heading=view==='welcome'?t('welcomeTitle'):view==='login'?t('signin'):view==='signup'?t('signup'):view==='reset'?t('resetTitle'):t('updatePassword');
+    const lead=view==='welcome'?t('welcomeLead'):view==='login'?t('authLead'):view==='signup'?t('profileLead'):view==='reset'?t('forgotPassword'):t('newPassword');
+    const backButton='<button class="btn outline" type="button" id="communityAuthBack">'+t('back')+'</button>';
+    if(view==='welcome'){
+      root.innerHTML='<div class="community-shell community-auth-shell"><section class="community-card community-auth-card"><div class="community-auth-mark" aria-hidden="true">A</div><h2>'+heading+'</h2><p class="community-muted">'+lead+'</p><div class="community-auth-actions"><button class="btn primary" type="button" data-auth-view="login">'+t('signin')+'</button><button class="btn outline" type="button" data-auth-view="signup">'+t('signup')+'</button></div></section><div class="community-disclaimer">'+t('noContact')+'</div><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></div>';
+      root.querySelectorAll('[data-auth-view]').forEach(button=>button.addEventListener('click',()=>{statusText='';renderAuth(button.dataset.authView);}));
+      return;
+    }
+    const emailField='<div class="community-field full"><label for="communityEmail">'+t('email')+'</label><input id="communityEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div>';
+    const passwordField='<div class="community-field full"><label for="communityPassword">'+t('password')+'</label><input id="communityPassword" name="password" type="password" autocomplete="'+(view==='login'?'current-password':'new-password')+'" minlength="8" required maxlength="128"></div>';
+    let fields=emailField;
+    if(view==='login'||view==='signup') fields+=passwordField;
+    if(view==='update-password') fields='<div class="community-field full"><label for="communityNewPassword">'+t('newPassword')+'</label><input id="communityNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div><div class="community-field full"><label for="communityConfirmPassword">'+t('confirmPassword')+'</label><input id="communityConfirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>';
+    const submitLabel=view==='login'?t('signin'):view==='signup'?t('signup'):view==='reset'?t('resetSend'):t('updatePassword');
+    root.innerHTML='<div class="community-shell community-auth-shell"><section class="community-card community-auth-card"><h2>'+heading+'</h2><p class="community-muted">'+lead+'</p><form id="communityAuthForm" class="community-grid">'+fields+'<div class="community-actions full"><button class="btn primary" type="submit">'+submitLabel+'</button>'+((view==='update-password')?'':backButton)+'</div></form>'+(view==='login'?'<button class="community-auth-link" type="button" id="communityForgotPassword">'+t('forgotPassword')+'</button>':'')+'<div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section></div>';
+    root.querySelector('#communityAuthForm').addEventListener('submit',async event=>{
       event.preventDefault();
-      const mode=event.submitter?.dataset.mode || 'signin';
-      const email=root.querySelector('#communityEmail').value.trim();
-      const password=root.querySelector('#communityPassword').value;
-      if(password.length<8){setStatus(t('error'),true);return;}
-      setStatus('…'); root.querySelectorAll('button').forEach(b=>b.disabled=true);
-      try {
-        if(mode==='signup'){
-          const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
-          if(error) throw error;
-          if(data.session){user=data.user;await loadProfile();}
-          else {setStatus(t('verify'));renderAuth();setStatus(t('verify'));}
-        } else {
-          const {data,error}=await supabase.auth.signInWithPassword({email,password});
-          if(error) throw error;
-          user=data.user;await loadProfile();
+      const email=root.querySelector('#communityEmail')?.value.trim();
+      const password=root.querySelector('#communityPassword')?.value;
+      const button=event.submitter||root.querySelector('button[type="submit"]');
+      if(button)button.disabled=true;
+      try{
+        if(view==='login'||view==='signup'){
+          if(!password||password.length<8)throw new Error(t('error'));
+          if(view==='signup'){
+            const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
+            if(error)throw error;
+            if(data.session){user=data.user;authView='welcome';await loadProfile();}
+            else{statusText=t('verify');renderAuth('login');setStatus(t('verify'));}
+          }else{
+            const {data,error}=await supabase.auth.signInWithPassword({email,password});
+            if(error)throw error;
+            user=data.user;authView='welcome';await loadProfile();
+          }
+        }else if(view==='reset'){
+          const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/#agroPageCommunity'});
+          if(error)throw error;
+          setStatus(t('resetSent'));
+        }else if(view==='update-password'){
+          const next=root.querySelector('#communityNewPassword').value;
+          const confirm=root.querySelector('#communityConfirmPassword').value;
+          if(next.length<8)throw new Error(t('error'));
+          if(next!==confirm)throw new Error(t('passwordMismatch'));
+          const {error}=await supabase.auth.updateUser({password:next});
+          if(error)throw error;
+          authView='welcome';
+          await loadProfile();
+          setStatus(t('passwordUpdated'));
         }
-      } catch(error){renderAuth();setStatus(errorMessage(error),true);}
+      }catch(error){renderAuth(view);setStatus(error.message===t('passwordMismatch')?t('passwordMismatch'):errorMessage(error),true);}
+      finally{const active=root.querySelector('#communityAuthForm button[type="submit"]');if(active)active.disabled=false;}
     });
+    const back=root.querySelector('#communityAuthBack');
+    if(back)back.addEventListener('click',()=>{statusText='';renderAuth('welcome');});
+    const forgot=root.querySelector('#communityForgotPassword');
+    if(forgot)forgot.addEventListener('click',()=>{statusText='';renderAuth('reset');});
   }
 
   function renderProfileForm() {
@@ -392,14 +429,16 @@ function bootCommunity() {
   }
 
   async function render() {
-    if(!user){renderAuth();return;}
+    if(authView==='update-password'){renderAuth('update-password');return;}
+    if(!user){renderAuth('welcome');return;}
     await loadProfile();
   }
   document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();});
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();},0)));
-  supabase.auth.onAuthStateChange((_event,session)=>{
+  supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
-    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';setTimeout(()=>{if(user)loadProfile();else renderAuth();},0);}
+    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';setTimeout(()=>renderAuth('update-password'),0);return;}
+    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{if(user)loadProfile();else renderAuth('welcome');},0);}
   });
   supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
 }
