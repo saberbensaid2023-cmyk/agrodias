@@ -30,6 +30,11 @@ assert.ok(client.includes('author:community_profiles!community_listings_author_i
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
 assert.ok(client.includes('community_reports'),'Users must be able to report published content');
 assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
+assert.ok(client.includes('data-owner-edit')&&client.includes('data-owner-delete'),'Authors must be able to edit pending content and delete their own content');
+assert.ok(client.includes('.update(changes)')&&client.includes(".eq('status','pending')"),'Author edits must be limited to their own pending content');
+assert.ok(client.includes(".delete().eq('id',id).eq('author_id',user.id)"),'Author deletion must be constrained to the signed-in owner');
+assert.ok(client.includes('expires_at')&&client.includes('t(\'expiresOn\')')&&client.includes('t(\'expired\')'),'Listing expiry must be visible to users');
+assert.ok(['editOwn:', 'deleteOwn:', 'confirmDeleteOwn:', 'updatedOwn:', 'deletedOwn:'].every(k=>client.includes(k)),'Owner action labels and feedback must be translated in all four languages');
 assert.ok(commentsMigration.includes('create table public.community_comments')&&commentsMigration.includes('comment_id uuid'),'Replies and comment reports must be part of the reproducible schema');
 assert.ok(moderator.includes('community_comments')&&moderator.includes('"comment"'),'Replies must pass through the moderator queue');
 assert.ok(moderator.includes('community_reports')&&moderator.includes('remove_reported')&&client.includes('markReviewed'),'Moderators must be able to review reports and remove reported content');
