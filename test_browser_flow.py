@@ -682,7 +682,7 @@ with sync_playwright() as p:
         try:
             pwa_page = pwa_context.new_page()
             pwa_page.goto(origin + '/index.html', wait_until='domcontentloaded')
-            pwa_page.evaluate("navigator.serviceWorker.ready")
+            pwa_page.wait_for_function("navigator.serviceWorker.getRegistrations().then(items => items.some(item => item.active))", timeout=10000)
             pwa_page.reload(wait_until='domcontentloaded')
             pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
             # Simulate a later service-worker controller replacement (not first install).
