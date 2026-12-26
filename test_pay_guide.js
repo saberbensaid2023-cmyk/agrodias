@@ -13,6 +13,6 @@ for(const term of ['por día','por hora','por caja','por kilo','pagos recibidos'
 assert.ok(guide.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),'Guide must link to the Workers Statute');
 assert.ok(guide.includes('/#agroPageWorker'),'Guide must link to the pay tools');
 assert.ok(sitemap.includes('/calcular-salario-dia-hora-caja-kilo/'),'Guide must be in the sitemap');
-assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v41'")&&offline.includes("'/calcular-salario-dia-hora-caja-kilo/'"),'Guide must be included in the offline shell');
+assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v42'")&&offline.includes("'/calcular-salario-dia-hora-caja-kilo/'"),'Guide must be included in the offline shell');
 assert.ok(agricultural.includes('/calcular-salario-dia-hora-caja-kilo/'),'Agricultural guide must link contextually to the pay guide');
 console.log('PASS pay guide: SEO metadata, four pay units, official reference, internal links, sitemap and offline shell');
