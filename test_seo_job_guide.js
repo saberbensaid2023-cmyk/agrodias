@@ -57,4 +57,11 @@ for(const [name,page] of [['homepage',home],['job guide',guide],['salary guide',
  assert.ok(page.includes('name="twitter:image"'),' '+name+' must define a Twitter/X preview image');
  assert.ok(page.includes('name="twitter:card" content="summary_large_image"'),' '+name+' must use a large social preview card');
 }
+const importass=fs.readFileSync('public/comparar-dias-importass/index.html','utf8');
+assert.ok(importass.includes('Cómo consultar y descargar tu vida laboral desde el móvil'),'Importass guide must explain mobile access');
+assert.ok(importass.includes('https://run.gob.es/imptn'),'Importass guide must link to the official portal');
+assert.ok(importass.includes('Con SMS:') && importass.includes('Cl@ve o certificado digital'),'Importass guide must explain supported digital identification routes');
+assert.ok(importass.includes('solicitar determinados informes por correo postal'),'Importass guide must mention the no-digital-ID postal option carefully');
+assert.ok(importass.includes('No entregues claves, códigos SMS ni datos bancarios'),'Importass guide must include credential-safety guidance');
+assert.ok(importass.includes('¿Puedo consultar mi vida laboral desde el móvil?'),'Importass guide must answer the mobile-access FAQ');
 console.log('PASS job-search SEO guide, metadata, official links, sitemap, internal linking and social previews');
