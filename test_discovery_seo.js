@@ -18,4 +18,6 @@ assert.ok(llms.includes('principalmente en español'),'AI-readable overview must
 assert.ok(workflow.includes('api.indexnow.org/indexnow') && workflow.includes('https://agrodias.es/indexnow-key.txt'),'IndexNow workflow must notify search engines using the published key');
 assert.ok(workflow.includes('public/sitemap.xml') && workflow.includes('main'),'IndexNow workflow must submit the current main-branch sitemap');
 assert.ok(html.includes('@keyframes agroNewsScrollRtl{from{transform:translateX(0)}to{transform:translateX(-50%)}}'),'Arabic news ticker must begin at the RTL start edge and move through the duplicated track in the intended direction');
+assert.ok(html.includes('<title>AgroDías: herramientas de trabajo, jornadas y empleo en España</title>'),'Homepage title must target the main worker-intent topics');
+assert.ok(html.includes('registra jornadas y salarios, entiende contratos y nóminas, compara tu vida laboral y busca empleo y formación'),'Homepage meta description must clearly summarize core worker tasks');
 console.log('PASS discovery SEO: canonical sitemap, OAI-SearchBot, AI-readable overview, IndexNow notification and RTL news ticker');
