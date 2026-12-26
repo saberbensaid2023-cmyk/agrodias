@@ -308,7 +308,7 @@ with sync_playwright() as p:
         assert len(saved['days']) == 4 and len(saved['payments']) == 1, 'Salary records must survive reload'
         assert saved['days'][-1]['method'] == 'kg', 'The saved work record must retain its kilogram pay mode'
         print('PASS: all four pay modes, conditional fields, four-language labels, overtime, payments and local persistence')
-                page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
         page.wait_for_function("document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'false' && (window.innerWidth > 760 || document.querySelector('#mainNavigation')?.hasAttribute('aria-hidden'))", timeout=10000)
