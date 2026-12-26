@@ -1689,7 +1689,7 @@ with sync_playwright() as p:
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
                         'authorization_present': bool(request.headers.get('authorization')),
-                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower()) else ''
+                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower() or 'lanbide-api/ofertasempleo/consultaofertasempleo' in parsed.path.lower()) else ''
                     })
 
             def capture_portal_response(response):
@@ -1721,7 +1721,7 @@ with sync_playwright() as p:
                     if 'json' in item['content_type'].lower():
                         try:
                             payload = response.json()
-                            sample_fields = ['idOferta','fechaInicio','fechaFin','denominacionPuesto','pais','comunidadAutonoma','provincia','municipio','ofertaPublica','textoLibreDifusion','categoria','subcategoria','ocupacionPrincipal','tipoContrato','puestosOfertados','salarioMensualBrutoMinimo','jornadaLaboral','ubicacionesItinerantes','ubicacionesMultiples']
+                            sample_fields = ['codigo','tipoOferta','referencia','fechaInicio','fechaFin','fechaPublicacion','fechaModificacion','descEmpleo','descPuesto','codPais','descPais','descProvincia','codMunicipio','descMunicipio','modalidadContratacion','discapacidad','numPlazas','medio','urlAmigable','fechaPublicacion_ISO','fechaInicio_ISO','fechaModificacion_ISO','idOferta','denominacionPuesto','pais','provincia','municipio','tipoContrato','salarioMensualBrutoMinimo','jornadaLaboral']
                             if isinstance(payload, list):
                                 item['count'] = len(payload)
                                 if payload and isinstance(payload[0], dict):
