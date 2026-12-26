@@ -27,6 +27,8 @@ for(const [name,path] of landingPages){
  assert.ok(page.includes('name="twitter:description"'),' '+name+' must define an explicit Twitter/X description');
  assert.ok(page.includes('name="twitter:card" content="summary_large_image"'),' '+name+' must use a large social preview card');
  assert.ok(page.includes('property="og:image"'),' '+name+' must define a social preview image');
+ assert.ok(page.includes('name="twitter:image"'),' '+name+' must define a Twitter/X preview image');
+ assert.ok(page.includes('name="twitter:image:alt"'),' '+name+' must define descriptive Twitter/X image text');
 }
 for(const [name,page] of [['homepage',home],['job guide',guide],['salary guide',salary],['job listings',offers]]) {
  assert.ok(page.includes('property="og:image"'),' '+name+' must define a social preview image');
