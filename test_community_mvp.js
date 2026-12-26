@@ -14,6 +14,8 @@ assert.ok((home.match(/Community/g)||[]).length>=3,'Community route must be incl
 assert.ok(home.includes('data-page-i18n="communityNav"'),'Community navigation label must be localizable');
 assert.ok(client.includes('@supabase/supabase-js@2.121.0'),'Supabase browser SDK must be pinned');
 assert.ok(client.includes('auth.signUp')&&client.includes('auth.signInWithPassword'),'Email signup and login must be implemented');
+assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup confirmation must return to the community page');
+assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
 assert.ok(client.includes('community_reports'),'Users must be able to report published content');
 assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Moderator UI must rely on trusted app metadata');
