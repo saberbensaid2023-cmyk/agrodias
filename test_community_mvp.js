@@ -19,6 +19,12 @@ assert.ok((home.match(/Community/g)||[]).length>=3,'Community route must be incl
 assert.ok(home.includes('data-page-i18n="communityNav"'),'Community navigation label must be localizable');
 assert.ok(client.includes('@supabase/supabase-js@2.121.0'),'Supabase browser SDK must be pinned');
 assert.ok(client.includes('auth.signUp')&&client.includes('auth.signInWithPassword'),'Email signup and login must be implemented');
+assert.ok(client.includes("function renderAuth(view='welcome')"),'Community authentication must start with a dedicated welcome screen');
+assert.ok(client.includes("data-auth-view=\"login\"")&&client.includes("data-auth-view=\"signup\""),'Welcome screen must offer separate sign-in and sign-up actions');
+assert.ok(client.includes("forgotPassword")&&client.includes("resetPasswordForEmail"),'Sign-in screen must offer password recovery by email');
+assert.ok(client.includes("auth.updateUser({password:next})")&&client.includes("communityConfirmPassword"),'Password recovery must let the user set and confirm a new password');
+assert.ok(client.includes("event==='PASSWORD_RECOVERY'"),'Password recovery callback must open the new-password screen');
+
 assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup confirmation must return to the community page');
 assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
