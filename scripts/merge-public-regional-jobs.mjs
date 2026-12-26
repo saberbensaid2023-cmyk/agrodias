@@ -372,7 +372,8 @@ async function fetchClmOffers(){
  const rest=await Promise.all(Array.from({length:totalPages-1},(_,index)=>fetchPage(index+1)));
  const rows=[...first.content,...rest.flatMap(page=>page.content)];
  if(!rows.length)throw new Error('Empleo CLM API returned no offers');
- console.log('CLM_OFFERS_FETCH','pages='+totalPages,'received='+rows.length,'total='+first.totalElements);
+ const dateFields=[...new Set(rows.flatMap(row=>Object.keys(row||{}).filter(key=>/fecha|date|alta|public/i.test(key))))].sort();
+ console.log('CLM_OFFERS_FETCH','pages='+totalPages,'received='+rows.length,'total='+first.totalElements,'date_fields='+dateFields.join(','));
  return rows;
 }
 function parseSceDate(value){
