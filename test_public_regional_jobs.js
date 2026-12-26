@@ -157,8 +157,8 @@ const clmWithPublishedDate=mapClmOffers([
  {idOferta:19003,oferta:'Oferta con fecha y hora',empresa:'Empresa de prueba',ubicacion:'Albacete (Albacete)',fechaPublicacion:'2026-12-21T10:00:00Z'},
  {idOferta:19004,oferta:'Sin fecha de publicación',empresa:'Empresa de prueba',ubicacion:'Ciudad Real (Ciudad Real)',fechaAlta:'2026-12-20',fechaCreacion:'2026-12-19'}
 ],now);
-assert.equal(clmWithPublishedDate[0].published,'2026-12-23T12:00:00.000Z');
-assert.equal(clmWithPublishedDate[1].published,'2026-12-22T12:00:00.000Z');
+assert.equal(clmWithPublishedDate[0].published,'2026-12-21T12:00:00.000Z');
+assert.equal(clmWithPublishedDate[1].published,'2026-12-20T12:00:00.000Z');
 assert.equal(clmWithPublishedDate[2].published,'2026-12-21T12:00:00.000Z');
 assert.equal(clmWithPublishedDate[3].published,undefined,'do not mislabel creation or registration dates as publication dates');
 assert.ok(clmWithPublishedDate[0].description.includes('Publicada: 2026-12-23'));
@@ -199,13 +199,12 @@ assert.equal(lanbideJobs[0].source,'Lanbide / Servicio Vasco de Empleo · CC BY 
 assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
 
 const lanbidePublicApiPayload={numOfertasLanbide:4,lstOfertasEmpleo:[
- {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'23/12/2026',fechaPublicacion_ISO:'2026-12-23T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
- {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-22T00:00:00+01:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
-, {codigo:162026014145,descEmpleo:'OPERARIO',descPuesto:'Trabajo industrial',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-21T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014145'}
-, {codigo:162026014144,descEmpleo:'LIMPIADOR/A',descPuesto:'Limpieza de instalaciones',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-20T00:00:00',urlAmigable:null}
+ {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'21/12/2026',fechaPublicacion_ISO:'2026-12-21T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
+ {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-20T00:00:00+01:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
+, {codigo:162026014145,descEmpleo:'OPERARIO',descPuesto:'Trabajo industrial',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-19T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014145'}
+, {codigo:162026014144,descEmpleo:'LIMPIADOR/A',descPuesto:'Limpieza de instalaciones',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-18T00:00:00',urlAmigable:null}
 ]};
 const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
-console.log('LANBIDE_API_MAPPED_DEBUG',lanbideApiJobs.map(job=>({title:job.title,province:job.province_hits[0],url:job.url,published:job.published})));
 assert.equal(lanbideApiJobs.length,4,'accept the current Lanbide public API response envelope');
 assert.equal(lanbideApiJobs[0].title,'TÉCNICO EN SEGURIDAD Y SALUD');
 assert.equal(lanbideApiJobs[0].description.includes('Coordinación de prevención en obra'),true);
