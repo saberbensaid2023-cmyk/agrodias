@@ -1033,10 +1033,10 @@ with sync_playwright() as p:
 
         # Verify the published-jobs panel replaces the retired assistant in all four languages.
         published_jobs_titles = {
-            'es':'Ofertas de empleo publicadas en España',
-            'ar':'عروض العمل المنشورة في إسبانيا',
-            'en':'Published jobs in Spain',
-            'fr':'Offres d’emploi publiées en Espagne',
+            'es':'Ofertas de empleo en España: publicadas y sin fecha indicada',
+            'ar':'عروض العمل في إسبانيا: بتاريخ نشر أو دون تاريخ',
+            'en':'Jobs in Spain: dated and undated listings',
+            'fr':'Offres d’emploi en Espagne : datées ou sans date indiquée',
         }
         published_jobs_advanced_labels = {
             'es':'Filtros avanzados · sector y provincia',
