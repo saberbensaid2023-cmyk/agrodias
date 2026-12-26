@@ -1,6 +1,11 @@
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import base64
+import json
+import re
+import urllib.error
+import urllib.request
+import urllib.parse
 import threading
 import zlib
 from playwright.sync_api import sync_playwright
@@ -32,6 +37,99 @@ class AgroHandler(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), AgroHandler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_address[1]}'
+
+def probe_lanbide_public_api():
+    base = 'https://www.lanbide.euskadi.eus'
+    search_page = base + '/weblan01-empleo/es/empleo/buscar-empleo'
+    script_url = base + '/scripts/lanbide-custom/user/weblan01-personas.js'
+    api_key = ''
+    try:
+        script_request = urllib.request.Request(script_url, headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+            'Referer': search_page,
+            'Accept': 'application/javascript,text/javascript,*/*'
+        })
+        with urllib.request.urlopen(script_request, timeout=15) as response:
+            script_text = response.read().decode('utf-8', 'replace')
+        match = re.search(r"\bvar\s+API_KEY\s*=\s*['\"]([^'\"]+)['\"]", script_text, re.I)
+        api_key = match.group(1) if match else ''
+        if not api_key:
+            print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': False})
+            return
+        results = []
+        for page_size in (10, 20, 50, 100):
+            query = urllib.parse.urlencode({'codIdioma': 'C', 'numRegistros': str(page_size), 'registroInicial': '1'})
+            body = json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8')
+            api_request = urllib.request.Request(
+                base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + query,
+                data=body,
+                headers={
+                    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                    'Referer': search_page,
+                    'Accept': 'application/json',
+                    'Accept-Language': 'es',
+                    'Content-Type': 'application/json',
+                    'API_KEY': api_key,
+                    'X-Origin': 'WEB'
+                },
+                method='POST'
+            )
+            try:
+                with urllib.request.urlopen(api_request, timeout=20) as response:
+                    payload = json.loads(response.read().decode('utf-8', 'replace'))
+                    rows = payload.get('lstOfertasEmpleo') or []
+                    first = rows[0] if rows else {}
+                    results.append({
+                        'page_size': page_size,
+                        'api_status': response.status,
+                        'list_count': len(rows),
+                        'num_ofertas_lanbide': payload.get('numOfertasLanbide'),
+                        'first_code': first.get('codigo'),
+                        'last_code': rows[-1].get('codigo') if rows else None,
+                        'first_offer_sample': {key: first.get(key) for key in ('descEmpleo','descProvincia','descMunicipio','fechaPublicacion','fechaPublicacion_ISO','urlAmigable','tipoOferta')},
+                        'first_fields': sorted(first.keys())
+                    })
+            except urllib.error.HTTPError as error:
+                results.append({'page_size': page_size, 'api_status': error.code})
+        page_query = urllib.parse.urlencode({'codIdioma': 'C', 'numRegistros': '100', 'registroInicial': '101'})
+        page_request = urllib.request.Request(
+            base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + page_query,
+            data=json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8'),
+            headers={
+                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                'Referer': search_page, 'Accept': 'application/json', 'Accept-Language': 'es',
+                'Content-Type': 'application/json', 'API_KEY': api_key, 'X-Origin': 'WEB'
+            },
+            method='POST'
+        )
+        with urllib.request.urlopen(page_request, timeout=20) as response:
+            page_payload = json.loads(response.read().decode('utf-8', 'replace'))
+            page_rows = page_payload.get('lstOfertasEmpleo') or []
+            results.append({'page_start': 101, 'api_status': response.status, 'list_count': len(page_rows), 'first_code': page_rows[0].get('codigo') if page_rows else None, 'last_code': page_rows[-1].get('codigo') if page_rows else None})
+        print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': True, 'results': results})
+
+    except urllib.error.HTTPError as error:
+        print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'api_status': error.code, 'error': 'HTTPError'})
+    except Exception as error:
+        print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'error': type(error).__name__, 'detail': str(error)[:180]})
+
+
+    detail_url = 'https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG=162026014147'
+    try:
+        detail_request = urllib.request.Request(detail_url, headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+            'Referer': search_page,
+            'Accept': 'text/html,application/xhtml+xml'
+        })
+        with urllib.request.urlopen(detail_request, timeout=15) as response:
+            detail_html = response.read(50000).decode('utf-8', 'replace')
+            title_match = re.search(r'<title[^>]*>(.*?)</title>', detail_html, re.I | re.S)
+            print('LANBIDE_DETAIL_PROBE', {'status': response.status, 'final_url': response.geturl(), 'title': re.sub(r'\s+', ' ', title_match.group(1)).strip()[:140] if title_match else 'no title', 'bytes_sampled': len(detail_html)})
+    except Exception as error:
+        print('LANBIDE_DETAIL_PROBE', {'error': type(error).__name__, 'detail': str(error)[:180]})
+
+
+probe_lanbide_public_api()
 
 
 def navigate(page, name):
@@ -1668,7 +1766,7 @@ with sync_playwright() as p:
         # Log endpoint paths and response shapes only; never log auth values or personal data.
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/')
+            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
@@ -1685,10 +1783,12 @@ with sync_playwright() as p:
                         'host': parsed.netloc,
                         'path': parsed.path,
                         'query_keys': sorted(parse_qs(parsed.query).keys()),
+                        'query_preview': {key: parse_qs(parsed.query).get(key, [''])[0] for key in ('codIdioma', 'numRegistros', 'registroInicial') if key in parse_qs(parsed.query)},
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
+                        'api_key_length': len(request.header_value('api_key') or ''),
                         'authorization_present': bool(request.headers.get('authorization')),
-                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower()) else ''
+                        'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower() or 'lanbide-api/ofertasempleo/consultaofertasempleo' in parsed.path.lower()) else ''
                     })
 
             def capture_portal_response(response):
@@ -1720,7 +1820,7 @@ with sync_playwright() as p:
                     if 'json' in item['content_type'].lower():
                         try:
                             payload = response.json()
-                            sample_fields = ['idOferta','fechaInicio','fechaFin','denominacionPuesto','pais','comunidadAutonoma','provincia','municipio','ofertaPublica','textoLibreDifusion','categoria','subcategoria','ocupacionPrincipal','tipoContrato','puestosOfertados','salarioMensualBrutoMinimo','jornadaLaboral','ubicacionesItinerantes','ubicacionesMultiples']
+                            sample_fields = ['codigo','tipoOferta','referencia','fechaInicio','fechaFin','fechaPublicacion','fechaModificacion','descEmpleo','descPuesto','codPais','descPais','descProvincia','codMunicipio','descMunicipio','modalidadContratacion','discapacidad','numPlazas','medio','urlAmigable','fechaPublicacion_ISO','fechaInicio_ISO','fechaModificacion_ISO','idOferta','denominacionPuesto','pais','provincia','municipio','tipoContrato','salarioMensualBrutoMinimo','jornadaLaboral']
                             if isinstance(payload, list):
                                 item['count'] = len(payload)
                                 if payload and isinstance(payload[0], dict):
