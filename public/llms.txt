@@ -27,3 +27,6 @@ AgroDías reúne herramientas para organizar jornadas, comprender documentos lab
 
 ## Idiomas
 La interfaz del producto está concebida para español, árabe, inglés y francés. El contenido editorial de estas páginas está publicado principalmente en español.
+
+## Transparencia y seguridad
+- /transparencia-y-seguridad/ — privacidad, cuentas, moderación, limitaciones y fuentes oficiales. La página declara expresamente las funciones aún no disponibles y los controles pendientes.
