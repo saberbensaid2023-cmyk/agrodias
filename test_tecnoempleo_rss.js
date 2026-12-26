@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {parseTecnoempleoRssDirectory,parseTecnoempleoFeed,mergeTecnoempleoRss} from './scripts/merge-tecnoempleo-rss.mjs';
 const now=new Date('2026-12-26T12:00:00.000Z');
-const directory='<a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1">Empleo en Álava</a><a href="https://evil.example/alertas-empleo-rss.php?pr=2">Empleo en Madrid</a><a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="/ofertas-trabajo/Huelva">Empleo en Sevilla</a>';
+const directory='<a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1">Empleo en Álava</a><a href="https://evil.example/alertas-empleo-rss.php?pr=2">Empleo en Madrid</a><a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="/ofertas-trabajo/Huelva">Empleo en Sevilla</a><a href="/alertas-empleo-rss.php?pr=88">Empleo en Lugo</a>';
 const feeds=parseTecnoempleoRssDirectory(directory);
-assert.deepEqual(feeds,[{province:'Huelva',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=255'},{province:'Álava',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1'}]);
+assert.deepEqual(feeds,[{province:'Huelva',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=255'},{province:'Álava',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1'},{province:'Lugo',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=88'}]);
 const xml=`<?xml version="1.0"?><rss version="2.0"><channel>
 <item><title><![CDATA[Desarrollador/a Java]]></title><link>https://www.tecnoempleo.com/ofertas-trabajo/empleo/java-123</link><description><![CDATA[<p>Localidad: Huelva. Contrato indefinido &amp; jornada completa.</p>]]></description><pubDate>Fri, 26 Dec 2026 09:00:00 GMT</pubDate></item>
 <item><title>Oferta antigua</title><link>https://www.tecnoempleo.com/ofertas-trabajo/empleo/old-456</link><description>Descripción antigua</description><pubDate>Fri, 01 Jan 2026 09:00:00 GMT</pubDate></item>
