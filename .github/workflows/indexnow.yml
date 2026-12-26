@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'public/**'
+      - '.github/workflows/indexnow.yml'
 jobs:
   indexnow:
     runs-on: ubuntu-latest
