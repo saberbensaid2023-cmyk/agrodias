@@ -49,5 +49,5 @@ for(const phrase of ["workType:'Tipo de trabajo'","workType:'نوع العمل'"
 if(!html.includes("deadline:'Fecha límite'")||!html.includes("deadline:'آخر موعد للتقديم'")||!html.includes("deadline:'Application deadline'")||!html.includes("deadline:'Date limite'"))throw new Error('Missing application deadline translations');
 if(!html.includes("expired:'Plazo vencido'")||!html.includes("expired:'انتهى موعد التقديم'")||!html.includes("expired:'Deadline passed'")||!html.includes("expired:'Date limite dépassée'"))throw new Error('Missing expired-deadline translations');
 if(!html.includes("Date.parse(j.end)<Date.now()?l.expired"))throw new Error('Expired application deadlines must be labelled clearly');
-if(!html.includes("l.source+': '+(j.src||'—')")||!html.includes("l.deadline+': '+(j.end&&Number.isFinite(Date.parse(j.end))"))throw new Error('Job cards must display original source and known application deadline');
+if(!html.includes("l.source+': '+(j.src||'—')")||!html.includes('const deadlineText=deadlineDate?')||!html.includes('deadlineDate.toLocaleDateString(target)'))throw new Error('Job cards must display original source and known application deadline');
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
