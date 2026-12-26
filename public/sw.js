@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'agrodias-shell-v43';
+const CACHE_NAME = 'agrodias-shell-v44';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
@@ -16,6 +16,7 @@ const SHELL_URLS = [
   '/buscar-trabajo-sin-experiencia-espana/',
   '/calcular-salario-dia-hora-caja-kilo/',
   '/calcular-horas-extra-no-pagadas-espana/',
+  '/reclamar-horas-extra-no-pagadas-paso-a-paso/',
   '/centro-ayuda-trabajadores-espana/',
   '/preguntas-vida-laboral-seguridad-social/',
   '/preguntas-jornada-horas-extra-espana/',

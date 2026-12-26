@@ -24,6 +24,8 @@ assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v43'")&&offline.i
 assert.ok(hub.includes('/calcular-horas-extra-no-pagadas-espana/'),'Workers tools hub must link to calculator');
 assert.ok(salary.includes('/calcular-horas-extra-no-pagadas-espana/'),'Salary guide must link to calculator');
 assert.ok(unpaid.includes('/calcular-horas-extra-no-pagadas-espana/'),'Unpaid wages guide must link to calculator');
+assert.ok(page.includes('/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'Calculator must link to the step-by-step claim guide');
+assert.ok(offline.includes("'/reclamar-horas-extra-no-pagadas-paso-a-paso/'"),'Claim guide must be cached in the PWA shell');
 const scripts=[...page.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.ok(scripts.length,'Calculator must have executable JavaScript');
 const handlers={};
