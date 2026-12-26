@@ -153,12 +153,14 @@ assert.equal(clmJobs[1].sector,'Empleo público — Castilla-La Mancha');
 assert.equal(clmJobs[1].deadline,'2026-12-27T23:59:00.000Z');
 const clmWithPublishedDate=mapClmOffers([
  {idOferta:19001,oferta:'Oferta con fecha ISO',empresa:'Empresa de prueba',ubicacion:'Toledo (Toledo)',fechaPublicacion:'2026-12-23',fechaPostulacionHasta:'2026-12-31'},
- {idOferta:19002,oferta:'Oferta con fecha española',empresa:'Empresa de prueba',ubicacion:'Cuenca (Cuenca)',fechaAlta:'22/12/2026'},
- {idOferta:19003,oferta:'Oferta con fecha y hora',empresa:'Empresa de prueba',ubicacion:'Albacete (Albacete)',fechaCreacion:'2026-12-21T10:00:00Z'}
+ {idOferta:19002,oferta:'Oferta con fecha española',empresa:'Empresa de prueba',ubicacion:'Cuenca (Cuenca)',fechaPublicacion:'22/12/2026 09:30'},
+ {idOferta:19003,oferta:'Oferta con fecha y hora',empresa:'Empresa de prueba',ubicacion:'Albacete (Albacete)',fechaPublicacion:'2026-12-21T10:00:00Z'},
+ {idOferta:19004,oferta:'Sin fecha de publicación',empresa:'Empresa de prueba',ubicacion:'Ciudad Real (Ciudad Real)',fechaAlta:'2026-12-20',fechaCreacion:'2026-12-19'}
 ],now);
 assert.equal(clmWithPublishedDate[0].published,'2026-12-23T12:00:00.000Z');
 assert.equal(clmWithPublishedDate[1].published,'2026-12-22T12:00:00.000Z');
 assert.equal(clmWithPublishedDate[2].published,'2026-12-21T12:00:00.000Z');
+assert.equal(clmWithPublishedDate[3].published,undefined,'do not mislabel creation or registration dates as publication dates');
 assert.ok(clmWithPublishedDate[0].description.includes('Publicada: 2026-12-23'));
 assert.throws(()=>mapClmOffers({},now),/not an array/);
 const sceRows=[
