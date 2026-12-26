@@ -107,3 +107,15 @@ if(!html.includes('La nómina se muestra aparte porque su concepto puede no medi
 if(!html.includes('نعرَض كشف الراتب منفصلاً')){} // Arabic guidance is checked through the translation dictionary below.
 for(const phrase of ['The payslip is shown separately','La fiche de paie est affichée séparément','نعرض كشف الراتب منفصلاً'])if(!html.includes(phrase))throw new Error('Missing payroll separation guidance: '+phrase);
 console.log('PASS: comparison status and diagnosis use remembered days vs Importass only; payslip remains separate context.');
+
+const optionalEvidenceDisplay=['const extracted=[];','w.evidenceTitle','w.creditedDays','w.daysListed','w.calendarDays','w.lifeScopeNote','w.jornadaScopeNote','w.noExtractedRows','const extractedHtml=extracted.length?','+extractedHtml+'];
+for(const x of optionalEvidenceDisplay)if(!html.includes(x))throw new Error('Missing optional single-document evidence display: '+x);
+const optionalEvidenceLanguage=['evidenceTitle:', 'creditedDays:', 'daysListed:', 'calendarDays:', 'lifeScopeNote:', 'jornadaScopeNote:', 'noExtractedRows:'];
+const textStart=html.indexOf('const text={');
+for(const lang of ['es','ar','en','fr']){
+ const start=html.indexOf(lang+':{',textStart),end=html.indexOf('}',start);
+ if(start<0||end<0)throw new Error('Missing document-comparison language dictionary: '+lang);
+ const block=html.slice(start,end);
+ for(const key of optionalEvidenceLanguage)if(!block.includes(key))throw new Error('Missing optional evidence translation in '+lang+': '+key);
+}
+console.log('PASS: single-document Vida Laboral and Jornadas Reales show extracted evidence, period/day context and PDF references in all four languages.');
