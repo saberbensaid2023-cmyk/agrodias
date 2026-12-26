@@ -1674,6 +1674,7 @@ with sync_playwright() as p:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
             portal_responses = []
+            captured_lanbide_api_key = {'value': ''}
 
             def capture_portal_request(request):
                 url = request.url
@@ -1681,6 +1682,8 @@ with sync_playwright() as p:
                 if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
                     from urllib.parse import urlparse, parse_qs
                     parsed = urlparse(url)
+                    if portal_name == 'LANBIDE' and 'consultaofertasempleo' in parsed.path.lower():
+                        captured_lanbide_api_key['value'] = request.headers.get('api_key', '')
                     portal_requests.append({
                         'method': request.method,
                         'host': parsed.netloc,
@@ -1729,6 +1732,24 @@ with sync_playwright() as p:
                         }
                     }""")
                     print('LANBIDE_NO_KEY_PROBE', no_key_probe)
+                    keyed_probe = probe.evaluate("""async ({apiKey}) => {
+                        try {
+                            const url = new URL('/lanbide-api/ofertasempleo/consultaOfertasEmpleo', location.origin);
+                            url.searchParams.set('codIdioma', 'es');
+                            url.searchParams.set('numRegistros', '100');
+                            url.searchParams.set('registroInicial', '0');
+                            const response = await fetch(url.toString(), {
+                                method: 'POST',
+                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin, 'api_key': apiKey },
+                                body: JSON.stringify({tipoOferta: 1, lstActividad: []})
+                            });
+                            const payload = await response.json().catch(() => ({}));
+                            return {status: response.status, ok: response.ok, key_captured: Boolean(apiKey), list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
+                        } catch (error) {
+                            return {error: String(error).slice(0, 240), key_captured: Boolean(apiKey)};
+                        }
+                    }""", {'apiKey': captured_lanbide_api_key['value']})
+                    print('LANBIDE_KEYED_PAGE_SIZE_PROBE', keyed_probe)
                     script_hints = probe.evaluate("""async () => {
                         const scripts = Array.from(document.scripts).map(script => script.src).filter(src => src && (src.includes('weblan01-empleo-script.js') || src.includes('/VA/link/')));
                         const results = [];
