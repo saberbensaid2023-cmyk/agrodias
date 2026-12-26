@@ -10,7 +10,7 @@ const llms=fs.readFileSync('public/llms.txt','utf8');
 const sw=fs.readFileSync('public/sw.js','utf8');
 const home=fs.readFileSync('index.html','utf8');
 for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario]]){
- assert.equal((page.match(/<h1\\b/g)||[]).length,1,name+' must have exactly one H1');
+ assert.equal((page.match(/<h1/g)||[]).length,1,name+' must have exactly one H1');
  assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
  assert.ok(page.includes('BreadcrumbList'),name+' must include breadcrumbs');
  assert.ok(page.includes('AgroDías'),name+' must identify the publisher');
