@@ -94,3 +94,6 @@
 .community-owner-edit-form input{width:100%;min-height:44px;border:1px solid #cbd9de;border-radius:9px;padding:9px 10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
 .community-owner-edit-form :where(input,textarea):focus-visible{outline:3px solid #28734e;outline-offset:3px}
 .community-owner-edit-form .community-actions{margin-top:4px}
+
+.community-password-row{display:flex;align-items:stretch;gap:7px;min-width:0}.community-password-row input{flex:1;min-width:0}.community-password-toggle{flex:0 0 auto;min-width:72px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#f2f6f2;color:#234536;font:inherit;font-weight:750}.community-password-help{margin:5px 0 0;color:var(--muted);font-size:.78rem;line-height:1.45}
+@media(max-width:420px){.community-password-row{flex-wrap:wrap}.community-password-toggle{min-height:44px}}
