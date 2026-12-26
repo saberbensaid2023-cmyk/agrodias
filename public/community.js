@@ -241,7 +241,8 @@ function bootCommunity() {
     target.innerHTML=rows.map(row=>{
       const pending=row.status!=='published';
       const type=kind==='listing'?t(row.listing_type):t(row.topic);
-      const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';\n      const author=row.author?.is_public?row.author.display_name:t('member');
+      const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';
+      const author=row.author?.is_public?row.author.display_name:t('member');
       return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+esc(author)+'</span><span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+'</article>';
     }).join('');
   }
