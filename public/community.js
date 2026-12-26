@@ -43,7 +43,7 @@ function bootCommunity() {
       noContact:'No compartas DNI, TIE, pasaporte, nóminas, cuentas bancarias ni teléfonos públicos. No hay chat privado todavía.',
       reply:'Respuesta',comment:'Comentario',comments:'Respuestas',sendComment:'Enviar respuesta',report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
       saved:'Guardado correctamente.',sent:'Enviado. Quedará pendiente de revisión.',error:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.',
-      accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',member:'Miembro de AgroDías',edit:'Guardar cambios'
+      accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',member:'Miembro de AgroDías',edit:'Guardar cambios',grantModerator:'Activar mi cuenta de moderador',moderatorGranted:'Permiso de moderador concedido. Actualizando sesión…'
     },
     ar: {
       authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',
@@ -65,7 +65,7 @@ function bootCommunity() {
       noContact:'لا تنشر رقم الهوية أو TIE أو جواز السفر أو كشوف الأجر أو الحساب البنكي أو رقم الهاتف علناً. لا توجد رسائل خاصة حالياً.',
       reply:'رد',comment:'تعليق',comments:'الردود',sendComment:'إرسال الرد',report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
       saved:'تم الحفظ بنجاح.',sent:'تم الإرسال، وسيبقى قيد المراجعة.',error:'تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.',
-      accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',member:'عضو في AgroDías',edit:'حفظ التعديلات'
+      accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',member:'عضو في AgroDías',edit:'حفظ التعديلات',grantModerator:'تفعيل صلاحية مشرف المجتمع',moderatorGranted:'تم منح صلاحية المشرف. جارٍ تحديث الجلسة…'
     },
     en: {
       authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',
@@ -87,7 +87,7 @@ function bootCommunity() {
       noContact:'Do not post ID, TIE, passport, payslips, bank details or public phone numbers. Private messaging is not available yet.',
       reply:'Reply',comment:'Comment',comments:'Replies',sendComment:'Send reply',report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
       saved:'Saved successfully.',sent:'Submitted. It will remain pending review.',error:'The action could not be completed. Check your details and try again.',
-      accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',member:'AgroDías member',edit:'Save changes'
+      accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',member:'AgroDías member',edit:'Save changes',grantModerator:'Activate my moderator account',moderatorGranted:'Moderator permission granted. Refreshing session…'
     },
     fr: {
       authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',
@@ -109,7 +109,7 @@ function bootCommunity() {
       noContact:'Ne publiez pas de DNI, TIE, passeport, fiches de paie, coordonnées bancaires ni numéro de téléphone public. La messagerie privée n’est pas encore disponible.',
       reply:'Réponse',comment:'Commentaire',comments:'Réponses',sendComment:'Envoyer la réponse',report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
       saved:'Enregistré.',sent:'Envoyé. Le contenu reste en attente de vérification.',error:'Impossible de terminer l’opération. Vérifiez les informations et réessayez.',
-      accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',member:'Membre AgroDías',edit:'Enregistrer les modifications'
+      accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',member:'Membre AgroDías',edit:'Enregistrer les modifications',grantModerator:'Activer mon compte de modérateur',moderatorGranted:'Autorisation de modérateur accordée. Actualisation de la session…'
     }
   };
   let user = null, profile = null, statusText = '', statusError = false, loading = false;
@@ -184,6 +184,29 @@ function bootCommunity() {
     } catch(error){setStatus(errorMessage(error),true);}
   }
 
+  async function grantModerator() {
+    if(user?.id!=='78d3a098-5666-4214-9a13-29ad8f25505b'||user.app_metadata?.community_moderator===true)return;
+    const button=root.querySelector('#communityGrantModerator');if(button)button.disabled=true;
+    try {
+      const {data}=await supabase.auth.getSession();
+      const token=data.session?.access_token;
+      if(!token)throw new Error(t('error'));
+      const response=await fetch(SUPABASE_URL+'/functions/v1/community-account',{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({action:'bootstrap_moderator'})
+      });
+      const result=await response.json().catch(()=>({error:t('error')}));
+      if(!response.ok||!result.success)throw new Error(result.error||t('error'));
+      const {data:refreshed,error}=await supabase.auth.refreshSession();
+      if(error)throw error;
+      user=refreshed.user;
+      if(user?.app_metadata?.community_moderator!==true)throw new Error('Permission was saved, but the refreshed session does not contain the moderator claim. Sign out and sign in again.');
+      await renderDashboard();
+      setStatus(t('moderatorGranted'));
+    } catch(error){setStatus(errorMessage(error),true);if(button)button.disabled=false;}
+  }
+
   async function deleteAccount() {
     if(!window.confirm(t('deleteAccountConfirm')))return;
     const button=root.querySelector('#communityDeleteAccount');if(button)button.disabled=true;
@@ -220,7 +243,9 @@ function bootCommunity() {
   const listingTypes=['job_search','job_offer','housing','transport','service'];
   const topics=['rights','companies','housing_transport','seasonal_work','benefits','general'];
   function renderDashboard() {
-    root.innerHTML = '<div class="community-shell"><section class="community-card"><div class="community-profile-line"><div><h2>'+t('hello')+', '+esc(profile.display_name)+'</h2><p class="community-muted">'+t(profile.account_type==='employer'?'employer':'worker')+' · '+esc(profile.profession||'')+' · '+esc(provinces.find(p=>p[0]===profile.province_code)?.[1]||'España')+'</p></div><div class="community-actions"><button class="btn outline" type="button" id="communityEditProfile">'+t('editProfile')+'</button><button class="btn soft" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></div><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('moderation')+' '+t('noContact')+'</div><div class="community-disclaimer">'+t('unverifiedAccounts')+'</div><section class="community-card"><h2>'+t('listingTitle')+'</h2><form id="communityListingForm" class="community-grid"><div class="community-field"><label for="communityListingType">'+t('listingType')+'</label><select id="communityListingType">'+listingTypes.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field"><label for="communityListingProvince">'+t('province')+'</label><select id="communityListingProvince" required>'+provinceOptions(profile.province_code)+'</select></div><div class="community-field"><label for="communityListingTown">'+t('municipality')+'</label><input id="communityListingTown" maxlength="80" value="'+esc(profile.municipality||'')+'"></div><div class="community-field"><label for="communityListingProfession">'+t('profession')+'</label><input id="communityListingProfession" maxlength="80" value="'+esc(profile.profession||'')+'"></div><div class="community-field full"><label for="communityListingTitle">'+t('title')+'</label><input id="communityListingTitle" required minlength="8" maxlength="100"></div><div class="community-field full"><label for="communityListingBody">'+t('body')+'</label><textarea id="communityListingBody" required minlength="20" maxlength="2000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishListing')+'</button></div></form></section><section class="community-card"><h2>'+t('postTitle')+'</h2><form id="communityPostForm" class="community-grid"><div class="community-field full"><label for="communityTopic">'+t('topic')+'</label><select id="communityTopic">'+topics.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field full"><label for="communityPostTitle">'+t('title')+'</label><input id="communityPostTitle" required minlength="8" maxlength="120"></div><div class="community-field full"><label for="communityPostBody">'+t('body')+'</label><textarea id="communityPostBody" required minlength="20" maxlength="3000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishPost')+'</button></div></form></section><section class="community-card"><h2>'+t('listings')+'</h2><div id="communityListingsFeed" class="community-feed"><div class="community-empty">…</div></div></section><section class="community-card"><h2>'+t('discussions')+'</h2><div id="communityPostsFeed" class="community-feed"><div class="community-empty">…</div></div></section></div>';
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><div class="community-profile-line"><div><h2>'+t('hello')+', '+esc(profile.display_name)+'</h2><p class="community-muted">'+t(profile.account_type==='employer'?'employer':'worker')+' · '+esc(profile.profession||'')+' · '+esc(provinces.find(p=>p[0]===profile.province_code)?.[1]||'España')+'</p></div><div class="community-actions">'+(user.id==='78d3a098-5666-4214-9a13-29ad8f25505b'&&user.app_metadata?.community_moderator!==true?'<button class="btn primary" type="button" id="communityGrantModerator">'+t('grantModerator')+'</button>':'')+'<button class="btn outline" type="button" id="communityEditProfile">'+t('editProfile')+'</button><button class="btn soft" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></div><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('moderation')+' '+t('noContact')+'</div><div class="community-disclaimer">'+t('unverifiedAccounts')+'</div><section class="community-card"><h2>'+t('listingTitle')+'</h2><form id="communityListingForm" class="community-grid"><div class="community-field"><label for="communityListingType">'+t('listingType')+'</label><select id="communityListingType">'+listingTypes.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field"><label for="communityListingProvince">'+t('province')+'</label><select id="communityListingProvince" required>'+provinceOptions(profile.province_code)+'</select></div><div class="community-field"><label for="communityListingTown">'+t('municipality')+'</label><input id="communityListingTown" maxlength="80" value="'+esc(profile.municipality||'')+'"></div><div class="community-field"><label for="communityListingProfession">'+t('profession')+'</label><input id="communityListingProfession" maxlength="80" value="'+esc(profile.profession||'')+'"></div><div class="community-field full"><label for="communityListingTitle">'+t('title')+'</label><input id="communityListingTitle" required minlength="8" maxlength="100"></div><div class="community-field full"><label for="communityListingBody">'+t('body')+'</label><textarea id="communityListingBody" required minlength="20" maxlength="2000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishListing')+'</button></div></form></section><section class="community-card"><h2>'+t('postTitle')+'</h2><form id="communityPostForm" class="community-grid"><div class="community-field full"><label for="communityTopic">'+t('topic')+'</label><select id="communityTopic">'+topics.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field full"><label for="communityPostTitle">'+t('title')+'</label><input id="communityPostTitle" required minlength="8" maxlength="120"></div><div class="community-field full"><label for="communityPostBody">'+t('body')+'</label><textarea id="communityPostBody" required minlength="20" maxlength="3000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishPost')+'</button></div></form></section><section class="community-card"><h2>'+t('listings')+'</h2><div id="communityListingsFeed" class="community-feed"><div class="community-empty">…</div></div></section><section class="community-card"><h2>'+t('discussions')+'</h2><div id="communityPostsFeed" class="community-feed"><div class="community-empty">…</div></div></section></div>';
+    const grantButton=root.querySelector('#communityGrantModerator');
+    if(grantButton) grantButton.addEventListener('click',grantModerator);
     root.querySelector('#communityEditProfile').addEventListener('click',renderProfileForm);
     root.querySelector('#communitySignout').addEventListener('click',signOut);
     root.querySelector('#communityDeleteAccount').addEventListener('click',deleteAccount);
