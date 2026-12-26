@@ -305,9 +305,12 @@ with sync_playwright() as p:
         page.route("https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/**",
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("window.__geoCalls=0; Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => {window.__geoCalls++; success({coords: {latitude: 37.2005, longitude: -7.3233}})}}})")
+        page.add_init_script("""(() => { window.__agroLayoutShifts=[]; try { const observer=new PerformanceObserver(list => { for (const entry of list.getEntries()) { if (!entry.hadRecentInput) window.__agroLayoutShifts.push({value:entry.value,startTime:Math.round(entry.startTime),sources:(entry.sources||[]).map(source=>({node:source.node?.outerHTML?.slice(0,180)||'',previousRect:source.previousRect,currentRect:source.currentRect}))}); } }); observer.observe({type:'layout-shift',buffered:true}); } catch (error) { window.__agroLayoutShiftObserverError=String(error); } })(); """)
         page.on('pageerror', lambda error: print('BROWSER PAGE ERROR:', error))
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
+        page.wait_for_timeout(3000)
+        print('LAYOUT_SHIFT_AUDIT', json.dumps({'entries': page.evaluate('window.__agroLayoutShifts || []'), 'observer_error': page.evaluate('window.__agroLayoutShiftObserverError || null')}))
         # Exercise the published overtime calculator as a real mobile page.
         overtime_page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
         try:
