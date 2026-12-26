@@ -602,7 +602,7 @@ with sync_playwright() as p:
         assert page.locator('#salaryMethod').locator('option').count() == 4
         switch_language(page, 'es')
         print('PASS: the four-mode salary tracker remains integrated and localized after navigation/reload')
-                navigate(page, 'training')
+        navigate(page, 'training')
         # Advanced legacy tools are intentionally collapsed; open them before
         # testing their calculator fields. open them before
         # testing their calculator fields.
