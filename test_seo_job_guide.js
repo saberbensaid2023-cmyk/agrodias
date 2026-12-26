@@ -14,6 +14,20 @@ assert.ok(guide.includes('https://www.empleate.gob.es/empleo'),'SEO guide must l
 assert.ok(guide.includes('https://eures.europa.eu/jobseekers_es'),'SEO guide must link to EURES');
 assert.ok(sitemap.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must be in the sitemap');
 assert.ok(offers.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must have an internal contextual link');
+const landingPages=[
+ ['workday guide','public/registro-jornadas-trabajo/index.html'],
+ ['agricultural workday guide','public/registro-jornadas-trabajo-agricola/index.html'],
+ ['Importass comparison guide','public/comparar-dias-importass/index.html'],
+ ['document guide','public/entender-documentos-laborales/index.html'],
+ ['training guide','public/formacion-profesional-espana/index.html'],
+];
+for(const [name,path] of landingPages){
+ const page=fs.readFileSync(path,'utf8');
+ assert.ok(page.includes('name="twitter:title"'),' '+name+' must define an explicit Twitter/X title');
+ assert.ok(page.includes('name="twitter:description"'),' '+name+' must define an explicit Twitter/X description');
+ assert.ok(page.includes('name="twitter:card" content="summary_large_image"'),' '+name+' must use a large social preview card');
+ assert.ok(page.includes('property="og:image"'),' '+name+' must define a social preview image');
+}
 for(const [name,page] of [['homepage',home],['job guide',guide],['salary guide',salary],['job listings',offers]]) {
  assert.ok(page.includes('property="og:image"'),' '+name+' must define a social preview image');
  assert.ok(page.includes('name="twitter:image"'),' '+name+' must define a Twitter/X preview image');
