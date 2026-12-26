@@ -10,7 +10,7 @@ assert.ok(page.includes('name="description"'),'Hub page must include a meta desc
 assert.ok(page.includes('rel="canonical"'),'Hub page must include a canonical URL');
 assert.ok(page.includes('application/ld+json') && page.includes('FAQPage'),'Hub page must include FAQ structured data');
 assert.ok(page.includes('BreadcrumbList'),'Hub page must include breadcrumb structured data');
-assert.ok(sitemap.includes('https://agrodias.onrender.com/herramientas-trabajadores-espana/'),'Hub page must be in sitemap');
+assert.ok(sitemap.includes('https://agrodias.es/herramientas-trabajadores-espana/'),'Hub page must be in sitemap');
 assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'OAI Search crawler must remain allowed');
 assert.ok(robots.includes('/llms.txt'),'Robots must point to the machine-readable overview');
 for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','comparar-dias-importass','entender-documentos-laborales','calcular-salario-dia-hora-caja-kilo','formacion-profesional-espana']) assert.ok(page.includes('href="/'+slug+'/"'),'Hub must link to '+slug);
