@@ -36,6 +36,11 @@ assert.ok(moderator.includes('community_reports')&&moderator.includes('remove_re
 assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Moderator UI must rely on trusted app metadata');
 assert.ok(!client.includes('service_role')&&!client.includes('sb_secret_'),'No privileged key may be shipped to the browser');
 assert.ok(css.includes('.community-card')&&css.includes('@media(max-width:620px)'),'Community UI must have responsive styles');
+assert.ok(css.includes('min-height:44px'),'Community interactive controls must meet minimum touch target height');
+assert.ok(css.includes(':focus-visible')&&css.includes('outline-offset:3px'),'Community controls must have visible keyboard focus');
+assert.ok(css.includes('font-size:16px'),'Community form fields must avoid mobile browser zoom on focus');
+assert.ok(css.includes('prefers-reduced-motion:reduce'),'Community must respect reduced-motion preferences');
+assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'),'Community profile actions must remain usable on narrow screens');
 assert.ok(client.includes('unverifiedAccounts')&&client.includes("t(profile.account_type==='employer'?'employer':'worker')"),'Community dashboard must identify account type and clearly disclose that accounts and job offers are not verified');
 assert.ok(client.includes("communityExperienceField').hidden=employer")&&client.includes("communityAvailableField').hidden=employer")&&client.includes("employerBioLabel"),'Employer profiles must not show worker-only experience/availability fields and must use a business description label');
 assert.ok(schema.includes('is_public boolean not null default false'),'Profiles must be private by default');
