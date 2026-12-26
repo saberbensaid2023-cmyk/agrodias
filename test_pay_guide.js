@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const guide=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
+const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
+const offline=fs.readFileSync('public/sw.js','utf8');
+const agricultural=fs.readFileSync('public/registro-jornadas-trabajo-agricola/index.html','utf8');
+assert.equal(guide.split('<h1').length-1,1,'Guide must have one H1');
+assert.ok(guide.includes('name="description"'),'Guide must have a meta description');
+assert.ok(guide.includes('rel="canonical"'),'Guide must declare a canonical URL');
+assert.ok(guide.includes('BreadcrumbList'),'Guide must include breadcrumb structured data');
+for(const term of ['por día','por hora','por caja','por kilo','pagos recibidos','horas extra']) assert.ok(guide.toLowerCase().includes(term),'Guide must explain '+term);
+assert.ok(guide.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),'Guide must link to the Workers Statute');
+assert.ok(guide.includes('/#agroPageWorker'),'Guide must link to the pay tools');
+assert.ok(sitemap.includes('/calcular-salario-dia-hora-caja-kilo/'),'Guide must be in the sitemap');
+assert.ok(offline.includes("const CACHE_NAME = 'agrodias-shell-v40'")&&offline.includes("'/calcular-salario-dia-hora-caja-kilo/'"),'Guide must be included in the offline shell');
+assert.ok(agricultural.includes('/calcular-salario-dia-hora-caja-kilo/'),'Agricultural guide must link contextually to the pay guide');
+console.log('PASS pay guide: SEO metadata, four pay units, official reference, internal links, sitemap and offline shell');
