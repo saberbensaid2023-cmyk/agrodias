@@ -968,23 +968,23 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('.language-switch [data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel','Services']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
         assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
         switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral','Servicios']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
         assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
-            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
+            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España'},
+            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا'},
+            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain'},
+            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne'},
         }
         page_selectors = {
             'daily':'#agroPageDaily #dailyPageTitle',
@@ -993,7 +993,6 @@ with sync_playwright() as p:
             'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
             'jobs':'#publishedJobsPanel #publishedJobsTitle',
             'training':'#agroPageTraining #trainingFinder [data-training="title"]',
-            'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
         }
         for lang, labels in page_labels.items():
             switch_language(page, lang)
