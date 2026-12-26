@@ -1721,7 +1721,8 @@ with sync_playwright() as p:
                             url.searchParams.set('registroInicial', '0');
                             const response = await fetch(url.toString(), {
                                 method: 'POST',
-                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin }
+                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin },
+                                signal: AbortSignal.timeout(20000)
                             });
                             const payload = await response.json().catch(() => ({}));
                             return {status: response.status, ok: response.ok, top_keys: Object.keys(payload).slice(0, 20), total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, list_count: payload.lstOfertasEmpleo?.length || 0};
@@ -1743,7 +1744,8 @@ with sync_playwright() as p:
                             const response = await fetch(url.toString(), {
                                 method: 'POST',
                                 headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': 'WEB', 'API_KEY': apiKey },
-                                body: JSON.stringify({tipoOferta: 1, lstActividad: []})
+                                body: JSON.stringify({tipoOferta: 1, lstActividad: []}),
+                                signal: AbortSignal.timeout(20000)
                             });
                             const payload = await response.json().catch(() => ({}));
                             return {status: response.status, ok: response.ok, key_found: Boolean(apiKey), key_length: apiKey.length, list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
