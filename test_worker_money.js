@@ -29,7 +29,7 @@ assert.ok(html.includes("m==='kg'?0:num('salaryOvertime')"));
 assert.ok(html.includes("kg?w.quantityKg:w.quantityBox"));
 
 assert.ok(sw.includes("'/worker-money.js'"));
-assert.ok(sw.includes('agrodias-shell-v41'));
+assert.ok(sw.includes('agrodias-shell-v42'));
 assert.ok(moneyScript.includes('const dicts={'));
 assert.ok(!moneyScript.includes('const dictionaries={'));
 console.log('PASS worker pay calculations, page integration and PWA cache');
