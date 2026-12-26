@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const guide=fs.readFileSync('public/buscar-trabajo-sin-experiencia-espana/index.html','utf8');
+const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
+const offers=fs.readFileSync('public/ofertas-empleo-espana/index.html','utf8');
+assert.equal((guide.match(/<h1\\b/gi)||[]).length,1,'SEO guide must have one H1');
+assert.ok(guide.includes('name="description"'),'SEO guide must have a meta description');
+assert.ok(guide.includes('rel="canonical"'),'SEO guide must declare a canonical URL');
+assert.ok(guide.includes('BreadcrumbList'),'SEO guide must include breadcrumb structured data');
+assert.ok(guide.includes('https://www.empleate.gob.es/empleo'),'SEO guide must link to the public employment portal');
+assert.ok(guide.includes('https://eures.europa.eu/jobseekers_es'),'SEO guide must link to EURES');
+assert.ok(sitemap.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must be in the sitemap');
+assert.ok(offers.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must have an internal contextual link');
+console.log('PASS job-search SEO guide, metadata, official links, sitemap and internal linking');
