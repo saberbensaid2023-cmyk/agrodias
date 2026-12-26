@@ -36,3 +36,13 @@
 
 .community-card .btn.warn{background:#fff0f0;color:#8f2f36;border:1px solid #e8caca}
 .community-card .btn.warn:hover{background:#ffe5e5}
+
+.community-auth-shell{max-width:520px;margin:22px auto}
+.community-auth-card{text-align:center;padding:clamp(20px,5vw,32px)}
+.community-auth-card h2{font-size:1.35rem;margin:10px 0 7px}
+.community-auth-mark{width:54px;height:54px;margin:0 auto 12px;border-radius:16px;background:#e8f3ec;color:#24623f;display:grid;place-items:center;font-size:1.65rem;font-weight:900}
+.community-auth-actions{display:grid;gap:10px;margin-top:20px}
+.community-auth-actions .btn{width:100%;min-height:48px;justify-content:center}
+.community-auth-link{border:0;background:transparent;color:#276647;text-decoration:underline;font:inherit;font-size:.86rem;font-weight:700;padding:12px 8px;cursor:pointer}
+.community-auth-card .community-grid{text-align:start}
+.community-auth-card .community-actions{justify-content:center}
