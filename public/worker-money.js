@@ -20,10 +20,6 @@
   if(typeof document==='undefined') return;
 
   const $=id=>document.getElementById(id);
-  // The main page now owns the four-mode salary tracker. Keep the legacy
-  // helper exports for unit tests, but do not replace the live tracker UI,
-  // attach duplicate handlers, or inject the retired setup panel.
-  if($('salaryMethod')?.options?.length===4) return;
   const lang=()=> $('language')?.value||'es';
   const dicts={
     es:{overtimeSame:'¿La hora extra cuesta lo mismo que la hora normal?',yes:'Sí, el mismo precio',no:'No, otro precio',hoursTotal:'Horas trabajadas en total',overtimeRate:'Precio de cada hora extra (€)',cycleSummary:'Resumen de tu periodo',continue:'Sí, continuar igual',restart:'No, empezar un trabajo nuevo',cycleQuestion:'¿Quieres seguir con las mismas condiciones?',dailyReminder:'Recordarme cada día que anote mi trabajo',reminderTime:'Hora del recordatorio',reminderNote:'El aviso funciona mientras AgroDías esté abierto. El navegador debe permitir las notificaciones.',reminderToday:'No olvides registrar las horas o cajas de hoy.',budgetTitle:'Mi dinero y mi presupuesto',budgetLead:'Organiza lo que has cobrado y tus gastos. Las cantidades son tuyas: AgroDías no fija una meta de ahorro.',budgetMonth:'Mes',budgetIncome:'Otros ingresos cobrados este mes (€)',rent:'Vivienda / alquiler',food:'Comida',transport:'Coche y transporte',bills:'Facturas',debts:'Deudas y pagos pendientes',family:'Ayuda a familiares (opcional)',emergency:'Dinero reservado para emergencias',budgetReceived:'Dinero cobrado y registrado',budgetTotal:'Gastos y reservas',budgetLeft:'Te queda después de todo',budgetNoIncome:'Registra lo que realmente has cobrado para calcular tu presupuesto.',budgetDeficit:'Tus gastos y reservas superan el dinero disponible. Revisa primero los gastos esenciales y evita contar dinero que aún no has cobrado.',budgetPositive:'Este es el dinero que queda después de tus gastos y reservas. Puedes guardar una parte en tu cuenta o en un lugar seguro. Si te alcanza, también puedes reservar algo para emergencias o ayudar a tus seres queridos; es opcional.',budgetSuggestion:'Idea opcional: podrías guardar aproximadamente el 10 % de lo que queda: {amount}.',budgetFamilyTip:'Si quieres y puedes, piensa en tus padres o en alguien cercano. Incluso una pequeña ayuda puede ser valiosa, pero nunca a costa de vivienda, comida o facturas esenciales.',budgetDisclaimer:'El cálculo usa los pagos que has marcado como recibidos, más otros ingresos que escribas. No mueve dinero ni accede a tu banco.',archive:'El historial anterior se conserva en tu dispositivo.',saveDay:'Guardar jornada',invalid:'Comprueba la fecha, la empresa y las horas o cajas.',saved:'Jornada guardada.',paid:'Pago registrado.',empty:'Todavía no hay registros en este periodo.',periodEnded:'Ha terminado el periodo de pago.',earned:'Ganado',boxes:'Cajas',hours:'Horas',payment:'Pago recibido',delete:'Eliminar',confirmDelete:'¿Eliminar este registro?',clearHistory:'Borrar todo el historial',confirmClear:'¿Quieres borrar todo el historial? Esta acción no se puede deshacer.',sameRate:'Mismo precio',differentRate:'Precio distinto',day:'Por día',box:'Por caja',week:'Cada 7 días',fortnight:'Cada 15 días',month:'Cada mes',salaryTitle:'Mi salario y mis pagos',setupTitle:'Condiciones de trabajo',setupEdit:'Editar condiciones',setupSave:'Guardar condiciones',setupSummary:'Condiciones guardadas',salaryLead:'Registra tu jornada y compara lo que te corresponde con lo que recibes.',company:'Empresa / finca',base:'Salario diario (€)',standard:'Horas normales del día',rate:'Precio por caja (€)',date:'Fecha de trabajo',quantity:'Número de cajas',paymentDate:'Fecha de cobro',paymentAmount:'Dinero recibido (€)',recordPayment:'Registrar dinero recibido',export:'Exportar cuenta',periodDate:'Inicio del periodo',cycle:'¿Cada cuánto te pagan?',method:'¿Cómo te pagan?',preview:'Introduce las horas o cajas para calcular el importe.'},
@@ -41,6 +37,84 @@
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved&&Array.isArray(saved.days)&&Array.isArray(saved.payments))state={...state,...saved,settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{}};}catch{}
   let budgetStore={};try{budgetStore=JSON.parse(localStorage.getItem(BUDGET_KEY)||'{}')||{}}catch{}
   let reminder={enabled:false,time:'20:00'};try{reminder={...reminder,...JSON.parse(localStorage.getItem(REMINDER_KEY)||'{}')}}catch{}
+
+  if($('salaryMethod')?.options?.length===4){
+    const section=$('salaryTracker');
+    if(!section)return;
+    const budget=document.createElement('section');
+    budget.className='card';budget.id='workerBudget';budget.style.margin='14px 0';
+    budget.innerHTML='<h2 id="budgetTitle"></h2><p class="lead" id="budgetLead"></p><div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label for="budgetMonth" id="budgetMonthLabel"></label><input id="budgetMonth" type="month"></div><div class="field"><label for="budgetOtherIncome" id="budgetIncomeLabel"></label><input id="budgetOtherIncome" type="number" min="0" step=".01" inputmode="decimal" value="0"></div><div class="field"><label for="budgetRent" id="budgetRentLabel"></label><input id="budgetRent" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetFood" id="budgetFoodLabel"></label><input id="budgetFood" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetTransport" id="budgetTransportLabel"></label><input id="budgetTransport" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetBills" id="budgetBillsLabel"></label><input id="budgetBills" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetDebts" id="budgetDebtsLabel"></label><input id="budgetDebts" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetFamily" id="budgetFamilyLabel"></label><input id="budgetFamily" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="budgetEmergency" id="budgetEmergencyLabel"></label><input id="budgetEmergency" type="number" min="0" step=".01" value="0"></div></div><div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="stat"><span id="budgetReceivedLabel"></span><b id="budgetReceived">0 €</b></div><div class="stat"><span id="budgetTotalLabel"></span><b id="budgetTotal">0 €</b></div><div class="stat accent"><span id="budgetLeftLabel"></span><b id="budgetLeft">0 €</b></div></div><div id="budgetAdvice" class="insight" role="status" aria-live="polite"></div><p id="budgetFamilyTip" class="hint"></p><p id="budgetDisclaimer" class="hint"></p>';
+    section.insertAdjacentElement('afterend',budget);
+    const reminderBox=document.createElement('div');
+    reminderBox.className='insight';reminderBox.id='salaryReminderBox';
+    reminderBox.innerHTML='<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="salaryReminderEnabled" style="width:auto"><span id="salaryReminderLabel"></span></label><div class="field" style="margin-top:8px"><label for="salaryReminderTime" id="salaryReminderTimeLabel"></label><input id="salaryReminderTime" type="time" value="20:00"></div><small id="salaryReminderNote" class="hint"></small><p id="salaryReminderStatus" class="hint" role="status"></p>';
+    budget.insertAdjacentElement('afterend',reminderBox);
+    function renderBudgetLanguage(){
+      const ids={budgetTitle:'budgetTitle',budgetLead:'budgetLead',budgetMonthLabel:'budgetMonth',budgetIncomeLabel:'budgetIncome',budgetRentLabel:'rent',budgetFoodLabel:'food',budgetTransportLabel:'transport',budgetBillsLabel:'bills',budgetDebtsLabel:'debts',budgetFamilyLabel:'family',budgetEmergencyLabel:'emergency',budgetReceivedLabel:'budgetReceived',budgetTotalLabel:'budgetTotal',budgetLeftLabel:'budgetLeft',budgetDisclaimer:'budgetDisclaimer'};
+      Object.entries(ids).forEach(([id,key])=>{if($(id))$(id).textContent=t(key)});
+      $('salaryReminderLabel').textContent=t('dailyReminder');
+      $('salaryReminderTimeLabel').textContent=t('reminderTime');
+      $('salaryReminderNote').textContent=t('reminderNote');
+    }
+    function budgetValues(){const month=$('budgetMonth').value||today().slice(0,7);return budgetStore[month]||{};}
+    function saveBudget(){
+      const month=$('budgetMonth').value||today().slice(0,7),values={};
+      ['OtherIncome','Rent','Food','Transport','Bills','Debts','Family','Emergency'].forEach(k=>values[k]=Math.max(0,Number($('budget'+k).value)||0));
+      budgetStore[month]=values;
+      try{localStorage.setItem(BUDGET_KEY,JSON.stringify(budgetStore));}catch{}
+      renderBudget();
+    }
+    function renderBudget(){
+      const month=$('budgetMonth').value||today().slice(0,7),v=budgetValues();
+      ['OtherIncome','Rent','Food','Transport','Bills','Debts','Family','Emergency'].forEach(k=>{const el=$('budget'+k);if(document.activeElement!==el)el.value=v[k]??0;});
+      let salaryData={};try{salaryData=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+      const received=(salaryData.payments||[]).filter(x=>String(x.date||'').slice(0,7)===month).reduce((s,x)=>s+(Number(x.amount)||0),0)+(Number(v.OtherIncome)||0);
+      const total=['Rent','Food','Transport','Bills','Debts','Family','Emergency'].reduce((s,k)=>s+(Number(v[k])||0),0),left=received-total;
+      $('budgetReceived').textContent=money(received);$('budgetTotal').textContent=money(total);$('budgetLeft').textContent=money(left);
+      $('budgetAdvice').textContent=received<=0?t('budgetNoIncome'):left<0?t('budgetDeficit'):t('budgetPositive')+' '+t('budgetSuggestion').replace('{amount}',money(Math.round(left*0.1*100)/100));
+      $('budgetFamilyTip').textContent=received>0&&left>=0?t('budgetFamilyTip'):'';
+    }
+    $('budgetMonth').value=today().slice(0,7);
+    $('budgetMonth').addEventListener('change',renderBudget);
+    ['OtherIncome','Rent','Food','Transport','Bills','Debts','Family','Emergency'].forEach(k=>$('budget'+k).addEventListener('input',saveBudget));
+    renderBudgetLanguage();renderBudget();
+    if($('salaryReceived')){
+      new MutationObserver(renderBudget).observe($('salaryReceived'),{childList:true,characterData:true,subtree:true});
+    }
+    const saveReminder=()=>{
+      reminder.enabled=$('salaryReminderEnabled').checked;reminder.time=$('salaryReminderTime').value||'20:00';
+      try{localStorage.setItem(REMINDER_KEY,JSON.stringify(reminder));}catch{}
+      scheduleReminder();
+    };
+    $('salaryReminderEnabled').checked=!!reminder.enabled;
+    $('salaryReminderTime').value=reminder.time||'20:00';
+    $('salaryReminderEnabled').addEventListener('change',async()=>{
+      if($('salaryReminderEnabled').checked&&'Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}
+      saveReminder();
+    });
+    $('salaryReminderTime').addEventListener('change',saveReminder);
+    let reminderTimer=null;
+    function scheduleReminder(){
+      if(reminderTimer)clearTimeout(reminderTimer);
+      if(!reminder.enabled)return;
+      const [h,min]=(reminder.time||'20:00').split(':').map(Number),now=new Date(),next=new Date(now);
+      next.setHours(h,min,0,0);if(next<=now)next.setDate(next.getDate()+1);
+      reminderTimer=setTimeout(()=>{
+        const date=today();let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+        const already=(saved.days||[]).some(x=>x.date===date);
+        if(!already){
+          $('salaryReminderStatus').textContent=t('reminderToday');
+          if('Notification'in window&&Notification.permission==='granted')new Notification('AgroDías',{body:t('reminderToday')});
+        }
+        scheduleReminder();
+      },Math.min(next-now,2147480000));
+    }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleReminder()});
+    scheduleReminder();
+    $('language')?.addEventListener('change',renderBudgetLanguage);
+    document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(renderBudgetLanguage,0)));
+    return;
+  }
   const controls=['salaryMethod','salaryCycle','salaryPeriodDate','salaryAddDay','salaryClearAll','salaryAddPayment','salaryExport','salaryPaymentDate','salaryPaymentAmount','salaryCompany','salaryBase','salaryStandardHours','salaryRate','salaryDate','salaryHours','salaryQty','salaryOvertimeRate','salaryOvertimeFactor'];
   controls.forEach(id=>{const el=$(id);if(el){const copy=el.cloneNode(true);el.replaceWith(copy)}});
   const section=$('salaryTracker');
