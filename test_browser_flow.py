@@ -1729,6 +1729,27 @@ with sync_playwright() as p:
                         }
                     }""")
                     print('LANBIDE_NO_KEY_PROBE', no_key_probe)
+                    script_hints = probe.evaluate("""async () => {
+                        const scripts = Array.from(document.scripts).map(script => script.src).filter(src => src && (src.includes('weblan01-empleo-script.js') || src.includes('/VA/link/')));
+                        const results = [];
+                        for (const src of scripts) {
+                            try {
+                                const text = await fetch(src).then(response => response.text());
+                                for (const term of ['api_key', 'apiKey', 'API_KEY', 'consultaOfertasEmpleo', 'x-origin']) {
+                                    const index = text.toLowerCase().indexOf(term.toLowerCase());
+                                    if (index < 0) continue;
+                                    let snippet = text.slice(Math.max(0, index - 140), Math.min(text.length, index + 220));
+                                    snippet = snippet.replace(/(['\"])[A-Za-z0-9._~+\\/=:-]{16,}\\1/g, '$1[REDACTED]$1');
+                                    snippet = snippet.replace(/(api[_-]?key\\s*[:=]\\s*)[^,;})]+/ig, '$1[REDACTED]');
+                                    results.push({src, term, snippet});
+                                }
+                            } catch (error) {
+                                results.push({src, error: String(error).slice(0, 120)});
+                            }
+                        }
+                        return results.slice(0, 20);
+                    }""")
+                    print('LANBIDE_SCRIPT_HINTS', script_hints)
                 response_summaries = []
                 for response in portal_responses[:80]:
                     item = {
