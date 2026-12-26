@@ -1676,15 +1676,15 @@ with sync_playwright() as p:
             portal_responses = []
             captured_lanbide_api_key = {'value': ''}
 
-            def capture_portal_request(request):
+            def capture_portal_request(request, current_portal=portal_name):
                 url = request.url
                 lower = url.lower()
                 if request.resource_type in ('xhr', 'fetch') or any(token in lower for token in ('api', 'oferta', 'empleo', 'candidatura')):
                     from urllib.parse import urlparse, parse_qs
                     parsed = urlparse(url)
-                    if portal_name == 'LANBIDE' and 'consultaofertasempleo' in parsed.path.lower():
+                    if current_portal == 'LANBIDE' and 'consultaofertasempleo' in parsed.path.lower():
                         request_headers = request.all_headers()
-                        captured_lanbide_api_key['value'] = next((value for name, value in request_headers.items() if name.lower() == 'api_key'), '')
+                        captured_lanbide_api_key['value'] = request.header_value('api_key') or next((value for name, value in request_headers.items() if name.lower() == 'api_key'), '')
                     portal_requests.append({
                         'method': request.method,
                         'host': parsed.netloc,
@@ -1692,6 +1692,7 @@ with sync_playwright() as p:
                         'query_keys': sorted(parse_qs(parsed.query).keys()),
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
+                        'api_key_length': len(request.header_value('api_key') or ''),
                         'authorization_present': bool(request.headers.get('authorization')),
                         'post_data_preview': (request.post_data or '')[:2500] if request.method == 'POST' and ('ofertaspublicadas' in parsed.path.lower() or 'trabajaceuta' in parsed.netloc.lower() or 'lanbide-api/ofertasempleo/consultaofertasempleo' in parsed.path.lower()) else ''
                     })
