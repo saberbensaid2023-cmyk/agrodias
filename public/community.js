@@ -25,7 +25,7 @@ function bootCommunity() {
   const words = {
     es: {
       authTitle:'Entra en la comunidad',authLead:'Crea una cuenta para publicar anuncios y participar. Tu correo no se muestra en tu perfil.',
-      email:'Correo electrónico',password:'Contraseña (mínimo 8 caracteres)',signup:'Crear cuenta',signin:'Entrar',signout:'Cerrar sesión',deleteAccount:'Eliminar mi cuenta',deleteAccountConfirm:'¿Eliminar tu cuenta y todos tus anuncios, temas y respuestas? Esta acción no se puede deshacer.',accountDeleted:'Tu cuenta y tus datos de comunidad se han eliminado.',
+      email:'Correo electrónico',password:'Contraseña (mínimo 8 caracteres)',signup:'Crear cuenta',signin:'Entrar',signout:'Cerrar sesión',deleteAccount:'Eliminar mi cuenta',markReviewed:'Marcar como revisado',removeReported:'Eliminar contenido denunciado',deleteAccountConfirm:'¿Eliminar tu cuenta y todos tus anuncios, temas y respuestas? Esta acción no se puede deshacer.',accountDeleted:'Tu cuenta y tus datos de comunidad se han eliminado.',
       verify:'Revisa tu correo para confirmar la cuenta. Después vuelve aquí e inicia sesión.',
       profileTitle:'Crea tu perfil',profileLead:'Solo pedimos datos profesionales básicos. No publiques documentos, teléfono ni datos bancarios.',
       account:'Tipo de cuenta',worker:'Trabajador/a',employer:'Empresa o empleador',displayName:'Nombre visible',profession:'Profesión o sector',
@@ -46,7 +46,7 @@ function bootCommunity() {
     },
     ar: {
       authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',
-      email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',signup:'إنشاء حساب',signin:'دخول',signout:'تسجيل الخروج',deleteAccount:'حذف حسابي',deleteAccountConfirm:'هل تريد حذف حسابك وجميع إعلاناتك ومواضيعك وردودك؟ لا يمكن التراجع عن ذلك.',accountDeleted:'تم حذف حسابك وبيانات المجتمع.',
+      email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',signup:'إنشاء حساب',signin:'دخول',signout:'تسجيل الخروج',deleteAccount:'حذف حسابي',markReviewed:'وضع علامة تمت المراجعة',removeReported:'حذف المحتوى المُبلّغ عنه',deleteAccountConfirm:'هل تريد حذف حسابك وجميع إعلاناتك ومواضيعك وردودك؟ لا يمكن التراجع عن ذلك.',accountDeleted:'تم حذف حسابك وبيانات المجتمع.',
       verify:'تحقق من بريدك لتأكيد الحساب، ثم ارجع إلى هنا وسجّل الدخول.',
       profileTitle:'أنشئ ملفك المهني',profileLead:'نطلب معلومات مهنية أساسية فقط. لا تنشر وثائقك أو هاتفك أو بياناتك البنكية.',
       account:'نوع الحساب',worker:'عامل/ة',employer:'شركة أو مشغّل',displayName:'الاسم الظاهر',profession:'المهنة أو القطاع',
@@ -67,7 +67,7 @@ function bootCommunity() {
     },
     en: {
       authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',
-      email:'Email address',password:'Password (at least 8 characters)',signup:'Create account',signin:'Sign in',signout:'Sign out',deleteAccount:'Delete my account',deleteAccountConfirm:'Delete your account and all your listings, posts and replies? This cannot be undone.',accountDeleted:'Your account and community data have been deleted.',
+      email:'Email address',password:'Password (at least 8 characters)',signup:'Create account',signin:'Sign in',signout:'Sign out',deleteAccount:'Delete my account',markReviewed:'Mark reviewed',removeReported:'Remove reported content',deleteAccountConfirm:'Delete your account and all your listings, posts and replies? This cannot be undone.',accountDeleted:'Your account and community data have been deleted.',
       verify:'Check your email to confirm your account, then return here and sign in.',
       profileTitle:'Create your profile',profileLead:'We only ask for basic work information. Do not post documents, phone numbers or bank details.',
       account:'Account type',worker:'Worker',employer:'Company or employer',displayName:'Display name',profession:'Profession or sector',
@@ -88,7 +88,7 @@ function bootCommunity() {
     },
     fr: {
       authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',
-      email:'Adresse e-mail',password:'Mot de passe (8 caractères minimum)',signup:'Créer un compte',signin:'Se connecter',signout:'Se déconnecter',deleteAccount:'Supprimer mon compte',deleteAccountConfirm:'Supprimer votre compte, vos annonces, vos sujets et vos réponses ? Cette action est irréversible.',accountDeleted:'Votre compte et vos données communautaires ont été supprimés.',
+      email:'Adresse e-mail',password:'Mot de passe (8 caractères minimum)',signup:'Créer un compte',signin:'Se connecter',signout:'Se déconnecter',deleteAccount:'Supprimer mon compte',markReviewed:'Marquer comme vérifié',removeReported:'Supprimer le contenu signalé',deleteAccountConfirm:'Supprimer votre compte, vos annonces, vos sujets et vos réponses ? Cette action est irréversible.',accountDeleted:'Votre compte et vos données communautaires ont été supprimés.',
       verify:'Consultez votre e-mail pour confirmer le compte, puis revenez ici pour vous connecter.',
       profileTitle:'Créer votre profil',profileLead:'Nous demandons uniquement des informations professionnelles de base. Ne publiez aucun document, téléphone ou donnée bancaire.',
       account:'Type de compte',worker:'Travailleur/euse',employer:'Entreprise ou employeur',displayName:'Nom affiché',profession:'Métier ou secteur',
@@ -311,9 +311,14 @@ function bootCommunity() {
     if(!target)return;
     try {
       const data=await moderatorRequest('GET');
-      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply'),title:t('reply')}))];
+      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply'),title:t('reply')})),...(data.reports||[]).map(x=>({...x,kind:'report',category:t('report'),title:t('report'),body:x.reason}))];
       if(!items.length){target.innerHTML='<div class="community-empty">'+t('queueEmpty')+'</div>';return;}
-      target.innerHTML=items.map(x=>'<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(x.category)+'</span><span>'+esc(x.kind)+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="community-actions"><button class="mini" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="published">'+t('publishAction')+'</button><button class="mini delete" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="removed">'+t('removeAction')+'</button></div></article>').join('');
+      target.innerHTML=items.map(x=>{
+        const actions=x.kind==='report'
+          ? '<button class="mini" type="button" data-moderate-kind="report" data-moderate-id="'+esc(x.id)+'" data-moderate-status="reviewed">'+t('markReviewed')+'</button><button class="mini delete" type="button" data-moderate-kind="report" data-moderate-id="'+esc(x.id)+'" data-moderate-status="remove_reported">'+t('removeReported')+'</button>'
+          : '<button class="mini" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="published">'+t('publishAction')+'</button><button class="mini delete" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="removed">'+t('removeAction')+'</button>';
+        return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(x.category)+'</span><span>'+esc(x.kind)+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="community-actions">'+actions+'</div></article>';
+      }).join('');
       target.querySelectorAll('[data-moderate-id]').forEach(button=>button.addEventListener('click',async()=>{
         button.disabled=true;
         try { await moderatorRequest('POST',{kind:button.dataset.moderateKind,id:button.dataset.moderateId,status:button.dataset.moderateStatus}); await loadModerationQueue(); await loadFeeds(); }
