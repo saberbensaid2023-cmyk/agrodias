@@ -23,6 +23,11 @@ const sw=fs.readFileSync('public/sw.js','utf8');
 const moneyScript=fs.readFileSync('public/worker-money.js','utf8');
 assert.ok(html.includes('<script src="/worker-money.js"></script>'));
 assert.ok(html.includes('id="salaryTracker"'));
+assert.match(html, /<option value="day">[^<]*<\/option><option value="hour">[^<]*<\/option><option value="box">[^<]*<\/option><option value="kg">[^<]*<\/option>/);
+assert.ok(html.includes("salaryQtyWrap").includes ? true : html.includes('id="salaryQtyWrap"'));
+assert.ok(html.includes("m==='kg'?0:num('salaryOvertime')"));
+assert.ok(html.includes("kg?w.quantityKg:w.quantityBox"));
+
 assert.ok(sw.includes("'/worker-money.js'"));
 assert.ok(sw.includes('agrodias-shell-v39'));
 assert.ok(moneyScript.includes('const dicts={'));
