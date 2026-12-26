@@ -451,10 +451,14 @@ export function mapLanbideOffers(payload,now=new Date(),maxAgeDays=30){
   if(seen.has(id))continue;
   seen.add(id);
   let url='';
-  try{
-   const candidate=new URL(String(row.urlAmigable||row.url||''),'https://www.lanbide.euskadi.eus');
-   if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'))url=candidate.href;
-  }catch{}
+  const rawUrl=String(row.urlAmigable||row.url||'').trim();
+  if(rawUrl){
+   try{
+    const candidate=new URL(rawUrl,'https://www.lanbide.euskadi.eus');
+    if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'||candidate.hostname==='web.lanbide.eus'))url=candidate.href;
+   }catch{}
+  }
+  if(!url&&/^\\d{10,}$/.test(id))url='https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG='+encodeURIComponent(id);
   if(!url)continue;
   const description=[details,updated?'Última actualización: '+updated:'',row.tipoOferta?'Tipo de oferta: '+cleanText(row.tipoOferta):''].filter(Boolean).join(' · ').slice(0,1600);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Lanbide — País Vasco',published:published+'T12:00:00.000Z',province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:LANBIDE_LABEL});
