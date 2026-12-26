@@ -301,6 +301,7 @@ with sync_playwright() as p:
         assert '200,00' in page.locator('#salaryReceived').inner_text()
         assert '79,20' in page.locator('#salaryDifference').inner_text()
         assert page.locator('#workerBudget').is_visible()
+        page.wait_for_function("document.querySelector('#budgetReceived')?.textContent.includes('200,00')", timeout=3000)
         assert '200,00' in page.locator('#budgetReceived').inner_text()
         page.locator('#budgetRent').fill('50')
         assert '150,00' in page.locator('#budgetLeft').inner_text()
