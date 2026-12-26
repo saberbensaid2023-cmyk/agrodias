@@ -1,4 +1,14 @@
-# AgroDías 2.22 — interfaz en cuatro idiomas
+# AgroDías 2.22 — interfaz en cuatro idiomas\n\n## Comunidad AgroDías (MVP en preparación)
+- Cuenta opcional para trabajadores y empresas con autenticación por correo y contraseña mediante Supabase Auth.
+- Perfil profesional mínimo y privado por defecto; la visibilidad requiere consentimiento explícito. Los perfiles de empresa y trabajador no están verificados.
+- Anuncios de búsqueda de empleo, ofertas, vivienda, transporte y servicios; conversaciones por temas laborales.
+- Los anuncios y temas se guardan como pendientes y no se publican sin revisión moderadora. Los usuarios pueden denunciar contenido ya publicado.
+- No se solicitan ni publican teléfonos, documentos de identidad, TIE, pasaportes, nóminas ni datos bancarios. La mensajería privada y la carga de documentos no forman parte de esta primera fase.
+- La interfaz usa Supabase JS fijado a una versión concreta y solo una clave publishable; la clave privilegiada permanece en la función del servidor.
+- La moderación requiere asignar el claim de confianza `app_metadata.community_moderator=true` desde un canal administrativo seguro. No usar `user_metadata` para conceder permisos.
+- Esta función comunitaria está en preparación y no debe anunciarse como servicio público completo hasta completar pruebas reales de registro, correo, publicación, moderación y eliminación de cuenta.
+
+
 
 ## Novedades 2.22
 - Caja fuerte de documentos cifrada en el dispositivo: los archivos se cifran antes de guardarse en IndexedDB; la contraseña no se almacena y no existe recuperación si se pierde.
