@@ -1,0 +1,110 @@
+-- AgroDías Community MVP — Supabase PostgreSQL
+-- Apply only after connecting the project's Supabase instance.
+-- Public profiles contain minimal, optional professional information only.
+create extension if not exists pgcrypto;
+
+create type public.community_account_type as enum ('worker','employer');
+create type public.community_listing_type as enum ('job_search','job_offer','housing','transport','service');
+create type public.community_post_topic as enum ('rights','companies','housing_transport','seasonal_work','benefits','general');
+create type public.community_content_status as enum ('published','hidden','removed');
+
+create table public.community_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  account_type public.community_account_type not null,
+  display_name text not null check (char_length(display_name) between 2 and 60),
+  profession text check (profession is null or char_length(profession) <= 80),
+  experience_years smallint check (experience_years is null or experience_years between 0 and 60),
+  province_code text check (province_code is null or province_code ~ '^(ES-[A-Z]{2}|ES-CE|ES-ML)$'),
+  municipality text check (municipality is null or char_length(municipality) <= 80),
+  languages text[] not null default '{}',
+  available_for_work boolean not null default false,
+  bio text check (bio is null or char_length(bio) <= 500),
+  contact_public boolean not null default false,
+  contact_method text check (contact_method is null or char_length(contact_method) <= 120),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.community_listings (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.community_profiles(id) on delete cascade,
+  listing_type public.community_listing_type not null,
+  title text not null check (char_length(title) between 8 and 100),
+  body text not null check (char_length(body) between 20 and 2000),
+  province_code text not null check (province_code ~ '^(ES-[A-Z]{2}|ES-CE|ES-ML)$'),
+  municipality text check (municipality is null or char_length(municipality) <= 80),
+  profession text check (profession is null or char_length(profession) <= 80),
+  contact_public boolean not null default false,
+  status public.community_content_status not null default 'published',
+  expires_at timestamptz not null default (now() + interval '30 days'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.community_posts (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.community_profiles(id) on delete cascade,
+  topic public.community_post_topic not null,
+  title text not null check (char_length(title) between 8 and 120),
+  body text not null check (char_length(body) between 20 and 3000),
+  status public.community_content_status not null default 'published',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.community_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references public.community_profiles(id) on delete cascade,
+  listing_id uuid references public.community_listings(id) on delete cascade,
+  post_id uuid references public.community_posts(id) on delete cascade,
+  reason text not null check (char_length(reason) between 5 and 500),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  constraint one_report_target check (
+    (listing_id is not null and post_id is null) or
+    (listing_id is null and post_id is not null)
+  )
+);
+
+create index community_listings_feed_idx on public.community_listings (province_code, listing_type, created_at desc) where status = 'published';
+create index community_posts_feed_idx on public.community_posts (topic, created_at desc) where status = 'published';
+create index community_reports_queue_idx on public.community_reports (created_at) where reviewed_at is null;
+
+alter table public.community_profiles enable row level security;
+alter table public.community_listings enable row level security;
+alter table public.community_posts enable row level security;
+alter table public.community_reports enable row level security;
+
+-- A profile is visible only after its owner chooses to publish it through the app.
+create policy "profiles readable to signed-in users" on public.community_profiles
+  for select to authenticated using (true);
+create policy "users create own profile" on public.community_profiles
+  for insert to authenticated with check (auth.uid() = id);
+create policy "users update own profile" on public.community_profiles
+  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+
+create policy "published listings visible to signed-in users" on public.community_listings
+  for select to authenticated using (status = 'published' and expires_at > now() or author_id = auth.uid());
+create policy "users create own listings" on public.community_listings
+  for insert to authenticated with check (author_id = auth.uid());
+create policy "authors update own listings" on public.community_listings
+  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+create policy "authors delete own listings" on public.community_listings
+  for delete to authenticated using (author_id = auth.uid());
+
+create policy "published posts visible to signed-in users" on public.community_posts
+  for select to authenticated using (status = 'published' or author_id = auth.uid());
+create policy "users create own posts" on public.community_posts
+  for insert to authenticated with check (author_id = auth.uid());
+create policy "authors update own posts" on public.community_posts
+  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+create policy "authors delete own posts" on public.community_posts
+  for delete to authenticated using (author_id = auth.uid());
+
+create policy "users submit reports" on public.community_reports
+  for insert to authenticated with check (reporter_id = auth.uid());
+create policy "users read own reports" on public.community_reports
+  for select to authenticated using (reporter_id = auth.uid());
+
+-- Deliberately absent from MVP: public phone numbers by default, private chat,
+-- document uploads, identity/TIE fields, and client-side moderation bypasses.
