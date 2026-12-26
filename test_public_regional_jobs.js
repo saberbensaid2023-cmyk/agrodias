@@ -151,6 +151,15 @@ assert.equal(clmJobs[0].url,'https://empleo.castillalamancha.es/public/oferta-pu
 assert.ok(clmJobs[1].description.includes('Salario: 1.424,5 €'));
 assert.equal(clmJobs[1].sector,'Empleo público — Castilla-La Mancha');
 assert.equal(clmJobs[1].deadline,'2026-12-27T23:59:00.000Z');
+const clmWithPublishedDate=mapClmOffers([
+ {idOferta:19001,oferta:'Oferta con fecha ISO',empresa:'Empresa de prueba',ubicacion:'Toledo (Toledo)',fechaPublicacion:'2026-12-23',fechaPostulacionHasta:'2026-12-31'},
+ {idOferta:19002,oferta:'Oferta con fecha española',empresa:'Empresa de prueba',ubicacion:'Cuenca (Cuenca)',fechaAlta:'22/12/2026'},
+ {idOferta:19003,oferta:'Oferta con fecha y hora',empresa:'Empresa de prueba',ubicacion:'Albacete (Albacete)',fechaCreacion:'2026-12-21T10:00:00Z'}
+],now);
+assert.equal(clmWithPublishedDate[0].published,'2026-12-23T12:00:00.000Z');
+assert.equal(clmWithPublishedDate[1].published,'2026-12-22T12:00:00.000Z');
+assert.equal(clmWithPublishedDate[2].published,'2026-12-21T12:00:00.000Z');
+assert.ok(clmWithPublishedDate[0].description.includes('Publicada: 2026-12-23'));
 assert.throws(()=>mapClmOffers({},now),/not an array/);
 const sceRows=[
  {codigoCAOferta:'05',codigoAnioOferta:'2026',codigoSecuenciaOferta:'008296',ocupacionSolicitadaDefinicion:'DEPENDIENTES DE CARNICERÍA Y/O CHARCUTERÍA',municipioUbicacionPuesto:'TEGUISE',islaUbicacionPuesto:'LANZAROTE',salarioMinimo:'1424',salarioMaximo:'1424',tipoRelacionContractual:'LABORAL INDEFINIDO',horarioTrabajo:'De L a D turnos rotativos',fechaPublicacion:'15-12-2026 08:49',razonSocialEmpresario:'SUPERMERCADOS MARCIAL SL',numeroPuestosOfrecidos:1,experienciaMinimaSolicitada:'6',nivelAcademicoSolicitado:'ESO'},
