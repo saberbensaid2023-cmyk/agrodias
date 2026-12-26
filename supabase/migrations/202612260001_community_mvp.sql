@@ -75,34 +75,34 @@ alter table public.community_reports enable row level security;
 
 -- Profiles are private by default; each owner explicitly opts into discoverability.
 create policy "owners and opted-in profiles readable" on public.community_profiles
-  for select to authenticated using (auth.uid() = id or is_public = true);
+  for select to authenticated using ((select auth.uid()) = id or is_public = true);
 create policy "users create own profile" on public.community_profiles
-  for insert to authenticated with check (auth.uid() = id);
+  for insert to authenticated with check ((select auth.uid()) = id);
 create policy "users update own profile" on public.community_profiles
-  for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+  for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
 create policy "published listings visible to signed-in users" on public.community_listings
-  for select to authenticated using ((status = 'published' and expires_at > now()) or author_id = auth.uid());
+  for select to authenticated using ((status = 'published' and expires_at > now()) or author_id = (select auth.uid()));
 create policy "users create own listings" on public.community_listings
-  for insert to authenticated with check (author_id = auth.uid() and status = 'pending');
+  for insert to authenticated with check (author_id = (select auth.uid()) and status = 'pending');
 create policy "authors update own listings" on public.community_listings
-  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid() and status = 'pending');
+  for update to authenticated using (author_id = (select auth.uid())) with check (author_id = (select auth.uid()) and status = 'pending');
 create policy "authors delete own listings" on public.community_listings
-  for delete to authenticated using (author_id = auth.uid());
+  for delete to authenticated using (author_id = (select auth.uid()));
 
 create policy "published posts visible to signed-in users" on public.community_posts
-  for select to authenticated using (status = 'published' or author_id = auth.uid());
+  for select to authenticated using (status = 'published' or author_id = (select auth.uid()));
 create policy "users create own posts" on public.community_posts
-  for insert to authenticated with check (author_id = auth.uid() and status = 'pending');
+  for insert to authenticated with check (author_id = (select auth.uid()) and status = 'pending');
 create policy "authors update own posts" on public.community_posts
-  for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid() and status = 'pending');
+  for update to authenticated using (author_id = (select auth.uid())) with check (author_id = (select auth.uid()) and status = 'pending');
 create policy "authors delete own posts" on public.community_posts
-  for delete to authenticated using (author_id = auth.uid());
+  for delete to authenticated using (author_id = (select auth.uid()));
 
 create policy "users submit reports" on public.community_reports
-  for insert to authenticated with check (reporter_id = auth.uid());
+  for insert to authenticated with check (reporter_id = (select auth.uid()));
 create policy "users read own reports" on public.community_reports
-  for select to authenticated using (reporter_id = auth.uid());
+  for select to authenticated using (reporter_id = (select auth.uid()));
 
 -- User-generated content starts pending; publishing requires a trusted server-side moderator.
 -- Deliberately absent from MVP: public phone numbers, private chat,
