@@ -7,7 +7,7 @@ assert.deepEqual(feeds,[{province:'Huelva',url:'https://www.tecnoempleo.com/aler
 const xml=`<?xml version="1.0"?><rss version="2.0"><channel>
 <item><title><![CDATA[Desarrollador/a Java]]></title><link>https://www.tecnoempleo.com/backend-developer-php-typescript-codery/javascript-api-rest/rf-e29c1f1d12be7341a542</link><description><![CDATA[<p>Localidad: Huelva. Contrato indefinido &amp; jornada completa.</p>]]></description><pubDate>Fri, 26 Dec 2026 09:00:00 GMT</pubDate></item>
 <item><title>Oferta antigua</title><link>https://www.tecnoempleo.com/ofertas-trabajo/empleo/old-456</link><description>Descripción antigua</description><pubDate>Fri, 01 Jan 2026 09:00:00 GMT</pubDate></item>
-<item><title>External URL</title><link>https://evil.example/ofertas-trabajo/empleo/999</link><description>External</description><pubDate>Fri, 26 Dec 2026 09:00:00 GMT</pubDate></item>
+<item><title>External URL</title><link>https://evil.example/offer/rf-e29c1f1d12be7341a542</link><description>External</description><pubDate>Fri, 26 Dec 2026 09:00:00 GMT</pubDate></item>
 <item><title>Duplicate title</title><link>https://www.tecnoempleo.com/backend-developer-php-typescript-codery/javascript-api-rest/rf-e29c1f1d12be7341a542</link><description>Duplicate</description></item>
 </channel></rss>`;
 const jobs=parseTecnoempleoFeed(xml,'Huelva',now);
