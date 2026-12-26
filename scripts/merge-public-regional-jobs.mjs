@@ -453,7 +453,7 @@ export function mapLanbideOffers(payload,now=new Date(),maxAgeDays=30){
   let url='';
   try{
    const candidate=new URL(String(row.urlAmigable||row.url||''),'https://www.lanbide.euskadi.eus');
-   if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')))url=candidate.href;
+   if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'))url=candidate.href;
   }catch{}
   if(!url)continue;
   const description=[details,updated?'Última actualización: '+updated:'',row.tipoOferta?'Tipo de oferta: '+cleanText(row.tipoOferta):''].filter(Boolean).join(' · ').slice(0,1600);
