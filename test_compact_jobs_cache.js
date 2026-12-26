@@ -68,7 +68,8 @@ try {
       { title: 'Old but still open', description: 'Open application', url: 'https://europa.eu/eures/test/old-active', province_hits: ['Illes Balears'], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc + 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'Old and expired', description: 'Closed application', url: 'https://europa.eu/eures/test/old-expired', province_hits: [], published: new Date(todayNoonUtc - 45 * 24 * 3600000).toISOString(), deadline: new Date(todayNoonUtc - 24 * 3600000).toISOString(), source: 'Test', sector: 'Test' },
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
-      { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' }
+      { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' },
+      { title: 'Undated but recently checked', description: 'Publication date not supplied by the source', url: 'https://europa.eu/eures/test/undated-checked', province_hits: ['Huelva'], checked_at: new Date(now - 60 * 60000).toISOString(), source: 'CLM', sector: 'Empleo — Castilla-La Mancha' }
     ]
   };
   fs.writeFileSync(input, JSON.stringify(source));
@@ -96,6 +97,10 @@ try {
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
+  const undatedChecked = result.jobs.find(item => item.u.endsWith('/undated-checked'));
+  assert.ok(undatedChecked, 'keep an active listing when the source provides no publication date');
+  assert.equal(undatedChecked.date, '', 'do not invent a publication date');
+  assert.equal(undatedChecked.checked_at, source.jobs.find(item => item.url.endsWith('/undated-checked')).checked_at, 'preserve the actual source-check timestamp');
   const aNew = result.jobs.find(item => item.u.endsWith('/a-new'));
   assert.ok(aNew, 'retain the newest Ávila listing');
   assert.equal(aNew.t, 'Vacante a-new');
