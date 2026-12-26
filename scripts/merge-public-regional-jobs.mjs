@@ -458,7 +458,7 @@ export function mapLanbideOffers(payload,now=new Date(),maxAgeDays=30){
     if((candidate.protocol==='http:'||candidate.protocol==='https:')&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'||candidate.hostname==='web.lanbide.eus')){candidate.protocol='https:';url=candidate.href;}
    }catch{}
   }
-  if(!rawUrl&&!url&&/^\d{10,}$/.test(id))url='https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG='+encodeURIComponent(id);
+  if(!rawUrl&&!url&&/^\d{10,}$/.test(id))url='https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/'+encodeURIComponent(id)+'?CTRG=1';
   if(!url)continue;
   const description=[details,updated?'Última actualización: '+updated:'',row.tipoOferta?'Tipo de oferta: '+cleanText(row.tipoOferta):''].filter(Boolean).join(' · ').slice(0,1600);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Lanbide — País Vasco',published:published+'T12:00:00.000Z',province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:LANBIDE_LABEL});
