@@ -1683,7 +1683,8 @@ with sync_playwright() as p:
                     from urllib.parse import urlparse, parse_qs
                     parsed = urlparse(url)
                     if portal_name == 'LANBIDE' and 'consultaofertasempleo' in parsed.path.lower():
-                        captured_lanbide_api_key['value'] = request.headers.get('api_key', '')
+                        request_headers = request.all_headers()
+                        captured_lanbide_api_key['value'] = next((value for name, value in request_headers.items() if name.lower() == 'api_key'), '')
                     portal_requests.append({
                         'method': request.method,
                         'host': parsed.netloc,
@@ -1744,7 +1745,7 @@ with sync_playwright() as p:
                                 body: JSON.stringify({tipoOferta: 1, lstActividad: []})
                             });
                             const payload = await response.json().catch(() => ({}));
-                            return {status: response.status, ok: response.ok, key_captured: Boolean(apiKey), list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
+                            return {status: response.status, ok: response.ok, key_captured: Boolean(apiKey), key_length: (apiKey || '').length, list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
                         } catch (error) {
                             return {error: String(error).slice(0, 240), key_captured: Boolean(apiKey)};
                         }
