@@ -2,7 +2,7 @@
   "name": "agrodias",
   "private": true,
   "version": "2.22.0",
-  "description": "Four-language privacy-first agricultural work dossier with document comparison and traceable evidence",
+  "description": "Four-language privacy-first work platform for workers in Spain, with document comparison, job search and training",
   "engines": {
     "node": ">=18"
   },
