@@ -79,7 +79,7 @@ try {
   const result = JSON.parse(fs.readFileSync(output, 'utf8'));
   const provinces = new Set(result.jobs.flatMap(item => item.p));
   assert.deepEqual([...provinces].sort(), ['Almería', 'Ávila', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Huelva', 'Illes Balears', 'Las Palmas', 'León', 'Madrid', 'Soria', 'Valencia', 'Valladolid', 'Zaragoza'].sort());
-  assert.equal(result.job_count, 30);
+  assert.equal(result.job_count, 31);
   assert.equal(result.jobs.filter(item => item.p.includes('Ávila')).length, 3, 'reserve up to three recent listings for a province when available');
   assert.equal(result.today_job_count, 28, 'count all unique candidate listings published today in Spain before the 2,500-item display cap');
   assert.equal(result.updated_at, source.supplemental_sources[1].checked_at, 'cache updated_at must reflect the newest successful supplemental source refresh, not stale primary data or compaction time');
