@@ -1734,49 +1734,29 @@ with sync_playwright() as p:
                         }
                     }""")
                     print('LANBIDE_NO_KEY_PROBE', no_key_probe)
-                    keyed_probe = probe.evaluate("""async ({apiKey}) => {
+                    keyed_probe = probe.evaluate("""async () => {
                         try {
+                            const scriptResponse = await fetch('/scripts/lanbide-custom/user/weblan01-personas.js', {signal: AbortSignal.timeout(8000)});
+                            const scriptText = await scriptResponse.text();
+                            const keyMatch = scriptText.match(/var\\s+API_KEY\\s*=\\s*['\"]([^'\"]+)['\"]/i);
+                            const apiKey = keyMatch?.[1] || '';
                             const url = new URL('/lanbide-api/ofertasempleo/consultaOfertasEmpleo', location.origin);
                             url.searchParams.set('codIdioma', 'es');
                             url.searchParams.set('numRegistros', '100');
                             url.searchParams.set('registroInicial', '0');
                             const response = await fetch(url.toString(), {
                                 method: 'POST',
-                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': location.origin, 'api_key': apiKey },
+                                headers: { 'accept': 'application/json', 'content-type': 'application/json', 'x-origin': 'WEB', 'API_KEY': apiKey },
                                 body: JSON.stringify({tipoOferta: 1, lstActividad: []})
                             });
                             const payload = await response.json().catch(() => ({}));
-                            return {status: response.status, ok: response.ok, key_captured: Boolean(apiKey), key_length: (apiKey || '').length, list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
+                            return {status: response.status, ok: response.ok, key_found: Boolean(apiKey), key_length: apiKey.length, list_count: payload.lstOfertasEmpleo?.length || 0, total: payload.totalOfertas, lanbide: payload.numOfertasLanbide, first_code: payload.lstOfertasEmpleo?.[0]?.codigo, last_code: payload.lstOfertasEmpleo?.at(-1)?.codigo};
                         } catch (error) {
-                            return {error: String(error).slice(0, 240), key_captured: Boolean(apiKey)};
+                            return {error: String(error).slice(0, 240)};
                         }
-                    }""", {'apiKey': captured_lanbide_api_key['value']})
-                    print('LANBIDE_KEYED_PAGE_SIZE_PROBE', keyed_probe)
-                    script_hints = probe.evaluate("""async () => {
-                        const scripts = Array.from(document.scripts).map(script => script.src)
-                            .filter(src => src && src.startsWith(location.origin) && /\\.js(?:\\?|$)/i.test(src));
-                        const searchScript = new URL('/scripts/lanbide-custom/search/weblan01-buscador-experiencias.js', location.origin).href;
-                        if (!scripts.includes(searchScript)) scripts.push(searchScript);
-                        const terms = ['api_key', 'apiKey', 'API_KEY', 'consultaOfertasEmpleo', 'x-origin', 'lanbide-api'];
-                        const batches = await Promise.all(scripts.slice(0, 40).map(async src => {
-                            try {
-                                const text = await fetch(src, {signal: AbortSignal.timeout(8000)}).then(response => response.text());
-                                const matches = [];
-                                for (const term of terms) {
-                                    const index = text.toLowerCase().indexOf(term.toLowerCase());
-                                    if (index < 0) continue;
-                                    let snippet = text.slice(Math.max(0, index - 140), Math.min(text.length, index + 240));
-                                    snippet = snippet.replace(/(api[_-]?key\\s*[:=]\\s*)[^,;}\\n]+/ig, '$1[REDACTED]');
-                                    matches.push({term, snippet});
-                                }
-                                return matches.map(match => ({src, ...match}));
-                            } catch (error) {
-                                return [{src, error: String(error).slice(0, 120)}];
-                            }
-                        }));
-                        return batches.flat().slice(0, 60);
                     }""")
-                    print('LANBIDE_SCRIPT_HINTS', script_hints)
+
+
                 response_summaries = []
                 for response in portal_responses[:80]:
                     item = {
