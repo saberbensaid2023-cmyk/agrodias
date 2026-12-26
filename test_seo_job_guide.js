@@ -107,3 +107,8 @@ for(const p of ['/reclamar-salarios-impagados-espana/','/fr/reclamer-salaires-im
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"') && (sitemap.match(/hreflang="fr"/g)||[]).length>=3,'Sitemap must expose reciprocal hreflang alternates');
 assert.ok(llms.includes('/fr/reclamer-salaires-impayes-espagne/') && llms.includes('/ar/al-mataliba-bil-ujur-ghayr-al-madfua/'),'AI overview must list French and Arabic editorial versions');
 console.log('PASS multilingual SEO: Spanish, French and Arabic pages, reciprocal hreflang, RTL, canonical URLs, sitemap and official sources');
+
+const documentGuide=fs.readFileSync('public/entender-documentos-laborales/index.html','utf8');
+for(const phrase of ['Analizar una Vida Laboral aunque no tengas todos los documentos','analizar una Vida Laboral en PDF por separado','Solo Vida Laboral','Solo Jornadas Reales','Solo nómina','la ausencia de un documento no se considera una irregularidad','/comparar-dias-importass/','/#agroPageDocuments','FAQPage','¿Puedo analizar solo mi Vida Laboral sin subir una nómina?','¿Tengo que subir Vida Laboral, Jornadas Reales y nóminas juntas?','¿Los días de Vida Laboral son lo mismo que las Jornadas Reales agrícolas?']) assert.ok(documentGuide.includes(phrase),'Document guide must explain optional one-document analysis and SEO topic: '+phrase);
+assert.equal(documentGuide.split('<h1').length-1,1,'Document guide must retain one H1');
+console.log('PASS SEO document guide: single-document Vida Laboral, optional sources, agricultural workday distinction, FAQ schema and internal links');
