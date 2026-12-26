@@ -38,7 +38,7 @@ function bootCommunity() {
       topic:'Tema',rights:'Derechos laborales',companies:'Empresas',housing_transport:'Vivienda y transporte',seasonal_work:'Trabajo de temporada',benefits:'Paro y ayudas',general:'General',
       publishPost:'Enviar tema a revisión',listings:'Anuncios recientes',discussions:'Conversaciones',pending:'Pendiente de revisión',published:'Publicado',
       emptyListings:'Todavía no hay anuncios publicados.',emptyPosts:'Todavía no hay conversaciones publicadas.',
-      moderation:'Para proteger a la comunidad, los anuncios y mensajes nuevos quedan pendientes hasta que una persona moderadora los revise.',
+      moderation:'Para proteger a la comunidad, los anuncios y mensajes nuevos quedan pendientes hasta que una persona moderadora los revise.',moderationTitle:'Revisión de publicaciones',publishAction:'Aprobar y publicar',removeAction:'Rechazar',queueEmpty:'No hay publicaciones pendientes.',
       noContact:'No compartas DNI, TIE, pasaporte, nóminas, cuentas bancarias ni teléfonos públicos. No hay chat privado todavía.',
       report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
       saved:'Guardado correctamente.',sent:'Enviado. Quedará pendiente de revisión.',error:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.',
@@ -59,7 +59,7 @@ function bootCommunity() {
       topic:'الموضوع',rights:'حقوق العمل',companies:'الشركات',housing_transport:'السكن والنقل',seasonal_work:'العمل الموسمي',benefits:'البطالة والمساعدات',general:'عام',
       publishPost:'إرسال الموضوع للمراجعة',listings:'أحدث الإعلانات',discussions:'النقاشات',pending:'بانتظار المراجعة',published:'منشور',
       emptyListings:'لا توجد إعلانات منشورة بعد.',emptyPosts:'لا توجد نقاشات منشورة بعد.',
-      moderation:'لحماية المجتمع، تبقى الإعلانات والمواضيع الجديدة معلّقة حتى يراجعها مشرف.',
+      moderation:'لحماية المجتمع، تبقى الإعلانات والمواضيع الجديدة معلّقة حتى يراجعها مشرف.',moderationTitle:'مراجعة المنشورات',publishAction:'الموافقة والنشر',removeAction:'رفض',queueEmpty:'لا توجد منشورات بانتظار المراجعة.',
       noContact:'لا تنشر رقم الهوية أو TIE أو جواز السفر أو كشوف الأجر أو الحساب البنكي أو رقم الهاتف علناً. لا توجد رسائل خاصة حالياً.',
       report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
       saved:'تم الحفظ بنجاح.',sent:'تم الإرسال، وسيبقى قيد المراجعة.',error:'تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.',
@@ -80,7 +80,7 @@ function bootCommunity() {
       topic:'Topic',rights:'Workers’ rights',companies:'Employers',housing_transport:'Housing and transport',seasonal_work:'Seasonal work',benefits:'Unemployment and benefits',general:'General',
       publishPost:'Submit topic for review',listings:'Recent listings',discussions:'Discussions',pending:'Awaiting review',published:'Published',
       emptyListings:'No published listings yet.',emptyPosts:'No published discussions yet.',
-      moderation:'To protect the community, new listings and posts stay pending until a moderator reviews them.',
+      moderation:'To protect the community, new listings and posts stay pending until a moderator reviews them.',moderationTitle:'Moderation queue',publishAction:'Approve and publish',removeAction:'Reject',queueEmpty:'No content is waiting for review.',
       noContact:'Do not post ID, TIE, passport, payslips, bank details or public phone numbers. Private messaging is not available yet.',
       report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
       saved:'Saved successfully.',sent:'Submitted. It will remain pending review.',error:'The action could not be completed. Check your details and try again.',
@@ -101,7 +101,7 @@ function bootCommunity() {
       topic:'Sujet',rights:'Droits du travail',companies:'Entreprises',housing_transport:'Logement et transport',seasonal_work:'Travail saisonnier',benefits:'Chômage et aides',general:'Général',
       publishPost:'Envoyer le sujet pour vérification',listings:'Annonces récentes',discussions:'Discussions',pending:'En attente de vérification',published:'Publié',
       emptyListings:'Aucune annonce publiée pour le moment.',emptyPosts:'Aucune discussion publiée pour le moment.',
-      moderation:'Pour protéger la communauté, les nouvelles annonces et discussions restent en attente jusqu’à leur vérification.',
+      moderation:'Pour protéger la communauté, les nouvelles annonces et discussions restent en attente jusqu’à leur vérification.',moderationTitle:'File de modération',publishAction:'Approuver et publier',removeAction:'Rejeter',queueEmpty:'Aucun contenu en attente.',
       noContact:'Ne publiez pas de DNI, TIE, passeport, fiches de paie, coordonnées bancaires ni numéro de téléphone public. La messagerie privée n’est pas encore disponible.',
       report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
       saved:'Enregistré.',sent:'Envoyé. Le contenu reste en attente de vérification.',error:'Impossible de terminer l’opération. Vérifiez les informations et réessayez.',
@@ -193,6 +193,13 @@ function bootCommunity() {
     root.querySelector('#communityListingForm').addEventListener('submit',createListing);
     root.querySelector('#communityPostForm').addEventListener('submit',createPost);
     loadFeeds();
+    if (user.app_metadata?.community_moderator === true) {
+      const panel=document.createElement('section');
+      panel.className='community-card';
+      panel.innerHTML='<h2>'+t('moderationTitle')+'</h2><div id="communityModerationQueue" class="community-feed"><div class="community-empty">…</div></div>';
+      root.querySelector('.community-shell').appendChild(panel);
+      loadModerationQueue();
+    }
   }
 
   async function createListing(event) {
@@ -248,6 +255,38 @@ function bootCommunity() {
     renderItems('communityListingsFeed',listings.data||[],'listing');
     renderItems('communityPostsFeed',posts.data||[],'post');
     root.querySelectorAll('[data-report-id]').forEach(button=>button.addEventListener('click',()=>reportContent(button.dataset.reportKind,button.dataset.reportId)));
+  }
+
+  async function moderatorRequest(method, payload) {
+    const {data}=await supabase.auth.getSession();
+    const token=data.session?.access_token;
+    if(!token) throw new Error('No active session');
+    const response=await fetch(SUPABASE_URL+'/functions/v1/community-moderate',{
+      method,
+      headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      body:payload?JSON.stringify(payload):undefined
+    });
+    const result=await response.json().catch(()=>({error:'Invalid server response'}));
+    if(!response.ok) throw new Error(result.error||'Moderation request failed');
+    return result;
+  }
+
+  async function loadModerationQueue() {
+    const target=root.querySelector('#communityModerationQueue');
+    if(!target)return;
+    try {
+      const data=await moderatorRequest('GET');
+      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)}))];
+      if(!items.length){target.innerHTML='<div class="community-empty">'+t('queueEmpty')+'</div>';return;}
+      target.innerHTML=items.map(x=>'<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(x.category)+'</span><span>'+esc(x.kind)+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="community-actions"><button class="mini" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="published">'+t('publishAction')+'</button><button class="mini delete" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="removed">'+t('removeAction')+'</button></div></article>').join('');
+      target.querySelectorAll('[data-moderate-id]').forEach(button=>button.addEventListener('click',async()=>{
+        button.disabled=true;
+        try { await moderatorRequest('POST',{kind:button.dataset.moderateKind,id:button.dataset.moderateId,status:button.dataset.moderateStatus}); await loadModerationQueue(); await loadFeeds(); }
+        catch(error){setStatus(errorMessage(error),true);button.disabled=false;}
+      }));
+    } catch(error) {
+      target.innerHTML='<div class="community-empty">'+esc(error.message||t('error'))+'</div>';
+    }
   }
 
   async function reportContent(kind,id) {
