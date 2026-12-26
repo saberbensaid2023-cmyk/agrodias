@@ -86,6 +86,7 @@ def probe_lanbide_public_api():
                         'num_ofertas_lanbide': payload.get('numOfertasLanbide'),
                         'first_code': first.get('codigo'),
                         'last_code': rows[-1].get('codigo') if rows else None,
+                        'first_offer_sample': {key: first.get(key) for key in ('descEmpleo','descProvincia','descMunicipio','fechaPublicacion','fechaPublicacion_ISO','urlAmigable','tipoOferta')},
                         'first_fields': sorted(first.keys())
                     })
             except urllib.error.HTTPError as error:
