@@ -42,7 +42,7 @@ function bootCommunity() {
       noContact:'No compartas DNI, TIE, pasaporte, nóminas, cuentas bancarias ni teléfonos públicos. No hay chat privado todavía.',
       report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
       saved:'Guardado correctamente.',sent:'Enviado. Quedará pendiente de revisión.',error:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.',
-      accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',edit:'Guardar cambios'
+      accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',member:'Miembro de AgroDías',edit:'Guardar cambios'
     },
     ar: {
       authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',
@@ -63,7 +63,7 @@ function bootCommunity() {
       noContact:'لا تنشر رقم الهوية أو TIE أو جواز السفر أو كشوف الأجر أو الحساب البنكي أو رقم الهاتف علناً. لا توجد رسائل خاصة حالياً.',
       report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
       saved:'تم الحفظ بنجاح.',sent:'تم الإرسال، وسيبقى قيد المراجعة.',error:'تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.',
-      accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',edit:'حفظ التعديلات'
+      accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',member:'عضو في AgroDías',edit:'حفظ التعديلات'
     },
     en: {
       authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',
@@ -84,7 +84,7 @@ function bootCommunity() {
       noContact:'Do not post ID, TIE, passport, payslips, bank details or public phone numbers. Private messaging is not available yet.',
       report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
       saved:'Saved successfully.',sent:'Submitted. It will remain pending review.',error:'The action could not be completed. Check your details and try again.',
-      accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',edit:'Save changes'
+      accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',member:'AgroDías member',edit:'Save changes'
     },
     fr: {
       authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',
@@ -105,7 +105,7 @@ function bootCommunity() {
       noContact:'Ne publiez pas de DNI, TIE, passeport, fiches de paie, coordonnées bancaires ni numéro de téléphone public. La messagerie privée n’est pas encore disponible.',
       report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
       saved:'Enregistré.',sent:'Envoyé. Le contenu reste en attente de vérification.',error:'Impossible de terminer l’opération. Vérifiez les informations et réessayez.',
-      accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',edit:'Enregistrer les modifications'
+      accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',member:'Membre AgroDías',edit:'Enregistrer les modifications'
     }
   };
   let user = null, profile = null, statusText = '', statusError = false, loading = false;
@@ -127,7 +127,7 @@ function bootCommunity() {
       setStatus('…'); root.querySelectorAll('button').forEach(b=>b.disabled=true);
       try {
         if(mode==='signup'){
-          const {data,error}=await supabase.auth.signUp({email,password});
+          const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
           if(error) throw error;
           if(data.session){user=data.user;await loadProfile();}
           else {setStatus(t('verify'));renderAuth();setStatus(t('verify'));}
@@ -241,15 +241,15 @@ function bootCommunity() {
     target.innerHTML=rows.map(row=>{
       const pending=row.status!=='published';
       const type=kind==='listing'?t(row.listing_type):t(row.topic);
-      const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';
-      return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+'</article>';
+      const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';\n      const author=row.author?.is_public?row.author.display_name:t('member');
+      return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+esc(author)+'</span><span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+'</article>';
     }).join('');
   }
 
   async function loadFeeds() {
     const [listings,posts]=await Promise.all([
-      supabase.from('community_listings').select('id,listing_type,title,body,province_code,municipality,status,created_at').order('created_at',{ascending:false}).limit(30),
-      supabase.from('community_posts').select('id,topic,title,body,status,created_at').order('created_at',{ascending:false}).limit(30)
+      supabase.from('community_listings').select('id,listing_type,title,body,province_code,municipality,status,created_at,author:community_profiles!community_listings_author_id_fkey(display_name,is_public,account_type)').order('created_at',{ascending:false}).limit(30),
+      supabase.from('community_posts').select('id,topic,title,body,status,created_at,author:community_profiles!community_posts_author_id_fkey(display_name,is_public,account_type)').order('created_at',{ascending:false}).limit(30)
     ]);
     if(listings.error||posts.error){setStatus(errorMessage(listings.error||posts.error),true);return;}
     renderItems('communityListingsFeed',listings.data||[],'listing');
