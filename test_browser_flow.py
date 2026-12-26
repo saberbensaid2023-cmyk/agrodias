@@ -183,26 +183,28 @@ for offset in offsets[1:]:
 pdf += f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n'.encode()
 pdf_b64 = base64.b64encode(pdf).decode('ascii')
 
-# A synthetic Vida Laboral PDF exercises the one-document path end to end.
-vida_stream = b'BT /F1 10 Tf 10 125 Td (INFORME DE VIDA LABORAL) Tj 0 -14 Td (SITUACION ACTUAL DEL TRABAJADOR) Tj 0 -14 Td (REGIMEN GENERAL) Tj 0 -14 Td (GENERAL 12345678 EMPRESA DEMO 01/01/2026 01/01/2026 31/01/2026 15) Tj ET'
+# A valid, minimal one-page PDF fixture for the single-source journey.
+# Newline bytes are explicit so the generated PDF has a valid xref and stream.
+NL = bytes([10])
+vida_stream = b'BT /F1 10 Tf 10 125 Td (INFORME DE VIDA LABORAL) Tj 0 -14 Td (SITUACION ACTUAL DEL TRABAJADOR) Tj 0 -14 Td (GENERAL 12345678 EMPRESA DEMO 01/01/2026 01/01/2026 31/01/2026 15) Tj ET'
 vida_objects = [
     b'<< /Type /Catalog /Pages 2 0 R >>',
     b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 180] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
     b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    b'<< /Length ' + str(len(vida_stream)).encode() + b' >>\\nstream\\n' + vida_stream + b'\\nendstream',
+    b'<< /Length ' + str(len(vida_stream)).encode() + b' >>' + NL + b'stream' + NL + vida_stream + NL + b'endstream',
 ]
-vida_pdf = b'%PDF-1.4\\n'
+vida_pdf = b'%PDF-1.4' + NL
 vida_offsets = [0]
 for number, obj in enumerate(vida_objects, start=1):
     vida_offsets.append(len(vida_pdf))
-    vida_pdf += str(number).encode() + b' 0 obj\\n' + obj + b'\\nendobj\\n'
+    vida_pdf += str(number).encode() + b' 0 obj' + NL + obj + NL + b'endobj' + NL
 vida_xref = len(vida_pdf)
-vida_pdf += b'xref\\n0 6\\n0000000000 65535 f \\n'
+vida_pdf += b'xref' + NL + b'0 6' + NL + b'0000000000 65535 f ' + NL
 for offset in vida_offsets[1:]:
-    vida_pdf += f'{offset:010d} 00000 n \\n'.encode()
-vida_pdf += f'trailer\\n<< /Size 6 /Root 1 0 R >>\\nstartxref\\n{vida_xref}\\n%%EOF\\n'.encode()
-
+    vida_pdf += f'{offset:010d} 00000 n '.encode() + NL
+vida_pdf += b'trailer' + NL + b'<< /Size 6 /Root 1 0 R >>' + NL
+vida_pdf += b'startxref' + NL + str(vida_xref).encode() + NL + b'%%EOF' + NL
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -861,10 +863,11 @@ with sync_playwright() as p:
         })
         page.locator('#runDocumentComparison').click()
         page.wait_for_function(
-            "document.querySelector('#comparisonResults')?.innerText.includes('EMPRESA DEMO') && document.querySelector('#comparisonResults')?.innerText.includes('15')",
+            "document.querySelector('#comparisonResults')?.innerText.trim().length > 0 || (document.querySelector('#comparisonStatus')?.innerText.trim().length > 0 && !document.querySelector('#comparisonStatus').innerText.includes('Leyendo'))",
             timeout=10000
         )
         single_report = page.locator('#comparisonResults').inner_text()
+        assert 'EMPRESA DEMO' in single_report and '15' in single_report, single_report
         assert 'Días computados en esta situación' in single_report, single_report
         assert 'Has subido un documento' in single_report, single_report
         assert 'no demuestra por sí sola jornadas agrícolas' in single_report, single_report
