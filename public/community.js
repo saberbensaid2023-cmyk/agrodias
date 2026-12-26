@@ -290,7 +290,7 @@ function bootCommunity() {
     if(!target)return;
     try {
       const data=await moderatorRequest('GET');
-      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply')}))];
+      const items=[...(data.listings||[]).map(x=>({...x,kind:'listing',category:t(x.listing_type)})),...(data.posts||[]).map(x=>({...x,kind:'post',category:t(x.topic)})),...(data.comments||[]).map(x=>({...x,kind:'comment',category:t('reply'),title:t('reply')}))];
       if(!items.length){target.innerHTML='<div class="community-empty">'+t('queueEmpty')+'</div>';return;}
       target.innerHTML=items.map(x=>'<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(x.category)+'</span><span>'+esc(x.kind)+'</span></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="community-actions"><button class="mini" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="published">'+t('publishAction')+'</button><button class="mini delete" type="button" data-moderate-kind="'+x.kind+'" data-moderate-id="'+esc(x.id)+'" data-moderate-status="removed">'+t('removeAction')+'</button></div></article>').join('');
       target.querySelectorAll('[data-moderate-id]').forEach(button=>button.addEventListener('click',async()=>{
