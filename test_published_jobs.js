@@ -49,5 +49,10 @@ for(const phrase of ["workType:'Tipo de trabajo'","workType:'نوع العمل'"
 if(!html.includes("deadline:'Fecha límite'")||!html.includes("deadline:'آخر موعد للتقديم'")||!html.includes("deadline:'Application deadline'")||!html.includes("deadline:'Date limite'"))throw new Error('Missing application deadline translations');
 if(!html.includes("expired:'Plazo vencido'")||!html.includes("expired:'انتهى موعد التقديم'")||!html.includes("expired:'Deadline passed'")||!html.includes("expired:'Date limite dépassée'"))throw new Error('Missing expired-deadline translations');
 if(!html.includes("Date.parse(j.end)<Date.now()?l.expired"))throw new Error('Expired application deadlines must be labelled clearly');
+for(const phrase of ["checked:'Última consulta'","checked:'آخر استعلام'","checked:'Last checked'","checked:'Dernière consultation'"])if(!html.includes(phrase))throw new Error('Missing last source-check date translation: '+phrase);
+if(!html.includes('const checkedDate=!j.date&&j.checked_at&&Number.isFinite(Date.parse(j.checked_at))'))throw new Error('Show the source-check date only when the publication date is missing');
+if(!html.includes("const checkedText=checkedDate?l.checked+': '+checkedDate.toLocaleDateString(target):''"))throw new Error('Last source-check date must be clearly labelled and localized');
+if(!html.includes("l.published+': '+(j.date?new Date(j.date).toLocaleDateString(target):l.noDate),checkedText"))throw new Error('Keep publication date separate from the last source-check date');
+if(!fs.readFileSync(path.join(__dirname,'scripts/compact-jobs-cache.mjs'),'utf8').includes("checked_at: j.checked_at || ''"))throw new Error('Compactor must preserve source-check timestamps');
 if(!html.includes("l.source+': '+(j.s||'—')")||!html.includes("l.origin+': '+(j.src||'—')")||!html.includes('const deadlineText=deadlineDate?')||!html.includes('deadlineDate.toLocaleDateString(target)'))throw new Error('Job cards must display source labels, data origin and known application deadline');
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
