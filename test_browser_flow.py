@@ -991,6 +991,7 @@ with sync_playwright() as p:
         switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
 
+        print('LAYOUT_SHIFT_AUDIT_FULL', json.dumps(page.evaluate("""() => ({entries:window.__agroLayoutShifts||[],total:(window.__agroLayoutShifts||[]).reduce((sum,item)=>sum+item.value,0),observer_error:window.__agroLayoutShiftObserverError||null})""")))
         # Verify the real service worker installs, controls a page, and serves
         # a precached public guide after the browser goes offline.
         pwa_context = browser.new_context(viewport={'width':390,'height':844}, service_workers='allow')
