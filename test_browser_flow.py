@@ -234,95 +234,81 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: print('BROWSER PAGE ERROR:', error))
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
-        # Salary mode must hide irrelevant fields; .field uses display:flex, so the
-        # native [hidden] rule needs an explicit author-level override.
-        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 2", timeout=10000)
+        # The current salary tracker is implemented in the main page. The old
+        # worker-money.js module targeted removed setup/budget controls and caused
+        # runtime errors; the four-mode UI is tested directly here.
+        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
         salary_modes = {
-            'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False, 'salaryOvertimeSameWrap': True},
-            'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': False, 'salaryOvertimeSameWrap': False},
+            'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False, 'salaryOvertimeWrap': True, 'salaryOvertimeFactorWrap': True},
+            'hour': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False, 'salaryOvertimeWrap': True, 'salaryOvertimeFactorWrap': True},
+            'box': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': True, 'salaryOvertimeWrap': True, 'salaryOvertimeFactorWrap': True},
+            'kg': {'salaryBaseWrap': False, 'salaryStandardWrap': False, 'salaryRateWrap': True, 'salaryHoursWrap': False, 'salaryQtyWrap': True, 'salaryOvertimeRateWrap': False, 'salaryOvertimeWrap': False, 'salaryOvertimeFactorWrap': False},
         }
         for mode, expected in salary_modes.items():
             page.locator('#salaryMethod').select_option(mode)
             for field_id, visible in expected.items():
                 actual = page.locator('#' + field_id).is_visible()
                 assert actual == visible, f'{mode}: {field_id} visible={actual}, expected={visible}'
-        expected_box_labels = {
-            'es': ('Precio por caja (€)', 'Número de cajas'),
-            'ar': ('السعر لكل صندوق (€)', 'عدد الصناديق'),
-            'en': ('Price per box (€)', 'Number of boxes'),
-            'fr': ('Prix par caisse (€)', 'Nombre de caisses'),
+        expected_labels = {
+            'es': ('Precio por caja (€)', 'Precio por kilogramo (€)', 'Número de cajas', 'Cantidad en kilogramos'),
+            'ar': ('السعر لكل صندوق (€)', 'السعر لكل كيلوغرام (€)', 'عدد الصناديق', 'الكمية بالكيلوغرام'),
+            'en': ('Price per box (€)', 'Price per kilogram (€)', 'Number of boxes', 'Quantity in kilograms'),
+            'fr': ('Prix par caisse (€)', 'Prix par kilogramme (€)', 'Nombre de caisses', 'Quantité en kilogrammes'),
         }
-        page.locator('#salaryMethod').select_option('box')
-        for language, (rate_label, quantity_label) in expected_box_labels.items():
+        for language, labels in expected_labels.items():
             page.locator('#language').select_option(language)
-            assert page.locator('label[for="salaryRate"]').inner_text() == rate_label, language
-            assert page.locator('label[for="salaryQty"]').inner_text() == quantity_label, language
+            page.locator('#salaryMethod').select_option('box')
+            assert page.locator('label[for="salaryRate"]').inner_text() == labels[0], language
+            assert page.locator('label[for="salaryQty"]').inner_text() == labels[2], language
+            page.locator('#salaryMethod').select_option('kg')
+            assert page.locator('label[for="salaryRate"]').inner_text() == labels[1], language
+            assert page.locator('label[for="salaryQty"]').inner_text() == labels[3], language
         page.locator('#language').select_option('es')
-        page.locator('#salaryMethod').select_option('day')
-        print('PASS: salary tracker exposes only daily and per-box modes with correct labels in all four languages')
-        page.locator('#salaryMethod').select_option('day')
+        page.locator('#salaryCycle').select_option('month')
+        page.locator('#salaryPeriodDate').fill('2026-12-01')
         page.locator('#salaryCompany').fill('Test Farm')
-        page.locator('#salaryCompany').evaluate('(el) => el.dispatchEvent(new Event("change", {bubbles:true}))')
+        page.locator('#salaryMethod').select_option('day')
         page.locator('#salaryBase').fill('62')
         page.locator('#salaryStandardHours').fill('7')
-        page.locator('#salaryPeriodDate').fill('2026-12-01')
         page.locator('#salaryDate').fill('2026-12-01')
-        page.locator('#salaryHours').fill('4.5')
+        page.locator('#salaryOvertime').fill('0')
         page.locator('#salaryAddDay').click()
-        assert '39,86' in page.locator('#salaryEarned').inner_text()
-        assert page.locator('#salarySetupPanel').is_hidden()
-        assert page.locator('#salaryCompany').input_value() == 'Test Farm'
+        assert '62,00' in page.locator('#salaryEarned').inner_text()
+        page.locator('#salaryMethod').select_option('hour')
+        page.locator('#salaryRate').fill('10')
+        page.locator('#salaryHours').fill('8')
+        page.locator('#salaryOvertime').fill('2')
+        page.locator('#salaryOvertimeFactor').select_option('1.5')
         page.locator('#salaryDate').fill('2026-12-02')
-        page.locator('#salaryHours').fill('9')
         page.locator('#salaryAddDay').click()
-        assert '119,57' in page.locator('#salaryEarned').inner_text()
-        page.locator('#salarySetupEdit').click()
-        assert page.locator('#salarySetupPanel').is_visible()
-        page.locator('#salaryOvertimeSame').select_option('no')
-        assert page.locator('#salaryOvertimeRateWrap').is_visible()
-        page.locator('#salaryOvertimeRate').fill('12')
-        page.locator('#salaryDate').fill('2026-12-03')
-        page.locator('#salaryHours').fill('9')
-        page.locator('#salaryAddDay').click()
-        assert '205,57' in page.locator('#salaryEarned').inner_text()
-        page.locator('#salarySetupEdit').click()
+        assert '172,00' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
         page.locator('#salaryMethod').select_option('box')
-        page.locator('#salaryCompany').fill('Box Farm')
-        page.locator('#salaryCompany').evaluate('(el) => el.dispatchEvent(new Event("change", {bubbles:true}))')
         page.locator('#salaryRate').fill('1.43')
-        page.locator('#salaryDate').fill('2026-12-04')
         page.locator('#salaryQty').fill('40')
+        page.locator('#salaryOvertime').fill('0')
+        page.locator('#salaryDate').fill('2026-12-03')
         page.locator('#salaryAddDay').click()
-        assert '262,77' in page.locator('#salaryEarned').inner_text()
-        page.locator('#salaryDate').fill('2026-12-05')
-        page.locator('#salaryQty').fill('10')
+        assert '229,20' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
+        page.locator('#salaryMethod').select_option('kg')
+        page.locator('#salaryRate').fill('2.5')
+        page.locator('#salaryQty').fill('20')
+        page.locator('#salaryDate').fill('2026-12-04')
         page.locator('#salaryAddDay').click()
-        assert '277,07' in page.locator('#salaryEarned').inner_text()
-        assert page.locator('#salaryCyclePrompt').is_visible()
-        page.locator('#salaryContinue').click()
-        assert page.locator('#salaryCompany').input_value() == 'Box Farm'
-        assert page.locator('#salaryPeriodDate').input_value() == '2026-12-22'
-        page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("window.AgroMoneyMath && document.querySelector('#salaryOvertimeSameWrap')", timeout=10000)
-        assert page.locator('#salaryCompany').input_value() == 'Box Farm'
-        assert page.locator('#salaryMethod').input_value() == 'box'
-        assert page.locator('#salaryRate').input_value() == '1.43'
+        assert '279,20' in page.locator('#salaryEarned').inner_text(), page.locator('#salaryEarned').inner_text()
         page.locator('#salaryPaymentDate').fill('2026-12-24')
         page.locator('#salaryPaymentAmount').fill('200')
         page.locator('#salaryAddPayment').click()
-        assert '200,00' in page.locator('#budgetReceived').inner_text()
-        page.locator('#budgetRent').fill('50')
-        assert '150,00' in page.locator('#budgetLeft').inner_text()
-        assert '15,00' in page.locator('#budgetAdvice').inner_text()
-        page.locator('#salaryPeriodDate').fill('2026-12-01')
-        page.locator('#salaryPeriodDate').evaluate('(el) => el.dispatchEvent(new Event("change", {bubbles:true}))')
-        page.wait_for_function("!document.querySelector('#salaryCyclePrompt').hidden", timeout=3000)
-        page.locator('#salaryRestart').click()
-        assert page.locator('#salarySetupPanel').is_visible(), 'Starting a new profile must reopen the setup panel'
-        assert page.locator('#salaryCompany').input_value() == '', 'A new profile must not inherit the previous company name'
-        assert len(page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days")) == 5, 'Starting a new profile must preserve the previous work history'
-        print('PASS: saved daily and box rates, overtime choice, cycle archive, monthly budget and new-profile restart without history loss')
-        page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
+        assert '200,00' in page.locator('#salaryReceived').inner_text()
+        assert '79,20' in page.locator('#salaryDifference').inner_text()
+        saved = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
+        assert len(saved['days']) == 4 and len(saved['payments']) == 1, saved
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
+        saved = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1'))")
+        assert len(saved['days']) == 4 and len(saved['payments']) == 1, 'Salary records must survive reload'
+        assert page.locator('#salaryMethod').input_value() == 'kg', 'Selected pay mode must persist'
+        print('PASS: all four pay modes, conditional fields, four-language labels, overtime, payments and local persistence')
+                page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
         page.wait_for_function("document.querySelector('#mobileNavToggle')?.getAttribute('aria-expanded') === 'false' && (window.innerWidth > 760 || document.querySelector('#mainNavigation')?.hasAttribute('aria-hidden'))", timeout=10000)
