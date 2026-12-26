@@ -455,7 +455,7 @@ export function mapLanbideOffers(payload,now=new Date(),maxAgeDays=30){
   if(rawUrl){
    try{
     const candidate=new URL(rawUrl,'https://www.lanbide.euskadi.eus');
-    if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'||candidate.hostname==='web.lanbide.eus'))url=candidate.href;
+    if((candidate.protocol==='http:'||candidate.protocol==='https:')&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname==='apps.lanbide.euskadi.net'||candidate.hostname==='web.lanbide.eus')){candidate.protocol='https:';url=candidate.href;}
    }catch{}
   }
   if(!rawUrl&&!url&&/^\d{10,}$/.test(id))url='https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG='+encodeURIComponent(id);
