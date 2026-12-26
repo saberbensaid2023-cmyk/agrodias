@@ -99,6 +99,21 @@ def probe_lanbide_public_api():
         print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'error': type(error).__name__, 'detail': str(error)[:180]})
 
 
+    detail_url = 'https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG=162026014147'
+    try:
+        detail_request = urllib.request.Request(detail_url, headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+            'Referer': search_page,
+            'Accept': 'text/html,application/xhtml+xml'
+        })
+        with urllib.request.urlopen(detail_request, timeout=15) as response:
+            detail_html = response.read(50000).decode('utf-8', 'replace')
+            title_match = re.search(r'<title[^>]*>(.*?)</title>', detail_html, re.I | re.S)
+            print('LANBIDE_DETAIL_PROBE', {'status': response.status, 'final_url': response.geturl(), 'title': re.sub(r'\\s+', ' ', title_match.group(1)).strip()[:140] if title_match else 'no title', 'bytes_sampled': len(detail_html)})
+    except Exception as error:
+        print('LANBIDE_DETAIL_PROBE', {'error': type(error).__name__, 'detail': str(error)[:180]})
+
+
 probe_lanbide_public_api()
 
 
