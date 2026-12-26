@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const page=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','utf8');
+const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
+const robots=fs.readFileSync('public/robots.txt','utf8');
+const llms=fs.readFileSync('public/llms.txt','utf8');
+assert.equal((page.match(/<h1\b/g)||[]).length,1,'Hub page must have exactly one H1');
+assert.ok(page.includes('name="description"'),'Hub page must include a meta description');
+assert.ok(page.includes('rel="canonical"'),'Hub page must include a canonical URL');
+assert.ok(page.includes('application/ld+json') && page.includes('FAQPage'),'Hub page must include FAQ structured data');
+assert.ok(page.includes('BreadcrumbList'),'Hub page must include breadcrumb structured data');
+assert.ok(sitemap.includes('https://agrodias.onrender.com/herramientas-trabajadores-espana/'),'Hub page must be in sitemap');
+assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'OAI Search crawler must remain allowed');
+assert.ok(robots.includes('/llms.txt'),'Robots must point to the machine-readable overview');
+for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','comparar-dias-importass','entender-documentos-laborales','calcular-salario-dia-hora-caja-kilo','formacion-profesional-espana']) assert.ok(page.includes('href="/'+slug+'/"'),'Hub must link to '+slug);
+assert.ok(llms.includes('## Principios de exactitud'),'llms.txt must communicate editorial accuracy boundaries');
+console.log('PASS workers tools SEO hub, structured data, internal links, sitemap and machine-readable overview');

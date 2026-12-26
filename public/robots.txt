@@ -5,3 +5,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://agrodias.onrender.com/sitemap.xml
+
+# Machine-readable overview of AgroDías content
+# https://agrodias.onrender.com/llms.txt

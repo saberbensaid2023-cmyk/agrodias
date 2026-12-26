@@ -1,0 +1,29 @@
+# AgroDías
+> Plataforma independiente de herramientas e información laboral para trabajadores en España. No es un organismo público ni garantiza empleos o prestaciones.
+
+AgroDías reúne herramientas para organizar jornadas, comprender documentos laborales, comparar apuntes personales con datos consultados en Importass, calcular pagos y encontrar formación y ofertas de empleo.
+
+## Páginas principales
+- https://agrodias.onrender.com/: Página principal y acceso a las herramientas.
+- https://agrodias.onrender.com/herramientas-trabajadores-espana/: Resumen de las herramientas laborales.
+- https://agrodias.onrender.com/ofertas-empleo-espana/: Consulta de ofertas; la vigencia debe confirmarse en la fuente original.
+- https://agrodias.onrender.com/formacion-profesional-espana/: Información sobre formación y cursos.
+- https://agrodias.onrender.com/trabajo-agricola-espana/: Guía de empleo agrícola y campañas.
+- https://agrodias.onrender.com/buscar-trabajo-sin-experiencia-espana/: Guía para buscar empleo sin experiencia.
+
+## Herramientas laborales
+- https://agrodias.onrender.com/registro-jornadas-trabajo/: Guía para registrar jornadas.
+- https://agrodias.onrender.com/registro-jornadas-trabajo-agricola/: Registro de jornadas agrícolas.
+- https://agrodias.onrender.com/comparar-dias-importass/: Comparación de apuntes con datos consultados en Importass.
+- https://agrodias.onrender.com/entender-documentos-laborales/: Orientación para comprender documentos laborales.
+- https://agrodias.onrender.com/calcular-salario-dia-hora-caja-kilo/: Cálculo y organización de pagos por día, hora, caja o kilo.
+
+## Principios de exactitud
+- Distinguir siempre la información de AgroDías de la información oficial.
+- No afirmar que una oferta sigue abierta sin confirmarla en la fuente original.
+- No presentar estimaciones como derechos reconocidos ni sustituir asesoramiento profesional.
+- No solicitar ni publicar documentos de identidad, claves, datos bancarios o información privada innecesaria.
+- Para trámites y decisiones legales, enlazar y remitir a fuentes oficiales actualizadas.
+
+## Idiomas
+La interfaz del producto está concebida para español, árabe, inglés y francés. El contenido editorial de estas páginas está publicado principalmente en español.
