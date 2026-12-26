@@ -31,6 +31,7 @@ assert.ok(client.includes('user.app_metadata?.community_moderator === true'),'Mo
 assert.ok(!client.includes('service_role')&&!client.includes('sb_secret_'),'No privileged key may be shipped to the browser');
 assert.ok(css.includes('.community-card')&&css.includes('@media(max-width:620px)'),'Community UI must have responsive styles');
 assert.ok(client.includes('unverifiedAccounts')&&client.includes("t(profile.account_type==='employer'?'employer':'worker')"),'Community dashboard must identify account type and clearly disclose that accounts and job offers are not verified');
+assert.ok(client.includes("communityExperienceField').hidden=employer")&&client.includes("communityAvailableField').hidden=employer")&&client.includes("employerBioLabel"),'Employer profiles must not show worker-only experience/availability fields and must use a business description label');
 assert.ok(schema.includes('is_public boolean not null default false'),'Profiles must be private by default');
 assert.ok(schema.includes('enable row level security'),'RLS must be enabled');
 assert.ok(schema.includes("status = 'pending'"),'New user content must require moderation');
