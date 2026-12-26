@@ -220,7 +220,7 @@ assert.equal(lanbideApiJobs[1].province_hits[0],'Bizkaia');
 assert.equal(lanbideApiJobs[1].published,'2026-12-20T12:00:00.000Z','preserve the publication calendar date despite an ISO timezone offset');
 assert.equal(lanbideApiJobs[1].url.startsWith('https://www.lanbide.euskadi.eus/'),true);
 assert.equal(lanbideApiJobs[2].province_hits[0],'Álava','accept Araba/Álava province labels');
-assert.equal(lanbideApiJobs[3].url,'https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG=162026014144','construct the official detail URL when urlAmigable is absent');
+assert.equal(lanbideApiJobs[3].url,'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/162026014144?CTRG=1','construct the official detail URL when urlAmigable is absent');
 assert.throws(()=>mapLanbideOffers({},now),/offer array/);
 
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
