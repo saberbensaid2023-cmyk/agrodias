@@ -221,6 +221,8 @@ assert.equal(mergedWithClm.jobs.length,3);
 const clmSource=mergedWithClm.supplemental_sources.find(item=>item.name==='Empleo CLM — ofertas de empleo');
 assert.equal(clmSource.status,'success');
 assert.equal(clmSource.recent_records_accepted,3);
+assert.equal(clmSource.published_date_records,0,'report how many active CLM listings carry a source publication date');
+assert.equal(clmSource.undated_active_records,3,'do not invent publication dates for active CLM listings without source dates');
 const mergedWithMadrid=mergePublicRegionalJobs(source,{madridPayload:madridParsed},now);
 assert.equal(mergedWithMadrid.source_count,14);
 assert.equal(mergedWithMadrid.successful_sources,9);
