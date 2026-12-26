@@ -1764,8 +1764,7 @@ with sync_playwright() as p:
                                     const index = text.toLowerCase().indexOf(term.toLowerCase());
                                     if (index < 0) continue;
                                     let snippet = text.slice(Math.max(0, index - 140), Math.min(text.length, index + 240));
-                                    snippet = snippet.replace(/(['\\\"])[A-Za-z0-9._~+\\\\/=:-]{16,}\\\\1/g, '$1[REDACTED]$1');
-                                    snippet = snippet.replace(/(api[_-]?key\\\\s*[:=]\\\\s*)[^,;})]+/ig, '$1[REDACTED]');
+                                    snippet = snippet.replace(/(api[_-]?key\\s*[:=]\\s*)[^,;}\\n]+/ig, '$1[REDACTED]');
                                     matches.push({term, snippet});
                                 }
                                 return matches.map(match => ({src, ...match}));
