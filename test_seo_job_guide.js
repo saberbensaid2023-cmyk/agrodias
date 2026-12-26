@@ -12,8 +12,7 @@ const hub=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','
 const llms=fs.readFileSync('public/llms.txt','utf8');
 const seasonalContract=fs.readFileSync('public/contrato-fijo-discontinuo-campanas-agricolas/index.html','utf8');
 const unpaidWages=fs.readFileSync('public/reclamar-salarios-impagados-espana/index.html','utf8');
-assert.ok(robots.includes('User-agent: OAI-SearchBot
-Allow: /'),'ChatGPT search crawler must be explicitly allowed in robots.txt');
+assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'ChatGPT search crawler must be explicitly allowed in robots.txt');
 assert.ok(robots.includes('Sitemap: https://agrodias.es/sitemap.xml'),'robots.txt must advertise the XML sitemap');
 assert.equal(guide.split('<h1').length-1,1,'SEO guide must have one H1');
 assert.ok(guide.includes('name="description"'),'SEO guide must have a meta description');
