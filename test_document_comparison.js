@@ -112,10 +112,6 @@ const optionalEvidenceDisplay=['const extracted=[];','w.evidenceTitle','w.credit
 for(const x of optionalEvidenceDisplay)if(!html.includes(x))throw new Error('Missing optional single-document evidence display: '+x);
 const optionalEvidenceLanguage=['evidenceTitle:', 'creditedDays:', 'daysListed:', 'calendarDays:', 'lifeScopeNote:', 'jornadaScopeNote:', 'noExtractedRows:'];
 const textStart=html.indexOf('const text={',html.indexOf('Multi-document comparison v2'));
-const textEnd=html.indexOf('\\n };',textStart);
-if(textStart<0||textEnd<0)throw new Error('Document comparison language dictionary was not found');
-const evidenceDictionary=html.slice(textStart,textEnd);
-for(const key of optionalEvidenceLanguage){const matches=evidenceDictionary.match(new RegExp(key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\const textStart=html.indexOf('const text={',html.indexOf('Multi-document comparison v2'));
 const textEnd=html.indexOf('const current=()=>',textStart);
 if(textStart<0||textEnd<0)throw new Error('Document comparison language dictionary was not found');
 const evidenceDictionary=html.slice(textStart,textEnd);
