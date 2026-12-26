@@ -188,28 +188,30 @@ pdf_b64 = base64.b64encode(pdf).decode('ascii')
 def make_text_pdf(lines):
     commands = ['BT /F1 10 Tf 10 155 Td']
     for index, line in enumerate(lines):
-        safe_line = line.replace('\\\\', '\\\\\\\\').replace('(', '\\\\(').replace(')', '\\\\)')
+        safe_line = line.replace(chr(92), chr(92) * 2).replace('(', chr(92) + '(').replace(')', chr(92) + ')')
         if index:
             commands.append('0 -14 Td')
         commands.append('(' + safe_line + ') Tj')
     stream = ' '.join(commands + ['ET']).encode('ascii')
+    nl = bytes([10])
     objects = [
         b'<< /Type /Catalog /Pages 2 0 R >>',
         b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
         b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 220] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
         b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-        b'<< /Length ' + str(len(stream)).encode() + b' >>\\nstream\\n' + stream + b'\\nendstream',
+        b'<< /Length ' + str(len(stream)).encode() + b' >>' + nl + b'stream' + nl + stream + nl + b'endstream',
     ]
-    pdf_bytes = b'%PDF-1.4\\n'
+    pdf_bytes = b'%PDF-1.4' + nl
     offsets = [0]
     for number, obj in enumerate(objects, start=1):
         offsets.append(len(pdf_bytes))
-        pdf_bytes += str(number).encode() + b' 0 obj\\n' + obj + b'\\nendobj\\n'
+        pdf_bytes += str(number).encode() + b' 0 obj' + nl + obj + nl + b'endobj' + nl
     xref_offset = len(pdf_bytes)
-    pdf_bytes += b'xref\\n0 6\\n0000000000 65535 f \\n'
+    pdf_bytes += b'xref' + nl + b'0 6' + nl + b'0000000000 65535 f ' + nl
     for offset in offsets[1:]:
-        pdf_bytes += f'{offset:010d} 00000 n \\n'.encode()
-    pdf_bytes += f'trailer\\n<< /Size 6 /Root 1 0 R >>\\nstartxref\\n{xref_offset}\\n%%EOF\\n'.encode()
+        pdf_bytes += f'{offset:010d} 00000 n '.encode() + nl
+    pdf_bytes += b'trailer' + nl + b'<< /Size 6 /Root 1 0 R >>' + nl
+    pdf_bytes += b'startxref' + nl + str(xref_offset).encode() + nl + b'%%EOF' + nl
     return pdf_bytes
 
 jornadas_pdf = make_text_pdf([
