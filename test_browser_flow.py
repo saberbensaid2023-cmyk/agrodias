@@ -996,6 +996,7 @@ with sync_playwright() as p:
             # Wait for the worker to finish activation, not merely to acquire an active/activating slot.
             pwa_page.wait_for_function("navigator.serviceWorker.getRegistrations().then(items => items.some(item => item.active && item.active.state === 'activated'))", timeout=15000)
             pwa_page.reload(wait_until='domcontentloaded')
+            print('PWA_DIAGNOSTIC', json.dumps(pwa_page.evaluate("""async () => ({url:location.href,controller:!!navigator.serviceWorker.controller,controllerScript:navigator.serviceWorker.controller?.scriptURL||null,registrations:await navigator.serviceWorker.getRegistrations().then(items=>items.map(reg=>({scope:reg.scope,active:reg.active?.state||null,activeScript:reg.active?.scriptURL||null,waiting:reg.waiting?.state||null,installing:reg.installing?.state||null}))),swFetch:await fetch('/sw.js').then(r=>({status:r.status,type:r.headers.get('content-type')})).catch(e=>({error:String(e)}))})""")))
             pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
             # Simulate a later service-worker controller replacement (not first install).
             assert pwa_page.locator('#appUpdateNotice').count() == 0
