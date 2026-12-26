@@ -534,7 +534,7 @@ function mergeOne(source,{name,label,payload,mapper,now,previousCache,fetchError
   if(fetchError)throw new Error(fetchError);
   const added=mapper(payload,now),existing=new Set(merged.jobs.map(j=>j?.url).filter(Boolean)),unique=added.filter(j=>!existing.has(j.url)&&!merged.jobs.some(oldJob=>String(oldJob?.description||'').includes(j.url)));
   merged.jobs.push(...unique);merged.successful_sources=(Number(source.successful_sources)||0)+1;
-  merged.supplemental_sources.push({name,status:'success',records_received:Array.isArray(payload?.ofertas)?payload.ofertas.length:Array.isArray(payload)?payload.length:0,recent_records_accepted:added.length,duplicates_skipped:added.length-unique.length,job_source_label:label,checked_at:now.toISOString(),update_frequency:updateFrequency,geographic_scope:scope,...(license?{license}:{}),...(attribution?{attribution}:{})});
+  merged.supplemental_sources.push({name,status:'success',records_received:Array.isArray(payload?.ofertas)?payload.ofertas.length:Array.isArray(payload)?payload.length:0,recent_records_accepted:added.length,published_date_records:added.filter(job=>Boolean(job.published)).length,undated_active_records:added.filter(job=>!job.published).length,duplicates_skipped:added.length-unique.length,job_source_label:label,checked_at:now.toISOString(),update_frequency:updateFrequency,geographic_scope:scope,...(license?{license}:{}),...(attribution?{attribution}:{})});
  }catch(error){
   console.log('EMPLOYMENT_SOURCE_ERROR',name,String(error.message||error).slice(0,240));
   const fallback=previousSourceJobs(previousCache,label,now),existing=new Set(merged.jobs.map(j=>j?.url).filter(Boolean)),reused=fallback.filter(j=>!existing.has(j.url));merged.jobs.push(...reused);
