@@ -1751,24 +1751,29 @@ with sync_playwright() as p:
                     }""", {'apiKey': captured_lanbide_api_key['value']})
                     print('LANBIDE_KEYED_PAGE_SIZE_PROBE', keyed_probe)
                     script_hints = probe.evaluate("""async () => {
-                        const scripts = Array.from(document.scripts).map(script => script.src).filter(src => src && src.includes('weblan01-empleo-script.js')).slice(0, 2);
-                        const results = [];
-                        for (const src of scripts) {
+                        const scripts = Array.from(document.scripts).map(script => script.src)
+                            .filter(src => src && src.startsWith(location.origin) && /\\.js(?:\\?|$)/i.test(src));
+                        const searchScript = new URL('/scripts/lanbide-custom/search/weblan01-buscador-experiencias.js', location.origin).href;
+                        if (!scripts.includes(searchScript)) scripts.push(searchScript);
+                        const terms = ['api_key', 'apiKey', 'API_KEY', 'consultaOfertasEmpleo', 'x-origin', 'lanbide-api'];
+                        const batches = await Promise.all(scripts.slice(0, 40).map(async src => {
                             try {
                                 const text = await fetch(src, {signal: AbortSignal.timeout(8000)}).then(response => response.text());
-                                for (const term of ['api_key', 'apiKey', 'API_KEY', 'consultaOfertasEmpleo', 'x-origin']) {
+                                const matches = [];
+                                for (const term of terms) {
                                     const index = text.toLowerCase().indexOf(term.toLowerCase());
                                     if (index < 0) continue;
-                                    let snippet = text.slice(Math.max(0, index - 140), Math.min(text.length, index + 220));
-                                    snippet = snippet.replace(/(['\"])[A-Za-z0-9._~+\\/=:-]{16,}\\1/g, '$1[REDACTED]$1');
-                                    snippet = snippet.replace(/(api[_-]?key\\s*[:=]\\s*)[^,;})]+/ig, '$1[REDACTED]');
-                                    results.push({src, term, snippet});
+                                    let snippet = text.slice(Math.max(0, index - 140), Math.min(text.length, index + 240));
+                                    snippet = snippet.replace(/(['\\\"])[A-Za-z0-9._~+\\\\/=:-]{16,}\\\\1/g, '$1[REDACTED]$1');
+                                    snippet = snippet.replace(/(api[_-]?key\\\\s*[:=]\\\\s*)[^,;})]+/ig, '$1[REDACTED]');
+                                    matches.push({term, snippet});
                                 }
+                                return matches.map(match => ({src, ...match}));
                             } catch (error) {
-                                results.push({src, error: String(error).slice(0, 120)});
+                                return [{src, error: String(error).slice(0, 120)}];
                             }
-                        }
-                        return results.slice(0, 20);
+                        }));
+                        return batches.flat().slice(0, 60);
                     }""")
                     print('LANBIDE_SCRIPT_HINTS', script_hints)
                 response_summaries = []
