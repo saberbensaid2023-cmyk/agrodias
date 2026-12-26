@@ -319,7 +319,7 @@ with sync_playwright() as p:
             overtime_page.locator('#ot-salary').fill('22400')
             overtime_page.locator('#ot-annual-hours').fill('1780')
             overtime_page.locator('#ot-unpaid-hours').fill('12')
-            overtime_page.locator('#ot-multiplier').select_option('1.25')
+            overtime_page.locator('#ot-multiplier').fill('1.25')
             overtime_page.get_by_role('button', name='Calcular importe orientativo').click()
             overtime_page.locator('#ot-result').wait_for(state='visible')
             assert '188,76' in overtime_page.locator('#ot-total').inner_text(), overtime_page.locator('#ot-total').inner_text()
