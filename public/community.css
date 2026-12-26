@@ -33,3 +33,6 @@
 .community-comment-form{display:grid;gap:7px;margin:12px 0 0;padding-top:10px;border-top:1px solid #e8eee9}
 .community-comment-form textarea{width:100%;min-height:64px;border:1px solid #cbd9de;border-radius:9px;padding:9px 10px;font:inherit;font-size:.82rem;resize:vertical}
 .community-comment-form button{justify-self:start}
+
+.community-card .btn.warn{background:#fff0f0;color:#8f2f36;border:1px solid #e8caca}
+.community-card .btn.warn:hover{background:#ffe5e5}
