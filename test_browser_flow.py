@@ -30,6 +30,7 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
             '/buscar-trabajo-sin-experiencia-espana/', '/calcular-salario-dia-hora-caja-kilo/',
             '/calcular-horas-extra-no-pagadas-espana/',
+            '/reclamar-horas-extra-no-pagadas-paso-a-paso/',
             '/centro-ayuda-trabajadores-espana/',
             '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
             '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
@@ -1815,6 +1816,33 @@ with sync_playwright() as p:
         finally:
             vault_context_a.close()
             vault_context_b.close()
+
+        # Exercise the new step-by-step claim guide and its client-side letter builder on a real mobile viewport.
+        claim_page = context.new_page()
+        claim_external_requests = []
+        claim_page.on('request', lambda request: claim_external_requests.append(request.url) if not request.url.startswith(origin) else None)
+        try:
+            claim_response = claim_page.goto(origin + '/reclamar-horas-extra-no-pagadas-paso-a-paso/', wait_until='domcontentloaded', timeout=12000)
+            assert claim_response and claim_response.status == 200, 'Overtime claim guide must load successfully'
+            assert 'Cómo reclamar horas extra no pagadas' in claim_page.title()
+            claim_page.get_by_role('heading', name='Cómo reclamar horas extra no pagadas paso a paso en España').wait_for()
+            claim_page.locator('#claim-worker').fill('Trabajador de prueba')
+            claim_page.locator('#claim-company').fill('Empresa de prueba')
+            claim_page.locator('#claim-period').fill('octubre de 2026')
+            claim_page.locator('#claim-hours').fill('8')
+            claim_page.locator('#claim-amount').fill('120 EUR')
+            claim_page.locator('#claim-generate').click()
+            draft = claim_page.locator('#claim-letter').input_value()
+            assert 'Trabajador de prueba' in draft and 'Empresa de prueba' in draft and '8 horas' in draft, 'Letter builder must insert the worker inputs'
+            context.grant_permissions(['clipboard-read', 'clipboard-write'], origin=origin)
+            claim_page.locator('#claim-copy').click()
+            claim_page.wait_for_function("async () => (await navigator.clipboard.readText()).includes('Trabajador de prueba')", timeout=5000)
+            claim_dims = claim_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+            assert claim_dims['client'] == claim_dims['scroll'], claim_dims
+            assert not claim_external_requests, 'The guide and its letter builder must not send entered data to external services'
+            print('PASS: overtime claim guide loads on mobile, generates and copies a local letter draft, and has no horizontal overflow or external data requests')
+        finally:
+            claim_page.close()
 
         assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
