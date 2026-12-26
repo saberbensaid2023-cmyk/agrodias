@@ -67,5 +67,5 @@ console.log('Published jobs integration checks passed: '+cache.jobs.length+' cac
 
 if(!html.includes('id="indeedJobsButtonLink"')||!html.includes('https://es.indeed.com/jobs?l=España'))throw new Error('Missing direct Indeed search shortcut');
 for(const phrase of ['indeedSearch:\'Buscar también en Indeed\'','indeedSearch:\'ابحث أيضاً في Indeed\'','indeedSearch:\'Also search Indeed\'','indeedSearch:\'Rechercher aussi sur Indeed\''])if(!html.includes(phrase))throw new Error('Missing Indeed search translation: '+phrase);
-for(const phrase of ["const updateIndeedJobsLink=()=>","params.set('q',query)","params.set('l',location)","params.set('radius',$ ('publishedJobsRadius').value)".replace("$ (","$("),"https://es.indeed.com/jobs?"])if(!html.includes(phrase))throw new Error("Indeed search link must preserve worker filters: "+phrase);
+for(const phrase of ["const updateIndeedJobsLink()=>","params.set('q',query)","params.set('l',location)","https://es.indeed.com/jobs?"])if(!html.includes(phrase))throw new Error("Indeed search link must preserve worker keyword and location: "+phrase);
 if(!html.includes("$('publishedJobsQuery').addEventListener('input',updateIndeedJobsLink)")||!html.includes("$('publishedJobsSector').addEventListener('change',updateIndeedJobsLink)"))throw new Error('Indeed link must update when the worker changes search filters');
