@@ -767,13 +767,13 @@ with sync_playwright() as p:
         assert page.locator('#pdfReader').is_visible()
         assert page.locator('#understandDocument').is_visible()
         # Active navigation tab stays visible when a later destination is selected on mobile.
-        navigate(page, 'services')
-        assert page.locator('#agroPageServices').evaluate('(el) => !el.hidden')
-        assert page.locator('[data-nav="services"]').get_attribute('aria-current') == 'page'
-        page.wait_for_function("(() => { const el=document.querySelector('[data-nav=services]'); if(!el)return false; const s=getComputedStyle(el); return s.backgroundColor==='rgb(23, 62, 50)' && s.color==='rgb(255, 255, 255)'; })()", timeout=3000)
-        active_nav_colors = page.locator('[data-nav="services"]').evaluate('(el) => ({bg:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})')
+        navigate(page, 'training')
+        assert page.locator('#agroPageTraining').evaluate('(el) => !el.hidden')
+        assert page.locator('[data-nav="training"]').get_attribute('aria-current') == 'page'
+        page.wait_for_function("(() => { const el=document.querySelector('[data-nav=training]'); if(!el)return false; const s=getComputedStyle(el); return s.backgroundColor==='rgb(23, 62, 50)' && s.color==='rgb(255, 255, 255)'; })()", timeout=3000)
+        active_nav_colors = page.locator('[data-nav="training"]').evaluate('(el) => ({bg:getComputedStyle(el).backgroundColor, color:getComputedStyle(el).color})')
         assert active_nav_colors['bg'] == 'rgb(23, 62, 50)' and active_nav_colors['color'] == 'rgb(255, 255, 255)', active_nav_colors
-        nav_visibility = page.locator('[data-nav="services"]').evaluate("""el => {
+        nav_visibility = page.locator('[data-nav="training"]').evaluate("""el => {
             const nav = el.closest('nav');
             const item = el.getBoundingClientRect();
             const bar = nav.getBoundingClientRect();
@@ -948,8 +948,8 @@ with sync_playwright() as p:
         assert page.locator('#agroInnerTopbar [data-lang="ar"]').get_attribute('aria-pressed') == 'true'
         page.locator('#agroBackButton').click()
         assert 'أيام عملك ووثائقك بوضوح أكبر.' in page.locator('body').inner_text()
-        nav_labels = [page.locator(f'[data-nav="{key}"] span').text_content().strip() for key in ['home','daily','worker','documents','benefits','jobs','training','services']]
-        assert nav_labels == ['الرئيسية','سجل العمل اليومي','حقوق العامل وأدواته','الوثائق والمستندات','المساعدات والمستحقات','العمل والوظائف','التكوين والتدريب','الخدمات'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,nav:document.querySelector('#mainNavigation')?.innerText,labels:[...document.querySelectorAll('#mainNavigation [data-nav] span')].map(e=>e.innerText)})"))
+        nav_labels = [page.locator(f'[data-nav="{key}"] span').text_content().strip() for key in ['home','daily','worker','documents','benefits','jobs','training']]
+        assert nav_labels == ['الرئيسية','سجل العمل اليومي','حقوق العامل وأدواته','الوثائق والمستندات','المساعدات والمستحقات','العمل والوظائف','التكوين والتدريب'], ('Arabic navigation labels', nav_labels, page.locator('#language').input_value(), page.locator('html').evaluate('(e)=>({lang:e.lang,dir:e.dir})'), errors, page.evaluate("({render:typeof renderAgroNavigation,page:typeof applyAgroPageLanguage,nav:document.querySelector('#mainNavigation')?.innerText,labels:[...document.querySelectorAll('#mainNavigation [data-nav] span')].map(e=>e.innerText)})"))
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'التنقل الرئيسي'
         assert 'أربع لغات' in page.locator('[data-i18n="trust3"]').inner_text()
         arabic_dims = page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
@@ -961,30 +961,30 @@ with sync_playwright() as p:
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('.language-switch [data-lang="en"]').get_attribute('aria-pressed') == 'true'
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Home','My records','My work space','My documents','Benefits','Jobs','My career','Services']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Home','My records','My work space','My documents','Benefits','Jobs','My career']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
         assert 'Four languages' in page.locator('[data-i18n="trust3"]').inner_text()
         switch_language(page, 'fr')
         page.wait_for_function("document.documentElement.lang === 'fr' && document.documentElement.dir === 'ltr'")
         assert page.locator('.language-switch [data-lang="fr"]').get_attribute('aria-pressed') == 'true'
         assert 'Vos journées et vos documents, en toute clarté.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel','Services']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Accueil','Mes relevés','Mon espace professionnel','Mes documents','Aides','Emploi','Mon avenir professionnel']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navigation principale'
         assert 'Quatre langues' in page.locator('[data-i18n="trust3"]').inner_text()
         switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es' && document.documentElement.dir === 'ltr'")
         assert 'Tus jornadas, tus documentos, más claridad.' in page.locator('body').inner_text()
-        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training','services']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral','Servicios']
+        assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','daily','worker','documents','benefits','jobs','training']] == ['Inicio','Mi registro','Mi espacio laboral','Mis documentos','Ayudas','Empleo','Mi futuro laboral']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Navegación principal'
         assert 'Cuatro idiomas' in page.locator('[data-i18n="trust3"]').inner_text()
 
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España','services':'Servicios oficiales para ciudadanos'},
-            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا','services':'الخدمات الرسمية للمواطنين'},
-            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain','services':'Official citizen services'},
-            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne','services':'Services officiels aux citoyens'},
+            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España'},
+            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا'},
+            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain'},
+            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne'},
         }
         page_selectors = {
             'daily':'#agroPageDaily #dailyPageTitle',
@@ -993,7 +993,6 @@ with sync_playwright() as p:
             'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
             'jobs':'#publishedJobsPanel #publishedJobsTitle',
             'training':'#agroPageTraining #trainingFinder [data-training="title"]',
-            'services':'#agroPageServices [data-page-i18n="servicesTitle"]',
         }
         for lang, labels in page_labels.items():
             switch_language(page, lang)
