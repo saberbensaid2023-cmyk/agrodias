@@ -205,6 +205,7 @@ const lanbidePublicApiPayload={numOfertasLanbide:4,lstOfertasEmpleo:[
 , {codigo:162026014144,descEmpleo:'LIMPIADOR/A',descPuesto:'Limpieza de instalaciones',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-20T00:00:00',urlAmigable:null}
 ]};
 const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
+console.log('LANBIDE_API_MAPPED_DEBUG',lanbideApiJobs.map(job=>({title:job.title,province:job.province_hits[0],url:job.url,published:job.published})));
 assert.equal(lanbideApiJobs.length,4,'accept the current Lanbide public API response envelope');
 assert.equal(lanbideApiJobs[0].title,'TÉCNICO EN SEGURIDAD Y SALUD');
 assert.equal(lanbideApiJobs[0].description.includes('Coordinación de prevención en obra'),true);
