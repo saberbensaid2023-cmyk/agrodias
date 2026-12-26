@@ -681,9 +681,9 @@ with sync_playwright() as p:
         pwa_context = browser.new_context(viewport={'width':390,'height':844}, service_workers='allow')
         try:
             pwa_page = pwa_context.new_page()
-            pwa_page.goto(origin + '/index.html', wait_until='networkidle')
+            pwa_page.goto(origin + '/index.html', wait_until='domcontentloaded')
             pwa_page.evaluate("navigator.serviceWorker.ready")
-            pwa_page.reload(wait_until='networkidle')
+            pwa_page.reload(wait_until='domcontentloaded')
             pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
             # Simulate a later service-worker controller replacement (not first install).
             assert pwa_page.locator('#appUpdateNotice').count() == 0
