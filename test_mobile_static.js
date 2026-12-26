@@ -2,7 +2,8 @@
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const checks=[
- ['AgroDías keeps the broad official-government services directory outside the worker platform',()=>!html.includes('agroPageServices')&&!html.includes('data-nav="services"')&&!html.includes('agroServicesWords')&&!html.includes('portal.seg-social.gob.es/wps/portal/importass')],
+ ['AgroDías keeps the broad official-government services directory outside the worker platform',()=>!html.includes('agroPageServices')&&!html.includes('data-nav="services"')&&!html.includes('agroServicesWords')],
+ ['the focused Social Security life-report guide remains available while the generic services directory is removed',()=>html.includes('id="lifeGuideOfficial"')&&html.includes('data-life-route="certificate"')&&html.includes('id="lifeReportGuide"')],
  ['home quick-access section avoids repeating the hero introduction',()=>{const start=html.indexOf('id="agroPageHome"'),end=html.indexOf('</section>',start),home=html.slice(start,end);return home.includes('data-page-i18n="welcome"')&&!home.includes('data-page-i18n="welcomeLead"')&&home.includes('class="agro-home-grid"');}],
  ['mobile navigation uses a clear sections label instead of the rejected hamburger glyph',()=>html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">Secciones</button>')&&!html.includes('id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="mainNavigation" data-page-i18n="mobileMenu">☰ Menú</button>')&&html.includes("mobileMenu:'Secciones'")&&html.includes("mobileMenu:'الأقسام'")&&html.includes("mobileMenu:'Sections'")&&html.includes("mobileMenu:'Rubriques'")],
  ['inner page back and language bar stays visible while scrolling',/\.agro-inner-topbar\{position:sticky;top:0;z-index:20;/.test(html)&&/\.agro-inner-topbar\[hidden\]\{display:none!important\}/.test(html)],
