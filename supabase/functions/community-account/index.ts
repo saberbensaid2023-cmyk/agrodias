@@ -9,6 +9,8 @@ const headersFor = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://agrodias.onrender.com",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
   "Content-Type": "application/json"
 });
 const json = (body: unknown, status = 200, origin: string | null = null) =>
@@ -16,6 +18,7 @@ const json = (body: unknown, status = 200, origin: string | null = null) =>
 
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin");
+  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   if (request.method === "OPTIONS") return new Response("ok", { headers: headersFor(origin) });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
