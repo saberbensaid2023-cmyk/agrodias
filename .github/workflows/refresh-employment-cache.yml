@@ -8,6 +8,8 @@ on:
       - "scripts/merge-ecyl-open-data.mjs"
       - "scripts/merge-feina-activa.mjs"
       - "scripts/merge-public-regional-jobs.mjs"
+      - "scripts/merge-tecnoempleo-rss.mjs"
+      - "test_tecnoempleo_rss.js"
       - "test_public_regional_jobs.js"
       - "test_feina_activa.js"
       - "scripts/merge-sne-islands.mjs"
@@ -98,8 +100,10 @@ jobs:
         run: node scripts/merge-feina-activa.mjs source-with-ecyl.json source-with-soc.json
       - name: Merge additional public and regional employment sources
         run: node scripts/merge-public-regional-jobs.mjs source-with-soc.json source-with-regional.json previous-jobs-cache.json
+      - name: Merge Tecnoempleo RSS listings (publisher permits adding RSS content to another website)
+        run: node scripts/merge-tecnoempleo-rss.mjs source-with-regional.json source-with-tecnoempleo.json previous-jobs-cache.json
       - name: Compact and validate listings
-        run: node scripts/compact-jobs-cache.mjs source-with-regional.json jobs-cache.json
+        run: node scripts/compact-jobs-cache.mjs source-with-tecnoempleo.json jobs-cache.json
       - name: Publish cache on a separate branch
         run: |
           git config user.name "github-actions[bot]"
