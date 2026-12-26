@@ -57,7 +57,7 @@ if(!html.includes("const checkedText=checkedDate?l.checked+': '+checkedDate.toLo
 if(!html.includes("l.published+': '+(j.date?new Date(j.date).toLocaleDateString(target):l.noDate),checkedText"))throw new Error('Keep publication date separate from the last source-check date');
 if(!fs.readFileSync(path.join(__dirname,'scripts/compact-jobs-cache.mjs'),'utf8').includes("checked_at: j.checked_at || ''"))throw new Error('Compactor must preserve source-check timestamps');
 if(!html.includes("l.source+': '+(j.s||'—')")||!html.includes("l.origin+': '+(j.src||'—')")||!html.includes('const deadlineText=deadlineDate?')||!html.includes('deadlineDate.toLocaleDateString(target)'))throw new Error('Job cards must display source labels, data origin and known application deadline');
-const lanbideLinks=[...html.matchAll(/<a\\b[^>]*href="https:\\/\\/www\\.lanbide\\.euskadi\\.eus\\/weblan01-empleo\\/es\\/empleo\\/buscar-empleo"[^>]*>/g)];
-if(lanbideLinks.length!==1)throw new Error('Show exactly one current official Lanbide jobs portal link');
+const lanbideLink='href="https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/buscar-empleo"';
+if(html.split(lanbideLink).length-1!==1)throw new Error('Show exactly one current official Lanbide jobs portal link');
 if(html.includes('https://apps.lanbide.euskadi.net/apps/OF_BUSQUEDA_OFERTAS'))throw new Error('Do not keep the obsolete duplicate Lanbide portal link');
 console.log('Published jobs integration checks passed: '+cache.jobs.length+' cached listings and expanded sectors.');
