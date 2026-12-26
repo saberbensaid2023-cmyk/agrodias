@@ -8,7 +8,7 @@ const hub=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const llms=fs.readFileSync('public/llms.txt','utf8');
 const sw=fs.readFileSync('public/sw.js','utf8');
-assert.equal((page.match(/<h1\\b/g)||[]).length,1,'Claim guide must have exactly one H1');
+assert.equal((page.match(/<h1/g)||[]).length,1,'Claim guide must have exactly one H1');
 assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),'Claim guide needs SEO metadata and canonical');
 assert.ok(page.includes('BreadcrumbList')&&page.includes('FAQPage'),'Claim guide needs structured data');
 for(const phrase of ['artículo 35','cuatro años','un año','artículos 63 a 65','horas complementarias','no es una papeleta oficial']) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()),'Guide must explain '+phrase);
@@ -20,7 +20,8 @@ assert.ok(hub.includes('/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'Tools h
 assert.ok(sitemap.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in sitemap');
 assert.ok(llms.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in llms.txt');
 assert.ok(sw.includes("agrodias-shell-v44")&&sw.includes("'/reclamar-horas-extra-no-pagadas-paso-a-paso/'"),'New guide must be in the PWA shell cache');
-const scripts=[...page.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-assert.ok(scripts.length,'Guide must have executable JavaScript');
-assert.doesNotThrow(()=>new vm.Script(scripts[scripts.length-1][1]),'Guide JavaScript must parse');
+const scriptStart=page.lastIndexOf('<script>');
+const scriptEnd=page.indexOf('</script>',scriptStart);
+assert.ok(scriptStart>=0&&scriptEnd>scriptStart,'Guide must have executable JavaScript');
+assert.doesNotThrow(()=>new vm.Script(page.slice(scriptStart+8,scriptEnd)),'Guide JavaScript must parse');
 console.log('PASS overtime claim guide: SEO, legal sources, internal links, privacy disclosure, PWA cache and script syntax');
