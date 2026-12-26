@@ -1668,8 +1668,8 @@ with sync_playwright() as p:
         # Log endpoint paths and response shapes only; never log auth values or personal data.
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
-            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/')
-            ,('LANBIDE', 'https://www.lanbide.euskadi.eus/weblan01-empleo/es/')
+            ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
+            ('LANBIDE', 'https://www.lanbide.euskadi.eus/weblan01-empleo/es/')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
