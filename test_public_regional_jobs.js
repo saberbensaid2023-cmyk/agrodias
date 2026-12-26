@@ -200,7 +200,7 @@ assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
 
 const lanbidePublicApiPayload={numOfertasLanbide:3,lstOfertasEmpleo:[
  {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'23/12/2026',fechaPublicacion_ISO:'2026-12-23T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
- {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-22T00:00:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
+ {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-22T00:00:00+01:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
 , {codigo:162026014145,descEmpleo:'OPERARIO',descPuesto:'Trabajo industrial',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-21T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014145'}
 ]};
 const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
@@ -212,6 +212,7 @@ assert.equal(lanbideApiJobs[0].city,'Pasaia');
 assert.equal(lanbideApiJobs[0].published,'2026-12-23T12:00:00.000Z');
 assert.equal(lanbideApiJobs[0].url,'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014147');
 assert.equal(lanbideApiJobs[1].province_hits[0],'Bizkaia');
+assert.equal(lanbideApiJobs[1].published,'2026-12-22T12:00:00.000Z','preserve the publication calendar date despite an ISO timezone offset');
 assert.equal(lanbideApiJobs[1].url.startsWith('https://www.lanbide.euskadi.eus/'),true);
 assert.equal(lanbideApiJobs[2].province_hits[0],'Álava','accept Araba/Álava province labels');
 assert.throws(()=>mapLanbideOffers({},now),/offer array/);
