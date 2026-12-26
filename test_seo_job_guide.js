@@ -100,7 +100,7 @@ for(const [name,page,lang,canonical] of [
  assert.equal(page.split('<h1').length-1,1,' '+name+' must have one H1');
  assert.ok(page.includes('name="description"') && page.includes('FAQPage') && page.includes('BreadcrumbList'),' '+name+' must have metadata and structured data');
  assert.ok(page.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),' '+name+' must cite the official Spanish Workers Statute');
- assert.ok(/<a\\b(?=[^>]*\\btarget="_blank")(?=[^>]*\\brel="noopener noreferrer")[^>]*>/.test(page),' '+name+' must open official external sources safely regardless of attribute order');
+ assert.ok(/<a\b(?=[^>]*\btarget="_blank")(?=[^>]*\brel="noopener noreferrer")[^>]*>/.test(page),' '+name+' must open official external sources safely regardless of attribute order');
 }
 assert.ok(wageAr.includes('dir="rtl"') && wageAr.includes('lang="ar"'),'Arabic guide must use RTL layout and Arabic language metadata');
 for(const p of ['/reclamar-salarios-impagados-espana/','/fr/reclamer-salaires-impayes-espagne/','/ar/al-mataliba-bil-ujur-ghayr-al-madfua/']) assert.ok(sitemap.includes(p),'All language versions must be in sitemap');
