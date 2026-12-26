@@ -7,6 +7,7 @@ const guide=fs.readFileSync('public/buscar-trabajo-sin-experiencia-espana/index.
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const robots=fs.readFileSync('public/robots.txt','utf8');
 const offers=fs.readFileSync('public/ofertas-empleo-espana/index.html','utf8');
+const agriculture=fs.readFileSync('public/trabajo-agricola-espana/index.html','utf8');
 assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'ChatGPT search crawler must be explicitly allowed in robots.txt');
 assert.ok(robots.includes('Sitemap: https://agrodias.onrender.com/sitemap.xml'),'robots.txt must advertise the XML sitemap');
 assert.equal(guide.split('<h1').length-1,1,'SEO guide must have one H1');
@@ -17,6 +18,13 @@ assert.ok(guide.includes('https://www.empleate.gob.es/empleo'),'SEO guide must l
 assert.ok(guide.includes('https://eures.europa.eu/jobseekers_es'),'SEO guide must link to EURES');
 assert.ok(sitemap.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must be in the sitemap');
 assert.ok(offers.includes('/buscar-trabajo-sin-experiencia-espana/'),'SEO guide must have an internal contextual link');
+assert.ok(sitemap.includes('/trabajo-agricola-espana/'),'Agricultural employment guide must be in the sitemap');
+assert.equal(agriculture.split('<h1').length-1,1,'Agricultural employment guide must have one H1');
+assert.ok(agriculture.includes('name="description"'),'Agricultural employment guide must have a meta description');
+assert.ok(agriculture.includes('rel="canonical"'),'Agricultural employment guide must declare a canonical URL');
+assert.ok(agriculture.includes('BreadcrumbList'),'Agricultural employment guide must include breadcrumb structured data');
+assert.ok(agriculture.includes('https://empleate.gob.es/empleo/'),'Agricultural employment guide must link to the public employment portal');
+assert.ok(offers.includes('/trabajo-agricola-espana/'),'Job listings must link to the agricultural employment guide');
 const landingPages=[
  ['workday guide','public/registro-jornadas-trabajo/index.html'],
  ['agricultural workday guide','public/registro-jornadas-trabajo-agricola/index.html'],
