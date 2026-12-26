@@ -43,7 +43,7 @@ export function parseTecnoempleoRssDirectory(html){
 }
 function itemLink(item){
  const raw=textTag(item,'link')||textTag(item,'guid');
- try{const url=new URL(raw,BASE_URL);return url.protocol==='https:'&&['www.tecnoempleo.com','tecnoempleo.com'].includes(url.hostname)&&/^\/(ofertas-trabajo|oferta|ofertas-empleo)(\/|$)/i.test(url.pathname)?url.href:'';}catch{return '';}
+ try{const url=new URL(raw,BASE_URL);return url.protocol==='https:'&&['www.tecnoempleo.com','tecnoempleo.com'].includes(url.hostname)&&/^\/(ofertas-trabajo|oferta|ofertas-empleo)(\/|$)/i.test(url.pathname)||/\/rf-[a-z0-9]+$/i.test(url.pathname)?url.href:'';}catch{return '';}
 }
 function parseDate(value,now){
  const timestamp=Date.parse(value);if(!Number.isFinite(timestamp))return '';
