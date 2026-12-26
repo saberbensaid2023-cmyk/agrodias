@@ -183,6 +183,27 @@ for offset in offsets[1:]:
 pdf += f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref_offset}\n%%EOF\n'.encode()
 pdf_b64 = base64.b64encode(pdf).decode('ascii')
 
+# A synthetic Vida Laboral PDF exercises the one-document path end to end.
+vida_stream = b'BT /F1 10 Tf 10 125 Td (INFORME DE VIDA LABORAL) Tj 0 -14 Td (SITUACION ACTUAL DEL TRABAJADOR) Tj 0 -14 Td (REGIMEN GENERAL) Tj 0 -14 Td (GENERAL 12345678 EMPRESA DEMO 01/01/2026 01/01/2026 31/01/2026 15) Tj ET'
+vida_objects = [
+    b'<< /Type /Catalog /Pages 2 0 R >>',
+    b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 500 180] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    b'<< /Length ' + str(len(vida_stream)).encode() + b' >>\\nstream\\n' + vida_stream + b'\\nendstream',
+]
+vida_pdf = b'%PDF-1.4\\n'
+vida_offsets = [0]
+for number, obj in enumerate(vida_objects, start=1):
+    vida_offsets.append(len(vida_pdf))
+    vida_pdf += str(number).encode() + b' 0 obj\\n' + obj + b'\\nendobj\\n'
+vida_xref = len(vida_pdf)
+vida_pdf += b'xref\\n0 6\\n0000000000 65535 f \\n'
+for offset in vida_offsets[1:]:
+    vida_pdf += f'{offset:010d} 00000 n \\n'.encode()
+vida_pdf += f'trailer\\n<< /Size 6 /Root 1 0 R >>\\nstartxref\\n{vida_xref}\\n%%EOF\\n'.encode()
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
     try:
@@ -832,6 +853,22 @@ with sync_playwright() as p:
         switch_language(page, 'es')
         # Return to the worker workspace for document reading.
         navigate(page, 'documents')
+        # One optional source must still produce a useful, cautious report.
+        page.locator('#compareVidaFile').set_input_files({
+            'name': 'vida-laboral-demo.pdf',
+            'mimeType': 'application/pdf',
+            'buffer': vida_pdf
+        })
+        page.locator('#runDocumentComparison').click()
+        page.wait_for_function(
+            "document.querySelector('#comparisonResults')?.innerText.includes('EMPRESA DEMO') && document.querySelector('#comparisonResults')?.innerText.includes('15')",
+            timeout=10000
+        )
+        single_report = page.locator('#comparisonResults').inner_text()
+        assert 'Días computados en esta situación' in single_report, single_report
+        assert 'Has subido un documento' in single_report, single_report
+        assert 'no demuestra por sí sola jornadas agrícolas' in single_report, single_report
+        page.locator('#clearDocumentComparison').click()
         # Understand-a-document: PDF text extraction is local; translation requires explicit consent.
         page.locator('#startDocumentAnalysis').click()
         page.locator('#understandRun').wait_for(state='visible', timeout=10000)
