@@ -16,8 +16,11 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 - https://agrodias.es/registro-jornadas-trabajo-agricola/ — registro de jornadas agrícolas.
 - https://agrodias.es/comparar-dias-importass/ — comparación orientativa con datos consultados por el propio trabajador en Importass.
 - https://agrodias.es/entender-documentos-laborales/ — orientación para leer documentos, nóminas y comunicaciones laborales.
-- https://agrodias.es/reclamar-salarios-impagados-espana/ — guía en español sobre salarios impagados.\n- https://agrodias.es/fr/reclamer-salaires-impayes-espagne/ — guide en français sur les salaires impayés en Espagne.\n- https://agrodias.es/ar/al-mataliba-bil-ujur-ghayr-al-madfua/ — دليل بالعربية حول الأجور غير المدفوعة في إسبانيا.
+- https://agrodias.es/reclamar-salarios-impagados-espana/ — guía en español sobre salarios impagados.
+- https://agrodias.es/fr/reclamer-salaires-impayes-espagne/ — guide en français sur les salaires impayés en Espagne.
+- https://agrodias.es/ar/al-mataliba-bil-ujur-ghayr-al-madfua/ — دليل بالعربية حول الأجور غير المدفوعة في إسبانيا.
 - https://agrodias.es/calcular-salario-dia-hora-caja-kilo/ — organización y cálculo de pagos por día, hora, caja o kilo.
+- https://agrodias.es/calcular-horas-extra-no-pagadas-espana/ — calculadora orientativa y guía sobre horas extraordinarias pendientes, compensación y artículo 35 del Estatuto de los Trabajadores.
 - https://agrodias.es/transparencia-y-seguridad/ — privacidad, límites, comunidad y fuentes.
 
 ## Principios de exactitud y fuentes
