@@ -111,11 +111,15 @@ console.log('PASS: comparison status and diagnosis use remembered days vs Import
 const optionalEvidenceDisplay=['const extracted=[];','w.evidenceTitle','w.creditedDays','w.daysListed','w.calendarDays','w.lifeScopeNote','w.jornadaScopeNote','w.noExtractedRows','const extractedHtml=extracted.length?','+extractedHtml+'];
 for(const x of optionalEvidenceDisplay)if(!html.includes(x))throw new Error('Missing optional single-document evidence display: '+x);
 const optionalEvidenceLanguage=['evidenceTitle:', 'creditedDays:', 'daysListed:', 'calendarDays:', 'lifeScopeNote:', 'jornadaScopeNote:', 'noExtractedRows:'];
-const textStart=html.indexOf('const text={');
+const textStart=html.indexOf('const text={',html.indexOf('Multi-document comparison v2'));
+const textEnd=html.indexOf('\\n };',textStart);
+if(textStart<0||textEnd<0)throw new Error('Document comparison language dictionary was not found');
+const evidenceDictionary=html.slice(textStart,textEnd);
+for(const key of optionalEvidenceLanguage){const matches=evidenceDictionary.match(new RegExp(key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\const textStart=html.indexOf('const text={');
 for(const lang of ['es','ar','en','fr']){
  const start=html.indexOf(lang+':{',textStart),end=html.indexOf('}',start);
  if(start<0||end<0)throw new Error('Missing document-comparison language dictionary: '+lang);
  const block=html.slice(start,end);
  for(const key of optionalEvidenceLanguage)if(!block.includes(key))throw new Error('Missing optional evidence translation in '+lang+': '+key);
-}
+}'),'g'))||[];if(matches.length!==4)throw new Error('Expected four translations for optional evidence key '+key+', found '+matches.length);}
 console.log('PASS: single-document Vida Laboral and Jornadas Reales show extracted evidence, period/day context and PDF references in all four languages.');
