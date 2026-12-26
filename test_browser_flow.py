@@ -56,38 +56,42 @@ def probe_lanbide_public_api():
         if not api_key:
             print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': False})
             return
-        query = urllib.parse.urlencode({'codIdioma': 'es', 'numRegistros': '100', 'registroInicial': '0'})
-        body = json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8')
-        api_request = urllib.request.Request(
-            base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + query,
-            data=body,
-            headers={
-                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
-                'Referer': search_page,
-                'Accept': 'application/json',
-                'Accept-Language': 'es',
-                'Content-Type': 'application/json',
-                'API_KEY': api_key,
-                'X-Origin': 'WEB'
-            },
-            method='POST'
-        )
-        with urllib.request.urlopen(api_request, timeout=20) as response:
-            payload = json.loads(response.read().decode('utf-8', 'replace'))
-            status = response.status
-        rows = payload.get('lstOfertasEmpleo') or []
-        first = rows[0] if rows else {}
-        print('LANBIDE_API_PROBE', {
-            'script_status': 200,
-            'key_found': True,
-            'api_status': status,
-            'list_count': len(rows),
-            'num_ofertas_lanbide': payload.get('numOfertasLanbide'),
-            'total_ofertas': payload.get('totalOfertas'),
-            'first_code': first.get('codigo'),
-            'first_fields': sorted(first.keys()),
-            'publication_date_present': bool(first.get('fechaPublicacion') or first.get('fechaPublicacion_ISO'))
-        })
+        results = []
+        for page_size in (10, 20, 50, 100):
+            query = urllib.parse.urlencode({'codIdioma': 'es', 'numRegistros': str(page_size), 'registroInicial': '0'})
+            body = json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8')
+            api_request = urllib.request.Request(
+                base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + query,
+                data=body,
+                headers={
+                    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                    'Referer': search_page,
+                    'Accept': 'application/json',
+                    'Accept-Language': 'es',
+                    'Content-Type': 'application/json',
+                    'API_KEY': api_key,
+                    'X-Origin': 'WEB'
+                },
+                method='POST'
+            )
+            try:
+                with urllib.request.urlopen(api_request, timeout=20) as response:
+                    payload = json.loads(response.read().decode('utf-8', 'replace'))
+                    rows = payload.get('lstOfertasEmpleo') or []
+                    first = rows[0] if rows else {}
+                    results.append({
+                        'page_size': page_size,
+                        'api_status': response.status,
+                        'list_count': len(rows),
+                        'num_ofertas_lanbide': payload.get('numOfertasLanbide'),
+                        'first_code': first.get('codigo'),
+                        'last_code': rows[-1].get('codigo') if rows else None,
+                        'first_fields': sorted(first.keys())
+                    })
+            except urllib.error.HTTPError as error:
+                results.append({'page_size': page_size, 'api_status': error.code})
+        print('LANBIDE_API_PROBE', {'script_status': 200, 'key_found': True, 'results': results})
+
     except urllib.error.HTTPError as error:
         print('LANBIDE_API_PROBE', {'key_found': bool(api_key), 'api_status': error.code, 'error': 'HTTPError'})
     except Exception as error:
@@ -1749,6 +1753,7 @@ with sync_playwright() as p:
                         'host': parsed.netloc,
                         'path': parsed.path,
                         'query_keys': sorted(parse_qs(parsed.query).keys()),
+                        'query_preview': {key: parse_qs(parsed.query).get(key, [''])[0] for key in ('codIdioma', 'numRegistros', 'registroInicial') if key in parse_qs(parsed.query)},
                         'resource_type': request.resource_type,
                         'header_names': sorted(request.headers.keys()),
                         'api_key_length': len(request.header_value('api_key') or ''),
