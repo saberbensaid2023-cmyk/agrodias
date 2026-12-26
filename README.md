@@ -4,6 +4,8 @@
 - Anuncios de búsqueda de empleo, ofertas, vivienda, transporte y servicios; conversaciones por temas laborales con respuestas públicas moderadas.
 - Los anuncios y temas se guardan como pendientes y no se publican sin revisión moderadora. Los usuarios pueden denunciar contenido ya publicado.
 - No se solicitan ni publican teléfonos, documentos de identidad, TIE, pasaportes, nóminas ni datos bancarios. La mensajería privada y la carga de documentos no forman parte de esta primera fase.
+- Cada usuario puede eliminar su propia cuenta; la operación revoca las sesiones activas y elimina en cascada su perfil, anuncios, temas, respuestas y denuncias.
+- Antes de probar el registro real, configurar en Supabase Authentication → URL Configuration: Site URL `https://agrodias.onrender.com` y Redirect URL `https://agrodias.onrender.com/**`. Para abrir el sitio con un dominio propio, actualizar también esa lista. El correo integrado de Supabase tiene límites reducidos; configurar SMTP propio antes de abrir el registro al público.
 - La interfaz usa Supabase JS fijado a una versión concreta y solo una clave publishable; la clave privilegiada permanece en la función del servidor.
 - La moderación requiere asignar el claim de confianza `app_metadata.community_moderator=true` desde un canal administrativo seguro. No usar `user_metadata` para conceder permisos.
 - Esta función comunitaria está en preparación y no debe anunciarse como servicio público completo hasta completar pruebas reales de registro, correo, publicación, moderación y eliminación de cuenta.
