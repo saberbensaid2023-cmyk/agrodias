@@ -1986,6 +1986,19 @@ with sync_playwright() as p:
         else:
             print('SKIP: live SCE/SAE/Ceuta portal probes (set AGRODIAS_LIVE_PORTAL_PROBES=1 to run separately)')
 
+        # Measure visual stability on the deployed production URL as well as the local mock.
+        live_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        try:
+            live_page = live_context.new_page()
+            live_page.add_init_script("""(() => { window.__agroLiveShifts=[]; try { const observer=new PerformanceObserver(list => { for (const entry of list.getEntries()) { if (!entry.hadRecentInput) window.__agroLiveShifts.push({value:entry.value,startTime:Math.round(entry.startTime),sources:(entry.sources||[]).map(source=>({node:source.node?.outerHTML?.slice(0,180)||'',previousRect:source.previousRect,currentRect:source.currentRect}))}); } }); observer.observe({type:'layout-shift',buffered:true}); } catch (error) { window.__agroLiveShiftError=String(error); } })(); """)
+            live_page.goto('https://agrodias.es/', wait_until='domcontentloaded', timeout=45000)
+            live_page.wait_for_timeout(8000)
+            print('LIVE_LAYOUT_SHIFT_AUDIT', json.dumps(live_page.evaluate("""() => ({url:location.href,title:document.title,viewport:{width:innerWidth,height:innerHeight},dimensions:{client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth},entries:window.__agroLiveShifts||[],total:(window.__agroLiveShifts||[]).reduce((sum,item)=>sum+item.value,0),observer_error:window.__agroLiveShiftError||null})""")))
+        except Exception as error:
+            print('LIVE_LAYOUT_SHIFT_AUDIT_SKIPPED', str(error)[:300])
+        finally:
+            live_context.close()
+
     finally:
         browser.close()
         server.shutdown()
