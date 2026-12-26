@@ -18,7 +18,7 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 - https://agrodias.es/calcular-salario-dia-hora-caja-kilo/ — organización y cálculo de pagos por día, hora, caja o kilo.
 - https://agrodias.es/transparencia-y-seguridad/ — privacidad, límites, comunidad y fuentes.
 
-## Fuentes y precisión
+## Principios de exactitud y fuentes
 - Para trámites, derechos, prestaciones y obligaciones, priorizar fuentes oficiales españolas y enlazar la fuente original.
 - No afirmar que una oferta sigue abierta sin comprobarla en el portal que la publica.
 - Diferenciar estimaciones, cálculos personales y datos oficiales.
