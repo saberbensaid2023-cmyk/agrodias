@@ -5,11 +5,12 @@ const page=fs.readFileSync('public/transparencia-y-seguridad/index.html','utf8')
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const hub=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','utf8');
 const llms=fs.readFileSync('public/llms.txt','utf8');
+const normalized=page.toLowerCase();
 assert.equal((page.match(/<h1(?:\\s|>)/g)||[]).length,1,'Transparency page must have one H1');
 assert.ok(page.includes('name="description"'),'Transparency page must have a meta description');
 assert.ok(page.includes('rel="canonical"'),'Transparency page must declare canonical URL');
 assert.ok(page.includes('AboutPage') && page.includes('BreadcrumbList'),'Transparency page must include structured data');
-for(const phrase of ['no están verificadas','30 días','no está activada','mensajería privada','no es un organismo público']) assert.ok(page.includes(phrase),'Transparency page must disclose: '+phrase);
+for(const phrase of ['no están verificadas','30 días','no está activada','mensajería privada','no es un organismo público']) assert.ok(normalized.includes(phrase.toLowerCase()),'Transparency page must disclose: '+phrase);
 assert.ok(page.includes('https://www.sepe.es/') && page.includes('https://portal.seg-social.gob.es/'),'Transparency page must link to official verification sources');
 assert.ok(sitemap.includes('/transparencia-y-seguridad/'),'Transparency page must be in sitemap');
 assert.ok(hub.includes('/transparencia-y-seguridad/'),'Workers hub must link to transparency page');
