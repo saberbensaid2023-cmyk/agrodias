@@ -432,27 +432,31 @@ function parseLanbideDate(value){
 }
 function lanbideRows(payload){
  if(Array.isArray(payload))return payload;
- for(const key of ['ofertas','ofertasLanbide','resultados','offers','items'])if(Array.isArray(payload?.[key]))return payload[key];
+ for(const key of ['lstOfertasEmpleo','ofertas','ofertasLanbide','resultados','offers','items'])if(Array.isArray(payload?.[key]))return payload[key];
  throw new TypeError('Lanbide response is not an offer array');
 }
 export function mapLanbideOffers(payload,now=new Date(),maxAgeDays=30){
  const rows=lanbideRows(payload),today=now.toISOString().slice(0,10),cutoff=new Date(now.getTime()-maxAgeDays*86400000).toISOString().slice(0,10),seen=new Set(),jobs=[];
  for(const row of rows){
   if(!row||typeof row!=='object')continue;
-  const id=String(row.codigo??row.id??'').trim(),title=cleanText(row.desEmpleo||row.titulo||row.title||''),details=cleanText(row.desPuesto||row.descripcion||row.description||''),provinceRaw=normalizeProvince(row.provincia||''),province=LANBIDE_PROVINCES.get(provinceRaw),city=cleanText(row.municipio||row.localidad||''),published=parseLanbideDate(row.fecPub||row.fechaPublicacion||row.published||''),updated=parseLanbideDate(row.fecMod||row.fechaModificacion||'');
+  const id=String(row.codigo??row.id??'').trim();
+  const title=cleanText(row.descEmpleo||row.desEmpleo||row.titulo||row.title||'');
+  const details=cleanText(row.descPuesto||row.desPuesto||row.descripcion||row.description||'');
+  const provinceRaw=normalizeProvince(row.descProvincia||row.provincia||'');
+  const province=LANBIDE_PROVINCES.get(provinceRaw);
+  const city=cleanText(row.descMunicipio||row.municipio||row.localidad||'');
+  const published=parseLanbideDate(row.fechaPublicacion_ISO||row.fechaPublicacion||row.fecPub||row.published||'');
+  const updated=parseLanbideDate(row.fechaModificacion_ISO||row.fechaModificacion||row.fecMod||'');
   if(!id||!title||!published||published<cutoff||published>today||!province)continue;
-  if(seen.has(id))continue;seen.add(id);
+  if(seen.has(id))continue;
+  seen.add(id);
   let url='';
   try{
-   const candidate=new URL(String(row.url||''));
-   if(candidate.protocol==='http:'||candidate.protocol==='https:'){
-    if(candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')||candidate.hostname.endsWith('.euskadi.net')){
-     candidate.protocol='https:';url=candidate.href;
-    }
-   }
+   const candidate=new URL(String(row.urlAmigable||row.url||''),'https://www.lanbide.euskadi.eus');
+   if(candidate.protocol==='https:'&&(candidate.hostname==='www.lanbide.euskadi.eus'||candidate.hostname==='lanbide.euskadi.eus'||candidate.hostname.endsWith('.lanbide.euskadi.eus')))url=candidate.href;
   }catch{}
   if(!url)continue;
-  const description=[details,updated?'Última actualización: '+updated:'',row.tipo?'Tipo de oferta: '+cleanText(row.tipo):''].filter(Boolean).join(' · ').slice(0,1600);
+  const description=[details,updated?'Última actualización: '+updated:'',row.tipoOferta?'Tipo de oferta: '+cleanText(row.tipoOferta):''].filter(Boolean).join(' · ').slice(0,1600);
   jobs.push({title:title.slice(0,240),description,city,municipality:city,location:city,url,sector:'Lanbide — País Vasco',published:published+'T12:00:00.000Z',province_hits:[province],checked_at:now.toISOString(),availability:'source_listed_not_confirmed',source:LANBIDE_LABEL});
  }
  return jobs;
@@ -573,21 +577,46 @@ export function parseLanbidePayload(text){
  throw new Error('Lanbide response is neither JSON nor valid JSONP');
 }
 async function fetchLanbideOffers(){
- const urls=['https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON','https://apps.lanbide.euskadi.net/apps/OF_OFERTAS_ODE_JSON?jsonCallback=ofertasLanbide'];
- const headers={Accept:'application/json, text/javascript, */*;q=0.01','User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':'https://opendata.euskadi.eus/catalogo/-/ofertas-de-empleo-de-lanbide/','X-Requested-With':'XMLHttpRequest'};
- const failures=[];
- for(const url of urls){
-  try{
-   const response=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const payload=parseLanbidePayload(await response.text());
-   const jobs=mapLanbideOffers(payload);
-   if(!jobs.length)throw new Error('Lanbide returned no current parseable offers');
-   console.log('LANBIDE_OFFERS_FETCH','received='+lanbideRows(payload).length,'recent='+jobs.length,'via='+(url.includes('jsonCallback')?'JSONP':'JSON'));
-   return payload;
-  }catch(error){const cause=error.cause?.code?` [${error.cause.code}${error.cause.message?': '+error.cause.message:''}]`:'';failures.push((url.includes('jsonCallback')?'JSONP: ':'JSON: ')+String(error.message||error).slice(0,150)+cause);}
+ const base='https://www.lanbide.euskadi.eus';
+ const searchPage=base+'/weblan01-empleo/es/empleo/buscar-empleo';
+ const scriptUrl=base+'/scripts/lanbide-custom/user/weblan01-personas.js';
+ const scriptResponse=await fetch(scriptUrl,{headers:{'User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':searchPage,'Accept':'application/javascript,text/javascript,*/*'},signal:AbortSignal.timeout(15000)});
+ if(!scriptResponse.ok)throw new Error('Lanbide public configuration HTTP '+scriptResponse.status);
+ const scriptText=await scriptResponse.text();
+ const keyMatch=scriptText.match(/\\bvar\\s+API_KEY\\s*=\\s*['"]([^'"]+)['"]/i);
+ if(!keyMatch)throw new Error('Lanbide public API key was not found in its public website script');
+ const apiKey=keyMatch[1],pageSize=100;
+ async function fetchPage(start){
+  const query=new URLSearchParams({codIdioma:'C',numRegistros:String(pageSize),registroInicial:String(start)});
+  const url=base+'/lanbide-api/ofertasempleo/consultaOfertasEmpleo?'+query.toString();
+  let lastError;
+  for(let attempt=1;attempt<=2;attempt++){
+   try{
+    const response=await fetch(url,{method:'POST',headers:{'User-Agent':'Mozilla/5.0 (compatible; AgroDias/1.0; +https://agrodias.onrender.com)','Referer':searchPage,'Accept':'application/json','Accept-Language':'es','Content-Type':'application/json','API_KEY':apiKey,'X-Origin':'WEB'},body:JSON.stringify({tipoOferta:1,lstActividad:[]}),signal:AbortSignal.timeout(20000)});
+    if(!response.ok)throw new Error('Lanbide API HTTP '+response.status);
+    const payload=await response.json();
+    if(!Array.isArray(payload?.lstOfertasEmpleo))throw new Error('Lanbide API response has no lstOfertasEmpleo array');
+    return payload;
+   }catch(error){lastError=error;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*attempt));}
+  }
+  throw lastError||new Error('Lanbide API request failed');
  }
- throw new Error('Lanbide public feed unavailable — '+failures.join(' | '));
+ const first=await fetchPage(1);
+ const total=Number(first.numOfertasLanbide);
+ if(!Number.isFinite(total)||total<1)throw new Error('Lanbide API returned an invalid total offer count');
+ const rows=[...first.lstOfertasEmpleo];
+ const pages=Math.ceil(total/pageSize);
+ if(pages>25)throw new Error('Lanbide API page count exceeds the safe collection limit: '+pages);
+ for(let page=1;page<pages;page++){
+  const payload=await fetchPage(page*pageSize+1);
+  rows.push(...payload.lstOfertasEmpleo);
+ }
+ if(rows.length<Math.min(total,pageSize))throw new Error('Lanbide API returned an incomplete first page');
+ const payload={lstOfertasEmpleo:rows,numOfertasLanbide:total};
+ const jobs=mapLanbideOffers(payload);
+ if(!jobs.length)throw new Error('Lanbide API returned no current parseable offers after validation');
+ console.log('LANBIDE_OFFERS_FETCH','received='+rows.length,'reported_total='+total,'recent='+jobs.length,'pages='+pages,'page_size='+pageSize);
+ return payload;
 }
 async function fetchSaeOffers(attempts=2){
  let lastError;
