@@ -745,39 +745,6 @@ with sync_playwright() as p:
         print('PASS: daily work log can edit an existing entry without creating a duplicate')
         print('PASS: jobs location button detects Isla Cristina and selects Huelva automatically')
         print('PASS: nationwide jobs published today are prominent and source diagnostics are collapsed')
-        # Verify the real service worker installs, controls a page, and serves
-        # a precached public guide after the browser goes offline.
-        pwa_context = browser.new_context(viewport={'width':390,'height':844}, service_workers='allow')
-        try:
-            pwa_page = pwa_context.new_page()
-            pwa_page.goto(origin + '/index.html', wait_until='domcontentloaded')
-            # Wait for the worker to finish activation, not merely to acquire an active/activating slot.
-            pwa_page.wait_for_function("navigator.serviceWorker.getRegistrations().then(items => items.some(item => item.active && item.active.state === 'activated'))", timeout=15000)
-            pwa_page.reload(wait_until='domcontentloaded')
-            pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
-            # Simulate a later service-worker controller replacement (not first install).
-            assert pwa_page.locator('#appUpdateNotice').count() == 0
-            # The real first controllerchange has already occurred by the time
-            # wait_for_function sees a controller; one synthetic event now models replacement.
-            pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
-            notice = pwa_page.locator('#appUpdateNotice')
-            notice.wait_for(state='visible', timeout=3000)
-            assert 'Hay una nueva versión de AgroDías lista.' in notice.inner_text()
-            update_button = notice.get_by_role('button', name='Actualizar')
-            assert update_button.is_visible()
-            update_button.click()
-            pwa_page.wait_for_load_state('domcontentloaded', timeout=10000)
-            assert pwa_page.locator('#appUpdateNotice').count() == 0, 'notice should clear after reload'
-            print('PASS: update notice stays hidden on first install, appears after controller replacement, and reloads')
-            pwa_context.set_offline(True)
-            offline_page = pwa_context.new_page()
-            offline_response = offline_page.goto(origin + '/registro-jornadas-trabajo/', wait_until='domcontentloaded', timeout=10000)
-            assert offline_response and offline_response.ok, 'cached guide did not load offline'
-            assert 'jornada' in offline_page.title().lower() or 'trabajo' in offline_page.locator('body').inner_text().lower()
-            print('PASS: service worker controls the app and a precached work guide opens offline')
-        finally:
-            pwa_context.set_offline(False)
-            pwa_context.close()
         # Guided work journey is part of the records view and opens the actual document reader.
         navigate(page, 'daily')
         page.locator('#agroBackButton').click()
@@ -982,6 +949,40 @@ with sync_playwright() as p:
         assert 'افهم وثيقتك' in page.locator('#understandTitle').inner_text()
         switch_language(page, 'es')
         page.wait_for_function("document.documentElement.lang === 'es'")
+
+        # Verify the real service worker installs, controls a page, and serves
+        # a precached public guide after the browser goes offline.
+        pwa_context = browser.new_context(viewport={'width':390,'height':844}, service_workers='allow')
+        try:
+            pwa_page = pwa_context.new_page()
+            pwa_page.goto(origin + '/index.html', wait_until='domcontentloaded')
+            # Wait for the worker to finish activation, not merely to acquire an active/activating slot.
+            pwa_page.wait_for_function("navigator.serviceWorker.getRegistrations().then(items => items.some(item => item.active && item.active.state === 'activated'))", timeout=15000)
+            pwa_page.reload(wait_until='domcontentloaded')
+            pwa_page.wait_for_function("!!navigator.serviceWorker.controller", timeout=15000)
+            # Simulate a later service-worker controller replacement (not first install).
+            assert pwa_page.locator('#appUpdateNotice').count() == 0
+            # The real first controllerchange has already occurred by the time
+            # wait_for_function sees a controller; one synthetic event now models replacement.
+            pwa_page.evaluate("navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))")
+            notice = pwa_page.locator('#appUpdateNotice')
+            notice.wait_for(state='visible', timeout=3000)
+            assert 'Hay una nueva versión de AgroDías lista.' in notice.inner_text()
+            update_button = notice.get_by_role('button', name='Actualizar')
+            assert update_button.is_visible()
+            update_button.click()
+            pwa_page.wait_for_load_state('domcontentloaded', timeout=10000)
+            assert pwa_page.locator('#appUpdateNotice').count() == 0, 'notice should clear after reload'
+            print('PASS: update notice stays hidden on first install, appears after controller replacement, and reloads')
+            pwa_context.set_offline(True)
+            offline_page = pwa_context.new_page()
+            offline_response = offline_page.goto(origin + '/registro-jornadas-trabajo/', wait_until='domcontentloaded', timeout=10000)
+            assert offline_response and offline_response.ok, 'cached guide did not load offline'
+            assert 'jornada' in offline_page.title().lower() or 'trabajo' in offline_page.locator('body').inner_text().lower()
+            print('PASS: service worker controls the app and a precached work guide opens offline')
+        finally:
+            pwa_context.set_offline(False)
+            pwa_context.close()
 
         navigate(page, 'jobs')
         page.wait_for_function("Array.from(document.querySelectorAll('#publishedJobsResults article h4')).some(el => el.textContent === 'Peón agrícola de prueba')", timeout=10000)
