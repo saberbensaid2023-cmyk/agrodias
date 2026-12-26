@@ -51,6 +51,7 @@ assert.ok(moderator.includes('SUPABASE_SERVICE_ROLE_KEY'),'Moderator server func
 assert.ok(client.includes("/functions/v1/community-account")&&client.includes("confirmation:'DELETE'"),'Users must have an explicit self-service account deletion action');
 assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('/auth/v1/logout?scope=global')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
 assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
+assert.ok(accountFunction.includes('allowedOrigins.has(origin)')&&accountFunction.includes('Origin not allowed'),'Account deletion must reject unapproved browser origins');
 assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
 assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator content transitions must be allowlisted');
 console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
