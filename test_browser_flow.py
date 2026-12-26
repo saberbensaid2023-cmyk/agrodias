@@ -1751,11 +1751,11 @@ with sync_playwright() as p:
                     }""", {'apiKey': captured_lanbide_api_key['value']})
                     print('LANBIDE_KEYED_PAGE_SIZE_PROBE', keyed_probe)
                     script_hints = probe.evaluate("""async () => {
-                        const scripts = Array.from(document.scripts).map(script => script.src).filter(src => src && (src.includes('weblan01-empleo-script.js') || src.includes('/VA/link/')));
+                        const scripts = Array.from(document.scripts).map(script => script.src).filter(src => src && src.includes('weblan01-empleo-script.js')).slice(0, 2);
                         const results = [];
                         for (const src of scripts) {
                             try {
-                                const text = await fetch(src).then(response => response.text());
+                                const text = await fetch(src, {signal: AbortSignal.timeout(8000)}).then(response => response.text());
                                 for (const term of ['api_key', 'apiKey', 'API_KEY', 'consultaOfertasEmpleo', 'x-origin']) {
                                     const index = text.toLowerCase().indexOf(term.toLowerCase());
                                     if (index < 0) continue;
