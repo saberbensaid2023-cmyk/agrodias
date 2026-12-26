@@ -197,6 +197,21 @@ assert.equal(lanbideJobs[0].published,'2026-12-21T12:00:00.000Z');
 assert.match(lanbideJobs[0].url,/^https:\/\//);
 assert.equal(lanbideJobs[0].source,'Lanbide / Servicio Vasco de Empleo · CC BY 4.0');
 assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
+
+const lanbidePublicApiPayload={numOfertasLanbide:2,lstOfertasEmpleo:[
+ {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'23/12/2026',fechaPublicacion_ISO:'2026-12-23T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
+ {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-22T00:00:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
+]};
+const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
+assert.equal(lanbideApiJobs.length,2,'accept the current Lanbide public API response envelope');
+assert.equal(lanbideApiJobs[0].title,'TÉCNICO EN SEGURIDAD Y SALUD');
+assert.equal(lanbideApiJobs[0].description.includes('Coordinación de prevención en obra'),true);
+assert.deepEqual(lanbideApiJobs[0].province_hits,['Gipuzkoa']);
+assert.equal(lanbideApiJobs[0].city,'Pasaia');
+assert.equal(lanbideApiJobs[0].published,'2026-12-23T12:00:00.000Z');
+assert.equal(lanbideApiJobs[0].url,'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014147');
+assert.equal(lanbideApiJobs[1].province_hits[0],'Bizkaia');
+assert.equal(lanbideApiJobs[1].url.startsWith('https://www.lanbide.euskadi.eus/'),true);
 assert.throws(()=>mapLanbideOffers({},now),/offer array/);
 
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
