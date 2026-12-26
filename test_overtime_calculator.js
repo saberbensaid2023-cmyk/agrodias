@@ -14,6 +14,7 @@ assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),
 assert.ok(page.includes('BreadcrumbList')&&page.includes('FAQPage'),'Calculator page must include breadcrumb and FAQ structured data');
 assert.ok(page.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),'Calculator must cite the official Workers Statute');
 for(const id of ['ot-salary','ot-annual-hours','ot-unpaid-hours','ot-multiplier']) assert.ok(page.includes('id="'+id+'"'),'Calculator must include '+id);
+assert.ok(page.includes('id="ot-multiplier" type="number" min="1"'),'Calculator must accept the exact multiplier from the applicable agreement');
 for(const phrase of ['cuatro meses','80 horas','distribución irregular','horas complementarias','artículo 59','no confirma una deuda legal']) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()),'Guide must explain '+phrase);
 assert.ok(page.includes('salary/annualHours')&&page.includes('extraHour*unpaidHours'),'Calculator must use annual salary and annual ordinary hours');
 assert.ok(!page.includes('1,25 × — valor de una hora ordinaria (mínimo legal de pago)'),'Default multiplier must not imply a universal 25% premium');
