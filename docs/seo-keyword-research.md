@@ -16,3 +16,29 @@ Internal working note. Search volumes below are third-party estimates, not guara
 - The `registro horario` report gives 2,900 average monthly searches, but its related queries include unrelated property-register intent; avoid treating all volume as relevant.
 - The `informe de vida laboral seguridad social` query appears at 2,900/month in related-keyword data for the `seguro de vida` report; treat this as an estimate and validate exact query volume in Keyword Planner.
 - Search Console impressions, clicks, CTR and queries will determine which pages deserve expansion. No ranking or first-page position is guaranteed.
+
+
+## First 90-day long-tail targets (content-first, no volume promises)
+
+These are intent-led targets mapped to pages that already exist. They are hypotheses to validate in Search Console after impressions accumulate; no search volume or ranking is claimed. Prefer improving one useful page over creating near-duplicate URLs.
+
+| Priority | Target query (Spain) | Existing destination | Work needed before expanding |
+|---:|---|---|---|
+| 1 | calculadora horas extra no pagadas | /calcular-horas-extra-no-pagadas-espana/ | Keep the calculator's annual-hours and convenio inputs; strengthen the explanation of what counts as extraordinary time and how to keep evidence. |
+| 2 | cuánto me deben por horas extra | /calcular-horas-extra-no-pagadas-espana/ | Add a plain-language worked example with clearly stated assumptions; distinguish unpaid salary from hours compensated with paid rest. |
+| 3 | cómo reclamar horas extra no pagadas | /calcular-horas-extra-no-pagadas-espana/ | Add a practical evidence checklist and staged next steps, with official sources and no promise of a successful claim. |
+| 4 | modelo carta reclamar horas extra | /calcular-horas-extra-no-pagadas-espana/ | Consider a printable, editable request template only after legal review; do not create a thin duplicate page. |
+| 5 | qué hacer si mi empresa no lleva registro de jornada | /registro-jornadas-trabajo/ and /preguntas-jornada-horas-extra-espana/ | Explain the employer's recording duty separately from a worker's personal diary; make clear that a missing record does not automatically prove a specific number of unpaid hours. |
+| 6 | cómo registrar mis horas de trabajo | /registro-jornadas-trabajo/ | Show a simple example of a personal record and explain what evidence to retain; do not describe the tool as an official employer time clock. |
+| 7 | comparar vida laboral con jornadas reales | /comparar-dias-importass/ | Explain what each source can and cannot prove, and why differences need review rather than an automatic conclusion of wrongdoing. |
+| 8 | qué significan los días en alta en la vida laboral | /preguntas-vida-laboral-seguridad-social/ | Use official terminology and link to the Social Security source; separate days in registration from actual worked days where relevant. |
+| 9 | contrato fijo discontinuo campaña agrícola derechos | /contrato-fijo-discontinuo-campanas-agricolas/ | Explain call-back, inactive periods and the applicable provincial/sector agreement; avoid applying one province's collective agreement nationally. |
+| 10 | cursos SEPE gratuitos por provincia | /formacion-profesional-espana/ | Explain how to filter official portals by province and eligibility; never imply that every course is free or currently open. |
+
+### Page architecture rules
+
+- Keep one primary search intent per URL. The overtime calculator and its guide remain one destination; do not create separate pages for near-identical phrases.
+- Use internal links where the next step genuinely helps: calculator ↔ evidence/claim guide, personal work log ↔ comparison guide, and FAQ ↔ relevant tool.
+- Add a printable letter only as a useful feature within the existing overtime page unless Search Console later demonstrates a distinct intent that merits a separate page.
+- Prioritize query data from Search Console (impressions, clicks, CTR, average position) over third-party volume estimates. Review after enough data has accumulated; do not publish a fixed ranking forecast.
+- Legal content must identify the applicable law and collective-agreement limits, show a last-reviewed date only when a real review occurs, and distinguish general guidance from case-specific legal advice.
