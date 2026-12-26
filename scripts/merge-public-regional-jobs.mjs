@@ -611,7 +611,7 @@ async function fetchLanbideOffers(){
   const payload=await fetchPage(page*pageSize+1);
   rows.push(...payload.lstOfertasEmpleo);
  }
- if(rows.length<Math.min(total,pageSize))throw new Error('Lanbide API returned an incomplete first page');
+ if(rows.length<total)throw new Error('Lanbide API pagination incomplete: received '+rows.length+' of '+total+' reported offers');
  const payload={lstOfertasEmpleo:rows,numOfertasLanbide:total};
  const jobs=mapLanbideOffers(payload);
  if(!jobs.length)throw new Error('Lanbide API returned no current parseable offers after validation');
