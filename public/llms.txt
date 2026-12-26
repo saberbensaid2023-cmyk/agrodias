@@ -4,7 +4,7 @@
 ## Qué ofrece
 AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender documentos laborales, comparar registros personales con información consultada en Importass, encontrar ofertas de empleo y localizar formación para el empleo. Las herramientas de registro y cálculo sirven para organizar información personal; no sustituyen los datos oficiales ni determinan por sí solas derechos reconocidos.
 
-## Páginas y recursos
+## Páginas principales y recursos
 - https://agrodias.es/ — página principal y acceso a las herramientas.
 - https://agrodias.es/herramientas-trabajadores-espana/ — resumen de las herramientas laborales.
 - https://agrodias.es/ofertas-empleo-espana/ — consulta de ofertas; confirma siempre vigencia y condiciones en la fuente original.
