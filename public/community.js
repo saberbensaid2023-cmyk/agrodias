@@ -1,0 +1,273 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
+
+const SUPABASE_URL = 'https://zsvphxqnsimebobpioem.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yhJ5_dYjkncLt7-xVCoBIw_ntwqC3hY';
+const root = document.getElementById('communityApp');
+if (root) bootCommunity();
+
+function bootCommunity() {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const provinces = [
+    ['ES-A','Alicante'],['ES-AB','Albacete'],['ES-AL','Almería'],['ES-AV','Ávila'],['ES-B','Barcelona'],
+    ['ES-BA','Badajoz'],['ES-BI','Bizkaia'],['ES-BU','Burgos'],['ES-C','A Coruña'],['ES-CA','Cádiz'],
+    ['ES-CC','Cáceres'],['ES-CE','Ceuta'],['ES-CO','Córdoba'],['ES-CR','Ciudad Real'],['ES-CS','Castellón'],
+    ['ES-CU','Cuenca'],['ES-GC','Las Palmas'],['ES-GI','Girona'],['ES-GR','Granada'],['ES-GU','Guadalajara'],
+    ['ES-H','Huelva'],['ES-HU','Huesca'],['ES-J','Jaén'],['ES-L','Lleida'],['ES-LE','León'],
+    ['ES-LO','La Rioja'],['ES-LU','Lugo'],['ES-M','Madrid'],['ES-MA','Málaga'],['ES-ML','Melilla'],
+    ['ES-MU','Murcia'],['ES-NA','Navarra'],['ES-O','Asturias'],['ES-OR','Ourense'],['ES-P','Palencia'],
+    ['ES-PM','Illes Balears'],['ES-PO','Pontevedra'],['ES-S','Cantabria'],['ES-SA','Salamanca'],['ES-SE','Sevilla'],
+    ['ES-SG','Segovia'],['ES-SO','Soria'],['ES-SS','Gipuzkoa'],['ES-T','Tarragona'],['ES-TE','Teruel'],
+    ['ES-TF','Santa Cruz de Tenerife'],['ES-TO','Toledo'],['ES-V','Valencia'],['ES-VA','Valladolid'],
+    ['ES-VI','Araba/Álava'],['ES-Z','Zaragoza'],['ES-ZA','Zamora']
+  ];
+  const words = {
+    es: {
+      authTitle:'Entra en la comunidad',authLead:'Crea una cuenta para publicar anuncios y participar. Tu correo no se muestra en tu perfil.',
+      email:'Correo electrónico',password:'Contraseña (mínimo 8 caracteres)',signup:'Crear cuenta',signin:'Entrar',signout:'Cerrar sesión',
+      verify:'Revisa tu correo para confirmar la cuenta. Después vuelve aquí e inicia sesión.',
+      profileTitle:'Crea tu perfil',profileLead:'Solo pedimos datos profesionales básicos. No publiques documentos, teléfono ni datos bancarios.',
+      account:'Tipo de cuenta',worker:'Trabajador/a',employer:'Empresa o empleador',displayName:'Nombre visible',profession:'Profesión o sector',
+      experience:'Años de experiencia',province:'Provincia',municipality:'Municipio',languages:'Idiomas (separados por comas)',bio:'Presentación breve',
+      available:'Estoy disponible para trabajar',publicProfile:'Permitir que otros usuarios registrados vean mi perfil',saveProfile:'Guardar perfil',
+      profilePrivacy:'Tu perfil permanece privado hasta que actives la opción de visibilidad. Las cuentas de empresa y trabajador no están verificadas.',
+      hello:'Tu comunidad',editProfile:'Editar perfil',listingTitle:'Publicar un anuncio',listingType:'Tipo de anuncio',
+      job_search:'Busco trabajo',job_offer:'Ofrezco empleo',housing:'Busco / ofrezco alojamiento',transport:'Transporte compartido',service:'Ofrezco un servicio',
+      title:'Título',body:'Descripción',publishListing:'Enviar anuncio a revisión',postTitle:'Abrir una conversación',
+      topic:'Tema',rights:'Derechos laborales',companies:'Empresas',housing_transport:'Vivienda y transporte',seasonal_work:'Trabajo de temporada',benefits:'Paro y ayudas',general:'General',
+      publishPost:'Enviar tema a revisión',listings:'Anuncios recientes',discussions:'Conversaciones',pending:'Pendiente de revisión',published:'Publicado',
+      emptyListings:'Todavía no hay anuncios publicados.',emptyPosts:'Todavía no hay conversaciones publicadas.',
+      moderation:'Para proteger a la comunidad, los anuncios y mensajes nuevos quedan pendientes hasta que una persona moderadora los revise.',
+      noContact:'No compartas DNI, TIE, pasaporte, nóminas, cuentas bancarias ni teléfonos públicos. No hay chat privado todavía.',
+      report:'Denunciar',reportPrompt:'Indica brevemente el motivo de la denuncia:',reported:'Denuncia enviada.',cancel:'Cancelar',
+      saved:'Guardado correctamente.',sent:'Enviado. Quedará pendiente de revisión.',error:'No se pudo completar la operación. Comprueba los datos e inténtalo de nuevo.',
+      accountExists:'Si el correo es válido, recibirás instrucciones para confirmar la cuenta.',statusPending:'Pendiente',edit:'Guardar cambios'
+    },
+    ar: {
+      authTitle:'ادخل إلى المجتمع',authLead:'أنشئ حساباً لنشر الإعلانات والمشاركة. بريدك الإلكتروني لا يظهر في ملفك.',
+      email:'البريد الإلكتروني',password:'كلمة المرور (8 أحرف على الأقل)',signup:'إنشاء حساب',signin:'دخول',signout:'تسجيل الخروج',
+      verify:'تحقق من بريدك لتأكيد الحساب، ثم ارجع إلى هنا وسجّل الدخول.',
+      profileTitle:'أنشئ ملفك المهني',profileLead:'نطلب معلومات مهنية أساسية فقط. لا تنشر وثائقك أو هاتفك أو بياناتك البنكية.',
+      account:'نوع الحساب',worker:'عامل/ة',employer:'شركة أو مشغّل',displayName:'الاسم الظاهر',profession:'المهنة أو القطاع',
+      experience:'سنوات الخبرة',province:'المقاطعة',municipality:'البلدية',languages:'اللغات (افصل بينها بفواصل)',bio:'نبذة قصيرة',
+      available:'أنا متاح للعمل',publicProfile:'السماح للمستخدمين المسجلين برؤية ملفي',saveProfile:'حفظ الملف',
+      profilePrivacy:'يبقى ملفك خاصاً حتى تفعيل خيار الظهور. حسابات العمال والشركات غير موثّقة.',
+      hello:'مجتمعك',editProfile:'تعديل الملف',listingTitle:'نشر إعلان',listingType:'نوع الإعلان',
+      job_search:'أبحث عن عمل',job_offer:'أعرض وظيفة',housing:'أبحث عن سكن / أعرض سكناً',transport:'النقل المشترك',service:'أعرض خدمة',
+      title:'العنوان',body:'التفاصيل',publishListing:'إرسال الإعلان للمراجعة',postTitle:'فتح نقاش',
+      topic:'الموضوع',rights:'حقوق العمل',companies:'الشركات',housing_transport:'السكن والنقل',seasonal_work:'العمل الموسمي',benefits:'البطالة والمساعدات',general:'عام',
+      publishPost:'إرسال الموضوع للمراجعة',listings:'أحدث الإعلانات',discussions:'النقاشات',pending:'بانتظار المراجعة',published:'منشور',
+      emptyListings:'لا توجد إعلانات منشورة بعد.',emptyPosts:'لا توجد نقاشات منشورة بعد.',
+      moderation:'لحماية المجتمع، تبقى الإعلانات والمواضيع الجديدة معلّقة حتى يراجعها مشرف.',
+      noContact:'لا تنشر رقم الهوية أو TIE أو جواز السفر أو كشوف الأجر أو الحساب البنكي أو رقم الهاتف علناً. لا توجد رسائل خاصة حالياً.',
+      report:'تبليغ',reportPrompt:'اكتب سبب التبليغ باختصار:',reported:'تم إرسال التبليغ.',cancel:'إلغاء',
+      saved:'تم الحفظ بنجاح.',sent:'تم الإرسال، وسيبقى قيد المراجعة.',error:'تعذّر إكمال العملية. تحقق من البيانات وحاول مجدداً.',
+      accountExists:'إذا كان البريد صحيحاً، ستصلك تعليمات تأكيد الحساب.',statusPending:'قيد المراجعة',edit:'حفظ التعديلات'
+    },
+    en: {
+      authTitle:'Join the community',authLead:'Create an account to post listings and take part. Your email is never shown on your profile.',
+      email:'Email address',password:'Password (at least 8 characters)',signup:'Create account',signin:'Sign in',signout:'Sign out',
+      verify:'Check your email to confirm your account, then return here and sign in.',
+      profileTitle:'Create your profile',profileLead:'We only ask for basic work information. Do not post documents, phone numbers or bank details.',
+      account:'Account type',worker:'Worker',employer:'Company or employer',displayName:'Display name',profession:'Profession or sector',
+      experience:'Years of experience',province:'Province',municipality:'Town',languages:'Languages (comma-separated)',bio:'Short introduction',
+      available:'I am available for work',publicProfile:'Let other signed-in users view my profile',saveProfile:'Save profile',
+      profilePrivacy:'Your profile stays private until you opt in to visibility. Worker and employer accounts are not verified.',
+      hello:'Your community',editProfile:'Edit profile',listingTitle:'Post a listing',listingType:'Listing type',
+      job_search:'Looking for work',job_offer:'Offering a job',housing:'Housing',transport:'Shared transport',service:'Offering a service',
+      title:'Title',body:'Description',publishListing:'Submit listing for review',postTitle:'Start a discussion',
+      topic:'Topic',rights:'Workers’ rights',companies:'Employers',housing_transport:'Housing and transport',seasonal_work:'Seasonal work',benefits:'Unemployment and benefits',general:'General',
+      publishPost:'Submit topic for review',listings:'Recent listings',discussions:'Discussions',pending:'Awaiting review',published:'Published',
+      emptyListings:'No published listings yet.',emptyPosts:'No published discussions yet.',
+      moderation:'To protect the community, new listings and posts stay pending until a moderator reviews them.',
+      noContact:'Do not post ID, TIE, passport, payslips, bank details or public phone numbers. Private messaging is not available yet.',
+      report:'Report',reportPrompt:'Briefly explain why you are reporting this:',reported:'Report submitted.',cancel:'Cancel',
+      saved:'Saved successfully.',sent:'Submitted. It will remain pending review.',error:'The action could not be completed. Check your details and try again.',
+      accountExists:'If the email is valid, you will receive instructions to confirm your account.',statusPending:'Pending review',edit:'Save changes'
+    },
+    fr: {
+      authTitle:'Rejoindre la communauté',authLead:'Créez un compte pour publier des annonces et participer. Votre e-mail reste privé.',
+      email:'Adresse e-mail',password:'Mot de passe (8 caractères minimum)',signup:'Créer un compte',signin:'Se connecter',signout:'Se déconnecter',
+      verify:'Consultez votre e-mail pour confirmer le compte, puis revenez ici pour vous connecter.',
+      profileTitle:'Créer votre profil',profileLead:'Nous demandons uniquement des informations professionnelles de base. Ne publiez aucun document, téléphone ou donnée bancaire.',
+      account:'Type de compte',worker:'Travailleur/euse',employer:'Entreprise ou employeur',displayName:'Nom affiché',profession:'Métier ou secteur',
+      experience:'Années d’expérience',province:'Province',municipality:'Commune',languages:'Langues (séparées par des virgules)',bio:'Courte présentation',
+      available:'Je suis disponible pour travailler',publicProfile:'Autoriser les utilisateurs connectés à voir mon profil',saveProfile:'Enregistrer le profil',
+      profilePrivacy:'Votre profil reste privé jusqu’à l’activation de sa visibilité. Les comptes travailleurs et entreprises ne sont pas vérifiés.',
+      hello:'Votre communauté',editProfile:'Modifier le profil',listingTitle:'Publier une annonce',listingType:'Type d’annonce',
+      job_search:'Je cherche un emploi',job_offer:'Je propose un emploi',housing:'Logement',transport:'Transport partagé',service:'Je propose un service',
+      title:'Titre',body:'Description',publishListing:'Envoyer l’annonce pour vérification',postTitle:'Lancer une discussion',
+      topic:'Sujet',rights:'Droits du travail',companies:'Entreprises',housing_transport:'Logement et transport',seasonal_work:'Travail saisonnier',benefits:'Chômage et aides',general:'Général',
+      publishPost:'Envoyer le sujet pour vérification',listings:'Annonces récentes',discussions:'Discussions',pending:'En attente de vérification',published:'Publié',
+      emptyListings:'Aucune annonce publiée pour le moment.',emptyPosts:'Aucune discussion publiée pour le moment.',
+      moderation:'Pour protéger la communauté, les nouvelles annonces et discussions restent en attente jusqu’à leur vérification.',
+      noContact:'Ne publiez pas de DNI, TIE, passeport, fiches de paie, coordonnées bancaires ni numéro de téléphone public. La messagerie privée n’est pas encore disponible.',
+      report:'Signaler',reportPrompt:'Expliquez brièvement le motif du signalement :',reported:'Signalement envoyé.',cancel:'Annuler',
+      saved:'Enregistré.',sent:'Envoyé. Le contenu reste en attente de vérification.',error:'Impossible de terminer l’opération. Vérifiez les informations et réessayez.',
+      accountExists:'Si l’adresse est valide, vous recevrez les instructions de confirmation.',statusPending:'En attente',edit:'Enregistrer les modifications'
+    }
+  };
+  let user = null, profile = null, statusText = '', statusError = false, loading = false;
+  const lang = () => document.getElementById('language')?.value || 'es';
+  const t = key => (words[lang()] || words.es)[key] || words.es[key] || key;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const provinceOptions = selected => '<option value="">—</option>' + provinces.map(p => '<option value="'+p[0]+'" '+(selected===p[0]?'selected':'')+'>'+esc(p[1])+'</option>').join('');
+  const setStatus = (message, error=false) => { statusText=message; statusError=error; const el=root.querySelector('.community-status'); if(el){el.textContent=message;el.classList.toggle('error',error);el.hidden=!message;} };
+  const errorMessage = error => { console.error('AgroDias community:', error); return t('error'); };
+
+  function renderAuth() {
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('authTitle')+'</h2><p class="community-muted">'+t('authLead')+'</p><form id="communityAuthForm" class="community-grid"><div class="community-field full"><label for="communityEmail">'+t('email')+'</label><input id="communityEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div><div class="community-field full"><label for="communityPassword">'+t('password')+'</label><input id="communityPassword" name="password" type="password" autocomplete="new-password" minlength="8" required maxlength="128"></div><div class="community-actions full"><button class="btn primary" type="submit" data-mode="signup">'+t('signup')+'</button><button class="btn outline" type="submit" data-mode="signin">'+t('signin')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('noContact')+'</div></div>';
+    root.querySelector('#communityAuthForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const mode=event.submitter?.dataset.mode || 'signin';
+      const email=root.querySelector('#communityEmail').value.trim();
+      const password=root.querySelector('#communityPassword').value;
+      if(password.length<8){setStatus(t('error'),true);return;}
+      setStatus('…'); root.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try {
+        if(mode==='signup'){
+          const {data,error}=await supabase.auth.signUp({email,password});
+          if(error) throw error;
+          if(data.session){user=data.user;await loadProfile();}
+          else {setStatus(t('verify'));renderAuth();setStatus(t('verify'));}
+        } else {
+          const {data,error}=await supabase.auth.signInWithPassword({email,password});
+          if(error) throw error;
+          user=data.user;await loadProfile();
+        }
+      } catch(error){renderAuth();setStatus(errorMessage(error),true);}
+    });
+  }
+
+  function renderProfileForm() {
+    const p=profile||{};
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('profileTitle')+'</h2><p class="community-muted">'+t('profileLead')+'</p><form id="communityProfileForm" class="community-grid"><div class="community-field"><label for="communityType">'+t('account')+'</label><select id="communityType" required><option value="worker" '+(p.account_type!=='employer'?'selected':'')+'>'+t('worker')+'</option><option value="employer" '+(p.account_type==='employer'?'selected':'')+'>'+t('employer')+'</option></select></div><div class="community-field"><label for="communityDisplay">'+t('displayName')+'</label><input id="communityDisplay" required minlength="2" maxlength="60" value="'+esc(p.display_name||'')+'"></div><div class="community-field"><label for="communityProfession">'+t('profession')+'</label><input id="communityProfession" maxlength="80" value="'+esc(p.profession||'')+'"></div><div class="community-field"><label for="communityExperience">'+t('experience')+'</label><input id="communityExperience" type="number" min="0" max="60" value="'+esc(p.experience_years??'')+'"></div><div class="community-field"><label for="communityProvince">'+t('province')+'</label><select id="communityProvince">'+provinceOptions(p.province_code)+'</select></div><div class="community-field"><label for="communityMunicipality">'+t('municipality')+'</label><input id="communityMunicipality" maxlength="80" value="'+esc(p.municipality||'')+'"></div><div class="community-field full"><label for="communityLanguages">'+t('languages')+'</label><input id="communityLanguages" maxlength="180" value="'+esc((p.languages||[]).join(', '))+'"></div><div class="community-field full"><label for="communityBio">'+t('bio')+'</label><textarea id="communityBio" maxlength="500">'+esc(p.bio||'')+'</textarea></div><div class="community-field full"><label class="community-check"><input id="communityAvailable" type="checkbox" '+(p.available_for_work?'checked':'')+'><span>'+t('available')+'</span></label><label class="community-check"><input id="communityPublic" type="checkbox" '+(p.is_public?'checked':'')+'><span>'+t('publicProfile')+'</span></label></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('saveProfile')+'</button><button class="btn outline" type="button" id="communitySignout">'+t('signout')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('profilePrivacy')+'</div></div>';
+    root.querySelector('#communityProfileForm').addEventListener('submit',saveProfile);
+    root.querySelector('#communitySignout').addEventListener('click',signOut);
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const experience=root.querySelector('#communityExperience').value;
+    const payload={
+      id:user.id,
+      account_type:root.querySelector('#communityType').value,
+      display_name:root.querySelector('#communityDisplay').value.trim(),
+      profession:root.querySelector('#communityProfession').value.trim()||null,
+      experience_years:experience===''?null:Number(experience),
+      province_code:root.querySelector('#communityProvince').value||null,
+      municipality:root.querySelector('#communityMunicipality').value.trim()||null,
+      languages:root.querySelector('#communityLanguages').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),
+      available_for_work:root.querySelector('#communityAvailable').checked,
+      bio:root.querySelector('#communityBio').value.trim()||null,
+      is_public:root.querySelector('#communityPublic').checked
+    };
+    try {
+      const {data,error}=await supabase.from('community_profiles').upsert(payload,{onConflict:'id'}).select().single();
+      if(error) throw error;
+      profile=data;statusText=t('saved');statusError=false;await renderDashboard();
+    } catch(error){setStatus(errorMessage(error),true);}
+  }
+
+  async function signOut() {
+    const {error}=await supabase.auth.signOut();
+    if(error){setStatus(errorMessage(error),true);return;}
+    user=null;profile=null;statusText='';renderAuth();
+  }
+
+  async function loadProfile() {
+    if(!user){renderAuth();return;}
+    const {data,error}=await supabase.from('community_profiles').select('*').eq('id',user.id).maybeSingle();
+    if(error){renderAuth();setStatus(errorMessage(error),true);return;}
+    profile=data;
+    if(profile) await renderDashboard(); else renderProfileForm();
+  }
+
+  const listingTypes=['job_search','job_offer','housing','transport','service'];
+  const topics=['rights','companies','housing_transport','seasonal_work','benefits','general'];
+  function renderDashboard() {
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><div class="community-profile-line"><div><h2>'+t('hello')+', '+esc(profile.display_name)+'</h2><p class="community-muted">'+esc(profile.profession||'')+' · '+esc(provinces.find(p=>p[0]===profile.province_code)?.[1]||'España')+'</p></div><div class="community-actions"><button class="btn outline" type="button" id="communityEditProfile">'+t('editProfile')+'</button><button class="btn soft" type="button" id="communitySignout">'+t('signout')+'</button></div></div><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('moderation')+' '+t('noContact')+'</div><section class="community-card"><h2>'+t('listingTitle')+'</h2><form id="communityListingForm" class="community-grid"><div class="community-field"><label for="communityListingType">'+t('listingType')+'</label><select id="communityListingType">'+listingTypes.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field"><label for="communityListingProvince">'+t('province')+'</label><select id="communityListingProvince" required>'+provinceOptions(profile.province_code)+'</select></div><div class="community-field"><label for="communityListingTown">'+t('municipality')+'</label><input id="communityListingTown" maxlength="80" value="'+esc(profile.municipality||'')+'"></div><div class="community-field"><label for="communityListingProfession">'+t('profession')+'</label><input id="communityListingProfession" maxlength="80" value="'+esc(profile.profession||'')+'"></div><div class="community-field full"><label for="communityListingTitle">'+t('title')+'</label><input id="communityListingTitle" required minlength="8" maxlength="100"></div><div class="community-field full"><label for="communityListingBody">'+t('body')+'</label><textarea id="communityListingBody" required minlength="20" maxlength="2000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishListing')+'</button></div></form></section><section class="community-card"><h2>'+t('postTitle')+'</h2><form id="communityPostForm" class="community-grid"><div class="community-field full"><label for="communityTopic">'+t('topic')+'</label><select id="communityTopic">'+topics.map(x=>'<option value="'+x+'">'+t(x)+'</option>').join('')+'</select></div><div class="community-field full"><label for="communityPostTitle">'+t('title')+'</label><input id="communityPostTitle" required minlength="8" maxlength="120"></div><div class="community-field full"><label for="communityPostBody">'+t('body')+'</label><textarea id="communityPostBody" required minlength="20" maxlength="3000"></textarea></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('publishPost')+'</button></div></form></section><section class="community-card"><h2>'+t('listings')+'</h2><div id="communityListingsFeed" class="community-feed"><div class="community-empty">…</div></div></section><section class="community-card"><h2>'+t('discussions')+'</h2><div id="communityPostsFeed" class="community-feed"><div class="community-empty">…</div></div></section></div>';
+    root.querySelector('#communityEditProfile').addEventListener('click',renderProfileForm);
+    root.querySelector('#communitySignout').addEventListener('click',signOut);
+    root.querySelector('#communityListingForm').addEventListener('submit',createListing);
+    root.querySelector('#communityPostForm').addEventListener('submit',createPost);
+    loadFeeds();
+  }
+
+  async function createListing(event) {
+    event.preventDefault();
+    const payload={
+      author_id:user.id,
+      listing_type:root.querySelector('#communityListingType').value,
+      title:root.querySelector('#communityListingTitle').value.trim(),
+      body:root.querySelector('#communityListingBody').value.trim(),
+      province_code:root.querySelector('#communityListingProvince').value,
+      municipality:root.querySelector('#communityListingTown').value.trim()||null,
+      profession:root.querySelector('#communityListingProfession').value.trim()||null,
+      status:'pending'
+    };
+    const button=event.submitter;button.disabled=true;
+    try {
+      const {error}=await supabase.from('community_listings').insert(payload);
+      if(error) throw error;
+      event.target.reset();setStatus(t('sent'));await loadFeeds();
+    } catch(error){setStatus(errorMessage(error),true);}
+    finally{button.disabled=false;}
+  }
+
+  async function createPost(event) {
+    event.preventDefault();
+    const payload={author_id:user.id,topic:root.querySelector('#communityTopic').value,title:root.querySelector('#communityPostTitle').value.trim(),body:root.querySelector('#communityPostBody').value.trim(),status:'pending'};
+    const button=event.submitter;button.disabled=true;
+    try {
+      const {error}=await supabase.from('community_posts').insert(payload);
+      if(error) throw error;
+      event.target.reset();setStatus(t('sent'));await loadFeeds();
+    } catch(error){setStatus(errorMessage(error),true);}
+    finally{button.disabled=false;}
+  }
+
+  function renderItems(targetId, rows, kind) {
+    const target=root.querySelector('#'+targetId);if(!target)return;
+    if(!rows.length){target.innerHTML='<div class="community-empty">'+t(kind==='listing'?'emptyListings':'emptyPosts')+'</div>';return;}
+    target.innerHTML=rows.map(row=>{
+      const pending=row.status!=='published';
+      const type=kind==='listing'?t(row.listing_type):t(row.topic);
+      const place=kind==='listing'?[provinces.find(p=>p[0]===row.province_code)?.[1],row.municipality].filter(Boolean).join(' · '):'';
+      return '<article class="community-item"><div class="community-meta"><span class="community-tag">'+esc(type)+'</span>'+(place?'<span>'+esc(place)+'</span>':'')+'<span>'+new Date(row.created_at).toLocaleDateString(lang())+'</span>'+(pending?'<span class="community-tag pending">'+t('pending')+'</span>':'')+'</div><h3>'+esc(row.title)+'</h3><p>'+esc(row.body)+'</p>'+(pending?'':'<div class="community-actions"><button class="mini" type="button" data-report-kind="'+kind+'" data-report-id="'+esc(row.id)+'">'+t('report')+'</button></div>')+'</article>';
+    }).join('');
+  }
+
+  async function loadFeeds() {
+    const [listings,posts]=await Promise.all([
+      supabase.from('community_listings').select('id,listing_type,title,body,province_code,municipality,status,created_at').order('created_at',{ascending:false}).limit(30),
+      supabase.from('community_posts').select('id,topic,title,body,status,created_at').order('created_at',{ascending:false}).limit(30)
+    ]);
+    if(listings.error||posts.error){setStatus(errorMessage(listings.error||posts.error),true);return;}
+    renderItems('communityListingsFeed',listings.data||[],'listing');
+    renderItems('communityPostsFeed',posts.data||[],'post');
+    root.querySelectorAll('[data-report-id]').forEach(button=>button.addEventListener('click',()=>reportContent(button.dataset.reportKind,button.dataset.reportId)));
+  }
+
+  async function reportContent(kind,id) {
+    const reason=window.prompt(t('reportPrompt'));
+    if(!reason||reason.trim().length<5)return;
+    const payload={reporter_id:user.id,reason:reason.trim().slice(0,500)};
+    if(kind==='listing')payload.listing_id=id;else payload.post_id=id;
+    const {error}=await supabase.from('community_reports').insert(payload);
+    if(error)setStatus(errorMessage(error),true);else setStatus(t('reported'));
+  }
+
+  async function render() {
+    if(!user){renderAuth();return;}
+    await loadProfile();
+  }
+  document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();});
+  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();},0)));
+  supabase.auth.onAuthStateChange((_event,session)=>{
+    const nextUser=session?.user||null;
+    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';setTimeout(()=>{if(user)loadProfile();else renderAuth();},0);}
+  });
+  supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
+}
