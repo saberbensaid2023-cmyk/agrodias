@@ -8,6 +8,7 @@ const schema=fs.readFileSync('supabase/migrations/202612260001_community_mvp.sql
 const provinceMigration=fs.readFileSync('supabase/migrations/202612260002_community_province_codes_and_api_grants.sql','utf8');
 const commentsMigration=fs.readFileSync('supabase/migrations/202612260004_community_moderated_comments.sql','utf8');
 const privilegeMigration=fs.readFileSync('supabase/migrations/202612260005_community_least_privilege_grants.sql','utf8');
+const reportPolicyMigration=fs.readFileSync('supabase/migrations/202612260006_community_report_policy.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
 const accountFunction=fs.readFileSync('supabase/functions/community-account/index.ts','utf8');
 
@@ -34,6 +35,10 @@ assert.ok(schema.includes("status = 'pending'"),'New user content must require m
 assert.ok(provinceMigration.includes('ES-[A-Z]{1,2}'),'Province validation must accept one- and two-letter ISO codes');
 assert.ok(privilegeMigration.includes('revoke all on table')&&privilegeMigration.includes('from anon, authenticated'),'Community tables must remove broad default API grants');
 assert.ok(privilegeMigration.includes('grant select, insert on public.community_reports')&&!/grant[^;]*truncate/i.test(privilegeMigration),'Reports must receive only the privileges they need');
+assert.ok(reportPolicyMigration.includes('l.author_id <> (select auth.uid())')&&reportPolicyMigration.includes('c.author_id <> (select auth.uid())'),'Users may only report published content belonging to other accounts');
+assert.ok(reportPolicyMigration.includes('community_reports_listing_once_idx')&&reportPolicyMigration.includes('community_reports_post_once_idx')&&reportPolicyMigration.includes('community_reports_comment_once_idx'),'Duplicate reports must be prevented per user and target');
+assert.ok(moderator.includes('reported_content: targets.get')&&moderator.includes('allowedOrigins'),'Moderation must show reported content and restrict browser origins');
+assert.ok(client.includes('x.reported_content?.body'),'Moderator report cards must include the reported content, not only the reason');
 const provinceStart=client.indexOf('const provinces = [');
 const provinceEnd=client.indexOf('\n  ];',provinceStart);
 assert.ok(provinceStart>=0&&provinceEnd>provinceStart,'Province options must be defined');
