@@ -1669,7 +1669,7 @@ with sync_playwright() as p:
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
             ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
-            ('LANBIDE', 'https://www.lanbide.euskadi.eus/weblan01-empleo/es/')
+            ('LANBIDE', 'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/buscar-empleo')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
