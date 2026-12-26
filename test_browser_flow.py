@@ -981,10 +981,10 @@ with sync_playwright() as p:
         # Verify that the main content inside every section changes language,
         # not only the navigation labels and home headline.
         page_labels = {
-            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo publicadas en España','training':'Busca formación profesional en toda España'},
-            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل المنشورة في إسبانيا','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا'},
-            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Published jobs in Spain','training':'Find vocational training across Spain'},
-            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi publiées en Espagne','training':'Trouvez une formation professionnelle dans toute l’Espagne'},
+            'es': {'daily':'Mi registro','worker':'Calculadora de pago por producción','documents':'Comparar mis documentos','benefits':'Orientador de ayudas agrarias','jobs':'Ofertas de empleo en España: publicadas y sin fecha indicada','training':'Busca formación profesional en toda España'},
+            'ar': {'daily':'سجل العمل اليومي','worker':'حاسبة الأجر حسب الإنتاج','documents':'قارن وثائقي','benefits':'موجّه الإعانات الزراعية','jobs':'عروض العمل في إسبانيا: بتاريخ نشر أو دون تاريخ','training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا'},
+            'en': {'daily':'My records','worker':'Production-based pay calculator','documents':'Compare my documents','benefits':'Agricultural benefits','jobs':'Jobs in Spain: dated and undated listings','training':'Find vocational training across Spain'},
+            'fr': {'daily':'Mes relevés','worker':'Calculateur de rémunération à la production','documents':'Comparer mes documents','benefits':'Aides agricoles','jobs':'Offres d’emploi en Espagne : datées ou sans date indiquée','training':'Trouvez une formation professionnelle dans toute l’Espagne'},
         }
         page_selectors = {
             'daily':'#agroPageDaily #dailyPageTitle',
@@ -1033,10 +1033,10 @@ with sync_playwright() as p:
 
         # Verify the published-jobs panel replaces the retired assistant in all four languages.
         published_jobs_titles = {
-            'es':'Ofertas de empleo publicadas en España',
-            'ar':'عروض العمل المنشورة في إسبانيا',
-            'en':'Published jobs in Spain',
-            'fr':'Offres d’emploi publiées en Espagne',
+            'es':'Ofertas de empleo en España: publicadas y sin fecha indicada',
+            'ar':'عروض العمل في إسبانيا: بتاريخ نشر أو دون تاريخ',
+            'en':'Jobs in Spain: dated and undated listings',
+            'fr':'Offres d’emploi en Espagne : datées ou sans date indiquée',
         }
         published_jobs_advanced_labels = {
             'es':'Filtros avanzados · sector y provincia',
