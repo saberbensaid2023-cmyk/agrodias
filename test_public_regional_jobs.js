@@ -198,13 +198,14 @@ assert.match(lanbideJobs[0].url,/^https:\/\//);
 assert.equal(lanbideJobs[0].source,'Lanbide / Servicio Vasco de Empleo · CC BY 4.0');
 assert.deepEqual(lanbideJobs[1].province_hits,['Bizkaia']);
 
-const lanbidePublicApiPayload={numOfertasLanbide:3,lstOfertasEmpleo:[
+const lanbidePublicApiPayload={numOfertasLanbide:4,lstOfertasEmpleo:[
  {codigo:162026014147,descEmpleo:'TÉCNICO EN SEGURIDAD Y SALUD',descPuesto:'Coordinación de prevención en obra',descProvincia:'Gipuzkoa',descMunicipio:'Pasaia',fechaPublicacion:'23/12/2026',fechaPublicacion_ISO:'2026-12-23T00:00:00',fechaModificacion_ISO:'2026-12-24T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014147',tipoOferta:'Ordinaria'},
  {codigo:162026014146,descEmpleo:'AUXILIAR ADMINISTRATIVO',descPuesto:'Apoyo de oficina',descProvincia:'Bizkaia',descMunicipio:'Bilbao',fechaPublicacion_ISO:'2026-12-22T00:00:00+01:00',urlAmigable:'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/oferta/162026014146',tipoOferta:'Ordinaria'}
 , {codigo:162026014145,descEmpleo:'OPERARIO',descPuesto:'Trabajo industrial',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-21T00:00:00',urlAmigable:'/weblan01-empleo/es/empleo/oferta/162026014145'}
+, {codigo:162026014144,descEmpleo:'LIMPIADOR/A',descPuesto:'Limpieza de instalaciones',descProvincia:'Araba/Álava',descMunicipio:'Vitoria-Gasteiz',fechaPublicacion_ISO:'2026-12-20T00:00:00',urlAmigable:null}
 ]};
 const lanbideApiJobs=mapLanbideOffers(lanbidePublicApiPayload,now);
-assert.equal(lanbideApiJobs.length,3,'accept the current Lanbide public API response envelope');
+assert.equal(lanbideApiJobs.length,4,'accept the current Lanbide public API response envelope');
 assert.equal(lanbideApiJobs[0].title,'TÉCNICO EN SEGURIDAD Y SALUD');
 assert.equal(lanbideApiJobs[0].description.includes('Coordinación de prevención en obra'),true);
 assert.deepEqual(lanbideApiJobs[0].province_hits,['Gipuzkoa']);
@@ -215,6 +216,7 @@ assert.equal(lanbideApiJobs[1].province_hits[0],'Bizkaia');
 assert.equal(lanbideApiJobs[1].published,'2026-12-22T12:00:00.000Z','preserve the publication calendar date despite an ISO timezone offset');
 assert.equal(lanbideApiJobs[1].url.startsWith('https://www.lanbide.euskadi.eus/'),true);
 assert.equal(lanbideApiJobs[2].province_hits[0],'Álava','accept Araba/Álava province labels');
+assert.equal(lanbideApiJobs[3].url,'https://web.lanbide.eus/apps/OF_DETALLE_OFERTA_TRABAJO?LG=C&ML=OFEMEN1&CTRG=1&IDRG=162026014144','construct the official detail URL when urlAmigable is absent');
 assert.throws(()=>mapLanbideOffers({},now),/offer array/);
 
 const source={source_count:10,successful_sources:8,jobs:[],source_errors:[],supplemental_sources:[]};
