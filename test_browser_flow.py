@@ -58,7 +58,7 @@ def probe_lanbide_public_api():
             return
         results = []
         for page_size in (10, 20, 50, 100):
-            query = urllib.parse.urlencode({'codIdioma': 'es', 'numRegistros': str(page_size), 'registroInicial': '0'})
+            query = urllib.parse.urlencode({'codIdioma': 'C', 'numRegistros': str(page_size), 'registroInicial': '1'})
             body = json.dumps({'tipoOferta': 1, 'lstActividad': []}).encode('utf-8')
             api_request = urllib.request.Request(
                 base + '/lanbide-api/ofertasempleo/consultaOfertasEmpleo?' + query,
@@ -1736,7 +1736,6 @@ with sync_playwright() as p:
         for portal_name, portal_url in [
             ('SAE', 'https://saempleo.es/ags/candidaturas/lista-ofertas-publicas/lista'),
             ('CAMARA_CEUTA', 'https://camaradeceuta.es/ofertas-de-empleo-2026/'),
-            ('LANBIDE', 'https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/buscar-empleo')
         ]:
             probe = browser.new_page(viewport={'width': 1280, 'height': 900})
             portal_requests = []
