@@ -25,7 +25,7 @@ for(const phrase of ['Fuentes con error:','مصادر بها أخطاء:','Sourc
 if(!html.includes("source.includes('aragon open data / boe')")||!html.includes("source.includes('empleo publico abierto')"))throw new Error('Public employment sources must be grouped in the public-sector filter');
 if(!html.includes('https://www.sistemanacionalempleo.es/OfertaDifusionWEB/busquedaOfertas.do?modo=inicio'))throw new Error('Missing current SNE national listings index');
 if(!html.includes('https://puntlabora.gva.es/consoferta/consulta'))throw new Error('Missing official LABORA employment search for the Valencian Community');
-if(!html.includes('https://www.lanbide.euskadi.eus/weblan01-empleo/es/'))throw new Error('Missing official Lanbide job-search fallback for the Basque Country');
+if(!html.includes('https://www.lanbide.euskadi.eus/weblan01-empleo/es/empleo/buscar-empleo'))throw new Error('Missing official Lanbide job-search fallback for the Basque Country');
 for(const phrase of ['lanbideJobsButton:"Lanbide · Ofertas"','lanbideJobsButton:"Lanbide · عروض العمل"','lanbideJobsButton:"Lanbide · Vacancies"','lanbideJobsButton:"Lanbide · Offres"'])if(!html.includes(phrase))throw new Error('Missing Lanbide portal translation: '+phrase);
 for(const phrase of ['Punt LABORA · Ofertas','Punt LABORA · عروض العمل','Punt LABORA · Vacancies','Punt LABORA · Offres'])if(!html.includes(phrase))throw new Error('Missing LABORA portal translation: '+phrase);
 
