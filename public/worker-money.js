@@ -36,7 +36,7 @@
   let state={days:[],payments:[],settings:{},periodStart:today(),cycle:'week'};
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved&&Array.isArray(saved.days)&&Array.isArray(saved.payments))state={...state,...saved,settings:saved.settings&&typeof saved.settings==='object'?saved.settings:{}};}catch{}
   let budgetStore={};try{budgetStore=JSON.parse(localStorage.getItem(BUDGET_KEY)||'{}')||{}}catch{}
-  let reminder={enabled:false,time:'08:00'};try{reminder={...reminder,...JSON.parse(localStorage.getItem(REMINDER_KEY)||'{}')}}catch{}
+  let reminder={enabled:false,time:'20:00'};try{reminder={...reminder,...JSON.parse(localStorage.getItem(REMINDER_KEY)||'{}')};if(reminder.time==='08:00'){reminder.time='20:00';localStorage.setItem(REMINDER_KEY,JSON.stringify(reminder));}}catch{}
 
   if($('salaryMethod')?.options?.length===4){
     const section=$('salaryTracker');
@@ -47,7 +47,7 @@
     section.insertAdjacentElement('afterend',budget);
     const reminderBox=document.createElement('div');
     reminderBox.className='insight';reminderBox.id='salaryReminderBox';
-    reminderBox.innerHTML='<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="salaryReminderEnabled" style="width:auto"><span id="salaryReminderLabel"></span></label><div class="field" style="margin-top:8px"><label for="salaryReminderTime" id="salaryReminderTimeLabel"></label><input id="salaryReminderTime" type="time" value="08:00"></div><small id="salaryReminderNote" class="hint"></small><p id="salaryReminderStatus" class="hint" role="status"></p>';
+    reminderBox.innerHTML='<label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="salaryReminderEnabled" style="width:auto"><span id="salaryReminderLabel"></span></label><div class="field" style="margin-top:8px"><label for="salaryReminderTime" id="salaryReminderTimeLabel"></label><input id="salaryReminderTime" type="time" value="20:00"></div><small id="salaryReminderNote" class="hint"></small><p id="salaryReminderStatus" class="hint" role="status"></p>';
     budget.insertAdjacentElement('afterend',reminderBox);
     function renderBudgetLanguage(){
       const ids={budgetTitle:'budgetTitle',budgetLead:'budgetLead',budgetMonthLabel:'budgetMonth',budgetIncomeLabel:'budgetIncome',budgetRentLabel:'rent',budgetFoodLabel:'food',budgetTransportLabel:'transport',budgetBillsLabel:'bills',budgetDebtsLabel:'debts',budgetFamilyLabel:'family',budgetEmergencyLabel:'emergency',budgetReceivedLabel:'budgetReceived',budgetTotalLabel:'budgetTotal',budgetLeftLabel:'budgetLeft',budgetDisclaimer:'budgetDisclaimer'};
@@ -97,7 +97,7 @@
     function scheduleReminder(){
       if(reminderTimer)clearTimeout(reminderTimer);
       if(!reminder.enabled)return;
-      const [h,min]=(reminder.time||'08:00').split(':').map(Number),now=new Date(),next=new Date(now);
+      const [h,min]=(reminder.time||'20:00').split(':').map(Number),now=new Date(),next=new Date(now);
       next.setHours(h,min,0,0);if(next<=now)next.setDate(next.getDate()+1);
       reminderTimer=setTimeout(()=>{
         const date=today();let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
