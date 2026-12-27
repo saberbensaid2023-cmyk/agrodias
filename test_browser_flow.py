@@ -1473,6 +1473,7 @@ with sync_playwright() as p:
 
         # Verify the encrypted local document vault: create, save, lock, reject a
         # wrong passphrase, unlock, download and delete without server upload.
+        page.locator('#legacyLocalVault > summary').click()
         vault_titles = {
             'es':'Caja fuerte de documentos',
             'ar':'خزنة الوثائق المشفّرة',

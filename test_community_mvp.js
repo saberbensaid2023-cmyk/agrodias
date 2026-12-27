@@ -10,6 +10,7 @@ const commentsMigration=fs.readFileSync('supabase/migrations/202612260004_commun
 const privilegeMigration=fs.readFileSync('supabase/migrations/202612260005_community_least_privilege_grants.sql','utf8');
 const reportPolicyMigration=fs.readFileSync('supabase/migrations/202612260006_community_report_policy.sql','utf8');
 const fkIndexMigration=fs.readFileSync('supabase/migrations/202612260007_community_foreign_key_indexes.sql','utf8');
+const vaultMigration=fs.readFileSync('supabase/migrations/202612270001_account_document_vault.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
 const accountFunction=fs.readFileSync('supabase/functions/community-account/index.ts','utf8');
 const confirmEmail=fs.readFileSync('docs/email-templates/confirm-signup.html','utf8');
@@ -49,6 +50,12 @@ assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup conf
 assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
 assert.ok(client.includes('community_profiles')&&client.includes('community_listings')&&client.includes('community_posts'),'Community UI must use the real database tables');
 assert.ok(client.includes('community_reports'),'Users must be able to report published content');
+assert.ok(client.includes('id="communityDocumentVault"')&&client.includes('id="communityVaultFiles"')&&client.includes('uploadAccountVaultFiles')&&client.includes('loadAccountVault'),'The personal account must contain a working document vault');
+assert.ok(client.includes('.from(ACCOUNT_VAULT_BUCKET).upload(path,file')&&client.includes('.from(ACCOUNT_VAULT_BUCKET).download(path)')&&client.includes('.from(ACCOUNT_VAULT_BUCKET).remove([path])'),'The account vault must upload, download and delete private account documents');
+assert.ok(['Mis documentos','وثائقي','My documents','Mes documents'].every(x=>client.includes(x)),'The account document vault must be translated into all four UI languages');
+assert.ok(vaultMigration.includes("('worker-documents', 'worker-documents', false")&&vaultMigration.includes("bucket_id = 'worker-documents'")&&vaultMigration.includes('(select auth.uid()::text)'),'The account document bucket must be private and scoped to the signed-in user folder');
+assert.ok(['for insert','for select','for update','for delete'].every(x=>vaultMigration.includes(x)),'The private document bucket must have separate upload, read, update and delete policies');
+assert.ok(accountFunction.includes('admin.storage.from("worker-documents").list(data.user.id')&&accountFunction.includes('.remove(vaultPaths)'),'Account deletion must remove the account owner’s private documents');
 assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
 assert.ok(client.includes('data-owner-edit')&&client.includes('data-owner-delete'),'Authors must be able to edit pending content and delete their own content');
 assert.ok(client.includes('.update(changes)')&&client.includes(".eq('status','pending')"),'Author edits must be limited to their own pending content');
@@ -103,4 +110,4 @@ for(const [kind,template] of [['confirmation',confirmEmail],['password recovery'
 assert.ok(confirmEmail.includes('dir=\"rtl\"')&&confirmEmail.includes('مرحباً بك في AgroDías'),'Arabic confirmation email must render right-to-left');
 assert.ok(resetEmail.includes('dir=\"rtl\"')&&resetEmail.includes('إعادة تعيين كلمة المرور'),'Arabic recovery email must render right-to-left');
 assert.ok(client.includes('minlength="8"')&&client.includes('passwordHelp')&&client.includes('استخدم 8 أحرف على الأقل')&&client.includes('Use at least 8 characters')&&client.includes('Utilisez au moins 8 caractères')&&client.includes('Usa al menos 8 caracteres'),'Signup and password recovery must explain the 8-character minimum in all four languages');
-console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
+console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, private account document vault, 52 provinces and moderation');

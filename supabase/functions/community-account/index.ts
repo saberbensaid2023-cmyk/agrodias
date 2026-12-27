@@ -45,6 +45,13 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
+  const { data: vaultFiles, error: vaultListError } = await admin.storage.from("worker-documents").list(data.user.id, { limit: 1000 });
+  if (vaultListError) return json({ error: "Could not safely remove private documents. Account was not deleted." }, 500, origin);
+  const vaultPaths = (vaultFiles || []).filter((file: { name?: string; id?: string }) => file.name && file.id).map((file: { name: string }) => data.user.id + "/" + file.name);
+  if (vaultPaths.length) {
+    const { error: vaultRemoveError } = await admin.storage.from("worker-documents").remove(vaultPaths);
+    if (vaultRemoveError) return json({ error: "Could not safely remove private documents. Account was not deleted." }, 500, origin);
+  }
   const revokeResponse = await fetch(url + "/auth/v1/logout?scope=global", {
     method: "POST",
     headers: { apikey: anonKey, Authorization: authorization }
