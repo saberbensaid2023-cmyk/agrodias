@@ -1473,7 +1473,6 @@ with sync_playwright() as p:
 
         # Verify the encrypted local document vault: create, save, lock, reject a
         # wrong passphrase, unlock, download and delete without server upload.
-        page.locator('#legacyLocalVault > summary').click()
         vault_titles = {
             'es':'Caja fuerte de documentos',
             'ar':'خزنة الوثائق المشفّرة',
@@ -1484,6 +1483,8 @@ with sync_playwright() as p:
             switch_language(page, lang)
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'documents')
+            if lang == 'es':
+                page.locator('#legacyLocalVault > summary').click()
             assert page.locator('#documentVault [data-i18n="vaultTitle"]').inner_text() == title
         switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en'")
