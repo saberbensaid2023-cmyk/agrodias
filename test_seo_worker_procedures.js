@@ -16,6 +16,7 @@ assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-se
 assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/proteccion-por-desempleo/solicitud-de-prestaciones/sede-virtual/'),'Guide must link to official unemployment benefit application');
 assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/proteccion-por-desempleo/cita-previa-acceso-cp.html'),'Guide must link to official SEPE appointments');
 assert.ok(page.includes('Solicitud de renta agraria')&&page.includes('Solicitud de subsidio agrícola'),'Guide must cover the specific agrarian unemployment procedures');
+assert.ok(page.includes('30 jornadas reales en los últimos 365 días')&&page.includes('3 meses naturales desde tu última jornada real'),'Guide must state the official agricultural inactivity thresholds and deadline');
 assert.ok(page.includes('el trabajador no crea ni emite su propio certificado de empresa'),'Guide must explain that the employer sends the company certificate');
 assert.ok(page.includes('https://clave.gob.es/registro/como-puedo-registrarme'),'Guide must link directly to Cl@ve registration');
 assert.ok(page.includes('https://www.sede.fnmt.gob.es/certificados/persona-fisica'),'Guide must link to FNMT natural-person certificate');
