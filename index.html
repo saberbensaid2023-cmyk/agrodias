@@ -2715,6 +2715,17 @@ $('#exportDailyLog').addEventListener('click',()=>{
 });
 
 $('#language').addEventListener('change',renderDailyLog);document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',renderDailyLog));renderDailyLog();
+window.agroUpsertDailyLog=(entry)=>{
+ const date=String(entry?.date||''),company=String(entry?.company||'').trim();
+ if(!isValidISODate(date)||!company)return false;
+ const worked=entry.worked!==false,hours=worked&&Number(entry.hours)>0?Number(entry.hours):'',amount=worked&&Number(entry.amount)>0?Number(entry.amount):'';
+ if((hours!==''&&(!Number.isFinite(hours)||hours<0||hours>24))||(amount!==''&&(!Number.isFinite(amount)||amount<0||amount>10000)))return false;
+ const nextEntries=dailyEntries.map(x=>({...x})),existing=nextEntries.find(x=>x.date===date&&String(x.company||'').toLocaleLowerCase()===company.toLocaleLowerCase());
+ const values={date,company,worked,note:String(entry.note||''),hours,amount,paid:entry.paid||'unknown',updatedAt:Date.now()};
+ if(existing)Object.assign(existing,values);else nextEntries.push({id:(crypto.randomUUID&&crypto.randomUUID())||String(Date.now()),...values});
+ if(!persistDailyEntries(nextEntries))return false;
+ const w=dailyWords[$('#language').value]||dailyWords.es;$('#dailyLogStatus').textContent=w[existing?'updated':'saved'];renderDailyLog();return true;
+};
 $('#dailyLogForm').addEventListener('submit',e=>{
  e.preventDefault();const date=$('#dailyDate').value,company=$('#dailyCompany').value.trim(),note=$('#dailyNote').value.trim(),worked=$('#dailyWorked').checked,hours=$('#dailyHours').value===''?'':Number($('#dailyHours').value),amount=$('#dailyAmount').value===''?'':Number($('#dailyAmount').value),paid=$('#dailyPaid').value;
  if(!isValidISODate(date)||!company||($('#dailyHours').value!==''&&(!Number.isFinite(hours)||hours<0||hours>24))||($('#dailyAmount').value!==''&&(!Number.isFinite(amount)||amount<0||amount>10000)))return;
