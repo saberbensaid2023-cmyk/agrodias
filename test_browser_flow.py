@@ -1768,12 +1768,15 @@ with sync_playwright() as p:
                     left: style.left,
                     right: style.right,
                     sequenceCount: el.querySelectorAll(':scope > .agro-news-sequence').length,
+                    trackGap: style.columnGap,
+                    sequenceGap: getComputedStyle(el.querySelector('.agro-news-sequence')).columnGap,
                     beforeX: new DOMMatrixReadOnly(style.transform).m41
                 };
             }""")
             assert geometry['trackWidth'] > 0 and geometry['viewportWidth'] > 0, (lang, geometry)
             assert geometry['flexShrink'] == '0', (lang, geometry)
             assert geometry['position'] == 'absolute' and geometry['sequenceCount'] == 2, (lang, geometry)
+            assert geometry['trackGap'] == '0px' and geometry['sequenceGap'] == '22px', (lang, geometry)
             if lang == 'ar':
                 assert geometry['left'] == 'auto' and geometry['right'] == '0px', (lang, geometry)
             else:
