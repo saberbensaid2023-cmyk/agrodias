@@ -1747,12 +1747,25 @@ with sync_playwright() as p:
             }""")
             expected_motion = {
                 'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(0px)','translateX(-50%)']},
-                'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']},
-                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(0px)','translateX(-50%)']}
+                'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']},
+                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']}
             }[lang]
             assert ticker_motion['direction'] == expected_motion['direction'], (lang, ticker_motion)
             assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
             assert ticker_motion['keyframes'] == expected_motion['keyframes'], (lang, ticker_motion)
+            # Check the rendered track itself: Arabic must travel left; LTR languages must travel right.
+            geometry = page.locator('#agroNewsTrack').evaluate("""el => ({
+                trackWidth: el.getBoundingClientRect().width,
+                viewportWidth: el.parentElement.getBoundingClientRect().width,
+                flexShrink: getComputedStyle(el).flexShrink,
+                beforeX: new DOMMatrixReadOnly(getComputedStyle(el).transform).m41
+            })""")
+            assert geometry['trackWidth'] > geometry['viewportWidth'], (lang, geometry)
+            assert geometry['flexShrink'] == '0', (lang, geometry)
+            page.wait_for_timeout(450)
+            after_x = page.locator('#agroNewsTrack').evaluate("el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41")
+            delta_x = after_x - geometry['beforeX']
+            assert (delta_x < -0.1 if lang == 'ar' else delta_x > 0.1), (lang, geometry, after_x)
             expected_category = {'ar':'الزراعة','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             page.locator('#agroNewsTrack a').first.focus()
