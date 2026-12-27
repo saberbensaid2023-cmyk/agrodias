@@ -819,6 +819,7 @@ with sync_playwright() as p:
         box_record = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days[0]")
         assert box_record['method'] == 'box' and box_record['quantity'] == 35 and box_record['total'] == 42, box_record
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'month'
+        assert page.locator('#salaryOvertimeWrap').is_hidden() and page.locator('#salaryOvertimeFactorWrap').is_hidden()
         print('PASS: box reminder records quantity multiplied by the saved unit rate')
         navigate(page, 'training')
         # Advanced legacy tools are intentionally collapsed; open them before
