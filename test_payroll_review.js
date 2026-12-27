@@ -18,7 +18,7 @@ assert.ok(page.includes('No se guardan en una cuenta ni se envían a AgroDías')
 assert.ok(hub.includes('/revisar-nomina-y-convenio-espana/'),'Tools hub must link to payroll review');
 assert.ok(sitemap.includes('https://agrodias.es/revisar-nomina-y-convenio-espana/'),'Sitemap missing payroll review');
 assert.ok(llms.includes('https://agrodias.es/revisar-nomina-y-convenio-espana/'),'llms.txt missing payroll review');
-assert.ok(sw.includes("agrodias-shell-v64")&&sw.includes("'/revisar-nomina-y-convenio-espana/'"),'PWA shell cache missing payroll review');
+assert.ok(sw.includes("agrodias-shell-v65")&&sw.includes("'/revisar-nomina-y-convenio-espana/'"),'PWA shell cache missing payroll review');
 const script=page.slice(page.lastIndexOf('<script>')+8,page.lastIndexOf('</script>'));
 const fake={value:'es',addEventListener(){},replaceChildren(){},setAttribute(){},textContent:'',hidden:true};
 const sandbox={window:{},document:{documentElement:{lang:'es',dir:'ltr'},querySelectorAll:()=>[],getElementById:()=>fake}};
