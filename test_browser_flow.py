@@ -1158,6 +1158,7 @@ with sync_playwright() as p:
         assert page.locator('#workerTabCompanies #professionalPassport').count() == 1
         page.locator('#workerTabButtonBenefits').click()
         assert page.locator('#workerTabBenefits #benefitPrecheck').count() == 1
+        assert page.locator('#workerTabBenefits #workerRightsGuide').count() == 1
         navigate(page, 'benefits')
         assert page.locator('#workerTabButtonBenefits').get_attribute('aria-selected') == 'true'
         print('PASS: workdays, pay, employers and benefits are grouped in four accessible tabs without duplicating their existing tools')
