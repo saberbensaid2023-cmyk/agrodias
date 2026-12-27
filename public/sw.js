@@ -65,3 +65,17 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+
+self.addEventListener('notificationclick', event => {
+  if (event.notification.tag !== 'agrodias-daily-work') return;
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+    for (const client of clients) {
+      if ('focus' in client) {
+        client.postMessage({ type: 'AGRO_DAILY_WORK_REMINDER' });
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(event.notification.data?.url || '/?dailyWorkCheck=1#agroPageWorker');
+  }));
+});
