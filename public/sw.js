@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'agrodias-shell-v57';
+const CACHE_NAME = 'agrodias-shell-v58';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
