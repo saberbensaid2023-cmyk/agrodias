@@ -36,7 +36,7 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
             '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
             '/preguntas-trabajo-agricola-jornadas-reales/',
-            '/worker-money.js'
+            '/worker-money.js', '/community.js', '/community.css'
         )
         if clean in public_routes:
             path = '/public' + clean
