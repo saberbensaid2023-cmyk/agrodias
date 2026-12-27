@@ -1739,27 +1739,36 @@ with sync_playwright() as p:
             state = ticker.evaluate("""el => {
                 const anchor = el.querySelector('a');
                 const viewport = el.parentElement.getBoundingClientRect();
-                const rect = anchor.getBoundingClientRect();
-                const style = getComputedStyle(anchor);
+                const range = document.createRange();
+                const node = anchor.firstChild;
+                const text = node.textContent;
+                const end = text.search(/\\s/);
+                range.setStart(node, 0); range.setEnd(node, end < 0 ? text.length : end);
+                const first = range.getBoundingClientRect();
+                const animation = el.getAnimations()[0];
+                if (animation) animation.pause();
+                if (animation) animation.currentTime = 300;
+                const x1 = range.getBoundingClientRect().left;
+                if (animation) animation.currentTime = 900;
+                const x2 = range.getBoundingClientRect().left;
+                if (animation) animation.play();
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
                     anchorDirection:anchor.dir,
-                    whiteSpace:style.whiteSpace,
+                    whiteSpace:getComputedStyle(anchor).whiteSpace,
                     text:anchor.textContent,
-                    hasAnimation:el.getAnimations().length > 0,
-                    viewport:{left:viewport.left,right:viewport.right,top:viewport.top,bottom:viewport.bottom},
-                    headline:{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,height:rect.height},
-                    trackWidth:el.getBoundingClientRect().width,
-                    viewportWidth:el.parentElement.clientWidth
+                    hasAnimation:!!animation,
+                    first:{left:first.left,right:first.right},
+                    viewport:{left:viewport.left,right:viewport.right},
+                    delta:x2-x1
                 };
             }""")
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
-            assert state['whiteSpace'] == 'normal' and state['text'], (lang, state)
-            assert not state['hasAnimation'], (lang, state)
-            assert state['headline']['left'] >= state['viewport']['left'] - 1, (lang, state)
-            assert state['headline']['right'] <= state['viewport']['right'] + 1, (lang, state)
-            assert state['trackWidth'] <= state['viewportWidth'] + 1, (lang, state)
+            assert state['whiteSpace'] == 'nowrap' and state['text'], (lang, state)
+            assert state['hasAnimation'], (lang, state)
+            assert (state['delta'] < -2 if lang == 'ar' else state['delta'] > 2), (lang, state)
+            assert (abs(state['first']['right']-state['viewport']['right']) < 24 if lang == 'ar' else abs(state['first']['left']-state['viewport']['left']) < 24), (lang, state)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").focus()')
