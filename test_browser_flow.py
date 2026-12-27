@@ -1693,10 +1693,10 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.wait_for_function("document.querySelector('#agroNewsTrack')?.parentElement.clientWidth > 0 && document.querySelector('#agroNewsTrack')?.getAnimations().length === 1", timeout=8000)
-        page.locator('#agroNewsTrack a').first.focus()
+        page.locator('#agroNewsTrack').evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").focus()')
         ticker_pause = page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,viewportWidth:el.parentElement.clientWidth,sequenceWidth:el.children[0]?.getBoundingClientRect().width,state:el.dataset.animationState})')
         assert ticker_pause['count'] == 1 and ticker_pause['state'] == 'paused' and not ticker_pause['reduced'], ticker_pause
-        page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
+        page.locator('#agroNewsTrack').evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
@@ -1814,8 +1814,8 @@ with sync_playwright() as p:
             assert continuity['jump'] <= 3, (lang, continuity)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
-            ticker.locator('a').first.focus()
-            ticker.locator('a').first.evaluate('(el) => el.click()')
+            ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").focus()')
+            ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
