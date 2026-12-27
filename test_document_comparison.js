@@ -46,7 +46,7 @@ for(const x of ['id="exportDailyLog"','Export my log','Exporter mon journal','ص
 
 const dailyPaymentRequirements=['id="dailyHours"','id="dailyAmount"','id="dailyPaid"','id="dailyPaymentSummary"','id="dailyPendingAmount"','pendingTotal:','Importe pendiente según tus anotaciones','Amount pending according to your notes','Montant en attente selon vos notes','hours','agreed_amount_eur','payment_status','does not prove a debt','no demuestra una deuda','ne prouve pas une dette'];for(const x of dailyPaymentRequirements){if(!html.includes(x))throw new Error('Missing daily payment tracker requirement: '+x);}console.log('Private daily hours and payment tracker checks passed.');
 
-const navigationRequired=["id=\"mainNavigation\"","id=\"homeHero\"","data-nav=\"home\"","data-nav=\"daily\"","data-nav=\"worker\"","data-nav=\"benefits\"","data-nav=\"jobs\"","data-nav=\"training\"","function renderAgroNavigation","agroNavWords","ar:{home:"];
+const navigationRequired=["id=\"mainNavigation\"","id=\"homeHero\"","data-nav=\"home\"","data-nav=\"worker\"","data-nav=\"jobs\"","data-nav=\"training\"","id=\"workerTabDays\"","id=\"workerTabPay\"","id=\"workerTabCompanies\"","id=\"workerTabBenefits\"","function renderAgroNavigation","agroNavWords","ar:{home:"];
 for(const x of navigationRequired){if(!html.includes(x))throw new Error('Missing navigation requirement: '+x);}
 
 
