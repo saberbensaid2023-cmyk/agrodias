@@ -1880,7 +1880,6 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         # The ticker animation test requires a user preference that permits motion.
         page.emulate_media(reduced_motion='no-preference')
-        page.evaluate("""() => { const nativeMatchMedia=window.matchMedia.bind(window); window.matchMedia=(query)=>query.includes('prefers-reduced-motion')?{matches:false,media:query}:nativeMatchMedia(query); }""")
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
             ('es','España aprueba una nueva medida para trabajadores agrícolas','El Gobierno anuncia una nueva medida para el empleo agrícola en España.','ÚLTIMA HORA'),
@@ -1895,6 +1894,7 @@ with sync_playwright() as p:
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
             page.wait_for_function("document.querySelector('#agroNewsTrack a')?.getBoundingClientRect().width > 0", timeout=8000)
+            page.wait_for_function("document.querySelector('#agroNewsTrack')?.getAnimations().length > 0", timeout=5000)
             ticker = page.locator('#agroNewsTrack')
             state = ticker.evaluate("""async el => {
                 const anchors = Array.from(el.querySelectorAll('a'));
