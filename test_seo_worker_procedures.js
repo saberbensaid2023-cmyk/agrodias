@@ -11,15 +11,15 @@ assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),
 assert.ok(page.includes('BreadcrumbList')&&page.includes('FAQPage'),'Guide must include breadcrumb and FAQ structured data');
 assert.ok(page.includes('https://portal.seg-social.gob.es/'),'Guide must link to official Importass');
 assert.ok(page.includes('Justificante de jornadas reales trabajadas'),'Guide must cover agricultural real workdays');
-assert.ok(page.includes('https://sede.sepe.gob.es/'),'Guide must link to official SEPE');
+assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/es/procedimientos-y-servicios/personas/proteccion-por-desempleo/consultas'),'Guide must link directly to official SEPE consultations');
 assert.ok(page.includes('el trabajador no crea ni emite su propio certificado de empresa'),'Guide must explain that the employer sends the company certificate');
-assert.ok(page.includes('https://clave.gob.es/'),'Guide must link to official Cl@ve');
+assert.ok(page.includes('https://clave.gob.es/registro/como-puedo-registrarme'),'Guide must link directly to Cl@ve registration');
 assert.ok(page.includes('https://www.sede.fnmt.gob.es/certificados/persona-fisica'),'Guide must link to FNMT natural-person certificate');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/pagina/index/directorio/icpplus'),'Guide must link to official immigration appointment portal');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/ayuda/faq/Extranjeria'),'Guide must explain appointment availability and link to official help');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/infoext2/'),'Guide must link to immigration case status');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/'),'Guide must link to Mercurio/electronic administration');
-assert.ok(page.includes('No entregues tus contraseñas')&&page.includes('no se compra a intermediarios')&&page.includes('no hay citas disponibles'),'Guide must warn against credential sharing and paid appointment scams');
+assert.ok(page.includes('No entregues tus contraseñas')&&page.includes('no se compra a intermediarios')&&page.includes('No hay citas disponibles'),'Guide must warn against credential sharing and paid appointment scams');
 assert.ok((page.match(/<article class="tile">/g)||[]).length>=12,'Guide must provide a broad set of important worker procedures');
 assert.ok(sitemap.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be in XML sitemap');
 assert.ok(llms.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be discoverable in llms.txt');
