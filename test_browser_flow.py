@@ -30,7 +30,7 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
             '/buscar-trabajo-sin-experiencia-espana/', '/calcular-salario-dia-hora-caja-kilo/',
             '/calcular-horas-extra-no-pagadas-espana/',
-            '/reclamar-horas-extra-no-pagadas-paso-a-paso/',
+            '/reclamar-horas-extra-no-pagadas-paso-a-paso/',\n            '/revisar-nomina-y-convenio-espana/',
             '/centro-ayuda-trabajadores-espana/',
             '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
             '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
@@ -1844,7 +1844,35 @@ with sync_playwright() as p:
         finally:
             claim_page.close()
 
-        assert not errors, errors
+
+        # Check the new local-only payslip review calculator on a real mobile viewport.
+        payroll_page = context.new_page()
+        payroll_external_requests = []
+        payroll_page.on('request', lambda request: payroll_external_requests.append(request.url) if not request.url.startswith(origin) else None)
+        try:
+            payroll_response = payroll_page.goto(origin + '/revisar-nomina-y-convenio-espana/', wait_until='domcontentloaded', timeout=12000)
+            assert payroll_response and payroll_response.status == 200, 'Payroll review page must load successfully'
+            assert 'Revisa tu nómina' in payroll_page.title()
+            payroll_page.locator('#gross').fill('1500')
+            payroll_page.locator('#deductions').fill('300')
+            payroll_page.locator('#net').fill('1200')
+            payroll_page.locator('#bank').fill('1150')
+            payroll_page.locator('#expected').fill('1500')
+            payroll_page.locator('#payroll-days').fill('20')
+            payroll_page.locator('#own-days').fill('18')
+            payroll_page.locator('#payroll-review-form button[type=submit]').click()
+            payroll_page.locator('#review-result').wait_for(state='visible')
+            assert 'El ingreso bancario y el neto de la nómina son distintos.' in payroll_page.locator('#review-rows').inner_text()
+            payroll_page.locator('#language').select_option('ar')
+            assert payroll_page.locator('html').get_attribute('dir') == 'rtl'
+            assert payroll_page.locator('h1').inner_text() == 'راجع كشف راتبك وتحقق من الاتفاقية الجماعية'
+            dims = payroll_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+            assert dims['client'] == dims['scroll'], dims
+            assert not payroll_external_requests, 'Payslip values must not trigger external requests'
+            print('PASS: payslip review loads on mobile, compares amounts and days, switches to Arabic RTL, and sends no external requests')
+        finally:
+            payroll_page.close()
+\n                assert not errors, errors
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
         assert not errors, errors
