@@ -97,5 +97,5 @@ for(const [kind,template] of [['confirmation',confirmEmail],['password recovery'
 }
 assert.ok(confirmEmail.includes('dir=\"rtl\"')&&confirmEmail.includes('مرحباً بك في AgroDías'),'Arabic confirmation email must render right-to-left');
 assert.ok(resetEmail.includes('dir=\"rtl\"')&&resetEmail.includes('إعادة تعيين كلمة المرور'),'Arabic recovery email must render right-to-left');
-assert.ok(client.includes('minlength="12"')&&client.includes('passwordHelp'),'Signup and password recovery must explain the stronger password requirement');
+assert.ok(client.includes('minlength="8"')&&client.includes('passwordHelp')&&client.includes('استخدم 8 أحرف على الأقل')&&client.includes('Use at least 8 characters')&&client.includes('Utilisez au moins 8 caractères')&&client.includes('Usa al menos 8 caracteres'),'Signup and password recovery must explain the 8-character minimum in all four languages');
 console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
