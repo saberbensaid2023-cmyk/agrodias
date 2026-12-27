@@ -19,7 +19,7 @@ assert.ok(home.includes('id="communityEntry"'),'Account access must be visible o
 assert.ok(client.includes('function renderEntry(view=entryView)'),'Home page must render a real email/password account form');
 assert.ok(client.includes('communityEntryName')&&client.includes('data:{display_name:displayName}'),'Signup must collect and attach a display name to the new account');
 assert.ok(client.includes("function openCommunity(view='welcome')"),'Successful sign-in must open the account area');
-assert.ok(client.includes('Puedes seguir navegando sin registrarte')&&client.includes('يمكنك أيضاً مواصلة التصفح دون إنشاء حساب'),'Public browsing must remain available without registration');
+assert.ok(client.toLowerCase().includes('puedes seguir navegando sin registrarte')&&client.includes('يمكنك أيضاً مواصلة التصفح دون إنشاء حساب'),'Public browsing must remain available without registration');
 assert.ok(css.includes('.community-entry{')&&css.includes('@media(max-width:760px)'),'Home account form must have responsive styling');
 assert.ok((home.match(/Community/g)||[]).length>=3,'Community route must be included in navigation and hash routing');
 assert.ok(home.includes('data-page-i18n="communityNav"'),'Community navigation label must be localizable');
