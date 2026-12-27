@@ -597,7 +597,8 @@ with sync_playwright() as p:
         page.locator('#publishedJobsReset').click()
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas con ubicación precisa que coinciden con tus filtros: 19')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
-        assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''        assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
+        assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
+        assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
         assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
         assert 'Madrid' in page.locator('#publishedJobsResults').inner_text()
         gps_calls_before_manual_search = page.evaluate('window.__geoCalls')
