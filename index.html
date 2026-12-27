@@ -142,15 +142,14 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 .agro-news-label{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:0 14px;background:#a94731;color:#fff;font-size:.78rem;font-weight:850;white-space:nowrap}
 .agro-news-label:before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.17)}
 .agro-news-viewport{display:flex;align-items:center;min-width:0;overflow:hidden;flex:1}
-.agro-news-track{display:flex;flex-shrink:0;align-items:center;gap:30px;width:max-content;padding:0 18px;white-space:nowrap;animation:agroNewsScroll 70s linear infinite}
+.agro-news-track{display:flex;align-items:center;gap:30px;width:max-content;padding:0 18px;white-space:nowrap;animation:agroNewsScroll 70s linear infinite}
 .agro-news-track:hover{animation-play-state:paused}.agro-news-viewport:focus-within .agro-news-track{animation-play-state:paused}
 .agro-news-track a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:650}
 .agro-news-track a:hover,.agro-news-track a:focus-visible{text-decoration:underline}
 .agro-news-track a:before{content:"•";color:#f3b35f;margin-inline-end:9px}
 .agro-news-status{padding:0 14px;display:flex;align-items:center;color:#e5edf0;font-size:.76rem;white-space:nowrap}
 @keyframes agroNewsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-html[dir="rtl"] .agro-news-track{direction:rtl;animation-name:agroNewsScrollRtl}
-/* RTL flex-start is the right edge; translate the duplicated track left by exactly one copy. */
+[dir=rtl] .agro-news-track{direction:rtl;animation-name:agroNewsScrollRtl}
 @keyframes agroNewsScrollRtl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:560px){.agro-news-ticker{min-height:44px}.agro-news-label{padding:0 9px;font-size:.7rem}.agro-news-status{display:none}.agro-news-track{gap:22px;padding-inline:12px}.agro-news-track a{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.agro-news-track{animation:none;white-space:normal;flex-wrap:wrap;width:auto;padding:8px 12px}.agro-news-viewport{overflow:visible}}
