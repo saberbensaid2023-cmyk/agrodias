@@ -16,6 +16,36 @@ const headersFor = (origin: string | null) => ({
 const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: headersFor(origin) });
 
+async function readBoundedJson(request: Request, maxBytes = 4096): Promise<{ value?: Record<string, unknown>; status?: number }> {
+  if (!request.body) return { status: 400 };
+  try {
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { status: 400 };
+    return { value: parsed as Record<string, unknown> };
+  } catch {
+    return { status: 400 };
+  }
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin");
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
@@ -29,8 +59,9 @@ Deno.serve(async (request: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anonKey || !serviceKey) return json({ error: "Server configuration unavailable" }, 500, origin);
 
-  let payload: { action?: string; confirmation?: string };
-  try { payload = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  const parsedBody = await readBoundedJson(request);
+  if (parsedBody.status) return json({ error: parsedBody.status === 413 ? "Request is too large" : "Invalid JSON" }, parsedBody.status, origin);
+  const payload = parsedBody.value!;
   if (payload.action !== "delete_account" || payload.confirmation !== "DELETE") {
     return json({ error: "Explicit account deletion confirmation required" }, 400, origin);
   }
