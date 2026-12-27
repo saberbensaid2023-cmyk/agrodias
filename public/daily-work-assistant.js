@@ -49,6 +49,7 @@
     setupFields.forEach(id => { const el=$(id); if(el){ const field=el.closest('.field'); if(field)field.hidden=true; } });
     const rateFields = $('salaryBase')?.closest('.formgrid');
     if (rateFields) rateFields.hidden = true;
+    if ($('salaryReminderBox')) $('salaryReminderBox').hidden = true;
     const workEntryFields = $('salaryDate')?.closest('.formgrid');
     const addActions = $('salaryAddDay')?.closest('.actions');
     if (!profile) { if(workEntryFields)workEntryFields.hidden=true; if(addActions)addActions.hidden=true; }
@@ -77,7 +78,7 @@
     function renderSummary() {
       if (!profile) return;
       $('workProfileSummaryText').textContent=t('profile')+': '+(profile.method==='box'?t('box'):t('day'));
-      $('workProfileSummaryDetails').textContent=(profile.company||'')+' · '+(profile.method==='box'?money(profile.boxRate)+' / '+t('perBox'):money(profile.dailyRate)+' / '+t('daily'))+' · '+t(profile.cycle==='week'?'week':profile.cycle==='fortnight'?'fortnight':'month');
+      $('workProfileSummaryDetails').textContent=(profile.company||t('genericCompany'))+' · '+(profile.method==='box'?money(profile.boxRate)+' / '+t('perBox'):money(profile.dailyRate)+' / '+t('daily'))+' · '+t(profile.cycle==='week'?'week':profile.cycle==='fortnight'?'fortnight':'month')+(profile.reminderEnabled?' · '+t('remind')+' '+(profile.reminderTime||'08:00'):'');
     }
     function applyProfile(p) {
       $('salaryMethod').value=p.method;
@@ -169,8 +170,9 @@
       actions.append(full,different,cancel);body.append(actions);
     }
     function showPrompt(){
+      try { if(typeof showAgroPage==='function') showAgroPage('worker'); if(typeof setWorkerTab==='function') setWorkerTab('pay'); } catch {}
       if(!profile){$('workProfileForm').scrollIntoView({behavior:'smooth',block:'center'});return;}
-      if(hasWorkRecord(today())){showStatus(t('already'));overlay.hidden=false;return;}
+      if(hasWorkRecord(today()))return;
       $('dailyWorkPromptTitle').textContent=t('ask');body.replaceChildren();
       const actions=document.createElement('div');actions.className='actions';
       const yes=document.createElement('button');yes.type='button';yes.className='btn primary';yes.textContent=t('yes');yes.addEventListener('click',showYesOptions);
