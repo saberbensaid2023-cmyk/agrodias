@@ -3499,8 +3499,8 @@ function openProfessionalReport(){
   const ticker=$('agroNewsTicker'),viewport=track.parentElement,rtl=l==='ar';
   if(track._newsAnimation){track._newsAnimation.cancel();track._newsAnimation=null}
   ticker.dataset.newsDirection=rtl?'rtl':'ltr';label.dir=rtl?'rtl':'ltr';
-  track.dir='ltr';track.style.direction='ltr';track.style.flexDirection=rtl?'row-reverse':'row';
-  track.style.left=rtl?'auto':'0';track.style.right=rtl?'0':'auto';track.style.transform='none';
+  track.dir='ltr';track.style.direction='ltr';track.style.flexDirection='row';
+  track.style.left='0';track.style.right='auto';track.style.transform='none';
   track.replaceChildren();
   const makeSequence=copyIndex=>{
    const sequence=document.createElement('div');sequence.className='agro-news-sequence';
@@ -3514,11 +3514,17 @@ function openProfessionalReport(){
    return sequence;
   };
   if(!items.length){track.textContent=w().empty;return}
-  const first=makeSequence(0);if(!rtl)first.style.order='1';track.append(first);
+  const first=makeSequence(0);track.append(first);
   const cycleWidth=first.getBoundingClientRect().width,viewportWidth=viewport.clientWidth;
   if(!cycleWidth||!viewportWidth)return;
-  const copies=Math.max(2,Math.ceil(viewportWidth/cycleWidth)+2);
-  for(let i=1;i<copies;i++){const sequence=makeSequence(i);if(!rtl)sequence.style.order=String(i===1?0:i);track.append(sequence)}
+  const copiesAcross=Math.ceil(viewportWidth/cycleWidth)+1;
+  const beforeCopies=rtl?copiesAcross:1,afterCopies=rtl?1:copiesAcross;
+  track.replaceChildren();
+  for(let i=0;i<beforeCopies;i++)track.append(makeSequence(i+1));
+  const primary=makeSequence(0);track.append(primary);
+  for(let i=0;i<afterCopies;i++)track.append(makeSequence(beforeCopies+i+1));
+  track.dataset.primarySequenceIndex=String(beforeCopies);
+  track.style.left=rtl?(viewportWidth-cycleWidth-beforeCopies*cycleWidth)+'px':(-cycleWidth)+'px';
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){track.style.transform='none';return}
   const duration=Math.max(8000,Math.round(cycleWidth/48*1000));
   const frames=rtl
