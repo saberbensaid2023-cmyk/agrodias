@@ -230,7 +230,7 @@ function bootCommunity() {
             user=data.user;authView='welcome';await loadProfile();
           }
         }else if(view==='reset'){
-          const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/?auth=recovery'});
+          const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://agrodias.es/?auth=recovery'});
           if(error)throw error;
           setStatus(t('resetSent'));
         }else if(view==='update-password'){
