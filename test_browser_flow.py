@@ -1692,8 +1692,9 @@ with sync_playwright() as p:
         navigate(page, 'home')
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
+        page.wait_for_function("document.querySelector('#agroNewsTrack')?.parentElement.clientWidth > 0 && document.querySelector('#agroNewsTrack')?.getAnimations().length === 1", timeout=8000)
         page.locator('#agroNewsTrack a').first.focus()
-        ticker_pause = page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches})')
+        ticker_pause = page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,viewportWidth:el.parentElement.clientWidth,sequenceWidth:el.children[0]?.getBoundingClientRect().width,state:el.dataset.animationState})')
         assert ticker_pause['count'] == 1 and ticker_pause['state'] == 'paused' and not ticker_pause['reduced'], ticker_pause
         page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
