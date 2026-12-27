@@ -1734,6 +1734,7 @@ with sync_playwright() as p:
             assert page.locator('#agroNewsLabel').inner_text() == label
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
+            page.wait_for_function("document.querySelector('#agroNewsTrack')?.parentElement.clientWidth > 0 && document.querySelector('#agroNewsTrack')?.getAnimations().length === 1", timeout=8000)
             ticker = page.locator('#agroNewsTrack')
             state = ticker.evaluate("""el => {
                 const animation = el.getAnimations()[0];
