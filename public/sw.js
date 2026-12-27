@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'agrodias-shell-v59';
+const CACHE_NAME = 'agrodias-shell-v60';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
@@ -7,6 +7,7 @@ const SHELL_URLS = [
   '/icon-512.png',
   '/manifest.webmanifest',
   '/worker-money.js',
+  '/daily-work-assistant.js',
   '/registro-jornadas-trabajo/',
   '/registro-jornadas-trabajo-agricola/',
   '/comparar-dias-importass/',
