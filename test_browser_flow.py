@@ -24,7 +24,7 @@ class AgroHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         clean = urlparse(path).path
         public_routes = (
-            '/sw.js', '/worker-money.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png',
+            '/sw.js', '/worker-money.js', '/daily-work-assistant.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png',
             '/registro-jornadas-trabajo/', '/registro-jornadas-trabajo-agricola/',
             '/comparar-dias-importass/', '/entender-documentos-laborales/',
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
@@ -778,6 +778,48 @@ with sync_playwright() as p:
         assert page.locator('#salaryMethod').locator('option').count() == 4
         switch_language(page, 'es')
         print('PASS: the four-mode salary tracker remains integrated and localized after navigation/reload')
+        # Configure a day-paid profile once and record a normal day from the reminder.
+        page.evaluate("localStorage.removeItem('agrodias_work_profile_v1'); localStorage.removeItem('agrodias_daily_attendance_v1'); localStorage.removeItem('agrodias_salary_tracker_v1')")
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_selector('#dailyWorkProfile', timeout=10000)
+        navigate(page, 'daily')
+        page.evaluate("setWorkerTab('pay')")
+        page.locator('input[name="workProfileMethod"][value="day"]').check()
+        page.locator('#workProfileCompany').fill('Finca de prueba')
+        page.locator('#workProfileDailyRate').fill('45')
+        page.locator('#workProfileHours').fill('7.5')
+        page.locator('#workProfileCycle').select_option('fortnight')
+        page.locator('#workProfileSave').click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'fortnight'
+        page.evaluate("window.dispatchEvent(new CustomEvent('agro:daily-reminder'))")
+        page.locator('#dailyWorkPrompt').wait_for(state='visible')
+        page.locator('#dailyWorkPromptBody button').filter(has_text='Sí, he trabajado').click()
+        page.locator('#dailyWorkPromptBody button').filter(has_text='jornada habitual').click()
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days.length === 1")
+        day_record = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days[0]")
+        assert day_record['method'] == 'day' and day_record['total'] == 45 and day_record['hours'] == 7.5, day_record
+        print('PASS: daily reminder records a full day with saved pay and hours')
+        # Reconfigure the same tracker for piece-rate work without creating a separate log.
+        page.evaluate("localStorage.removeItem('agrodias_salary_tracker_v1'); localStorage.removeItem('agrodias_daily_attendance_v1')")
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_selector('#dailyWorkProfile', timeout=10000)
+        navigate(page, 'daily')
+        page.evaluate("setWorkerTab('pay')")
+        page.locator('#workProfileEdit').click()
+        page.locator('input[name="workProfileMethod"][value="box"]').check()
+        page.locator('#workProfileBoxRate').fill('1.2')
+        page.locator('#workProfileCycle').select_option('month')
+        page.locator('#workProfileSave').click()
+        page.evaluate("window.dispatchEvent(new CustomEvent('agro:daily-reminder'))")
+        page.locator('#dailyWorkPrompt').wait_for(state='visible')
+        page.locator('#dailyWorkPromptBody button').filter(has_text='Sí, he trabajado').click()
+        page.locator('#dailyWorkBoxes').fill('35')
+        page.locator('#dailyWorkPromptBody button').filter(has_text='Guardar cajas').click()
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days.length === 1")
+        box_record = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days[0]")
+        assert box_record['method'] == 'box' and box_record['quantity'] == 35 and box_record['total'] == 42, box_record
+        assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'month'
+        print('PASS: box reminder records quantity multiplied by the saved unit rate')
         navigate(page, 'training')
         # Advanced legacy tools are intentionally collapsed; open them before
         # testing their calculator fields. open them before
