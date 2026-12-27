@@ -1734,81 +1734,32 @@ with sync_playwright() as p:
             assert page.locator('#agroNewsLabel').inner_text() == label
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
-            page.wait_for_function("document.querySelector('#agroNewsTrack')?.parentElement.clientWidth > 0 && document.querySelector('#agroNewsTrack')?.getAnimations().length === 1", timeout=8000)
+            page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === document.querySelector('#agroNewsTrack a')?.textContent.trim() && document.querySelector('#agroNewsTrack a')?.getBoundingClientRect().width > 0", timeout=8000)
             ticker = page.locator('#agroNewsTrack')
             state = ticker.evaluate("""el => {
-                const animation = el.getAnimations()[0];
-                if (!animation) return {missingAnimation:true};
-                animation.pause();
-                animation.currentTime = 0;
-                const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
-                const primaryIndex = Number(el.dataset.primarySequenceIndex);
-                const sequence = el.children[primaryIndex];
-                const anchor = sequence?.querySelector('a');
-                const text = anchor?.firstChild;
-                if (!text) return {missingFirstWord:true};
-                const end = text.textContent.search(/\\s/);
-                const range = document.createRange();
-                range.setStart(text, 0);
-                range.setEnd(text, end < 0 ? text.textContent.length : end);
-                const word = range.getBoundingClientRect();
+                const anchor = el.querySelector('a');
                 const viewport = el.parentElement.getBoundingClientRect();
-                const style = getComputedStyle(el);
+                const rect = anchor.getBoundingClientRect();
+                const style = getComputedStyle(anchor);
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
-                    trackDirection:style.direction, flexDirection:style.flexDirection, primaryIndex,
-                    sequenceDirection:getComputedStyle(sequence).direction,
-                    anchorDirection:anchor.dir, copyCount:el.children.length,
-                    cycleWidth:el.children[0].getBoundingClientRect().width,
-                    viewportWidth:viewport.width,
-                    firstWord:{left:word.left,right:word.right},
-                    viewportEdges:{left:viewport.left,right:viewport.right},
-                    duration:Number(animation.effect.getTiming().duration)
+                    anchorDirection:anchor.dir,
+                    whiteSpace:style.whiteSpace,
+                    text:anchor.textContent,
+                    hasAnimation:el.getAnimations().length > 0,
+                    viewport:{left:viewport.left,right:viewport.right,top:viewport.top,bottom:viewport.bottom},
+                    headline:{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,height:rect.height},
+                    trackWidth:el.getBoundingClientRect().width,
+                    viewportWidth:el.parentElement.clientWidth
                 };
             }""")
-            assert not state.get('missingAnimation') and not state.get('missingFirstWord'), (lang, state)
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
-            assert state['trackDirection'] == 'ltr', (lang, state)
-            assert state['flexDirection'] == 'row', (lang, state)
-            assert state['sequenceDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
-            assert state['copyCount'] >= 2 and state['cycleWidth'] > 0, (lang, state)
-            assert state['duration'] >= 8000, (lang, state)
-            if lang == 'ar':
-                assert abs(state['firstWord']['right'] - state['viewportEdges']['right']) <= 3, (lang, state)
-            else:
-                assert abs(state['firstWord']['left'] - state['viewportEdges']['left']) <= 3, (lang, state)
-            motion = ticker.evaluate("""el => {
-                const animation = el.getAnimations()[0];
-                const before = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
-                animation.currentTime = 500;
-                const after = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
-                return {delta:after-before};
-            }""")
-            assert (motion['delta'] < -1 if lang == 'ar' else motion['delta'] > 1), (lang, state, motion)
-            continuity = ticker.evaluate("""el => {
-                const animation = el.getAnimations()[0];
-                const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
-                const duration = Number(animation.effect.getTiming().duration);
-                const wordLeft = sequenceIndex => {
-                    const anchor = el.children[sequenceIndex]?.querySelector('a');
-                    const node = anchor?.firstChild;
-                    if (!node) return NaN;
-                    const end = node.textContent.search(/\\s/);
-                    const range = document.createRange();
-                    range.setStart(node, 0);
-                    range.setEnd(node, end < 0 ? node.textContent.length : end);
-                    return range.getBoundingClientRect().left;
-                };
-                animation.currentTime = duration - 1;
-                const primary = Number(el.dataset.primarySequenceIndex);
-                const before = wordLeft(rtl ? primary + 1 : primary - 1);
-                animation.currentTime = duration + 1;
-                const after = wordLeft(primary);
-                animation.play();
-                return {jump:Math.abs(after-before),before,after};
-            }""")
-            assert continuity['jump'] <= 3, (lang, continuity)
+            assert state['whiteSpace'] == 'normal' and state['text'], (lang, state)
+            assert not state['hasAnimation'], (lang, state)
+            assert state['headline']['left'] >= state['viewport']['left'] - 1, (lang, state)
+            assert state['headline']['right'] <= state['viewport']['right'] + 1, (lang, state)
+            assert state['trackWidth'] <= state['viewportWidth'] + 1, (lang, state)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").focus()')
