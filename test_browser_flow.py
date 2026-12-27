@@ -795,6 +795,7 @@ with sync_playwright() as p:
         page.evaluate("localStorage.removeItem('agrodias_work_profile_v1'); localStorage.removeItem('agrodias_daily_attendance_v1'); localStorage.removeItem('agrodias_salary_tracker_v1')")
         page.reload(wait_until='domcontentloaded')
         page.wait_for_selector('#dailyWorkProfile', state='attached', timeout=10000)
+        assert page.locator('#workProfileReminderTime').input_value() == '20:00', 'Daily reminder default must be 20:00'
         navigate(page, 'daily')
         page.evaluate("setWorkerTab('pay')")
         if page.locator('#workProfileForm').is_hidden():
