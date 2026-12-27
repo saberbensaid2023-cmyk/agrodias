@@ -1693,7 +1693,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
-        assert page.locator('#agroNewsTrack').evaluate('(el) => getComputedStyle(el).animationPlayState') == 'paused'
+        assert page.locator('#agroNewsTrack').evaluate('(el) => el.getAnimations()[0]?.playState') == 'paused'
         page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
@@ -1725,6 +1725,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
+            ('es','Primera noticia de prueba','Resumen español de prueba','ÚLTIMA HORA'),
             ('en','English test headline','English test summary','BREAKING NEWS'),
             ('fr','Titre français de test','Résumé français de test','DERNIÈRES INFOS')
         ]:
@@ -1733,65 +1734,82 @@ with sync_playwright() as p:
             switch_language(page, lang)
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
-            # The ticker lives on the home view; article/list navigation hides it.
-            # Return to the visible home view before measuring its real layout.
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
-            ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => {
-                const animationName = getComputedStyle(el).animationName;
-                const rules = Array.from(document.styleSheets).flatMap(sheet => {
-                    try { return Array.from(sheet.cssRules); } catch { return []; }
-                });
-                const keyframes = rules.find(rule => rule.type === CSSRule.KEYFRAMES_RULE && rule.name === animationName);
-                return {
-                    direction: getComputedStyle(el).direction,
-                    sequenceDirection: getComputedStyle(el.firstElementChild).direction,
-                    animationName,
-                    keyframes: keyframes ? Array.from(keyframes.cssRules).map(frame => frame.style.transform) : null
-                };
-            }""")
-            expected_motion = {
-                'ar': {'direction':'ltr','sequenceDirection':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(50%)','translateX(0px)']},
-                'en': {'direction':'ltr','sequenceDirection':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']},
-                'fr': {'direction':'ltr','sequenceDirection':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']}
-            }[lang]
-            assert ticker_motion['direction'] == expected_motion['direction'], (lang, ticker_motion)
-            assert ticker_motion['sequenceDirection'] == expected_motion['sequenceDirection'], (lang, ticker_motion)
-            assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
-            assert ticker_motion['keyframes'] == expected_motion['keyframes'], (lang, ticker_motion)
-            # Check the rendered track itself: Arabic must travel left; LTR languages must travel right.
-            geometry = page.locator('#agroNewsTrack').evaluate("""el => {
+            ticker = page.locator('#agroNewsTrack')
+            state = ticker.evaluate("""el => {
+                const animation = el.getAnimations()[0];
+                if (!animation) return {missingAnimation:true};
+                animation.pause();
+                animation.currentTime = 0;
+                const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
+                const sequence = el.children[0];
+                const anchor = sequence?.querySelector('a');
+                const text = anchor?.firstChild;
+                if (!text) return {missingFirstWord:true};
+                const end = text.textContent.search(/\\s/);
+                const range = document.createRange();
+                range.setStart(text, 0);
+                range.setEnd(text, end < 0 ? text.textContent.length : end);
+                const word = range.getBoundingClientRect();
+                const viewport = el.parentElement.getBoundingClientRect();
                 const style = getComputedStyle(el);
                 return {
-                    trackWidth: el.getBoundingClientRect().width,
-                    viewportWidth: el.parentElement.getBoundingClientRect().width,
-                    flexShrink: style.flexShrink,
-                    position: style.position,
-                    left: style.left,
-                    right: style.right,
-                    offsetLeft: el.offsetLeft,
-                    sequenceCount: el.querySelectorAll(':scope > .agro-news-sequence').length,
-                    trackGap: style.columnGap,
-                    sequenceGap: getComputedStyle(el.querySelector('.agro-news-sequence')).columnGap,
-                    beforeX: new DOMMatrixReadOnly(style.transform).m41
+                    direction:el.parentElement.parentElement.dataset.newsDirection,
+                    trackDirection:style.direction, flexDirection:style.flexDirection,
+                    anchorDirection:anchor.dir, copyCount:el.children.length,
+                    cycleWidth:el.children[0].getBoundingClientRect().width,
+                    viewportWidth:viewport.width,
+                    firstWord:{left:word.left,right:word.right},
+                    viewportEdges:{left:viewport.left,right:viewport.right},
+                    duration:Number(animation.effect.getTiming().duration)
                 };
             }""")
-            assert geometry['trackWidth'] > 0 and geometry['viewportWidth'] > 0, (lang, geometry)
-            assert geometry['flexShrink'] == '0', (lang, geometry)
-            assert geometry['position'] == 'absolute' and geometry['sequenceCount'] == 2, (lang, geometry)
-            assert geometry['trackGap'] == '0px' and geometry['sequenceGap'] == '22px', (lang, geometry)
+            assert not state.get('missingAnimation') and not state.get('missingFirstWord'), (lang, state)
+            assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
+            assert state['trackDirection'] == 'ltr', (lang, state)
+            assert state['flexDirection'] == ('row-reverse' if lang == 'ar' else 'row'), (lang, state)
+            assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
+            assert state['copyCount'] >= 2 and state['cycleWidth'] > 0, (lang, state)
+            assert state['duration'] >= 8000, (lang, state)
             if lang == 'ar':
-                assert geometry['right'] == '0px' and geometry['offsetLeft'] < 0, (lang, geometry)
+                assert abs(state['firstWord']['right'] - state['viewportEdges']['right']) <= 3, (lang, state)
             else:
-                assert geometry['left'] == '0px' and geometry['offsetLeft'] == 0, (lang, geometry)
-            page.wait_for_timeout(450)
-            after_x = page.locator('#agroNewsTrack').evaluate("el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41")
-            delta_x = after_x - geometry['beforeX']
-            assert (delta_x < -0.1 if lang == 'ar' else delta_x > 0.1), (lang, geometry, after_x)
-            expected_category = {'ar':'الزراعة','en':'Agriculture','fr':'Agriculture'}[lang]
+                assert abs(state['firstWord']['left'] - state['viewportEdges']['left']) <= 3, (lang, state)
+            motion = ticker.evaluate("""el => {
+                const animation = el.getAnimations()[0];
+                const before = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+                animation.currentTime = 500;
+                const after = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+                return {delta:after-before};
+            }""")
+            assert (motion['delta'] < -1 if lang == 'ar' else motion['delta'] > 1), (lang, state, motion)
+            continuity = ticker.evaluate("""el => {
+                const animation = el.getAnimations()[0];
+                const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
+                const duration = Number(animation.effect.getTiming().duration);
+                const wordLeft = sequenceIndex => {
+                    const anchor = el.children[sequenceIndex]?.querySelector('a');
+                    const node = anchor?.firstChild;
+                    if (!node) return NaN;
+                    const end = node.textContent.search(/\\s/);
+                    const range = document.createRange();
+                    range.setStart(node, 0);
+                    range.setEnd(node, end < 0 ? node.textContent.length : end);
+                    return range.getBoundingClientRect().left;
+                };
+                animation.currentTime = duration - 1;
+                const before = wordLeft(1);
+                animation.currentTime = duration + 1;
+                const after = wordLeft(0);
+                animation.play();
+                return {jump:Math.abs(after-before),before,after};
+            }""")
+            assert continuity['jump'] <= 3, (lang, continuity)
+            expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
-            page.locator('#agroNewsTrack a').first.focus()
-            page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
+            ticker.locator('a').first.focus()
+            ticker.locator('a').first.evaluate('(el) => el.click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
