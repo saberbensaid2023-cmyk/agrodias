@@ -90,6 +90,10 @@
       $('salaryHours').value=p.standardHours||7.5;
       $('salaryQty').value='';
       $('salaryMethod').dispatchEvent(new Event('change',{bubbles:true}));
+      const pieceRate=p.method==='box';
+      $('salaryOvertimeRateWrap').hidden=true;
+      $('salaryOvertimeWrap').hidden=pieceRate;
+      $('salaryOvertimeFactorWrap').hidden=pieceRate;
       $('salaryCycle').dispatchEvent(new Event('change',{bubbles:true}));
       if(workEntryFields)workEntryFields.hidden=false;
       if(addActions)addActions.hidden=false;
