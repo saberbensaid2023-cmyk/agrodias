@@ -559,7 +559,7 @@ function bootCommunity() {
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);savePreferredLanguage();},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
-    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';setTimeout(()=>renderAuth('update-password'),0);return;}
+    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';window.showAgroPage?.('community',true);setTimeout(()=>renderAuth('update-password'),0);return;}
     if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{renderEntry();if(user)loadProfile();else renderAuth('welcome');},0);}
   });
   supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;renderEntry();render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
