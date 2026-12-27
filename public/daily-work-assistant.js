@@ -31,15 +31,17 @@
     const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const oldState = read('agrodias_salary_tracker_v1') || {days:[],payments:[]};
     let profile = read(PROFILE_KEY);
+    // Move the previous default reminder time (08:00) to the user-approved evening default.
+    if (profile && profile.reminderTime === '08:00') { profile.reminderTime = '20:00'; write(PROFILE_KEY, profile); }
     if (!profile && Array.isArray(oldState.days) && oldState.days.length) {
       const latest = [...oldState.days].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
-      profile = {method:latest.method==='box'?'box':'day',company:latest.company||'',dailyRate:latest.base||latest.total||'',standardHours:latest.standardHours||7.5,boxRate:latest.unitRate||'',cycle:'month',reminderEnabled:false,reminderTime:'08:00'};
+      profile = {method:latest.method==='box'?'box':'day',company:latest.company||'',dailyRate:latest.base||latest.total||'',standardHours:latest.standardHours||7.5,boxRate:latest.unitRate||'',cycle:'month',reminderEnabled:false,reminderTime:'20:00'};
       write(PROFILE_KEY, profile);
     }
     const card = document.createElement('section');
     card.className = 'card work-profile-card';
     card.id = 'dailyWorkProfile';
-    card.innerHTML = '<div class="sectionhead"><div><h3 id="workProfileTitle"></h3><p class="lead" id="workProfileIntro"></p></div></div><div id="workProfileSummary" class="insight" hidden><strong id="workProfileSummaryText"></strong><p id="workProfileSummaryDetails" class="hint"></p><button type="button" class="btn outline" id="workProfileEdit"></button></div><div id="workProfileForm"><div class="work-mode-grid" role="radiogroup" aria-label="Work pay method"><label class="work-mode-choice"><input type="radio" name="workProfileMethod" value="day" checked><span><strong id="workModeDay"></strong><small id="workModeDayHelp"></small></span></label><label class="work-mode-choice"><input type="radio" name="workProfileMethod" value="box"><span><strong id="workModeBox"></strong><small id="workModeBoxHelp"></small></span></label></div><div class="formgrid"><div class="field"><label for="workProfileCompany" id="workProfileCompanyLabel"></label><input id="workProfileCompany" maxlength="100" autocomplete="organization"></div><div class="field" id="workProfileDayRateField"><label for="workProfileDailyRate" id="workProfileDailyRateLabel"></label><input id="workProfileDailyRate" type="number" min="0.01" step=".01" inputmode="decimal"></div><div class="field" id="workProfileHoursField"><label for="workProfileHours" id="workProfileHoursLabel"></label><input id="workProfileHours" type="number" min=".25" max="24" step=".25" value="7.5" inputmode="decimal"></div><div class="field" id="workProfileBoxRateField" hidden><label for="workProfileBoxRate" id="workProfileBoxRateLabel"></label><input id="workProfileBoxRate" type="number" min=".0001" step=".0001" inputmode="decimal"></div><div class="field"><label for="workProfileCycle" id="workProfileCycleLabel"></label><select id="workProfileCycle" required><option value="" selected disabled></option><option value="week"></option><option value="fortnight"></option><option value="month"></option></select></div><div class="field"><label for="workProfileReminderTime" id="workProfileTimeLabel"></label><input id="workProfileReminderTime" type="time" value="08:00"></div></div><label class="work-reminder-toggle"><input id="workProfileReminderEnabled" type="checkbox"><span id="workProfileReminderLabel"></span></label><p class="hint" id="workProfileReminderNote"></p><div class="actions"><button type="button" class="btn primary" id="workProfileSave"></button></div></div>';
+    card.innerHTML = '<div class="sectionhead"><div><h3 id="workProfileTitle"></h3><p class="lead" id="workProfileIntro"></p></div></div><div id="workProfileSummary" class="insight" hidden><strong id="workProfileSummaryText"></strong><p id="workProfileSummaryDetails" class="hint"></p><button type="button" class="btn outline" id="workProfileEdit"></button></div><div id="workProfileForm"><div class="work-mode-grid" role="radiogroup" aria-label="Work pay method"><label class="work-mode-choice"><input type="radio" name="workProfileMethod" value="day" checked><span><strong id="workModeDay"></strong><small id="workModeDayHelp"></small></span></label><label class="work-mode-choice"><input type="radio" name="workProfileMethod" value="box"><span><strong id="workModeBox"></strong><small id="workModeBoxHelp"></small></span></label></div><div class="formgrid"><div class="field"><label for="workProfileCompany" id="workProfileCompanyLabel"></label><input id="workProfileCompany" maxlength="100" autocomplete="organization"></div><div class="field" id="workProfileDayRateField"><label for="workProfileDailyRate" id="workProfileDailyRateLabel"></label><input id="workProfileDailyRate" type="number" min="0.01" step=".01" inputmode="decimal"></div><div class="field" id="workProfileHoursField"><label for="workProfileHours" id="workProfileHoursLabel"></label><input id="workProfileHours" type="number" min=".25" max="24" step=".25" value="7.5" inputmode="decimal"></div><div class="field" id="workProfileBoxRateField" hidden><label for="workProfileBoxRate" id="workProfileBoxRateLabel"></label><input id="workProfileBoxRate" type="number" min=".0001" step=".0001" inputmode="decimal"></div><div class="field"><label for="workProfileCycle" id="workProfileCycleLabel"></label><select id="workProfileCycle" required><option value="" selected disabled></option><option value="week"></option><option value="fortnight"></option><option value="month"></option></select></div><div class="field"><label for="workProfileReminderTime" id="workProfileTimeLabel"></label><input id="workProfileReminderTime" type="time" value="20:00"></div></div><label class="work-reminder-toggle"><input id="workProfileReminderEnabled" type="checkbox"><span id="workProfileReminderLabel"></span></label><p class="hint" id="workProfileReminderNote"></p><div class="actions"><button type="button" class="btn primary" id="workProfileSave"></button></div></div>';
     const heading = tracker.querySelector('.sectionhead');
     if (heading) heading.insertAdjacentElement('afterend', card); else tracker.prepend(card);
     const style = document.createElement('style');
@@ -78,7 +80,7 @@
     function renderSummary() {
       if (!profile) return;
       $('workProfileSummaryText').textContent=t('profile')+': '+(profile.method==='box'?t('box'):t('day'));
-      $('workProfileSummaryDetails').textContent=(profile.company||t('genericCompany'))+' · '+(profile.method==='box'?money(profile.boxRate)+' / '+t('perBox'):money(profile.dailyRate)+' / '+t('daily'))+' · '+t(profile.cycle==='week'?'week':profile.cycle==='fortnight'?'fortnight':'month')+(profile.reminderEnabled?' · '+t('remind')+' '+(profile.reminderTime||'08:00'):'');
+      $('workProfileSummaryDetails').textContent=(profile.company||t('genericCompany'))+' · '+(profile.method==='box'?money(profile.boxRate)+' / '+t('perBox'):money(profile.dailyRate)+' / '+t('daily'))+' · '+t(profile.cycle==='week'?'week':profile.cycle==='fortnight'?'fortnight':'month')+(profile.reminderEnabled?' · '+t('remind')+' '+(profile.reminderTime||'20:00'):'');
     }
     function applyProfile(p) {
       $('salaryMethod').value=p.method;
@@ -107,14 +109,14 @@
       if(profile) { applyProfile(profile); renderSummary(); }
     }
     document.querySelectorAll('input[name="workProfileMethod"]').forEach(el=>el.addEventListener('change',showMethodFields));
-    $('workProfileEdit').addEventListener('click',()=>{ $('workProfileForm').hidden=false; $('workProfileSummary').hidden=true; const r=document.querySelector('input[name="workProfileMethod"][value="'+(profile?.method||'day')+'"]'); if(r)r.checked=true; $('workProfileCompany').value=profile?.company||''; $('workProfileDailyRate').value=profile?.dailyRate||''; $('workProfileHours').value=profile?.standardHours||7.5; $('workProfileBoxRate').value=profile?.boxRate||''; $('workProfileCycle').value=profile?.cycle||'week'; $('workProfileReminderEnabled').checked=!!profile?.reminderEnabled; $('workProfileReminderTime').value=profile?.reminderTime||'08:00'; showMethodFields(); });
+    $('workProfileEdit').addEventListener('click',()=>{ $('workProfileForm').hidden=false; $('workProfileSummary').hidden=true; const r=document.querySelector('input[name="workProfileMethod"][value="'+(profile?.method||'day')+'"]'); if(r)r.checked=true; $('workProfileCompany').value=profile?.company||''; $('workProfileDailyRate').value=profile?.dailyRate||''; $('workProfileHours').value=profile?.standardHours||7.5; $('workProfileBoxRate').value=profile?.boxRate||''; $('workProfileCycle').value=profile?.cycle||'week'; $('workProfileReminderEnabled').checked=!!profile?.reminderEnabled; $('workProfileReminderTime').value=profile?.reminderTime||'20:00'; showMethodFields(); });
     $('workProfileSave').addEventListener('click',async()=>{
       const method=document.querySelector('input[name="workProfileMethod"]:checked')?.value||'day';
       const dailyRate=Number($('workProfileDailyRate').value),boxRate=Number($('workProfileBoxRate').value),standardHours=Number($('workProfileHours').value);
       if(method==='day'&&(!Number.isFinite(dailyRate)||dailyRate<=0||!Number.isFinite(standardHours)||standardHours<=0||standardHours>24)){ $('workProfileDailyRate').focus(); $('workProfileDailyRate').setCustomValidity(t('profileRequired')); $('workProfileDailyRate').reportValidity(); $('workProfileDailyRate').setCustomValidity(''); return; }
       if(method==='box'&&(!Number.isFinite(boxRate)||boxRate<=0)){ $('workProfileBoxRate').focus(); $('workProfileBoxRate').setCustomValidity(t('profileRequired')); $('workProfileBoxRate').reportValidity(); $('workProfileBoxRate').setCustomValidity(''); return; }
       if(!$('workProfileCycle').value){$('workProfileCycle').setCustomValidity(t('chooseCycle'));$('workProfileCycle').reportValidity();$('workProfileCycle').setCustomValidity('');return;}
-      const next={method,company:$('workProfileCompany').value.trim()||t('genericCompany'),dailyRate:method==='day'?dailyRate:null,standardHours:method==='day'?standardHours:7.5,boxRate:method==='box'?boxRate:null,cycle:$('workProfileCycle').value,reminderEnabled:$('workProfileReminderEnabled').checked,reminderTime:$('workProfileReminderTime').value||'08:00'};
+      const next={method,company:$('workProfileCompany').value.trim()||t('genericCompany'),dailyRate:method==='day'?dailyRate:null,standardHours:method==='day'?standardHours:7.5,boxRate:method==='box'?boxRate:null,cycle:$('workProfileCycle').value,reminderEnabled:$('workProfileReminderEnabled').checked,reminderTime:$('workProfileReminderTime').value||'20:00'};
       if(!write(PROFILE_KEY,next)){ $('workProfileIntro').textContent=t('profileRequired'); return; }
       profile=next;applyProfile(profile);renderProfile();
       const oldToggle=$('salaryReminderEnabled'),oldTime=$('salaryReminderTime');
@@ -213,19 +215,19 @@
       $('workProfileBoxRate').value=profile.boxRate||'';
       $('workProfileCycle').value=profile.cycle||'week';
       $('workProfileReminderEnabled').checked=!!profile.reminderEnabled;
-      $('workProfileReminderTime').value=profile.reminderTime||'08:00';
+      $('workProfileReminderTime').value=profile.reminderTime||'20:00';
       const r=document.querySelector('input[name="workProfileMethod"][value="'+profile.method+'"]');if(r)r.checked=true;
     }
     showMethodFields();renderLanguage();renderProfile();
     if(profile&&profile.reminderEnabled&&'Notification'in window&&Notification.permission==='granted'){
       // The reminder scheduler in worker-money.js owns the timer and notification permission.
       const toggle=$('salaryReminderEnabled'),time=$('salaryReminderTime');
-      if(toggle&&time){time.value=profile.reminderTime||'08:00';toggle.checked=true;toggle.dispatchEvent(new Event('change',{bubbles:true}));}
+      if(toggle&&time){time.value=profile.reminderTime||'20:00';toggle.checked=true;toggle.dispatchEvent(new Event('change',{bubbles:true}));}
     }
     document.addEventListener('visibilitychange',()=>{
       if(!document.hidden){
         const attendance=read(ATTENDANCE_KEY)||{};
-        if(profile?.reminderEnabled&&attendance[today()]===undefined&&new Date().toTimeString().slice(0,5)>=(profile.reminderTime||'08:00')) {
+        if(profile?.reminderEnabled&&attendance[today()]===undefined&&new Date().toTimeString().slice(0,5)>=(profile.reminderTime||'20:00')) {
           if(!hasWorkRecord(today())) showPrompt();
         }
       }
