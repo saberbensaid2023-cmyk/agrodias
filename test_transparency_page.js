@@ -6,7 +6,7 @@ const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const hub=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','utf8');
 const llms=fs.readFileSync('public/llms.txt','utf8');
 const normalized=page.toLowerCase();
-assert.equal((page.match(/<h1(?:\\s|>)/g)||[]).length,1,'Transparency page must have one H1');
+assert.equal((page.match(/<h1(?:\s|>)/g)||[]).length,1,'Transparency page must have one H1');
 assert.ok(page.includes('name="description"'),'Transparency page must have a meta description');
 assert.ok(page.includes('rel="canonical"'),'Transparency page must declare canonical URL');
 assert.ok(page.includes('AboutPage') && page.includes('BreadcrumbList'),'Transparency page must include structured data');
