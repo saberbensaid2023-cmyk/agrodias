@@ -597,8 +597,7 @@ with sync_playwright() as p:
         page.locator('#publishedJobsReset').click()
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas con ubicación precisa que coinciden con tus filtros: 19')", timeout=10000)
         assert page.locator('#publishedJobsRadius').input_value() == ''
-        assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''
-        assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
+        assert page.locator('#publishedJobsRadiusStatus').inner_text() == ''        assert page.locator('#publishedJobsLocationStatus').inner_text() == ''
         assert 'Barcelona' in page.locator('#publishedJobsResults').inner_text()
         assert 'Madrid' in page.locator('#publishedJobsResults').inner_text()
         gps_calls_before_manual_search = page.evaluate('window.__geoCalls')
@@ -1197,8 +1196,7 @@ with sync_playwright() as p:
         page.locator('#publishedJobsApply').click()
         assert page.locator('#publishedJobsResults article h4').count() == 0
         print('PASS: published jobs title, 15 sectors, province filter, and complete removal of the legacy assistant')
-        
-        # Mock browser speech recognition and verify voice dictation fills the note
+                # Mock browser speech recognition and verify voice dictation fills the note
         # and a clearly stated hour count, without saving automatically.
         page.evaluate("""() => {
             window.__lastSpeechRecognition = null;
@@ -1735,6 +1733,9 @@ with sync_playwright() as p:
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
             page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === document.querySelector('#agroNewsTrack a')?.textContent.trim() && document.querySelector('#agroNewsTrack a')?.getBoundingClientRect().width > 0", timeout=8000)
+            # The headline is inserted before its requestAnimationFrame animation is created.
+            # Wait for the real Web Animations API instance instead of racing that frame.
+            page.wait_for_function("document.querySelector('#agroNewsTrack')?.getAnimations().some(animation => animation.playState === 'running')", timeout=5000)
             ticker = page.locator('#agroNewsTrack')
             state = ticker.evaluate("""el => {
                 const anchor = el.querySelector('a');
@@ -1797,8 +1798,7 @@ with sync_playwright() as p:
             assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'text'
             assert toggle.get_attribute('aria-pressed') == 'true'
             vault_page_a.locator('#vaultPassword').fill('Prueba segura 2026!')
-            toggle.click()
-            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'password'
+            toggle.click()            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'password'
             assert toggle.get_attribute('aria-pressed') == 'false'
             vault_page_a.locator('#vaultUnlock').click()
             vault_page_a.wait_for_function("document.querySelector('#vaultPanel') && !document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
