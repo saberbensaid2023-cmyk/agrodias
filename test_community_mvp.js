@@ -84,7 +84,8 @@ assert.ok(client.includes("view==='signup'?12:8")&&client.includes('passwordTooS
 assert.ok(client.includes('data-password-toggle')&&client.includes("input.type=reveal?'text':'password'"),'Password fields must offer show/hide controls');
 assert.ok(client.includes('preferred_language:lang()')&&client.includes('preferred_language:lang()')&&client.includes('savePreferredLanguage()'),'Signup and subsequent logins/language changes must persist the chosen email language in user metadata');
 for(const [kind,template] of [['confirmation',confirmEmail],['password recovery',resetEmail]]){
-  for(const locale of ['ar','es','en','fr']) assert.ok(template.includes('preferred_language \"'+locale+'\"'),kind+' email template must have a '+locale+' language branch');
+  for(const locale of ['ar','en','fr']) assert.ok(template.includes('preferred_language \"'+locale+'\"'),kind+' email template must have a '+locale+' language branch');
+  assert.ok(template.includes('{{ else }}')&&template.includes('lang=\"es\"'),kind+' email template must use Spanish as its default branch');
   assert.ok(template.includes('{{ .ConfirmationURL }}'),kind+' email template must use Supabase confirmation URL');
 }
 assert.ok(confirmEmail.includes('dir=\"rtl\"')&&confirmEmail.includes('مرحباً بك في AgroDías'),'Arabic confirmation email must render right-to-left');
