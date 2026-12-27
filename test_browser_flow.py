@@ -321,6 +321,48 @@ with sync_playwright() as p:
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_timeout(3000)
+
+        # Exercise the password-recovery race with a deterministic Supabase stub:
+        # PASSWORD_RECOVERY arrives, then getSession rejects. The recovery form
+        # must remain visible and editable instead of falling back to the account screen.
+        recovery_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        try:
+            recovery_page = recovery_context.new_page()
+            fake_supabase = """
+                export function createClient() {
+                  const user = { id: 'recovery-test-user', email: 'recovery@example.test', user_metadata: {} };
+                  const session = { user, access_token: 'test-access-token' };
+                  return { auth: {
+                    onAuthStateChange(callback) {
+                      setTimeout(() => callback('PASSWORD_RECOVERY', session), 80);
+                      return { data: { subscription: { unsubscribe() {} } } };
+                    },
+                    getSession() {
+                      return new Promise((resolve, reject) => setTimeout(() => reject(new Error('simulated transient session read failure')), 350));
+                    },
+                    updateUser: async () => ({ data: { user }, error: null }),
+                    signOut: async () => ({ error: null })
+                  } };
+                }
+            """
+            recovery_page.route(
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm",
+                lambda route: route.fulfill(status=200, content_type="application/javascript",
+                    headers={"Access-Control-Allow-Origin": "*"}, body=fake_supabase)
+            )
+            recovery_page.goto(origin + '/?auth=recovery', wait_until='domcontentloaded')
+            recovery_page.locator('#communityNewPassword').wait_for(state='visible', timeout=10000)
+            recovery_page.wait_for_timeout(700)
+            assert recovery_page.locator('#communityNewPassword').is_visible(), 'session-read error must not close the recovery form'
+            assert recovery_page.locator('#communityConfirmPassword').is_visible(), 'password confirmation must remain visible during recovery'
+            assert recovery_page.locator('.community-profile-line').count() == 0, 'recovery must not navigate into the signed-in dashboard'
+            recovery_page.locator('#communityNewPassword').fill('Recovery-Test-Password-2026!')
+            recovery_page.locator('#communityConfirmPassword').fill('Recovery-Test-Password-2026!')
+            assert recovery_page.locator('#communityNewPassword').input_value() == 'Recovery-Test-Password-2026!'
+            print('PASS: password recovery form survives PASSWORD_RECOVERY followed by getSession failure')
+        finally:
+            recovery_context.close()
+
         # The account form must be visible on the home page, without blocking guest browsing.
         page.locator('#communityEntryForm').wait_for(state='visible', timeout=15000)
         assert page.locator('#communityEntryEmail').is_visible()
