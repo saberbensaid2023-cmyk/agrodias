@@ -1692,7 +1692,7 @@ with sync_playwright() as p:
         navigate(page, 'home')
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
-        page.locator('#agroNewsTrack').evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").click()')
+        page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
         assert page.locator('#agroNewsSourceLink').get_attribute('href') == 'https://example.com/noticia-agricola'
@@ -1771,8 +1771,8 @@ with sync_playwright() as p:
             assert (abs(state['first']['right']-state['viewport']['right']) < 24 if lang == 'ar' else abs(state['first']['left']-state['viewport']['left']) < 24), (lang, state)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
-            ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").focus()')
-            ticker.evaluate('(el) => el.children[Number(el.dataset.primarySequenceIndex)].querySelector("a").click()')
+            ticker.locator('a').first.focus()
+            ticker.locator('a').first.evaluate('(el) => el.click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
             assert page.locator('html').get_attribute('dir') == ('rtl' if lang == 'ar' else 'ltr')
