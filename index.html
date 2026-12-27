@@ -2866,7 +2866,7 @@ function initPublishedJobs(){
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#173e32';
       for (let row = 0; row < count; row++) for (let col = 0; col < count; col++) if (qr.isDark(row, col)) ctx.fillRect(offset + col * cell, offset + row * cell, cell, cell);
       if (!jobQrDialog) {
-        const dialog = document.createElement('dialog'); dialog.className = 'job-qr-dialog';
+        const dialog = document.createElement('dialog'); dialog.className = 'job-qr-dialog'; dialog.setAttribute('aria-labelledby', 'jobQrDialogTitle');
         const panel = document.createElement('div'); panel.className = 'job-qr-panel';
         const heading = document.createElement('h3'); heading.id = 'jobQrDialogTitle';
         const hint = document.createElement('p'); hint.className = 'hint';
@@ -2877,12 +2877,12 @@ function initPublishedJobs(){
         const download = document.createElement('a'); download.className = 'btn primary'; download.setAttribute('download', 'agrodias-job-qr.png');
         const close = document.createElement('button'); close.type = 'button'; close.className = 'btn outline';
         close.addEventListener('click', () => { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); });
-        copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(jobLink.href); copy.textContent = words.qrCopied; } catch { copy.textContent = words.qrError; } });
+        copy.addEventListener('click', async () => { const currentWords = jobQrDialog?.words || words; try { await navigator.clipboard.writeText(jobLink.href); copy.textContent = currentWords.qrCopied; } catch { copy.textContent = currentWords.qrError; } });
         actions.append(copy, download, close); panel.append(heading, hint, image, jobLink, actions); dialog.append(panel);
         dialog.addEventListener('click', event => { if (event.target === dialog) { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); } });
         document.body.append(dialog); jobQrDialog = { dialog, heading, hint, image, jobLink, copy, download, close };
       }
-      const ui = jobQrDialog; ui.heading.textContent = words.qrTitle; ui.hint.textContent = words.qrHint;
+      const ui = jobQrDialog; ui.words = words; ui.heading.textContent = words.qrTitle; ui.hint.textContent = words.qrHint;
       ui.image.replaceChildren(canvas); ui.jobLink.href = parsed.href; ui.jobLink.textContent = String(job.t || parsed.hostname).slice(0, 160);
       ui.copy.textContent = words.qrCopy; ui.download.textContent = words.qrDownload; ui.download.href = canvas.toDataURL('image/png'); ui.close.textContent = words.qrClose;
       if (typeof ui.dialog.showModal === 'function') { if (!ui.dialog.open) ui.dialog.showModal(); } else ui.dialog.setAttribute('open', '');

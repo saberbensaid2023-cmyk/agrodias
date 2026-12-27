@@ -9,5 +9,5 @@ for(const url of ['https://agrodias.es/ofertas-empleo-espana/','https://empleo.e
 }
 assert.match(source,/Copyright \(c\) 2009 Kazuhiko Arase/);assert.match(source,/Licensed under the MIT license/);
 for(const key of ['qrButton:','qrTitle:','qrHint:','qrCopy:','qrCopied:','qrDownload:','qrClose:','qrError:'])assert.equal((html.match(new RegExp(key.replace(':','\\:'),'g'))||[]).length,4,key+' must be translated into four languages');
-assert.match(html,/script\.src = '\/qr-generator\.js'/);assert.match(html,/qr\.addData\(parsed\.href, 'Byte'\)/);assert.match(html,/canvas\.toDataURL\('image\/png'\)/);
+assert.match(html,/script\.src = '\/qr-generator\.js'/);assert.match(html,/qr\.addData\(parsed\.href, 'Byte'\)/);assert.match(html,/canvas\.toDataURL\('image\/png'\)/);assert.match(html,/aria-labelledby', 'jobQrDialogTitle'/);assert.match(html,/jobQrDialog\?\.words \|\| words/);
 console.log('PASS job QR: local MIT generator, valid QR matrices, four-language dialog, copy and PNG download');
