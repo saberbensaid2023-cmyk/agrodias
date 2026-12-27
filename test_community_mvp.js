@@ -11,6 +11,7 @@ const privilegeMigration=fs.readFileSync('supabase/migrations/202612260005_commu
 const reportPolicyMigration=fs.readFileSync('supabase/migrations/202612260006_community_report_policy.sql','utf8');
 const fkIndexMigration=fs.readFileSync('supabase/migrations/202612260007_community_foreign_key_indexes.sql','utf8');
 const vaultMigration=fs.readFileSync('supabase/migrations/202612270001_account_document_vault.sql','utf8');
+const vaultLimitMigration=fs.readFileSync('supabase/migrations/202612270003_account_vault_server_limit.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
 const accountFunction=fs.readFileSync('supabase/functions/community-account/index.ts','utf8');
 const confirmEmail=fs.readFileSync('docs/email-templates/confirm-signup.html','utf8');
@@ -55,6 +56,7 @@ assert.ok(client.includes('.from(ACCOUNT_VAULT_BUCKET).upload(path,file')&&clien
 assert.ok(['Mis documentos','وثائقي','My documents','Mes documents'].every(x=>client.includes(x)),'The account document vault must be translated into all four UI languages');
 assert.ok(vaultMigration.includes("('worker-documents', 'worker-documents', false")&&vaultMigration.includes("bucket_id='worker-documents'")&&vaultMigration.includes('(select auth.uid()::text)'),'The account document bucket must be private and scoped to the signed-in user folder');
 assert.ok(['for insert','for select','for update','for delete'].every(x=>vaultMigration.includes(x)),'The private document bucket must have separate upload, read, update and delete policies');
+assert.ok(vaultLimitMigration.includes('create trigger enforce_worker_document_limit')&&vaultLimitMigration.includes('pg_advisory_xact_lock')&&vaultLimitMigration.includes('v_count >= 20'),'The 20-document vault limit must be enforced server-side with concurrency protection');
 assert.ok(accountFunction.includes('admin.storage.from("worker-documents").list(data.user.id')&&accountFunction.includes('.remove(vaultPaths)'),'Account deletion must remove the account owner’s private documents');
 assert.ok(client.includes('community_comments')&&client.includes('createComment'),'Users must be able to reply to published listings and discussions');
 assert.ok(client.includes('data-owner-edit')&&client.includes('data-owner-delete'),'Authors must be able to edit pending content and delete their own content');
