@@ -321,6 +321,19 @@ with sync_playwright() as p:
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
         page.wait_for_timeout(3000)
+        # The account form must be visible on the home page, without blocking guest browsing.
+        page.locator('#communityEntryForm').wait_for(state='visible', timeout=15000)
+        assert page.locator('#communityEntryEmail').is_visible()
+        assert page.locator('#communityEntryPassword').is_visible()
+        assert 'تصفح' not in page.locator('#communityEntry').inner_text() or 'يمكنك أيضاً مواصلة التصفح دون إنشاء حساب' in page.locator('#communityEntry').inner_text()
+        page.locator('[data-entry-view="signup"]').click()
+        assert page.locator('#communityEntryName').is_visible(), 'signup must ask for the display name'
+        assert page.locator('#communityEntryEmail').is_visible() and page.locator('#communityEntryPassword').is_visible()
+        page.locator('[data-entry-view="login"]').click()
+        switch_language(page, 'ar')
+        assert 'يمكنك أيضاً مواصلة التصفح دون إنشاء حساب' in page.locator('#communityEntry').inner_text(), 'home account entry must be translated into Arabic'
+        switch_language(page, 'es')
+        assert 'seguir navegando sin registrarte' in page.locator('#communityEntry').inner_text().lower(), 'home account entry must return to Spanish'
         print('LAYOUT_SHIFT_AUDIT', json.dumps({'entries': page.evaluate('window.__agroLayoutShifts || []'), 'observer_error': page.evaluate('window.__agroLayoutShiftObserverError || null')}))
         # Exercise the published overtime calculator as a real mobile page.
         overtime_page = browser.new_page(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True)
