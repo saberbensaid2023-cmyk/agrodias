@@ -1288,6 +1288,7 @@ with sync_playwright() as p:
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'worker')
             assert page.locator('#productionPayCalculator [data-i18n="productionTitle"]').inner_text() == title
+            page.evaluate("setWorkerTab('pay')")
             page.locator('#productionQuantity').fill('35')
             page.locator('#productionUnit').select_option('box')
             page.locator('#productionRate').fill('1,20')
