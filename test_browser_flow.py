@@ -1853,7 +1853,7 @@ with sync_playwright() as p:
         try:
             payroll_response = payroll_page.goto(origin + '/revisar-nomina-y-convenio-espana/', wait_until='domcontentloaded', timeout=12000)
             assert payroll_response and payroll_response.status == 200, 'Payroll review page must load successfully'
-            assert 'Revisa tu nómina' in payroll_page.title()
+            assert 'Cómo revisar una nómina' in payroll_page.title()
             payroll_page.locator('#gross').fill('1500')
             payroll_page.locator('#deductions').fill('300')
             payroll_page.locator('#net').fill('1200')
