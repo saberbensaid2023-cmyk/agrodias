@@ -3521,7 +3521,7 @@ function openProfessionalReport(){
     if(generation!==track._newsGeneration||!a.isConnected)return;
     const viewportWidth=viewport.clientWidth,headlineWidth=a.getBoundingClientRect().width;
     if(!viewportWidth||!headlineWidth)return;
-    const distance=viewportWidth+headlineWidth+12;
+    const headlineWidth=track.scrollWidth;\n    const distance=headlineWidth+viewportWidth+2;
     const duration=Math.max(10000,Math.round(distance/42*1000));
     const from=0,to=rtl?-distance:distance;
     track.style.right=rtl?'0':'auto';track.style.left=rtl?'auto':'0';
