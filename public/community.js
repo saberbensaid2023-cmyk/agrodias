@@ -404,7 +404,7 @@ function bootCommunity() {
         if(file.size>ACCOUNT_VAULT_MAX_FILE){accountVaultStatus('vaultTooLarge');return;}
         const ext=(file.name.split('.').pop()||'').toLowerCase(),contentType=file.type||types[ext];
         if(!types[ext]||!['application/pdf','image/jpeg','image/png'].includes(contentType)){accountVaultStatus('vaultType');return;}
-        const safeName=file.name.normalize('NFKC').replace(/[^\\p{L}\\p{N}._-]+/gu,'_').slice(-100)||('document.'+ext);
+        const safeName=file.name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-100)||('document.'+ext);
         prepared.push({file,ext,contentType,safeName});
       }
       for(const item of prepared){
