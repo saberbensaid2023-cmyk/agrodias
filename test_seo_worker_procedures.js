@@ -9,6 +9,12 @@ const help=fs.readFileSync('public/centro-ayuda-trabajadores-espana/index.html',
 assert.equal((page.match(/<h1\b/g)||[]).length,1,'Procedure guide must have exactly one H1');
 assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),'Guide must have a meta description and canonical URL');
 assert.ok(page.includes('BreadcrumbList')&&page.includes('FAQPage'),'Guide must include breadcrumb and FAQ structured data');
+const faqMatch=page.match(/<script type="application\\/ld\\+json">(\\{\\"@context\\":\\"https:\\/\\/schema.org\\",\\"@type\\":\\"FAQPage\\"[\\s\\S]*?)<\\/script>/);
+assert.ok(faqMatch,'FAQ structured data block must be parseable');
+const faqData=JSON.parse(faqMatch[1]);
+const visibleFaq=[...page.matchAll(/<summary>([^<]+)<\\/summary>/g)].map(m=>m[1]);
+assert.ok(visibleFaq.length>=5&&faqData.mainEntity.length===visibleFaq.length,'FAQ structured data must match the visible FAQ count');
+assert.ok(visibleFaq.every(q=>faqData.mainEntity.some(item=>item.name===q)),'FAQ structured data must match visible questions');
 assert.ok(page.includes('https://portal.seg-social.gob.es/'),'Guide must link to official Importass');
 assert.ok(page.includes('Justificante de jornadas reales trabajadas'),'Guide must cover agricultural real workdays');
 assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/es/procedimientos-y-servicios/personas/proteccion-por-desempleo/consultas'),'Guide must link directly to official SEPE consultations');
