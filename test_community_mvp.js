@@ -80,5 +80,6 @@ assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function mus
 assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator content transitions must be allowlisted');
 assert.ok(client.includes("view==='signup'?12:8")&&client.includes('passwordTooShort'),'New account passwords must require 12 characters while preserving existing sign-in compatibility');
 assert.ok(client.includes('data-password-toggle')&&client.includes("input.type=reveal?'text':'password'"),'Password fields must offer show/hide controls');
+assert.ok(client.includes('preferred_language:lang()')&&client.includes('preferred_language:lang()')&&client.includes('savePreferredLanguage()'),'Signup and subsequent logins/language changes must persist the chosen email language in user metadata');
 assert.ok(client.includes('minlength="12"')&&client.includes('passwordHelp'),'Signup and password recovery must explain the stronger password requirement');
 console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
