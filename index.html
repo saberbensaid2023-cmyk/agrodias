@@ -3524,7 +3524,7 @@ function openProfessionalReport(){
   const primary=makeSequence(0);track.append(primary);
   for(let i=0;i<afterCopies;i++)track.append(makeSequence(beforeCopies+i+1));
   track.dataset.primarySequenceIndex=String(beforeCopies);
-  track.style.left=rtl?(viewportWidth-cycleWidth-beforeCopies*cycleWidth)+'px':(-cycleWidth)+'px';
+  track.style.left=rtl?(viewportWidth-cycleWidth-beforeCopies*cycleWidth)+'px':'0px';
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){track.dataset.animationState='reduced-motion';track.style.transform='none';return}
   const duration=Math.max(8000,Math.round(cycleWidth/48*1000));
   const frames=rtl
