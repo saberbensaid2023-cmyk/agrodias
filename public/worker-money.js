@@ -107,8 +107,8 @@
           $('salaryReminderStatus').textContent=t('reminderToday');
           window.dispatchEvent(new CustomEvent('agro:daily-reminder'));
           if('Notification'in window&&Notification.permission==='granted'){
-            const notice=new Notification('AgroDías',{body:t('reminderToday'),tag:'agrodias-daily-work'});
-            notice.onclick=()=>{window.focus();window.dispatchEvent(new CustomEvent('agro:open-daily-check'));notice.close();};
+            if('serviceWorker'in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification('AgroDías',{body:t('reminderToday'),tag:'agrodias-daily-work',data:{url:'/?dailyWorkCheck=1#agroPageWorker'}})).catch(()=>{const notice=new Notification('AgroDías',{body:t('reminderToday'),tag:'agrodias-daily-work'});notice.onclick=()=>{window.focus();window.dispatchEvent(new CustomEvent('agro:open-daily-check'));notice.close();};});}
+            else {const notice=new Notification('AgroDías',{body:t('reminderToday'),tag:'agrodias-daily-work'});notice.onclick=()=>{window.focus();window.dispatchEvent(new CustomEvent('agro:open-daily-check'));notice.close();};}
           }
         }
         scheduleReminder();
