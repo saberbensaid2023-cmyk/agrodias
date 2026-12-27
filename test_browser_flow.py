@@ -1757,6 +1757,7 @@ with sync_playwright() as p:
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
                     trackDirection:style.direction, flexDirection:style.flexDirection,
+                    sequenceDirection:getComputedStyle(sequence).direction,
                     anchorDirection:anchor.dir, copyCount:el.children.length,
                     cycleWidth:el.children[0].getBoundingClientRect().width,
                     viewportWidth:viewport.width,
@@ -1769,6 +1770,7 @@ with sync_playwright() as p:
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['trackDirection'] == 'ltr', (lang, state)
             assert state['flexDirection'] == ('row-reverse' if lang == 'ar' else 'row'), (lang, state)
+            assert state['sequenceDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['copyCount'] >= 2 and state['cycleWidth'] > 0, (lang, state)
             assert state['duration'] >= 8000, (lang, state)
