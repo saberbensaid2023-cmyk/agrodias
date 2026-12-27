@@ -126,9 +126,26 @@ function bootCommunity() {
   let authView = 'welcome';
   let entryView = 'login';
   let entryMessage = '';
+  function syncHeaderAccount(){
+    const login=document.getElementById('headerLogin');
+    const signup=document.getElementById('headerSignup');
+    const profile=document.getElementById('headerProfile');
+    if(login)login.hidden=!!user;
+    if(signup)signup.hidden=!!user;
+    if(profile)profile.hidden=!user;
+  }
+  function showHeaderAccount(view){
+    document.querySelector('[data-nav="home"]')?.click();
+    setTimeout(()=>{renderEntry(view);entryRoot?.scrollIntoView({behavior:'smooth',block:'center'});},0);
+  }
+  document.getElementById('headerLogin')?.addEventListener('click',()=>showHeaderAccount('login'));
+  document.getElementById('headerSignup')?.addEventListener('click',()=>showHeaderAccount('signup'));
+  document.getElementById('headerProfile')?.addEventListener('click',()=>openCommunity('welcome'));
+
   function renderEntry(view=entryView) {
     if (!entryRoot) return;
     entryView = view;
+    syncHeaderAccount();
     const copy = {
       es:{title:'Tu cuenta AgroDías',lead:'Entra para guardar tu información y acceder a tu espacio personal.',name:'Nombre visible',guest:'También puedes seguir navegando sin registrarte.',forgot:'¿Has olvidado tu contraseña?',signed:'Has iniciado sesión como',open:'Abrir mi cuenta',emailBlocked:'El servicio gratuito de correo de Supabase todavía no permite enviar confirmaciones a todas las direcciones. Para abrir el registro al público tendremos que conectar un remitente verificado.'},
       ar:{title:'حسابك في AgroDías',lead:'سجّل الدخول لحفظ معلوماتك والوصول إلى مساحتك الشخصية.',name:'الاسم الظاهر',guest:'يمكنك أيضاً مواصلة التصفح دون إنشاء حساب.',forgot:'هل نسيت كلمة المرور؟',signed:'لقد سجلت الدخول باسم',open:'افتح حسابي',emailBlocked:'خدمة البريد المجانية في Supabase لا تسمح حالياً بإرسال رسائل التأكيد إلى جميع العناوين. قبل فتح التسجيل للجميع، يجب ربط مرسل بريد موثّق.'},
