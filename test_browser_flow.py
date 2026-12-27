@@ -1743,7 +1743,7 @@ with sync_playwright() as p:
                 animation.pause();
                 animation.currentTime = 0;
                 const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
-                const sequence = rtl ? el.children[0] : el.children[1];
+                const sequence = el.children[0];
                 const anchor = sequence?.querySelector('a');
                 const text = anchor?.firstChild;
                 if (!text) return {missingFirstWord:true};
@@ -1799,9 +1799,9 @@ with sync_playwright() as p:
                     return range.getBoundingClientRect().left;
                 };
                 animation.currentTime = duration - 1;
-                const before = wordLeft(rtl ? 1 : 0);
+                const before = wordLeft(1);
                 animation.currentTime = duration + 1;
-                const after = wordLeft(rtl ? 0 : 1);
+                const after = wordLeft(0);
                 animation.play();
                 return {jump:Math.abs(after-before),before,after};
             }""")
