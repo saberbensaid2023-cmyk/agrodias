@@ -714,6 +714,23 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#publishedJobsResultSummary')?.textContent.includes('Ofertas con ubicación precisa que coinciden con tus filtros: 19')", timeout=10000)
         print('PASS: manual Madrid search and 25 km radius work without GPS')
 
+        # Saved job radar stores the chosen filters locally and detects newly matching listings.
+        page.evaluate("window.Notification.requestPermission = () => Promise.resolve('denied')")
+        page.locator('#publishedJobsMunicipality').fill('Madrid')
+        page.locator('#publishedJobsCitySearch').click()
+        page.wait_for_function("document.querySelector('#publishedJobsProvince')?.value === 'Madrid' && document.querySelector('#publishedJobsResults')?.innerText.includes('Operario en Madrid')", timeout=10000)
+        page.locator('#jobRadarSaveButton').click()
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_job_radar_v1') || 'null')?.filters?.publishedJobsMunicipality === 'Madrid'", timeout=5000)
+        saved_radar = page.evaluate("JSON.parse(localStorage.getItem('agrodias_job_radar_v1'))")
+        assert saved_radar['filters']['publishedJobsProvince'] == 'Madrid' and saved_radar['filters']['publishedJobsSector'] == 'all', saved_radar
+        page.evaluate("""() => window.dispatchEvent(new CustomEvent('agro:job-radar-results', {
+            detail: { jobs: [{ id: 'https://jobs.example.test/new-madrid-offer', title: 'Nueva oferta de prueba', url: 'https://jobs.example.test/new-madrid-offer' }] }
+        }))""")
+        page.wait_for_function("document.querySelector('#jobRadarSavedStatus')?.textContent.includes('1 oferta nueva')", timeout=5000)
+        page.locator('#jobRadarRemoveButton').click()
+        assert page.evaluate("localStorage.getItem('agrodias_job_radar_v1')") is None
+        print('PASS: saved job radar stores filters, detects new matches and can be removed')
+
         nationwide_cities = [
             ('Madrid', 'Madrid'), ('Barcelona', 'Barcelona'), ('Valencia', 'Valencia'),
             ('Zaragoza', 'Zaragoza'), ('Bilbao', 'Bizkaia'), ('Palma', 'Illes Balears'),
