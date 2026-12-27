@@ -777,9 +777,10 @@ with sync_playwright() as p:
         print('PASS: deleting the entry currently being edited clears the form and edit state')
         # The monthly-entry form remains an optional details panel inside My records.
         assert page.locator('#workerTabDays #workJourney').count() == 1
-        assert page.locator('#workerTabDays #workRecordsDetails').count() == 1
+        assert page.locator('#workerTabCompanies #workRecordsDetails').count() == 1
         assert page.locator('#workerTabDays #auditHistory').count() == 1
         page.locator('#openMonthlyRecord').click()
+        assert page.locator('#workerTabButtonCompanies').get_attribute('aria-selected') == 'true'
         assert page.locator('#workRecordsDetails').evaluate('(el) => el.open')
         assert page.locator('#entryForm').is_visible()
         assert page.locator('#company').evaluate('(el) => document.activeElement === el')
@@ -1150,7 +1151,8 @@ with sync_playwright() as p:
         navigate(page, 'daily')
         assert not page.locator('#workerTabDays').is_hidden()
         assert page.locator('#workerTabDays #dailyWorkLog').count() == 1
-        assert page.locator('#workerTabDays #workRecordsDetails').count() == 1
+        assert page.locator('#workerTabDays #workRecordsDetails').count() == 0
+        assert page.locator('#workerTabCompanies #workRecordsDetails').count() == 1
         page.locator('#workerTabButtonPay').click()
         assert not page.locator('#workerTabPay').is_hidden()
         assert page.locator('#workerTabPay #salaryTracker').count() == 1
