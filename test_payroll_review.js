@@ -12,7 +12,7 @@ for(const item of ['name="description"','rel="canonical"','BreadcrumbList','FAQP
 for(const lang of ['Español','العربية','English','Français'])assert.ok(page.includes(lang),'Missing language '+lang);
 for(const key of ['title','calcTitle','grossLabel','deductionsLabel','netLabel','bankLabel','convenioTitle','privacyTitle','mathOk','mathDiff'])assert.ok(page.includes(key+':'),'Missing localized key '+key);
 for(const url of ['https://ccncc.mites.gob.es/ayuda-al-ciudadano','https://expinterweb.mites.gob.es/regcon/pub/buscadorTextos','https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'])assert.ok(page.includes(url),'Missing official source '+url);
-assert.ok(page.includes('window.AgroDiasPayrollReview={evaluateReview}'),'Calculator test interface must be exposed');
+assert.ok(page.includes('window.AgroDiasPayrollReview={evaluateReview}'),'Calculator test interface must be exposed');\nassert.ok(['Compara los días solo','قارن الأيام فقط','Compare days only','Comparez les jours uniquement'].every(value=>page.includes(value)),'Day comparison must warn about mismatched measures');
 assert.ok(page.includes('No se guardan en una cuenta ni se envían a AgroDías'),'Privacy disclosure missing');
 assert.ok(hub.includes('/revisar-nomina-y-convenio-espana/'),'Tools hub must link to payroll review');
 assert.ok(sitemap.includes('https://agrodias.es/revisar-nomina-y-convenio-espana/'),'Sitemap missing payroll review');

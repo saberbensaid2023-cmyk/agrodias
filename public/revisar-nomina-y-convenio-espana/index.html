@@ -100,7 +100,9 @@ form.addEventListener('submit',event=>{
  rows.replaceChildren();
  const labels={math:[d.mathOk,d.mathDiff],bank:[d.bankOk,d.bankDiff],expected:[d.expectedOk,d.expectedDiff],days:[d.daysOk,d.daysDiff]};
  const names={math:d.grossShort+' − '+d.deductionsShort+' − '+d.netShort,bank:d.bankShort+' − '+d.netShort,expected:d.grossShort+' − '+d.expectedShort,days:d.payrollDaysShort+' − '+d.ownDaysShort};
- const report=[d.reportTitle,document.getElementById('period').value?d.periodLabel+': '+document.getElementById('period').value:'',d.grossShort+': '+money(values.gross),d.deductionsShort+': '+money(values.deductions),d.netShort+': '+money(values.net),d.bankShort+': '+money(values.bank)];\n if(values.expected!=='')report.push(d.expectedShort+': '+money(Number(values.expected)));\n if(values.payrollDays!==''&&values.ownDays!=='')report.push(d.payrollDaysShort+': '+values.payrollDays+' · '+d.ownDaysShort+': '+values.ownDays);
+ const report=[d.reportTitle,document.getElementById('period').value?d.periodLabel+': '+document.getElementById('period').value:'',d.grossShort+': '+money(values.gross),d.deductionsShort+': '+money(values.deductions),d.netShort+': '+money(values.net),d.bankShort+': '+money(values.bank) ];
+ if(values.expected!=='')report.push(d.expectedShort+': '+money(Number(values.expected)));
+ if(values.payrollDays!==''&&values.ownDays!=='')report.push(d.payrollDaysShort+': '+values.payrollDays+' · '+d.ownDaysShort+': '+values.ownDays);
  for(const check of checks){
   const line=document.createElement('div');line.className='result-row';
   const strong=document.createElement('strong');strong.textContent=names[check.id];line.appendChild(strong);
