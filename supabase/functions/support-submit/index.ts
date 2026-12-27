@@ -26,16 +26,33 @@ Deno.serve(async (request: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return respond({ error: "Support service is temporarily unavailable." }, 503, origin);
-  // Enforce the limit on bytes actually read, not the optional Content-Length
-  // header, which may be absent on streamed/chunked requests.
+  // Read at most 9,001 bytes. Checking size after request.text() would
+  // still buffer an arbitrarily large body before rejecting it.
   let rawBody: string;
   try {
-    rawBody = await request.text();
+    if (!request.body) return respond({ error: "Invalid request." }, 400, origin);
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > 9000) {
+        await reader.cancel();
+        return respond({ error: "Message is too large." }, 413, origin);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     return respond({ error: "Invalid request." }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).byteLength > 9000) {
-    return respond({ error: "Message is too large." }, 413, origin);
   }
   let body: Record<string, unknown>;
   try {
