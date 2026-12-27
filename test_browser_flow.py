@@ -794,9 +794,11 @@ with sync_playwright() as p:
         # Configure a day-paid profile once and record a normal day from the reminder.
         page.evaluate("localStorage.removeItem('agrodias_work_profile_v1'); localStorage.removeItem('agrodias_daily_attendance_v1'); localStorage.removeItem('agrodias_salary_tracker_v1')")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_selector('#dailyWorkProfile', timeout=10000)
+        page.wait_for_selector('#dailyWorkProfile', state='attached', timeout=10000)
         navigate(page, 'daily')
         page.evaluate("setWorkerTab('pay')")
+        if page.locator('#workProfileForm').is_hidden():
+            page.locator('#workProfileEdit').click()
         page.locator('input[name="workProfileMethod"][value="day"]').check()
         page.locator('#workProfileCompany').fill('Finca de prueba')
         page.locator('#workProfileDailyRate').fill('45')
@@ -816,7 +818,7 @@ with sync_playwright() as p:
         # Reconfigure the same tracker for piece-rate work without creating a separate log.
         page.evaluate("localStorage.removeItem('agrodias_salary_tracker_v1'); localStorage.removeItem('agrodias_daily_attendance_v1')")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_selector('#dailyWorkProfile', timeout=10000)
+        page.wait_for_selector('#dailyWorkProfile', state='attached', timeout=10000)
         navigate(page, 'daily')
         page.evaluate("setWorkerTab('pay')")
         page.locator('#workProfileEdit').click()
