@@ -12,6 +12,10 @@ assert.ok(page.includes('BreadcrumbList')&&page.includes('FAQPage'),'Guide must 
 assert.ok(page.includes('https://portal.seg-social.gob.es/'),'Guide must link to official Importass');
 assert.ok(page.includes('Justificante de jornadas reales trabajadas'),'Guide must cover agricultural real workdays');
 assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/es/procedimientos-y-servicios/personas/proteccion-por-desempleo/consultas'),'Guide must link directly to official SEPE consultations');
+assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/empleo/tramites-demanda.html'),'Guide must link to official jobseeker registration instructions');
+assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/proteccion-por-desempleo/solicitud-de-prestaciones/sede-virtual/'),'Guide must link to official unemployment benefit application');
+assert.ok(page.includes('https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/proteccion-por-desempleo/cita-previa-acceso-cp.html'),'Guide must link to official SEPE appointments');
+assert.ok(page.includes('Solicitud de renta agraria')&&page.includes('Solicitud de subsidio agrícola'),'Guide must cover the specific agrarian unemployment procedures');
 assert.ok(page.includes('el trabajador no crea ni emite su propio certificado de empresa'),'Guide must explain that the employer sends the company certificate');
 assert.ok(page.includes('https://clave.gob.es/registro/como-puedo-registrarme'),'Guide must link directly to Cl@ve registration');
 assert.ok(page.includes('https://www.sede.fnmt.gob.es/certificados/persona-fisica'),'Guide must link to FNMT natural-person certificate');
@@ -20,7 +24,7 @@ assert.ok(page.includes('https://sede.administracionespublicas.gob.es/ayuda/faq/
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/infoext2/'),'Guide must link to immigration case status');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/'),'Guide must link to Mercurio/electronic administration');
 assert.ok(page.includes('No entregues tus contraseñas')&&page.includes('no se compra a intermediarios')&&page.includes('No hay citas disponibles'),'Guide must warn against credential sharing and paid appointment scams');
-assert.ok((page.match(/<article class="tile">/g)||[]).length>=12,'Guide must provide a broad set of important worker procedures');
+assert.ok((page.match(/<article class="tile">/g)||[]).length >=16,'Guide must provide a broad set of important worker procedures');
 assert.ok(sitemap.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be in XML sitemap');
 assert.ok(llms.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be discoverable in llms.txt');
 assert.ok(home.includes('/tramites-documentos-trabajadores-espana/'),'Homepage guide links must expose the new resource');
