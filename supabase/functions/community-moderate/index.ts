@@ -102,34 +102,38 @@ Deno.serve(async (request: Request) => {
     return json({ listings: listings.data ?? [], posts: posts.data ?? [], comments: comments.data ?? [], reports: enrichedReports }, 200, origin);
   }
 
-  let payload: { kind?: string; id?: string; status?: string };
-  try { payload = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
-  if (!["listing", "post", "comment", "report"].includes(payload.kind ?? "") ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(payload.id ?? ""))) {
+  const parsedBody = await readBoundedJson(request);
+  if (parsedBody.status) return json({ error: parsedBody.status === 413 ? "Request is too large" : "Invalid JSON" }, parsedBody.status, origin);
+  const payload = parsedBody.value!;
+  const kind = String(kind ?? "");
+  const id = String(id ?? "");
+  const status = String(status ?? "");
+  if (!["listing", "post", "comment", "report"].includes(kind) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return json({ error: "Invalid moderation action" }, 400, origin);
   }
 
-  if (payload.kind === "report") {
-    if (!["reviewed", "remove_reported"].includes(String(payload.status ?? ""))) return json({ error: "Invalid report action" }, 400, origin);
+  if (kind === "report") {
+    if (!["reviewed", "remove_reported"].includes(String(status ?? ""))) return json({ error: "Invalid report action" }, 400, origin);
     const { data: report, error: reportError } = await admin.from("community_reports")
-      .select("id,listing_id,post_id,comment_id,reviewed_at").eq("id", payload.id).is("reviewed_at", null).maybeSingle();
+      .select("id,listing_id,post_id,comment_id,reviewed_at").eq("id", id).is("reviewed_at", null).maybeSingle();
     if (reportError || !report) return json({ error: "Report was already reviewed or does not exist" }, 404, origin);
-    if (payload.status === "remove_reported") {
+    if (status === "remove_reported") {
       const target = report.listing_id ? ["community_listings", report.listing_id] :
         report.post_id ? ["community_posts", report.post_id] : ["community_comments", report.comment_id];
       const { error } = await admin.from(target[0]).update({ status: "removed", updated_at: new Date().toISOString() }).eq("id", target[1]);
       if (error) return json({ error: "Could not remove reported content" }, 500, origin);
     }
-    const { error } = await admin.from("community_reports").update({ reviewed_at: new Date().toISOString() }).eq("id", payload.id).is("reviewed_at", null);
+    const { error } = await admin.from("community_reports").update({ reviewed_at: new Date().toISOString() }).eq("id", id).is("reviewed_at", null);
     if (error) return json({ error: "Could not mark report reviewed" }, 500, origin);
-    return json({ success: true, report_id: payload.id }, 200, origin);
+    return json({ success: true, report_id: id }, 200, origin);
   }
 
-  if (!["published", "hidden", "removed"].includes(String(payload.status ?? ""))) return json({ error: "Invalid content status" }, 400, origin);
-  const table = payload.kind === "listing" ? "community_listings" : payload.kind === "post" ? "community_posts" : "community_comments";
+  if (!["published", "hidden", "removed"].includes(String(status ?? ""))) return json({ error: "Invalid content status" }, 400, origin);
+  const table = kind === "listing" ? "community_listings" : kind === "post" ? "community_posts" : "community_comments";
   const { data, error } = await admin.from(table)
-    .update({ status: payload.status, updated_at: new Date().toISOString() })
-    .eq("id", payload.id)
+    .update({ status: status, updated_at: new Date().toISOString() })
+    .eq("id", id)
     .eq("status", "pending")
     .select("id,status")
     .maybeSingle();
