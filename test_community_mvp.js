@@ -105,6 +105,8 @@ assert.ok(client.includes("/functions/v1/community-account")&&client.includes("c
 assert.ok(accountFunction.includes('authClient.auth.getUser()')&&accountFunction.includes('/auth/v1/logout?scope=global')&&accountFunction.includes('admin.auth.admin.deleteUser(data.user.id)'),'Account deletion must verify the caller, revoke sessions and delete only that caller');
 assert.ok(accountFunction.includes('SUPABASE_SERVICE_ROLE_KEY'),'Account deletion must keep the privileged key server-side');
 assert.ok(accountFunction.includes('allowedOrigins.has(origin)')&&accountFunction.includes('Origin not allowed'),'Account deletion must reject unapproved browser origins');
+assert.ok(accountFunction.includes('readBoundedJson(request)')&&accountFunction.includes('totalBytes > maxBytes')&&accountFunction.includes('parsedBody.status === 413'),'Account deletion endpoint must stop streaming oversized JSON requests at a fixed byte limit');
+assert.ok(moderator.includes('readBoundedJson(request)')&&moderator.includes('totalBytes > maxBytes')&&moderator.includes('parsedBody.status === 413'),'Moderation endpoint must stop streaming oversized JSON requests at a fixed byte limit');
 assert.ok(moderator.includes('.eq("status", "pending")'),'Moderator function must only transition pending content');
 assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator content transitions must be allowlisted');
 assert.ok(client.includes('password.length<8')&&client.includes("passwordMin='8'")&&client.includes('minlength=\"8\"')&&client.includes('if(next.length<8)'),'New account and recovery passwords must require 8 characters while preserving existing sign-in compatibility');
