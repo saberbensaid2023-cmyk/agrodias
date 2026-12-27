@@ -31,7 +31,7 @@ assert.ok(html.includes("m==='kg'?0:num('salaryOvertime')"));
 assert.ok(html.includes("kg?w.quantityKg:w.quantityBox"));
 
 assert.ok(sw.includes("'/worker-money.js'"));
-assert.ok(sw.includes('agrodias-shell-v64'));
+assert.ok(sw.includes('agrodias-shell-v65'));
 assert.ok(moneyScript.includes('const dicts={'));
 assert.ok(moneyScript.includes("let reminder={enabled:false,time:'20:00'}"),'Daily reminder default must be 20:00');
 assert.ok(moneyScript.includes("if(reminder.time==='08:00'){reminder.time='20:00'"),'Previously stored default 08:00 must migrate to 20:00');
