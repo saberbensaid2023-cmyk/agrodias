@@ -3523,7 +3523,7 @@ function openProfessionalReport(){
     if(!viewportWidth||!headlineWidth)return;
     const distance=viewportWidth+headlineWidth+12;
     const duration=Math.max(10000,Math.round(distance/42*1000));
-    const from=rtl?0:-distance,to=rtl?-distance:0;
+    const from=0,to=rtl?-distance:distance;
     track.style.right=rtl?'0':'auto';track.style.left=rtl?'auto':'0';
     const animation=track.animate(
       [{transform:'translateY(-50%) translateX('+from+'px)'},{transform:'translateY(-50%) translateX('+to+'px)'}],
