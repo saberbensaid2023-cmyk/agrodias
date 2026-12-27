@@ -194,6 +194,8 @@ function bootCommunity() {
   }
 
   function renderAuth(view='welcome') {
+    // Once recovery starts, no ordinary auth render may replace the password form.
+    if(recoveryRequested && view!=='update-password') view='update-password';
     authView=view;
     const heading=view==='welcome'?t('welcomeTitle'):view==='login'?t('signin'):view==='signup'?t('signup'):view==='reset'?t('resetTitle'):t('updatePassword');
     const lead=view==='welcome'?t('welcomeLead'):view==='login'?t('authLead'):view==='signup'?t('profileLead'):view==='reset'?t('forgotPassword'):t('newPassword');
@@ -581,5 +583,5 @@ function bootCommunity() {
     user=data.session?.user||null;
     if(recoveryRequested && data.session){authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;}
     renderEntry();render();
-  }).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
+  }).catch(error=>{renderAuth(recoveryRequested?'update-password':'welcome');setStatus(errorMessage(error),true);});
 }
