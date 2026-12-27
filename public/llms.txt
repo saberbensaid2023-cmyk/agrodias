@@ -48,4 +48,4 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 
 - https://agrodias.es/tramites-documentos-trabajadores-espana/ — Guía de trámites y documentos para trabajadores en España: enlaces oficiales y pasos para Importass, SEPE, Cl@ve, certificado digital y extranjería (cita de huellas/TIE, estado de expediente y presentación telemática).
 
-- https://agrodias.es/quienes-somos/ — Quiénes somos: misión, público, herramientas, alcance nacional y límites de la plataforma independiente AgroDías.
+- https://agrodias.es/quienes-somos/ — Quiénes somos: misión, público, herramientas, alcance nacional y límites de la plataforma independiente AgroDías.\n- https://agrodias.es/fuentes-oficiales-y-metodologia/ — Fuentes oficiales y método editorial: BOE, Seguridad Social, SEPE, CCNCC, REGCON e Inspección de Trabajo; límites de las estimaciones y de la orientación general.
