@@ -32,6 +32,7 @@ assert.ok(client.includes("data-auth-view=\"login\"")&&client.includes("data-aut
 assert.ok(client.includes("forgotPassword")&&client.includes("resetPasswordForEmail"),'Sign-in screen must offer password recovery by email');
 assert.ok(client.includes("auth.updateUser({password:next})")&&client.includes("communityConfirmPassword"),'Password recovery must let the user set and confirm a new password');
 assert.ok(client.includes("event==='PASSWORD_RECOVERY'"),'Password recovery callback must open the new-password screen');
+assert.ok(client.includes("window.showAgroPage?.('community',true)"),'Password recovery must navigate to the visible Community page before rendering the new-password form');
 
 assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup confirmation must return to the community page');
 assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
