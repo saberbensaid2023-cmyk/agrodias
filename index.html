@@ -3452,11 +3452,12 @@ function initAgroPages(){
  applyAgroPageLanguage();
  $('#language')?.addEventListener('change',applyAgroPageLanguage);
  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',applyAgroPageLanguage));
+ const isPasswordRecoveryRoute=()=>new URLSearchParams(location.search).get('auth')==='recovery';
  const match=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Community)$/);
- showAgroPage(match?match[1].toLowerCase():'home',false);
+ showAgroPage(isPasswordRecoveryRoute()?'community':match?match[1].toLowerCase():'home',false);
  window.addEventListener('hashchange',()=>{
   const route=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Community)$/);
-  showAgroPage(route?route[1].toLowerCase():'home',Boolean(route));closeMenu(true);
+  showAgroPage(isPasswordRecoveryRoute()?'community':route?route[1].toLowerCase():'home',Boolean(route));closeMenu(true);
  });
 }
 initAgroPages();
