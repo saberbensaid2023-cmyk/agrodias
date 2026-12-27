@@ -1725,7 +1725,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
-            ('es','Primera noticia de prueba','Resumen español de prueba','ÚLTIMA HORA'),
+            ('es','España aprueba una nueva medida para trabajadores agrícolas','El Gobierno anuncia una nueva medida para el empleo agrícola en España.','ÚLTIMA HORA'),
             ('en','English test headline','English test summary','BREAKING NEWS'),
             ('fr','Titre français de test','Résumé français de test','DERNIÈRES INFOS')
         ]:
