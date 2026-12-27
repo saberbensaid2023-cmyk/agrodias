@@ -74,13 +74,14 @@ Deno.serve(async (request: Request) => {
   });
 
   if (request.method === "GET") {
-    const [listings, posts, comments, reports] = await Promise.all([
+    const [listings, posts, comments, reports, jobReports] = await Promise.all([
       admin.from("community_listings").select("id,listing_type,title,body,province_code,municipality,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(50),
       admin.from("community_posts").select("id,topic,title,body,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(50),
       admin.from("community_comments").select("id,listing_id,post_id,body,created_at").eq("status", "pending").order("created_at", { ascending: true }).limit(100),
-      admin.from("community_reports").select("id,listing_id,post_id,comment_id,reason,created_at").is("reviewed_at", null).order("created_at", { ascending: true }).limit(100)
+      admin.from("community_reports").select("id,listing_id,post_id,comment_id,reason,created_at").is("reviewed_at", null).order("created_at", { ascending: true }).limit(100),
+      admin.from("external_job_reports").select("id,job_url,job_title,job_source,reason,created_at").eq("review_status", "pending").order("created_at", { ascending: true }).limit(100)
     ]);
-    if (listings.error || posts.error || comments.error || reports.error) return json({ error: "Could not load moderation queue" }, 500, origin);
+    if (listings.error || posts.error || comments.error || reports.error || jobReports.error) return json({ error: "Could not load moderation queue" }, 500, origin);
     const reportRows = reports.data ?? [];
     const listingIds = reportRows.map((x: { listing_id: string | null }) => x.listing_id).filter(Boolean);
     const postIds = reportRows.map((x: { post_id: string | null }) => x.post_id).filter(Boolean);
@@ -99,18 +100,29 @@ Deno.serve(async (request: Request) => {
       ...x,
       reported_content: targets.get(x.listing_id ?? x.post_id ?? x.comment_id ?? "") ?? null
     }));
-    return json({ listings: listings.data ?? [], posts: posts.data ?? [], comments: comments.data ?? [], reports: enrichedReports }, 200, origin);
+    return json({ listings: listings.data ?? [], posts: posts.data ?? [], comments: comments.data ?? [], reports: enrichedReports, job_reports: jobReports.data ?? [] }, 200, origin);
   }
 
   const parsedBody = await readBoundedJson(request);
   if (parsedBody.status) return json({ error: parsedBody.status === 413 ? "Request is too large" : "Invalid JSON" }, parsedBody.status, origin);
   const payload = parsedBody.value!;
-  const kind = String(kind ?? "");
-  const id = String(id ?? "");
-  const status = String(status ?? "");
-  if (!["listing", "post", "comment", "report"].includes(kind) ||
+  const kind = String(payload.kind ?? "");
+  const id = String(payload.id ?? "");
+  const status = String(payload.status ?? "");
+  if (!["listing", "post", "comment", "report", "job_report"].includes(kind) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return json({ error: "Invalid moderation action" }, 400, origin);
+  }
+
+  if (kind === "job_report") {
+    if (!["reviewed", "dismissed"].includes(status)) return json({ error: "Invalid job report action" }, 400, origin);
+    const { data, error } = await admin.from("external_job_reports")
+      .update({ review_status: status, reviewed_at: new Date().toISOString() })
+      .eq("id", id).eq("review_status", "pending")
+      .select("id,review_status").maybeSingle();
+    if (error) return json({ error: "Could not update job report" }, 500, origin);
+    if (!data) return json({ error: "Job report was already reviewed or does not exist" }, 404, origin);
+    return json({ success: true, job_report: data }, 200, origin);
   }
 
   if (kind === "report") {
