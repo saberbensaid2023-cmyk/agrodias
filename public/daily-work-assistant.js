@@ -135,7 +135,7 @@
       const count=before.length;
       queueMicrotask(()=>{
         const after=(read('agrodias_salary_tracker_v1')||{}).days||[];
-        if(after.length>count)submitDailyLog(after[after.length-1],true);
+        if(after.length>count)syncDailyLog(after[after.length-1],true);
       });
     },true);
     const overlay=document.createElement('div');
