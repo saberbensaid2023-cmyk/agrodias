@@ -97,3 +97,30 @@
 
 .community-password-row{display:flex;align-items:stretch;gap:7px;min-width:0}.community-password-row input{flex:1;min-width:0}.community-password-toggle{flex:0 0 auto;min-width:72px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#f2f6f2;color:#234536;font:inherit;font-weight:750}.community-password-help{margin:5px 0 0;color:var(--muted);font-size:.78rem;line-height:1.45}
 @media(max-width:420px){.community-password-row{flex-wrap:wrap}.community-password-toggle{min-height:44px}}
+
+
+/* Account access is visible on the first screen; public browsing remains open. */
+#communityEntry{margin:0 0 14px;min-width:0}
+.community-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.08fr);gap:18px;align-items:center;padding:clamp(16px,2.5vw,24px);border:1px solid #cddfd1;border-radius:17px;background:linear-gradient(125deg,#f7fbf7,#fff);box-shadow:var(--shadow);min-width:0}
+.community-entry-intro{display:flex;align-items:center;gap:14px;min-width:0}
+.community-entry-intro .community-auth-mark{flex:0 0 54px;margin:0}
+.community-entry-intro h2{margin:0 0 5px;color:#183d2d;font-size:1.16rem}
+.community-entry-intro p{margin:0 0 5px;color:#53685b;font-size:.88rem;line-height:1.5}
+.community-entry-intro small{color:#65776b;font-size:.78rem}
+.community-entry-main{min-width:0}
+.community-entry-tabs{display:flex;gap:6px;padding:4px;margin-bottom:9px;border-radius:10px;background:#edf3ed}
+.community-entry-tabs button{flex:1;min-height:39px;border:0;border-radius:8px;background:transparent;color:#36594a;font:inherit;font-weight:750;cursor:pointer}
+.community-entry-tabs button.active{background:#fff;color:#15583c;box-shadow:0 2px 7px #173e3218}
+.community-entry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.community-entry-form .community-field{min-width:0}
+.community-entry-form .community-entry-name-field{grid-column:1/-1}
+.community-entry-form .community-field label{font-size:.77rem}
+.community-entry-form .community-field input{min-height:43px;padding:9px 10px}
+.community-entry-form .community-password-row{gap:5px}
+.community-entry-form .community-password-toggle{min-width:62px;padding:6px 8px}
+.community-entry-form>.btn{grid-column:1/-1;width:100%;min-height:45px}
+.community-entry-main>.community-auth-link{padding:7px 4px;min-height:35px}
+.community-entry .community-status{margin-top:8px;text-align:start}
+.community-entry-signed{grid-template-columns:1fr auto}
+.community-entry-signed p{margin:5px 0 0;color:#586b60;font-size:.86rem}
+@media(max-width:760px){.community-entry{grid-template-columns:1fr;gap:12px}.community-entry-intro{align-items:flex-start}.community-entry-form{grid-template-columns:1fr}.community-entry-form .community-entry-name-field{grid-column:auto}.community-entry-signed{grid-template-columns:1fr}.community-entry-signed .btn{width:100%}}
