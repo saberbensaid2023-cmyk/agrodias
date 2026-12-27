@@ -12,7 +12,7 @@ for(const path of ['public/quienes-somos/index.html','public/transparencia-y-seg
   assert.ok(fs.readFileSync(path,'utf8').includes('/contacto/'),'Contact page must be discoverable from '+path);
 }
 assert.ok(fn.includes('cf-connecting-ip') && !/request\.headers\.get\(['"]x-forwarded-for['"]\)/.test(fn) && !/request\.headers\.get\(['"]x-real-ip['"]\)/.test(fn),'Support endpoint must use the trusted Cloudflare client-IP header and reject spoofable forwarding-header fallbacks');
-assert.ok(fn.includes('await request.text()') && fn.includes('TextEncoder().encode(rawBody).byteLength > 9000'),'Support endpoint must enforce the actual request body byte size even when Content-Length is absent');
+assert.ok(fn.includes('request.body.getReader()') && fn.includes('totalBytes > 9000') && fn.includes('await reader.cancel()') && !fn.includes('await request.text()'),'Support endpoint must stop streaming and cancel as soon as the actual request body exceeds 9 KB');
 assert.ok(fn.includes('body.website') && fn.includes('rate_limit'),'Support endpoint must include a honeypot and server-side rate limiting');
 assert.ok(fn.includes('message.length > 4000') && fn.includes('email.length > 254'),'Support endpoint must validate field lengths');
 assert.ok(migration.includes('enable row level security') && migration.includes('revoke all on function'),'Support storage and submission RPC must be private');
