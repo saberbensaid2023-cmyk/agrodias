@@ -1766,6 +1766,7 @@ with sync_playwright() as p:
                 const x1 = new DOMMatrixReadOnly(style.transform).m41;
                 await new Promise(resolve => setTimeout(resolve, 350));
                 const x2 = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+                const visible = anchors.map(a => ({text:a.textContent,rect:a.getBoundingClientRect()})).filter(a => a.rect.right > viewport.left && a.rect.left < viewport.right);
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
                     anchorDirection:first?.dir,
@@ -1776,6 +1777,7 @@ with sync_playwright() as p:
                     firstTitle:first?.textContent,
                     secondSequenceTitle:anchors[Math.floor(anchors.length/2)]?.textContent,
                     viewport:{left:viewport.left,right:viewport.right},
+                    visibleStart:visible[0]?{text:visible[0].text,left:visible[0].rect.left,right:visible[0].rect.right}:null,
                     delta:x2-x1
                 };
             }""")
@@ -1785,6 +1787,11 @@ with sync_playwright() as p:
             assert state['animationName'] == ('agroNewsScrollRtl' if lang == 'ar' else 'agroNewsScrollLtr'), (lang, state)
             assert state['duplicateCount'] >= 2 and state['firstTitle'] == state['secondSequenceTitle'], (lang, state)
             assert (state['delta'] < -0.5 if lang == 'ar' else state['delta'] > 0.5), (lang, state)
+            assert state['visibleStart'] and state['visibleStart']['text'] == headline, (lang, state)
+            if lang == 'ar':
+                assert state['visibleStart']['right'] >= state['viewport']['right'] - 110, (lang, state)
+            else:
+                assert state['visibleStart']['left'] <= state['viewport']['left'] + 110, (lang, state)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
             ticker.locator('a').first.evaluate('(el) => el.click()')
