@@ -1693,7 +1693,8 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
-        assert page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches})').then(x => x.count === 1 && x.state === 'paused' && !x.reduced)
+        ticker_pause = page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches})')
+        assert ticker_pause['count'] == 1 and ticker_pause['state'] == 'paused' and not ticker_pause['reduced'], ticker_pause
         page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
