@@ -19,15 +19,34 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (request.method !== "POST") return respond({ error: "Method not allowed" }, 405, origin);
   if (!request.headers.get("apikey")) return respond({ error: "API key required" }, 401, origin);
-  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  // Hosted Supabase Edge Functions are fronted by Cloudflare. Do not trust
+  // x-forwarded-for: callers can prepend forged values to that header.
+  const ip = request.headers.get("cf-connecting-ip");
   if (!ip) return respond({ error: "Request could not be verified. Please try again." }, 400, origin);
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return respond({ error: "Support service is temporarily unavailable." }, 503, origin);
-  const size = Number(request.headers.get("content-length") || "0");
-  if (size > 9000) return respond({ error: "Message is too large." }, 413, origin);
+  // Enforce the limit on bytes actually read, not the optional Content-Length
+  // header, which may be absent on streamed/chunked requests.
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return respond({ error: "Invalid request." }, 400, origin);
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 9000) {
+    return respond({ error: "Message is too large." }, 413, origin);
+  }
   let body: Record<string, unknown>;
-  try { body = await request.json(); } catch { return respond({ error: "Invalid request." }, 400, origin); }
+  try {
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return respond({ error: "Invalid request." }, 400, origin);
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return respond({ error: "Invalid request." }, 400, origin);
+  }
   if (typeof body.website === "string" && body.website.trim()) return respond({ success: true }, 200, origin);
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
