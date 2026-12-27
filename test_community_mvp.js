@@ -35,6 +35,10 @@ assert.ok(client.includes("event==='PASSWORD_RECOVERY'"),'Password recovery call
 assert.ok(client.includes("window.showAgroPage?.('community',false)"),'Password recovery must reveal the Community page without overwriting Supabase auth tokens in the URL fragment');
 assert.ok(client.includes("redirectTo:'https://agrodias.es/?auth=recovery'"),'Password reset must use a query marker so the SPA route does not collide with Supabase auth tokens in the URL fragment');
 assert.ok(client.includes("new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'")&&client.includes('if(recoveryRequested && data.session)'),'Initial page load must recover the password form when Supabase returns an existing recovery session');
+assert.ok(client.includes("if(recoveryRequested || authView==='update-password'){renderAuth('update-password');return;}") ,'Profile loading must never overwrite the password recovery form');
+assert.ok(client.includes("event==='PASSWORD_RECOVERY' || (recoveryRequested && session)"),'A recovery redirect that produces a session must show the password form even if the SDK event is reported as sign-in');
+assert.ok(client.includes("if(recoveryRequested || authView==='update-password'){window.showAgroPage?.('community',false);renderAuth('update-password');return;}") ,'Deferred sign-in rendering must not race with and replace the recovery form');
+assert.ok(client.includes('recoveryRequested=false;')&&client.includes("cleanUrl.searchParams.delete('auth')"),'Successful password change must clear the recovery state and route marker');
 
 assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup confirmation must return to the community page');
 assert.ok(client.includes('author:community_profiles!community_listings_author_id_fkey')&&client.includes('author:community_profiles!community_posts_author_id_fkey'),'Feeds must respect the profile visibility join');
