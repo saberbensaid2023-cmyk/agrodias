@@ -16,6 +16,36 @@ const headersFor = (origin: string | null) => ({
 const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: headersFor(origin) });
 
+async function readBoundedJson(request: Request, maxBytes = 4096): Promise<{ value?: Record<string, unknown>; status?: number }> {
+  if (!request.body) return { status: 400 };
+  try {
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { status: 400 };
+    return { value: parsed as Record<string, unknown> };
+  } catch {
+    return { status: 400 };
+  }
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin");
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
@@ -75,12 +105,12 @@ Deno.serve(async (request: Request) => {
   let payload: { kind?: string; id?: string; status?: string };
   try { payload = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
   if (!["listing", "post", "comment", "report"].includes(payload.kind ?? "") ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id ?? "")) {
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(payload.id ?? ""))) {
     return json({ error: "Invalid moderation action" }, 400, origin);
   }
 
   if (payload.kind === "report") {
-    if (!["reviewed", "remove_reported"].includes(payload.status ?? "")) return json({ error: "Invalid report action" }, 400, origin);
+    if (!["reviewed", "remove_reported"].includes(String(payload.status ?? ""))) return json({ error: "Invalid report action" }, 400, origin);
     const { data: report, error: reportError } = await admin.from("community_reports")
       .select("id,listing_id,post_id,comment_id,reviewed_at").eq("id", payload.id).is("reviewed_at", null).maybeSingle();
     if (reportError || !report) return json({ error: "Report was already reviewed or does not exist" }, 404, origin);
@@ -95,7 +125,7 @@ Deno.serve(async (request: Request) => {
     return json({ success: true, report_id: payload.id }, 200, origin);
   }
 
-  if (!["published", "hidden", "removed"].includes(payload.status ?? "")) return json({ error: "Invalid content status" }, 400, origin);
+  if (!["published", "hidden", "removed"].includes(String(payload.status ?? ""))) return json({ error: "Invalid content status" }, 400, origin);
   const table = payload.kind === "listing" ? "community_listings" : payload.kind === "post" ? "community_posts" : "community_comments";
   const { data, error } = await admin.from(table)
     .update({ status: payload.status, updated_at: new Date().toISOString() })
