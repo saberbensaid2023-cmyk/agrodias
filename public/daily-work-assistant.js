@@ -88,7 +88,8 @@
       $('salaryStandardHours').value=p.standardHours||7.5;
       $('salaryRate').value=p.boxRate||'';
       $('salaryDate').value=today();
-      $('salaryHours').value=p.standardHours||7.5;
+      $('salaryHours').value=p.method==='day'?(p.standardHours||7.5):'';
+      $('salaryOvertime').value='0';
       $('salaryQty').value='';
       $('salaryMethod').dispatchEvent(new Event('change',{bubbles:true}));
       const pieceRate=p.method==='box';
