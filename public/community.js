@@ -3,7 +3,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://zsvphxqnsimebobpioem.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yhJ5_dYjkncLt7-xVCoBIw_ntwqC3hY';
 const root = document.getElementById('communityApp');
-if (root) bootCommunity();
+const entryRoot = document.getElementById('communityEntry');
+if (root || entryRoot) bootCommunity();
 
 function bootCommunity() {
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -121,6 +122,67 @@ function bootCommunity() {
   const errorMessage = error => { console.error('AgroDias community:', error); return t('error'); };
 
   let authView = 'welcome';
+  let entryView = 'login';
+  let entryMessage = '';
+  function renderEntry(view=entryView) {
+    if (!entryRoot) return;
+    entryView = view;
+    const copy = {
+      es:{title:'Tu cuenta AgroDías',lead:'Entra para guardar tu información y acceder a tu espacio personal.',name:'Nombre visible',guest:'También puedes seguir navegando sin registrarte.',forgot:'¿Has olvidado tu contraseña?',signed:'Has iniciado sesión como',open:'Abrir mi cuenta',emailBlocked:'El servicio gratuito de correo de Supabase todavía no permite enviar confirmaciones a todas las direcciones. Para abrir el registro al público tendremos que conectar un remitente verificado.'},
+      ar:{title:'حسابك في AgroDías',lead:'سجّل الدخول لحفظ معلوماتك والوصول إلى مساحتك الشخصية.',name:'الاسم الظاهر',guest:'يمكنك أيضاً مواصلة التصفح دون إنشاء حساب.',forgot:'هل نسيت كلمة المرور؟',signed:'لقد سجلت الدخول باسم',open:'افتح حسابي',emailBlocked:'خدمة البريد المجانية في Supabase لا تسمح حالياً بإرسال رسائل التأكيد إلى جميع العناوين. قبل فتح التسجيل للجميع، يجب ربط مرسل بريد موثّق.'},
+      en:{title:'Your AgroDías account',lead:'Sign in to save your information and access your personal space.',name:'Display name',guest:'You can also keep browsing without an account.',forgot:'Forgot your password?',signed:'You are signed in as',open:'Open my account',emailBlocked:'Supabase’s free email service cannot yet send confirmations to every address. A verified sender must be connected before public registration opens.'},
+      fr:{title:'Votre compte AgroDías',lead:'Connectez-vous pour enregistrer vos informations et accéder à votre espace personnel.',name:'Nom affiché',guest:'Vous pouvez aussi continuer à naviguer sans compte.',forgot:'Mot de passe oublié ?',signed:'Vous êtes connecté en tant que',open:'Ouvrir mon compte',emailBlocked:'Le service e-mail gratuit de Supabase ne peut pas encore envoyer de confirmations à toutes les adresses. Un expéditeur vérifié devra être connecté avant l’ouverture publique des inscriptions.'}
+    };
+    const c=copy[lang()]||copy.es;
+    if (user) {
+      entryRoot.innerHTML='<section class="community-entry community-entry-signed"><div><strong>'+esc(c.title)+'</strong><p>'+esc(c.signed)+' <b>'+esc(user.user_metadata?.display_name||user.email||'')+'</b></p></div><button class="btn primary" type="button" id="communityEntryOpen">'+esc(c.open)+'</button></section>';
+      entryRoot.querySelector('#communityEntryOpen')?.addEventListener('click',()=>openCommunity('welcome'));
+      return;
+    }
+    const signup=view==='signup';
+    const name=signup?'<div class="community-field community-entry-name-field"><label for="communityEntryName">'+esc(c.name)+'</label><input id="communityEntryName" name="display_name" autocomplete="name" minlength="2" maxlength="60" required></div>':'';
+    const passwordMin=signup?'12':'8';
+    entryRoot.innerHTML='<section class="community-entry"><div class="community-entry-intro"><span class="community-auth-mark" aria-hidden="true">A</span><div><h2>'+esc(c.title)+'</h2><p>'+esc(c.lead)+'</p><small>'+esc(c.guest)+'</small></div></div><div class="community-entry-main"><div class="community-entry-tabs"><button type="button" data-entry-view="login" class="'+(!signup?'active':'')+'">'+esc(t('signin'))+'</button><button type="button" data-entry-view="signup" class="'+(signup?'active':'')+'">'+esc(t('signup'))+'</button></div><form id="communityEntryForm" class="community-entry-form">'+name+'<div class="community-field"><label for="communityEntryEmail">'+esc(t('email'))+'</label><input id="communityEntryEmail" type="email" autocomplete="email" maxlength="254" required></div><div class="community-field"><label for="communityEntryPassword">'+esc(t('password'))+'</label><div class="community-password-row"><input id="communityEntryPassword" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="'+passwordMin+'" maxlength="128" required><button class="community-password-toggle" type="button" data-password-toggle="communityEntryPassword" aria-pressed="false">'+esc(t('showPassword'))+'</button></div>'+(signup?'<p class="community-password-help">'+esc(t('passwordHelp'))+'</p>':'')+'</div><button class="btn primary" type="submit">'+esc(signup?t('signup'):t('signin'))+'</button></form><button class="community-auth-link" id="communityEntryForgot" type="button">'+esc(c.forgot)+'</button><div class="community-status" id="communityEntryStatus" role="status" aria-live="polite" '+(entryMessage?'':'hidden')+'>'+esc(entryMessage)+'</div></div></section>';
+    entryRoot.querySelectorAll('[data-entry-view]').forEach(button=>button.addEventListener('click',()=>{entryMessage='';renderEntry(button.dataset.entryView);}));
+    entryRoot.querySelectorAll('[data-password-toggle]').forEach(toggle=>toggle.addEventListener('click',()=>{const input=entryRoot.querySelector('#'+toggle.dataset.passwordToggle);if(!input)return;const reveal=input.type==='password';input.type=reveal?'text':'password';toggle.setAttribute('aria-pressed',String(reveal));toggle.textContent=reveal?t('hidePassword'):t('showPassword');}));
+    entryRoot.querySelector('#communityEntryForgot')?.addEventListener('click',()=>openCommunity('reset'));
+    entryRoot.querySelector('#communityEntryForm')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const email=entryRoot.querySelector('#communityEntryEmail').value.trim();
+      const password=entryRoot.querySelector('#communityEntryPassword').value;
+      const displayName=entryRoot.querySelector('#communityEntryName')?.value.trim()||'';
+      const submit=event.submitter||entryRoot.querySelector('button[type="submit"]');
+      if(submit)submit.disabled=true;
+      try{
+        if(signup){
+          if(displayName.length<2)throw new Error(t('error'));
+          if(password.length<12)throw new Error(t('passwordTooShort'));
+          const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
+          if(error)throw error;
+          if(data.session){user=data.user;entryMessage='';renderEntry();openCommunity('welcome');await loadProfile();}
+          else{entryMessage=t('verify');renderEntry('login');}
+        }else{
+          const {data,error}=await supabase.auth.signInWithPassword({email,password});
+          if(error)throw error;
+          user=data.user;entryMessage='';renderEntry();openCommunity('welcome');await loadProfile();
+        }
+      }catch(error){
+        const message=String(error?.message||'').toLowerCase().includes('email address not authorized')?c.emailBlocked:
+          error?.message===t('passwordTooShort')?t('passwordTooShort'):t('error');
+        entryMessage=message;
+        renderEntry(view);
+      }finally{
+        const active=entryRoot.querySelector('#communityEntryForm button[type="submit"]');
+        if(active)active.disabled=false;
+      }
+    });
+  }
+
+  function openCommunity(view='welcome') {
+    document.querySelector('[data-nav="community"]')?.click();
+    setTimeout(()=>renderAuth(view),0);
+  }
+
   function renderAuth(view='welcome') {
     authView=view;
     const heading=view==='welcome'?t('welcomeTitle'):view==='login'?t('signin'):view==='signup'?t('signup'):view==='reset'?t('resetTitle'):t('updatePassword');
@@ -184,7 +246,7 @@ function bootCommunity() {
 
   function renderProfileForm() {
     const p=profile||{};
-    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('profileTitle')+'</h2><p class="community-muted">'+t('profileLead')+'</p><form id="communityProfileForm" class="community-grid"><div class="community-field"><label for="communityType">'+t('account')+'</label><select id="communityType" required><option value="worker" '+(p.account_type!=='employer'?'selected':'')+'>'+t('worker')+'</option><option value="employer" '+(p.account_type==='employer'?'selected':'')+'>'+t('employer')+'</option></select></div><div class="community-field"><label for="communityDisplay">'+t('displayName')+'</label><input id="communityDisplay" required minlength="2" maxlength="60" value="'+esc(p.display_name||'')+'"></div><div class="community-field"><label for="communityProfession">'+t('profession')+'</label><input id="communityProfession" maxlength="80" value="'+esc(p.profession||'')+'"></div><div class="community-field" id="communityExperienceField"><label for="communityExperience">'+t('experience')+'</label><input id="communityExperience" type="number" min="0" max="60" value="'+esc(p.experience_years??'')+'"></div><div class="community-field"><label for="communityProvince">'+t('province')+'</label><select id="communityProvince">'+provinceOptions(p.province_code)+'</select></div><div class="community-field"><label for="communityMunicipality">'+t('municipality')+'</label><input id="communityMunicipality" maxlength="80" value="'+esc(p.municipality||'')+'"></div><div class="community-field full"><label for="communityLanguages">'+t('languages')+'</label><input id="communityLanguages" maxlength="180" value="'+esc((p.languages||[]).join(', '))+'"></div><div class="community-field full"><label for="communityBio" id="communityBioLabel">'+t(p.account_type==='employer'?'employerBioLabel':'workerBioLabel')+'</label><textarea id="communityBio" maxlength="500">'+esc(p.bio||'')+'</textarea></div><div class="community-field full" id="communityAvailableField"><label class="community-check"><input id="communityAvailable" type="checkbox" '+(p.available_for_work?'checked':'')+'><span>'+t('available')+'</span></label><label class="community-check"><input id="communityPublic" type="checkbox" '+(p.is_public?'checked':'')+'><span>'+t('publicProfile')+'</span></label></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('saveProfile')+'</button><button class="btn outline" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('profilePrivacy')+'</div></div>';
+    root.innerHTML = '<div class="community-shell"><section class="community-card"><h2>'+t('profileTitle')+'</h2><p class="community-muted">'+t('profileLead')+'</p><form id="communityProfileForm" class="community-grid"><div class="community-field"><label for="communityType">'+t('account')+'</label><select id="communityType" required><option value="worker" '+(p.account_type!=='employer'?'selected':'')+'>'+t('worker')+'</option><option value="employer" '+(p.account_type==='employer'?'selected':'')+'>'+t('employer')+'</option></select></div><div class="community-field"><label for="communityDisplay">'+t('displayName')+'</label><input id="communityDisplay" required minlength="2" maxlength="60" value="'+esc(p.display_name||user?.user_metadata?.display_name||'')+'"></div><div class="community-field"><label for="communityProfession">'+t('profession')+'</label><input id="communityProfession" maxlength="80" value="'+esc(p.profession||'')+'"></div><div class="community-field" id="communityExperienceField"><label for="communityExperience">'+t('experience')+'</label><input id="communityExperience" type="number" min="0" max="60" value="'+esc(p.experience_years??'')+'"></div><div class="community-field"><label for="communityProvince">'+t('province')+'</label><select id="communityProvince">'+provinceOptions(p.province_code)+'</select></div><div class="community-field"><label for="communityMunicipality">'+t('municipality')+'</label><input id="communityMunicipality" maxlength="80" value="'+esc(p.municipality||'')+'"></div><div class="community-field full"><label for="communityLanguages">'+t('languages')+'</label><input id="communityLanguages" maxlength="180" value="'+esc((p.languages||[]).join(', '))+'"></div><div class="community-field full"><label for="communityBio" id="communityBioLabel">'+t(p.account_type==='employer'?'employerBioLabel':'workerBioLabel')+'</label><textarea id="communityBio" maxlength="500">'+esc(p.bio||'')+'</textarea></div><div class="community-field full" id="communityAvailableField"><label class="community-check"><input id="communityAvailable" type="checkbox" '+(p.available_for_work?'checked':'')+'><span>'+t('available')+'</span></label><label class="community-check"><input id="communityPublic" type="checkbox" '+(p.is_public?'checked':'')+'><span>'+t('publicProfile')+'</span></label></div><div class="community-actions full"><button class="btn primary" type="submit">'+t('saveProfile')+'</button><button class="btn outline" type="button" id="communitySignout">'+t('signout')+'</button><button class="btn warn" type="button" id="communityDeleteAccount">'+t('deleteAccount')+'</button></div></form><div class="community-status" role="status" aria-live="polite" '+(statusText?'':'hidden')+'>'+esc(statusText)+'</div></section><div class="community-disclaimer">'+t('profilePrivacy')+'</div></div>';
     root.querySelector('#communityProfileForm').addEventListener('submit',saveProfile);
     const accountType=root.querySelector('#communityType');
     const updateAccountFields=()=>{
@@ -485,12 +547,12 @@ function bootCommunity() {
     if(!user){renderAuth('welcome');return;}
     await loadProfile();
   }
-  document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();});
+  document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();renderEntry(entryView);});
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
     if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';setTimeout(()=>renderAuth('update-password'),0);return;}
-    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{if(user)loadProfile();else renderAuth('welcome');},0);}
+    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{renderEntry();if(user)loadProfile();else renderAuth('welcome');},0);}
   });
-  supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
+  supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;renderEntry();render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
 }
