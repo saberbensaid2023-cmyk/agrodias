@@ -24,5 +24,5 @@ assert.ok(html.includes('Controla jornadas, calcula tu salario') || html.include
 assert.ok(html.includes('id="workerTabDays"') && html.includes('id="workerTabPay"') && html.includes('id="workerTabCompanies"') && html.includes('id="workerTabBenefits"'),'Worker tools must be consolidated into four task-based tabs');
 assert.ok(html.includes("daily:['dailyWorkLog','workJourney','workRecordsDetails','auditHistory']") === false && html.includes("worker:['dailyWorkLog','workJourney','workRecordsDetails','auditHistory','salaryTracker'"),'Existing workday, salary and employer tools must be mounted inside the unified worker hub');
 assert.ok(html.includes("requested==='daily'||requested==='benefits'?'worker':requested"),'Legacy daily and benefits entry points must open the corresponding worker hub tabs');
-assert.ok(html.includes('registra jornadas y salarios, entiende contratos y nóminas, compara tu vida laboral y busca empleo y formación'),'Homepage meta description must clearly summarize core worker tasks');
+assert.ok(html.includes('registra días trabajados, controla jornadas, calcula tu salario, revisa nóminas y consulta ayudas y empleo'),'Homepage meta description must target workday, salary, payslip and benefits intent');
 console.log('PASS discovery SEO: canonical sitemap, OAI-SearchBot, AI-readable overview, IndexNow notification and RTL news ticker');
