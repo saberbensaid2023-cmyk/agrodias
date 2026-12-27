@@ -19,7 +19,7 @@ assert.ok(page.includes('https://sede.administracionespublicas.gob.es/pagina/ind
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/ayuda/faq/Extranjeria'),'Guide must explain appointment availability and link to official help');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/infoext2/'),'Guide must link to immigration case status');
 assert.ok(page.includes('https://sede.administracionespublicas.gob.es/'),'Guide must link to Mercurio/electronic administration');
-assert.ok(page.includes('No entregues tus contraseñas')&&page.includes('no se vende')&&page.includes('no hay citas disponibles'),'Guide must warn against credential sharing and paid appointment scams');
+assert.ok(page.includes('No entregues tus contraseñas')&&page.includes('no se compra a intermediarios')&&page.includes('no hay citas disponibles'),'Guide must warn against credential sharing and paid appointment scams');
 assert.ok((page.match(/<article class="tile">/g)||[]).length>=12,'Guide must provide a broad set of important worker procedures');
 assert.ok(sitemap.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be in XML sitemap');
 assert.ok(llms.includes('/tramites-documentos-trabajadores-espana/'),'Guide must be discoverable in llms.txt');
