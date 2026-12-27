@@ -1789,7 +1789,8 @@ with sync_playwright() as p:
             assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'text'
             assert toggle.get_attribute('aria-pressed') == 'true'
             vault_page_a.locator('#vaultPassword').fill('Prueba segura 2026!')
-            toggle.click()            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'password'
+            toggle.click()
+            assert vault_page_a.locator('#vaultPassword').get_attribute('type') == 'password'
             assert toggle.get_attribute('aria-pressed') == 'false'
             vault_page_a.locator('#vaultUnlock').click()
             vault_page_a.wait_for_function("document.querySelector('#vaultPanel') && !document.querySelector('#vaultPanel').classList.contains('hidden')", timeout=10000)
