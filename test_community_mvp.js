@@ -25,6 +25,8 @@ assert.ok(client.toLowerCase().includes('puedes seguir navegando sin registrarte
 assert.ok(css.includes('.community-entry{')&&css.includes('@media(max-width:760px)'),'Home account form must have responsive styling');
 assert.ok((home.match(/Community/g)||[]).length>=3,'Community route must be included in navigation and hash routing');
 assert.ok(home.includes('data-page-i18n="communityNav"'),'Community navigation label must be localizable');
+assert.ok(home.includes("communityNav:'Cuenta y comunidad'")&&home.includes("communityNav:'حسابي والمجتمع'")&&home.includes("communityNav:'Account & community'")&&home.includes("communityNav:'Compte et communauté'"),'Account and community navigation must clearly identify the account area in all four languages');
+assert.ok(client.includes("authTitle:'Inicia sesión o crea una cuenta'")&&client.includes("authTitle:'سجّل الدخول أو أنشئ حساباً'"),'Authentication copy must clearly offer sign-in or account creation');
 assert.ok(client.includes('@supabase/supabase-js@2.121.0'),'Supabase browser SDK must be pinned');
 assert.ok(client.includes('auth.signUp')&&client.includes('auth.signInWithPassword'),'Email signup and login must be implemented');
 assert.ok(client.includes("function renderAuth(view='welcome')"),'Community authentication must start with a dedicated welcome screen');
