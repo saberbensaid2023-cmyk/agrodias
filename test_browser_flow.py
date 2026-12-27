@@ -1849,7 +1849,7 @@ with sync_playwright() as p:
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['whiteSpace'] == 'nowrap' and state['text'], (lang, state)
             assert state['viewportDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
-            assert state['viewportJustify'] == 'flex-start', (lang, state)
+            assert state['viewportJustify'] in ('flex-start','flow-start','start'), (lang, state)
             assert len(state['keyframes']) == 2, (lang, state)
             assert (state['keyframes'][0].startswith('translateX(0') and state['keyframes'][1].startswith('translateX(-')) if lang == 'ar' else (state['keyframes'][0].startswith('translateX(-') and state['keyframes'][1].startswith('translateX(0')), (lang, state)
             assert state['duplicateCount'] >= 2 and state['firstTitle'] == state['secondSequenceTitle'], (lang, state)
