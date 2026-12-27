@@ -15,7 +15,8 @@
       removed:'Radar guardado eliminado.',
       permission:'No se concedió permiso para avisos del navegador; la búsqueda sigue guardada y verás novedades al abrir Empleo.',
       loading:'Cargando ofertas para poder guardar el radar…',
-      radius:'La distancia exacta no se guarda; sí se guardan ciudad, provincia, sector y palabra clave.'
+      radius:'La distancia exacta no se guarda; sí se guardan ciudad, provincia, sector y palabra clave.',
+      radiusRequired:'Quita el filtro de distancia antes de guardar el radar; así podremos comparar todas las ofertas de tu ciudad o provincia.'
     },
     ar: {
       save:'احفظ رادار فرصي', remove:'إزالة الرادار المحفوظ',
@@ -27,7 +28,8 @@
       removed:'تمت إزالة الرادار المحفوظ.',
       permission:'لم يُسمح بإشعارات المتصفح؛ بقي البحث محفوظاً وسترى الجديد عند فتح الوظائف.',
       loading:'جارٍ تحميل العروض لحفظ الرادار…',
-      radius:'لا نحفظ المسافة الدقيقة؛ نحفظ المدينة والمقاطعة والقطاع وكلمة البحث.'
+      radius:'لا نحفظ المسافة الدقيقة؛ نحفظ المدينة والمقاطعة والقطاع وكلمة البحث.',
+      radiusRequired:'أزل فلتر المسافة قبل حفظ الرادار حتى نقارن كل العروض في مدينتك أو مقاطعتك.'
     },
     en: {
       save:'Save my job radar', remove:'Remove saved radar',
@@ -39,7 +41,8 @@
       removed:'Saved radar removed.',
       permission:'Browser alerts were not permitted; your search is still saved and updates appear when you open Jobs.',
       loading:'Loading offers before saving your radar…',
-      radius:'Exact distance is not saved; city, province, sector and keyword are saved.'
+      radius:'Exact distance is not saved; city, province, sector and keyword are saved.',
+      radiusRequired:'Clear the distance filter before saving so we can compare all offers in your city or province.'
     },
     fr: {
       save:'Enregistrer mon radar emploi', remove:'Supprimer le radar enregistré',
@@ -51,7 +54,8 @@
       removed:'Radar enregistré supprimé.',
       permission:'Les alertes du navigateur ne sont pas autorisées ; la recherche reste enregistrée et les nouveautés apparaîtront à l’ouverture d’Emploi.',
       loading:'Chargement des offres avant l’enregistrement du radar…',
-      radius:'La distance exacte n’est pas enregistrée ; la ville, la province, le secteur et le mot-clé le sont.'
+      radius:'La distance exacte n’est pas enregistrée ; la ville, la province, le secteur et le mot-clé le sont.',
+      radiusRequired:'Retirez le filtre de distance avant d’enregistrer le radar afin de comparer toutes les offres de votre ville ou province.'
     }
   };
   const t = () => words[language()] || words.es;
@@ -92,6 +96,7 @@
   }
   save.addEventListener('click',async()=>{
     if(!ready){status.textContent=t().loading;return;}
+    if($('publishedJobsRadius')?.value){status.textContent=t().radiusRequired;return;}
     const filters=currentFilters();
     const seenIds=currentJobs.map(j=>j.id).filter(Boolean).slice(-1500);
     saved={version:1,filters,seenIds,updatedAt:new Date().toISOString()};
