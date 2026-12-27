@@ -125,6 +125,27 @@
       const saved=read('agrodias_salary_tracker_v1')||{};
       return Array.isArray(saved.days)&&saved.days.some(x=>x.date===date);
     }
+    function submitDailyLog(record, worked=true) {
+      const form=$('dailyLogForm');
+      if(!form)return false;
+      $('dailyDate').value=record?.date||today();
+      $('dailyCompany').value=record?.company||profile?.company||t('genericCompany');
+      $('dailyNote').value=record?.method==='box' ? (lang()==='ar' ? String(record.quantity)+' صندوقاً × '+String(record.unitRate)+' €' : lang()==='fr' ? String(record.quantity)+' caisses × '+String(record.unitRate)+' €' : lang()==='en' ? String(record.quantity)+' boxes × '+String(record.unitRate)+' €' : String(record.quantity)+' cajas × '+String(record.unitRate)+' €') : '';
+      $('dailyHours').value=worked&&Number(record?.hours)>0?String(record.hours):'';
+      $('dailyAmount').value=worked&&Number(record?.total)>0?String(record.total):'';
+      $('dailyPaid').value='unknown';
+      $('dailyWorked').checked=worked;
+      form.requestSubmit();
+      return true;
+    }
+    $('salaryAddDay').addEventListener('click',()=>{
+      const before=(read('agrodias_salary_tracker_v1')||{}).days||[];
+      const count=before.length;
+      queueMicrotask(()=>{
+        const after=(read('agrodias_salary_tracker_v1')||{}).days||[];
+        if(after.length>count)submitDailyLog(after[after.length-1],true);
+      });
+    },true);
     const overlay=document.createElement('div');
     overlay.id='dailyWorkPrompt';
     overlay.hidden=true;
@@ -180,7 +201,7 @@
       const no=document.createElement('button');no.type='button';no.className='btn outline';no.textContent=t('no');no.addEventListener('click',()=>{
         const attendance=read(ATTENDANCE_KEY)||{};
         attendance[today()]={worked:false,source:'reminder'};
-        write(ATTENDANCE_KEY,attendance);showStatus(t('notWorked'));setTimeout(closePrompt,1300);
+        write(ATTENDANCE_KEY,attendance);submitDailyLog({date:today(),company:profile.company},false);showStatus(t('notWorked'));setTimeout(closePrompt,1300);
       });
       const cancel=document.createElement('button');cancel.type='button';cancel.className='btn soft';cancel.textContent=t('cancel');cancel.addEventListener('click',closePrompt);
       actions.append(yes,no,cancel);body.append(actions);overlay.hidden=false;
