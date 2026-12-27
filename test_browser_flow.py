@@ -30,7 +30,8 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
             '/buscar-trabajo-sin-experiencia-espana/', '/calcular-salario-dia-hora-caja-kilo/',
             '/calcular-horas-extra-no-pagadas-espana/',
-            '/reclamar-horas-extra-no-pagadas-paso-a-paso/',\n            '/revisar-nomina-y-convenio-espana/',
+            '/reclamar-horas-extra-no-pagadas-paso-a-paso/',
+            '/revisar-nomina-y-convenio-espana/',
             '/centro-ayuda-trabajadores-espana/',
             '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
             '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
@@ -1872,7 +1873,7 @@ with sync_playwright() as p:
             print('PASS: payslip review loads on mobile, compares amounts and days, switches to Arabic RTL, and sends no external requests')
         finally:
             payroll_page.close()
-\n                assert not errors, errors
+
         dims=page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
         assert dims['client']==dims['scroll'], dims
         assert not errors, errors

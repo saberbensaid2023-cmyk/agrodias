@@ -19,11 +19,11 @@ assert.ok(sitemap.includes('https://agrodias.es/revisar-nomina-y-convenio-espana
 assert.ok(llms.includes('https://agrodias.es/revisar-nomina-y-convenio-espana/'),'llms.txt missing payroll review');
 assert.ok(sw.includes("agrodias-shell-v45")&&sw.includes("'/revisar-nomina-y-convenio-espana/'"),'PWA shell cache missing payroll review');
 const script=page.slice(page.lastIndexOf('<script>')+8,page.lastIndexOf('</script>'));
-const sandbox={window:{},document:{documentElement:null,querySelectorAll:()=>[],getElementById:()=>null}};
+const fake={value:'es',addEventListener(){},replaceChildren(){},setAttribute(){},textContent:'',hidden:true};\nconst sandbox={window:{},document:{documentElement:{lang:'es',dir:'ltr'},querySelectorAll:()=>[],getElementById:()=>fake}};
 vm.runInNewContext(script,sandbox);
 const evaluate=sandbox.window.AgroDiasPayrollReview.evaluateReview;
 let checks=evaluate({gross:1500,deductions:300,net:1200,bank:1200,expected:1500,payrollDays:20,ownDays:20});
-assert.deepEqual(checks.map(x=>x.status),['match','match','match','match']);
+assert.deepEqual(Array.from(checks,x=>x.status),['match','match','match','match']);
 checks=evaluate({gross:1500,deductions:300,net:1100,bank:1050,expected:1600,payrollDays:20,ownDays:18});
 assert.deepEqual(checks.map(x=>x.status),['review','review','review','review']);
 checks=evaluate({gross:1500,deductions:300,net:1200,bank:1200,expected:'',payrollDays:'',ownDays:''});
