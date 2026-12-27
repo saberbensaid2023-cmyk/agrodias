@@ -157,9 +157,9 @@ function bootCommunity() {
         if(signup){
           if(displayName.length<2)throw new Error(t('error'));
           if(password.length<12)throw new Error(t('passwordTooShort'));
-          const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
+          const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:displayName,preferred_language:lang()},emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
           if(error)throw error;
-          if(data.session){user=data.user;entryMessage='';renderEntry();openCommunity('welcome');await loadProfile();}
+          if(data.session){user=data.user;await savePreferredLanguage();entryMessage='';renderEntry();openCommunity('welcome');await loadProfile();}
           else{entryMessage=t('verify');renderEntry('login');}
         }else{
           const {data,error}=await supabase.auth.signInWithPassword({email,password});
@@ -176,6 +176,14 @@ function bootCommunity() {
         if(active)active.disabled=false;
       }
     });
+  }
+
+  async function savePreferredLanguage() {
+    if(!user?.id)return;
+    const metadata={...(user.user_metadata||{}),preferred_language:lang()};
+    const {data,error}=await supabase.auth.updateUser({data:metadata});
+    if(error){console.warn('AgroDias: could not update preferred email language',error);return;}
+    if(data?.user)user=data.user;
   }
 
   function openCommunity(view='welcome') {
@@ -210,9 +218,9 @@ function bootCommunity() {
         if(view==='login'||view==='signup'){
           if(!password||password.length<(view==='signup'?12:8))throw new Error(view==='signup'?t('passwordTooShort'):t('error'));
           if(view==='signup'){
-            const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
+            const {data,error}=await supabase.auth.signUp({email,password,options:{data:{preferred_language:lang()},emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
             if(error)throw error;
-            if(data.session){user=data.user;authView='welcome';await loadProfile();}
+            if(data.session){user=data.user;await savePreferredLanguage();authView='welcome';await loadProfile();}
             else{statusText=t('verify');renderAuth('login');setStatus(t('verify'));}
           }else{
             const {data,error}=await supabase.auth.signInWithPassword({email,password});
@@ -547,8 +555,8 @@ function bootCommunity() {
     if(!user){renderAuth('welcome');return;}
     await loadProfile();
   }
-  document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();renderEntry(entryView);});
-  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);},0)));
+  document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();renderEntry(entryView);savePreferredLanguage();});
+  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);savePreferredLanguage();},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
     if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';setTimeout(()=>renderAuth('update-password'),0);return;}
