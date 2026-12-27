@@ -814,6 +814,7 @@ with sync_playwright() as p:
         page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days.length === 1")
         day_record = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days[0]")
         assert day_record['method'] == 'day' and day_record['total'] == 45 and day_record['hours'] == 7.5, day_record
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_daily_log_v1')).some(x => x.date === new Date().toLocaleDateString('en-CA') && x.worked === true && x.amount === 45)")
         print('PASS: daily reminder records a full day with saved pay and hours')
         # Reconfigure the same tracker for piece-rate work without creating a separate log.
         page.evaluate("localStorage.removeItem('agrodias_salary_tracker_v1'); localStorage.removeItem('agrodias_daily_attendance_v1')")
@@ -834,9 +835,21 @@ with sync_playwright() as p:
         page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days.length === 1")
         box_record = page.evaluate("JSON.parse(localStorage.getItem('agrodias_salary_tracker_v1')).days[0]")
         assert box_record['method'] == 'box' and box_record['quantity'] == 35 and box_record['total'] == 42, box_record
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_daily_log_v1')).some(x => x.date === new Date().toLocaleDateString('en-CA') && x.worked === true && x.amount === 42 && x.note.includes('35'))")
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'month'
         assert page.locator('#salaryOvertimeWrap').is_hidden() and page.locator('#salaryOvertimeFactorWrap').is_hidden()
-        print('PASS: box reminder records quantity multiplied by the saved unit rate')
+        print('PASS: box reminder records quantity multiplied by the saved unit rate and syncs the daily work log')
+        # A no-work answer updates attendance history without adding wages or work hours.
+        page.evaluate("localStorage.removeItem('agrodias_salary_tracker_v1'); localStorage.removeItem('agrodias_daily_log_v1'); localStorage.removeItem('agrodias_daily_attendance_v1')")
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_selector('#dailyWorkProfile', state='attached', timeout=10000)
+        navigate(page, 'daily')
+        page.evaluate("setWorkerTab('pay')")
+        page.evaluate("window.dispatchEvent(new CustomEvent('agro:daily-reminder'))")
+        page.locator('#dailyWorkPrompt').wait_for(state='visible')
+        page.locator('#dailyWorkPromptBody button').filter(has_text='No he trabajado').click()
+        page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_daily_log_v1')).some(x => x.date === new Date().toLocaleDateString('en-CA') && x.worked === false && x.amount === '')")
+        print('PASS: no-work reminder records attendance without counting wages or workdays')
         navigate(page, 'training')
         # Advanced legacy tools are intentionally collapsed; open them before
         # testing their calculator fields. open them before
