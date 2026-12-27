@@ -1750,7 +1750,7 @@ with sync_playwright() as p:
                 };
             }""")
             expected_motion = {
-                'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(0px)','translateX(-50%)']},
+                'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(50%)','translateX(0px)']},
                 'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']},
                 'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']}
             }[lang]
