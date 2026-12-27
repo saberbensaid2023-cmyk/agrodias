@@ -404,7 +404,7 @@ function bootCommunity() {
         const safeName=file.name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu,'_').slice(-100)||('document.'+ext),path=user.id+'/'+crypto.randomUUID()+'-'+safeName;
         const {error}=await supabase.storage.from(ACCOUNT_VAULT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType});if(error)throw error;}
       input.value='';accountVaultStatus('vaultSaved');await loadAccountVault();
-    }catch{accountVaultStatus('vaultError');}finally{button.disabled=false;}
+    }catch(error){const reason=String(error?.message||error?.error||error?.details||'').toLowerCase();if(reason.includes('worker_document_limit_reached')){await loadAccountVault();accountVaultStatus('vaultLimit');}else accountVaultStatus('vaultError');}finally{button.disabled=false;}
   }
 
   function renderDashboard() {
