@@ -790,6 +790,7 @@ with sync_playwright() as p:
         page.locator('#workProfileHours').fill('7.5')
         page.locator('#workProfileCycle').select_option('fortnight')
         page.locator('#workProfileSave').click()
+        assert page.locator('#salaryReminderBox').is_hidden(), 'Only one reminder control should be shown'
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'fortnight'
         page.evaluate("window.dispatchEvent(new CustomEvent('agro:daily-reminder'))")
         page.locator('#dailyWorkPrompt').wait_for(state='visible')
