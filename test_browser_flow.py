@@ -1905,7 +1905,7 @@ with sync_playwright() as p:
                 const first = anchors[0];
                 const style = getComputedStyle(el);
                 const x1 = new DOMMatrixReadOnly(style.transform).m41;
-                await new Promise(resolve => setTimeout(resolve, 350));
+                await new Promise(resolve => setTimeout(resolve, 1000));
                 const x2 = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
                 const visible = anchors.map(a => ({text:a.textContent,rect:a.getBoundingClientRect()})).filter(a => a.rect.right > viewport.left && a.rect.left < viewport.right);
                 return {
