@@ -3519,7 +3519,7 @@ function openProfessionalReport(){
    track._newsTimer=setInterval(()=>{
     if(paused||document.hidden||viewport.matches(':hover')||viewport.contains(document.activeElement))return;
     current=(current+1)%items.length;showHeadline();
-   },20000);
+   },10000);
   }
   viewport.addEventListener('mouseenter',()=>{paused=true});
   viewport.addEventListener('mouseleave',()=>{paused=false});
