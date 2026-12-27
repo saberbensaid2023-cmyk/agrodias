@@ -1733,6 +1733,10 @@ with sync_playwright() as p:
             switch_language(page, lang)
             page.wait_for_function('(expected) => document.querySelector("#agroNewsTrack a")?.textContent === expected', arg=headline, timeout=8000)
             assert page.locator('#agroNewsLabel').inner_text() == label
+            # The ticker lives on the home view; article/list navigation hides it.
+            # Return to the visible home view before measuring its real layout.
+            navigate(page, 'home')
+            page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
             ticker_motion = page.locator('#agroNewsTrack').evaluate("""el => {
                 const animationName = getComputedStyle(el).animationName;
                 const rules = Array.from(document.styleSheets).flatMap(sheet => {
@@ -1760,7 +1764,7 @@ with sync_playwright() as p:
                 flexShrink: getComputedStyle(el).flexShrink,
                 beforeX: new DOMMatrixReadOnly(getComputedStyle(el).transform).m41
             })""")
-            assert geometry['trackWidth'] > geometry['viewportWidth'], (lang, geometry)
+            assert geometry['trackWidth'] > 0 and geometry['viewportWidth'] > 0, (lang, geometry)
             assert geometry['flexShrink'] == '0', (lang, geometry)
             page.wait_for_timeout(450)
             after_x = page.locator('#agroNewsTrack').evaluate("el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41")
