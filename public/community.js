@@ -8,7 +8,7 @@ if (root || entryRoot) bootCommunity();
 
 function bootCommunity() {
   // Capture the recovery marker before Supabase consumes the URL fragment.
-  const recoveryRequested = new URLSearchParams(window.location.search).get('auth') === 'recovery' || new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+  let recoveryRequested = new URLSearchParams(window.location.search).get('auth') === 'recovery' || new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -240,6 +240,10 @@ function bootCommunity() {
           if(next!==confirm)throw new Error(t('passwordMismatch'));
           const {error}=await supabase.auth.updateUser({password:next});
           if(error)throw error;
+          recoveryRequested=false;
+          const cleanUrl=new URL(window.location.href);
+          cleanUrl.searchParams.delete('auth');
+          window.history.replaceState(window.history.state,'',cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
           authView='welcome';
           await loadProfile();
           setStatus(t('passwordUpdated'));
@@ -343,6 +347,7 @@ function bootCommunity() {
   }
 
   async function loadProfile() {
+    if(recoveryRequested || authView==='update-password'){renderAuth('update-password');return;}
     if(!user){renderAuth();return;}
     const {data,error}=await supabase.from('community_profiles').select('*').eq('id',user.id).maybeSingle();
     if(error){renderAuth();setStatus(errorMessage(error),true);return;}
@@ -561,8 +566,16 @@ function bootCommunity() {
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);savePreferredLanguage();},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
-    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;}
-    if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{renderEntry();if(user)loadProfile();else renderAuth('welcome');},0);}
+    if(event==='PASSWORD_RECOVERY' || (recoveryRequested && session)){
+      user=nextUser;profile=null;authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;
+    }
+    if(nextUser?.id!==user?.id){
+      user=nextUser;profile=null;statusText='';authView='welcome';
+      setTimeout(()=>{
+        if(recoveryRequested || authView==='update-password'){window.showAgroPage?.('community',false);renderAuth('update-password');return;}
+        renderEntry();if(user)loadProfile();else renderAuth('welcome');
+      },0);
+    }
   });
   supabase.auth.getSession().then(({data})=>{
     user=data.session?.user||null;
