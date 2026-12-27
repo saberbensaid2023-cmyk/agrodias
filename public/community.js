@@ -7,6 +7,8 @@ const entryRoot = document.getElementById('communityEntry');
 if (root || entryRoot) bootCommunity();
 
 function bootCommunity() {
+  // Capture the recovery marker before Supabase consumes the URL fragment.
+  const recoveryRequested = new URLSearchParams(window.location.search).get('auth') === 'recovery' || new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -228,7 +230,7 @@ function bootCommunity() {
             user=data.user;authView='welcome';await loadProfile();
           }
         }else if(view==='reset'){
-          const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/#agroPageCommunity'});
+          const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/?auth=recovery'});
           if(error)throw error;
           setStatus(t('resetSent'));
         }else if(view==='update-password'){
@@ -551,7 +553,7 @@ function bootCommunity() {
   }
 
   async function render() {
-    if(authView==='update-password'){renderAuth('update-password');return;}
+    if(authView==='update-password' || (recoveryRequested && user)){authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;}
     if(!user){renderAuth('welcome');return;}
     await loadProfile();
   }
@@ -559,8 +561,12 @@ function bootCommunity() {
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);savePreferredLanguage();},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
-    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';window.showAgroPage?.('community',true);setTimeout(()=>renderAuth('update-password'),0);return;}
+    if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;}
     if(nextUser?.id!==user?.id){user=nextUser;profile=null;statusText='';authView='welcome';setTimeout(()=>{renderEntry();if(user)loadProfile();else renderAuth('welcome');},0);}
   });
-  supabase.auth.getSession().then(({data})=>{user=data.session?.user||null;renderEntry();render();}).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
+  supabase.auth.getSession().then(({data})=>{
+    user=data.session?.user||null;
+    if(recoveryRequested && data.session){authView='update-password';window.showAgroPage?.('community',false);renderAuth('update-password');return;}
+    renderEntry();render();
+  }).catch(error=>{renderAuth();setStatus(errorMessage(error),true);});
 }
