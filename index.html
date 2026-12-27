@@ -3441,7 +3441,7 @@ function initAgroPages(){
   else if(!event.shiftKey&&(document.activeElement===last||!nav.contains(document.activeElement))){event.preventDefault();first.focus();}
  });
  window.addEventListener('resize',()=>{if(window.innerWidth>760){const closeHadFocus=closeButton?.contains(document.activeElement);closeMenu();if(closeHadFocus)nav?.querySelector('a[data-nav]')?.focus();}else{const navHadFocus=nav?.contains(document.activeElement);closeMenu();if(navHadFocus)menuButton?.focus();else syncNavAccessibility();}});
- const workerTargets={dailyWorkLog:'days',workJourney:'days',workRecordsDetails:'days',auditHistory:'days',salaryTracker:'pay',productionPayCalculator:'pay',professionalPassport:'companies',actionCenter:'companies',workerRightsGuide:'companies',benefitPrecheck:'benefits'};
+ const workerTargets={dailyWorkLog:'days',workJourney:'days',workRecordsDetails:'days',auditHistory:'days',salaryTracker:'pay',productionPayCalculator:'pay',professionalPassport:'companies',actionCenter:'companies',workerRightsGuide:'benefits',benefitPrecheck:'benefits'};
  Object.entries(agroPageGroups).forEach(([name,ids])=>{const target=$('#agroPage'+name[0].toUpperCase()+name.slice(1));ids.forEach(id=>{const node=$('#'+id),section=name==='worker'?workerTargets[id]:null,destination=section?$('#workerTab'+section[0].toUpperCase()+section.slice(1)):target;if(node&&destination)destination.appendChild(node);});});
  document.querySelectorAll('[data-worker-tab]').forEach(button=>button.addEventListener('click',()=>setWorkerTab(button.dataset.workerTab)));
  document.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showAgroPage(link.dataset.nav);}));
