@@ -317,6 +317,25 @@ with sync_playwright() as p:
                    lambda route: route.fulfill(status=200, content_type="application/json", body=jobs_cache))
         page.add_init_script("window.__geoCalls=0; Object.defineProperty(navigator, 'geolocation', {configurable:true, value: {getCurrentPosition: (success) => {window.__geoCalls++; success({coords: {latitude: 37.2005, longitude: -7.3233}})}}})")
         page.add_init_script("""(() => { window.__agroLayoutShifts=[]; try { const observer=new PerformanceObserver(list => { for (const entry of list.getEntries()) { if (!entry.hadRecentInput) window.__agroLayoutShifts.push({value:entry.value,startTime:Math.round(entry.startTime),sources:(entry.sources||[]).map(source=>({node:source.node?.outerHTML?.slice(0,180)||'',previousRect:source.previousRect,currentRect:source.currentRect}))}); } }); observer.observe({type:'layout-shift',buffered:true}); } catch (error) { window.__agroLayoutShiftObserverError=String(error); } })(); """)
+        # Keep the primary account-entry test deterministic and independent of jsDelivr CORS.
+        # This page only verifies the guest sign-in/sign-up UI; auth network behavior is
+        # covered separately by the recovery test below.
+        guest_supabase = """
+            export function createClient() {
+              return { auth: {
+                onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
+                getSession: async () => ({ data: { session: null }, error: null }),
+                signInWithPassword: async () => ({ data: {}, error: new Error('not exercised in guest UI test') }),
+                signUp: async () => ({ data: {}, error: new Error('not exercised in guest UI test') }),
+                signOut: async () => ({ error: null })
+              } };
+            }
+        """
+        page.route(
+            "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm",
+            lambda route: route.fulfill(status=200, content_type="application/javascript",
+                headers={"Access-Control-Allow-Origin": "*"}, body=guest_supabase)
+        )
         page.on('pageerror', lambda error: print('BROWSER PAGE ERROR:', error))
         page.on('console', lambda message: print('BROWSER CONSOLE ERROR:', message.text) if message.type == 'error' else None)
         page.goto(origin + '/index.html', wait_until='domcontentloaded')
