@@ -3580,7 +3580,7 @@ function openProfessionalReport(){
   }
   viewport.style.overflow='hidden';
   requestAnimationFrame(()=>{
-   const distance=track.firstElementChild?.getBoundingClientRect().width||0;
+   const sequence=track.firstElementChild,distance=Math.max(sequence?.getBoundingClientRect().width||0,sequence?.scrollWidth||0);
    if(!distance||!track.isConnected)return;
    const from=rtl?0:-distance,to=rtl?-distance:0;
    track._newsAnimation=track.animate(
