@@ -3508,6 +3508,7 @@ function openProfessionalReport(){
    items.forEach(item=>{
     const a=document.createElement('a');a.href='#agroPageNews';a.textContent=item.title;
     a.lang=l;a.dir=rtl?'rtl':'ltr';a.tabIndex=copyIndex===0?0:-1;
+    a.addEventListener('focus',()=>{const animation=track._newsAnimation;if(animation){animation.pause();animation.currentTime=0}});
     a.addEventListener('click',e=>{e.preventDefault();openItem(item)});sequence.append(a);
    });
    return sequence;
