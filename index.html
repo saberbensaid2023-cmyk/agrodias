@@ -1137,7 +1137,7 @@ const AGRO_AD_SLOTS = Object.freeze({top:'adTop',bottom:'adBottom'});
     details.append(summary,manual);layout.parentNode.insertBefore(details,layout);
   }
   ['#homeStartDocumentAnalysis','#startDocumentAnalysis'].forEach(selector=>$(selector)?.addEventListener('click',()=>{if(selector==='#homeStartDocumentAnalysis')document.querySelector('[data-nav="documents"]')?.click();for(let p=upload;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;upload?.scrollIntoView({behavior:'smooth',block:'start'});$('#pdfFile')?.focus({preventScroll:true});}));
-  $('#openMyHistory')?.addEventListener('click',()=>{document.querySelector('[data-nav="daily"]')?.click();$('#workerTimeline')?.scrollIntoView({behavior:'smooth',block:'start'});});
+  $('#openMyHistory')?.addEventListener('click',()=>{document.querySelector('[data-nav="worker"]')?.click();setWorkerTab('days');$('#dailyWorkLog')?.scrollIntoView({behavior:'smooth',block:'start'});});
 })();
 
 try{auditTrail=JSON.parse(localStorage.getItem('agrodias_audit_v1')||'[]');if(!Array.isArray(auditTrail))auditTrail=[]}catch{auditTrail=[]}
