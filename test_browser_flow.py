@@ -1744,7 +1744,8 @@ with sync_playwright() as p:
                 animation.pause();
                 animation.currentTime = 0;
                 const rtl = el.parentElement.parentElement.dataset.newsDirection === 'rtl';
-                const sequence = el.children[0];
+                const primaryIndex = Number(el.dataset.primarySequenceIndex);
+                const sequence = el.children[primaryIndex];
                 const anchor = sequence?.querySelector('a');
                 const text = anchor?.firstChild;
                 if (!text) return {missingFirstWord:true};
@@ -1757,7 +1758,7 @@ with sync_playwright() as p:
                 const style = getComputedStyle(el);
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
-                    trackDirection:style.direction, flexDirection:style.flexDirection,
+                    trackDirection:style.direction, flexDirection:style.flexDirection, primaryIndex,
                     sequenceDirection:getComputedStyle(sequence).direction,
                     anchorDirection:anchor.dir, copyCount:el.children.length,
                     cycleWidth:el.children[0].getBoundingClientRect().width,
@@ -1770,7 +1771,7 @@ with sync_playwright() as p:
             assert not state.get('missingAnimation') and not state.get('missingFirstWord'), (lang, state)
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['trackDirection'] == 'ltr', (lang, state)
-            assert state['flexDirection'] == ('row-reverse' if lang == 'ar' else 'row'), (lang, state)
+            assert state['flexDirection'] == 'row', (lang, state)
             assert state['sequenceDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['copyCount'] >= 2 and state['cycleWidth'] > 0, (lang, state)
@@ -1802,9 +1803,10 @@ with sync_playwright() as p:
                     return range.getBoundingClientRect().left;
                 };
                 animation.currentTime = duration - 1;
-                const before = wordLeft(1);
+                const primary = Number(el.dataset.primarySequenceIndex);
+                const before = wordLeft(rtl ? primary + 1 : primary - 1);
                 animation.currentTime = duration + 1;
-                const after = wordLeft(0);
+                const after = wordLeft(primary);
                 animation.play();
                 return {jump:Math.abs(after-before),before,after};
             }""")
