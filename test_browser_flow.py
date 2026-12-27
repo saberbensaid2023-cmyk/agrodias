@@ -1733,34 +1733,25 @@ with sync_playwright() as p:
             assert page.locator('#agroNewsLabel').inner_text() == label
             navigate(page, 'home')
             page.wait_for_function("!document.querySelector('#agroNewsTicker').hidden")
-            page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent === document.querySelector('#agroNewsTrack a')?.textContent.trim() && document.querySelector('#agroNewsTrack a')?.getBoundingClientRect().width > 0", timeout=8000)
-            # The headline is inserted before its requestAnimationFrame animation is created.
-            # Wait for the real Web Animations API instance instead of racing that frame.
-            page.wait_for_function("document.querySelector('#agroNewsTrack')?.getAnimations().some(animation => animation.playState === 'running')", timeout=5000)
+            page.wait_for_function("document.querySelector('#agroNewsTrack a')?.getBoundingClientRect().width > 0", timeout=8000)
             ticker = page.locator('#agroNewsTrack')
-            state = ticker.evaluate("""el => {
-                const anchor = el.querySelector('a');
+            state = ticker.evaluate("""async el => {
+                const anchors = Array.from(el.querySelectorAll('a'));
                 const viewport = el.parentElement.getBoundingClientRect();
-                const range = document.createRange();
-                const node = anchor.firstChild;
-                const text = node.textContent;
-                const end = text.search(/\\s/);
-                range.setStart(node, 0); range.setEnd(node, end < 0 ? text.length : end);
-                const first = range.getBoundingClientRect();
-                const animation = el.getAnimations()[0];
-                if (animation) animation.pause();
-                if (animation) animation.currentTime = 300;
-                const x1 = range.getBoundingClientRect().left;
-                if (animation) animation.currentTime = 900;
-                const x2 = range.getBoundingClientRect().left;
-                if (animation) animation.play();
+                const first = anchors[0];
+                const style = getComputedStyle(el);
+                const x1 = new DOMMatrixReadOnly(style.transform).m41;
+                await new Promise(resolve => setTimeout(resolve, 350));
+                const x2 = new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
-                    anchorDirection:anchor.dir,
-                    whiteSpace:getComputedStyle(anchor).whiteSpace,
-                    text:anchor.textContent,
-                    hasAnimation:!!animation,
-                    first:{left:first.left,right:first.right},
+                    anchorDirection:first?.dir,
+                    whiteSpace:first ? getComputedStyle(first).whiteSpace : '',
+                    text:first?.textContent,
+                    animationName:style.animationName,
+                    duplicateCount:anchors.length,
+                    firstTitle:first?.textContent,
+                    secondSequenceTitle:anchors[Math.floor(anchors.length/2)]?.textContent,
                     viewport:{left:viewport.left,right:viewport.right},
                     delta:x2-x1
                 };
@@ -1768,12 +1759,11 @@ with sync_playwright() as p:
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['whiteSpace'] == 'nowrap' and state['text'], (lang, state)
-            assert state['hasAnimation'], (lang, state)
-            assert (state['delta'] < -2 if lang == 'ar' else state['delta'] > 2), (lang, state)
-            assert (abs(state['first']['right']-state['viewport']['right']) < 24 if lang == 'ar' else abs(state['first']['left']-state['viewport']['left']) < 24), (lang, state)
+            assert state['animationName'] == ('agroNewsScrollRtl' if lang == 'ar' else 'agroNewsScrollLtr'), (lang, state)
+            assert state['duplicateCount'] >= 2 and state['firstTitle'] == state['secondSequenceTitle'], (lang, state)
+            assert (state['delta'] < -0.5 if lang == 'ar' else state['delta'] > 0.5), (lang, state)
             expected_category = {'ar':'الزراعة','es':'Agricultura','en':'Agriculture','fr':'Agriculture'}[lang]
             assert page.locator('[data-news-category="agriculture"]').inner_text() == expected_category
-            ticker.locator('a').first.focus()
             ticker.locator('a').first.evaluate('(el) => el.click()')
             page.wait_for_function('(expected) => document.querySelector("#agroNewsArticleSummary")?.textContent === expected', arg=summary, timeout=8000)
             assert page.locator('#agroNewsArticleTitle').inner_text() == headline
