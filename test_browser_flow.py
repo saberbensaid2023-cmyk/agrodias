@@ -346,9 +346,10 @@ with sync_playwright() as p:
         finally:
             overtime_page.close()
 
-        # The current salary tracker is implemented in the main page. The old
-        # worker-money.js module targeted removed setup/budget controls and caused
-        # runtime errors; the four-mode UI is tested directly here.
+        # The current salary tracker is inside the unified worker hub's pay tab.
+        # The four-mode UI is tested directly here without bypassing the real navigation.
+        navigate(page, 'worker')
+        page.evaluate("setWorkerTab('pay')")
         page.wait_for_function("document.querySelector('#salaryMethod') && document.querySelector('#salaryMethod').options.length === 4", timeout=10000)
         salary_modes = {
             'day': {'salaryBaseWrap': True, 'salaryStandardWrap': True, 'salaryRateWrap': False, 'salaryHoursWrap': True, 'salaryQtyWrap': False, 'salaryOvertimeRateWrap': False, 'salaryOvertimeWrap': True, 'salaryOvertimeFactorWrap': True},
@@ -368,14 +369,14 @@ with sync_playwright() as p:
             'fr': ('Prix par caisse (€)', 'Prix par kilogramme (€)', 'Nombre de caisses', 'Quantité en kilogrammes'),
         }
         for language, labels in expected_labels.items():
-            page.locator('#language').select_option(language)
+            switch_language(page, language)
             page.locator('#salaryMethod').select_option('box')
             assert page.locator('label[for="salaryRate"]').inner_text() == labels[0], language
             assert page.locator('label[for="salaryQty"]').inner_text() == labels[2], language
             page.locator('#salaryMethod').select_option('kg')
             assert page.locator('label[for="salaryRate"]').inner_text() == labels[1], language
             assert page.locator('label[for="salaryQty"]').inner_text() == labels[3], language
-        page.locator('#language').select_option('es')
+        switch_language(page, 'es')
         page.locator('#salaryCycle').select_option('month')
         page.locator('#salaryPeriodDate').fill('2026-12-01')
         page.locator('#salaryCompany').fill('Test Farm')
@@ -425,6 +426,7 @@ with sync_playwright() as p:
         assert len(saved['days']) == 4 and len(saved['payments']) == 1, 'Salary records must survive reload'
         assert saved['days'][-1]['method'] == 'kg', 'The saved work record must retain its kilogram pay mode'
         print('PASS: all four pay modes, conditional fields, four-language labels, overtime, payments and local persistence')
+        navigate(page, 'home')
         page.wait_for_function("document.documentElement.lang === 'es'", timeout=10000)
         page.wait_for_function("document.querySelector('#agroClock')?.textContent && document.querySelector('#agroClock').textContent !== '--:--'", timeout=10000)
         mobile_nav = page.locator('#mainNavigation')
