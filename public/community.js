@@ -548,7 +548,7 @@ function bootCommunity() {
     await loadProfile();
   }
   document.getElementById('language')?.addEventListener('change',()=>{statusText='';render();renderEntry(entryView);});
-  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();},0)));
+  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(()=>{statusText='';render();renderEntry(entryView);},0)));
   supabase.auth.onAuthStateChange((event,session)=>{
     const nextUser=session?.user||null;
     if(event==='PASSWORD_RECOVERY'){user=nextUser;profile=null;authView='update-password';setTimeout(()=>renderAuth('update-password'),0);return;}
