@@ -1745,16 +1745,18 @@ with sync_playwright() as p:
                 const keyframes = rules.find(rule => rule.type === CSSRule.KEYFRAMES_RULE && rule.name === animationName);
                 return {
                     direction: getComputedStyle(el).direction,
+                    sequenceDirection: getComputedStyle(el.firstElementChild).direction,
                     animationName,
                     keyframes: keyframes ? Array.from(keyframes.cssRules).map(frame => frame.style.transform) : null
                 };
             }""")
             expected_motion = {
-                'ar': {'direction':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(50%)','translateX(0px)']},
-                'en': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']},
-                'fr': {'direction':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']}
+                'ar': {'direction':'ltr','sequenceDirection':'rtl','animationName':'agroNewsScrollRtl','keyframes':['translateX(50%)','translateX(0px)']},
+                'en': {'direction':'ltr','sequenceDirection':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']},
+                'fr': {'direction':'ltr','sequenceDirection':'ltr','animationName':'agroNewsScroll','keyframes':['translateX(-50%)','translateX(0px)']}
             }[lang]
             assert ticker_motion['direction'] == expected_motion['direction'], (lang, ticker_motion)
+            assert ticker_motion['sequenceDirection'] == expected_motion['sequenceDirection'], (lang, ticker_motion)
             assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
             assert ticker_motion['keyframes'] == expected_motion['keyframes'], (lang, ticker_motion)
             # Check the rendered track itself: Arabic must travel left; LTR languages must travel right.
