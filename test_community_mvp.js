@@ -33,7 +33,7 @@ assert.ok(client.includes("forgotPassword")&&client.includes("resetPasswordForEm
 assert.ok(client.includes("auth.updateUser({password:next})")&&client.includes("communityConfirmPassword"),'Password recovery must let the user set and confirm a new password');
 assert.ok(client.includes("event==='PASSWORD_RECOVERY'"),'Password recovery callback must open the new-password screen');
 assert.ok(client.includes("window.showAgroPage?.('community',false)"),'Password recovery must reveal the Community page without overwriting Supabase auth tokens in the URL fragment');
-assert.ok(client.includes("window.location.origin+'/?auth=recovery'"),'Password reset must use a query marker so the SPA route does not collide with Supabase auth tokens in the URL fragment');
+assert.ok(client.includes("redirectTo:'https://agrodias.es/?auth=recovery'"),'Password reset must use a query marker so the SPA route does not collide with Supabase auth tokens in the URL fragment');
 assert.ok(client.includes("new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'")&&client.includes('if(recoveryRequested && data.session)'),'Initial page load must recover the password form when Supabase returns an existing recovery session');
 
 assert.ok(client.includes('emailRedirectTo:window.location.origin'),'Signup confirmation must return to the community page');
