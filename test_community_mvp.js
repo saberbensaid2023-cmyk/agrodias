@@ -12,12 +12,14 @@ const reportPolicyMigration=fs.readFileSync('supabase/migrations/202612260006_co
 const fkIndexMigration=fs.readFileSync('supabase/migrations/202612260007_community_foreign_key_indexes.sql','utf8');
 const moderator=fs.readFileSync('supabase/functions/community-moderate/index.ts','utf8');
 const accountFunction=fs.readFileSync('supabase/functions/community-account/index.ts','utf8');
+const confirmEmail=fs.readFileSync('docs/email-templates/confirm-signup.html','utf8');
+const resetEmail=fs.readFileSync('docs/email-templates/reset-password.html','utf8');
 
 assert.ok(home.includes('data-nav="community"'),'Community must be reachable from the main navigation');
 assert.ok(home.includes('id="agroPageCommunity"'),'Community page container must exist');
 assert.ok(home.includes('id="communityEntry"'),'Account access must be visible on the home page');
 assert.ok(client.includes('function renderEntry(view=entryView)'),'Home page must render a real email/password account form');
-assert.ok(client.includes('communityEntryName')&&client.includes('data:{display_name:displayName}'),'Signup must collect and attach a display name to the new account');
+assert.ok(client.includes('communityEntryName')&&client.includes('data:{display_name:displayName,preferred_language:lang()}'),'Signup must collect a display name and save the selected email language');
 assert.ok(client.includes("function openCommunity(view='welcome')"),'Successful sign-in must open the account area');
 assert.ok(client.toLowerCase().includes('puedes seguir navegando sin registrarte')&&client.includes('يمكنك أيضاً مواصلة التصفح دون إنشاء حساب'),'Public browsing must remain available without registration');
 assert.ok(css.includes('.community-entry{')&&css.includes('@media(max-width:760px)'),'Home account form must have responsive styling');
@@ -81,5 +83,11 @@ assert.ok(moderator.includes('["published", "hidden", "removed"]'),'Moderator co
 assert.ok(client.includes("view==='signup'?12:8")&&client.includes('passwordTooShort'),'New account passwords must require 12 characters while preserving existing sign-in compatibility');
 assert.ok(client.includes('data-password-toggle')&&client.includes("input.type=reveal?'text':'password'"),'Password fields must offer show/hide controls');
 assert.ok(client.includes('preferred_language:lang()')&&client.includes('preferred_language:lang()')&&client.includes('savePreferredLanguage()'),'Signup and subsequent logins/language changes must persist the chosen email language in user metadata');
+for(const [kind,template] of [['confirmation',confirmEmail],['password recovery',resetEmail]]){
+  for(const locale of ['ar','es','en','fr']) assert.ok(template.includes('preferred_language \"'+locale+'\"'),kind+' email template must have a '+locale+' language branch');
+  assert.ok(template.includes('{{ .ConfirmationURL }}'),kind+' email template must use Supabase confirmation URL');
+}
+assert.ok(confirmEmail.includes('dir=\"rtl\"')&&confirmEmail.includes('مرحباً بك في AgroDías'),'Arabic confirmation email must render right-to-left');
+assert.ok(resetEmail.includes('dir=\"rtl\"')&&resetEmail.includes('إعادة تعيين كلمة المرور'),'Arabic recovery email must render right-to-left');
 assert.ok(client.includes('minlength="12"')&&client.includes('passwordHelp'),'Signup and password recovery must explain the stronger password requirement');
 console.log('PASS community navigation, auth, replies, reports, privacy, least privilege, account deletion, 52 provinces and moderation');
