@@ -837,6 +837,7 @@ with sync_playwright() as p:
         assert box_record['method'] == 'box' and box_record['quantity'] == 35 and box_record['total'] == 42, box_record
         assert box_record['hours'] == 0, box_record
         page.wait_for_function("JSON.parse(localStorage.getItem('agrodias_daily_log_v1')).some(x => x.date === new Date().toLocaleDateString('en-CA') && x.worked === true && x.amount === 42 && x.note.includes('35'))")
+        assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_daily_log_v1')).find(x => x.date === new Date().toLocaleDateString('en-CA')).hours") == '', 'Box work must not invent hours'
         assert page.evaluate("JSON.parse(localStorage.getItem('agrodias_work_profile_v1')).cycle") == 'month'
         assert page.locator('#salaryOvertimeWrap').is_hidden() and page.locator('#salaryOvertimeFactorWrap').is_hidden()
         print('PASS: box reminder records quantity multiplied by the saved unit rate and syncs the daily work log')
