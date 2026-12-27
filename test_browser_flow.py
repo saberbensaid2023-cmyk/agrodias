@@ -147,13 +147,18 @@ else:
 
 def navigate(page, name):
     current = page.evaluate("(() => { const el=document.querySelector('.agro-page:not([hidden])'); return el ? el.id.replace(/^agroPage/,'').toLowerCase() : 'home'; })()")
-    if current == name:
+    canonical = 'worker' if name in ('daily', 'benefits') else name
+    def select_worker_tab():
+        tab = {'daily':'days','benefits':'benefits'}.get(name)
+        if tab:
+            page.evaluate('(tab) => setWorkerTab(tab)', tab)
+    if current == canonical:
+        select_worker_tab()
         return
-    # The drawer's open/close and responsive keyboard behavior are tested
-    # independently above. Use the app's own route function here so repeated
-    # language/content checks do not depend on drawer animation or viewport races.
-    page.evaluate("(name) => showAgroPage(name)", name)
-    page.wait_for_function("(name) => { const page = document.querySelector('#agroPage' + name[0].toUpperCase() + name.slice(1)); return page && !page.hidden; }", arg=name, timeout=8000)
+    # Route legacy daily/benefits links into the matching tab in the unified worker hub.
+    page.evaluate('(name) => showAgroPage(name)', name)
+    page.wait_for_function('(name) => { const page = document.querySelector("#agroPage" + name[0].toUpperCase() + name.slice(1)); return page && !page.hidden; }', arg=canonical, timeout=8000)
+    select_worker_tab()
 
 
 def switch_language(page, lang):
@@ -706,6 +711,7 @@ with sync_playwright() as p:
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#salaryMethod')?.options.length === 4", timeout=10000)
         navigate(page, 'daily')
+        page.evaluate("setWorkerTab('pay')")
         page.locator('#salaryTracker').scroll_into_view_if_needed()
         assert page.locator('#salaryTracker h2').inner_text() == 'Mi salario y mis pagos'
         switch_language(page, 'ar')
@@ -767,9 +773,9 @@ with sync_playwright() as p:
         assert 'se eliminó' in page.locator('#dailyLogStatus').inner_text()
         print('PASS: deleting the entry currently being edited clears the form and edit state')
         # The monthly-entry form remains an optional details panel inside My records.
-        assert page.locator('#agroPageDaily #workJourney').count() == 1
-        assert page.locator('#agroPageDaily #workRecordsDetails').count() == 1
-        assert page.locator('#agroPageDaily #auditHistory').count() == 1
+        assert page.locator('#workerTabDays #workJourney').count() == 1
+        assert page.locator('#workerTabDays #workRecordsDetails').count() == 1
+        assert page.locator('#workerTabDays #auditHistory').count() == 1
         page.locator('#openMonthlyRecord').click()
         assert page.locator('#workRecordsDetails').evaluate('(el) => el.open')
         assert page.locator('#entryForm').is_visible()
@@ -1120,7 +1126,7 @@ with sync_playwright() as p:
             'daily':'#agroPageDaily #dailyPageTitle',
             'worker':'#agroPageWorker #productionPayCalculator [data-i18n="productionTitle"]',
             'documents':'#agroPageDocuments #documentCompare [data-i18n="compare"]',
-            'benefits':'#agroPageBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
+            'benefits':'#workerTabBenefits #benefitPrecheck [data-i18n="benefitTitle"]',
             'jobs':'#publishedJobsPanel #publishedJobsTitle',
             'training':'#agroPageTraining #trainingFinder [data-training="title"]',
         }
@@ -1136,6 +1142,22 @@ with sync_playwright() as p:
                 return [...keys].filter(key => !Object.prototype.hasOwnProperty.call(words[lang] || {}, key));
             }""", lang)
             assert not missing_translation_keys, (lang, missing_translation_keys)
+
+        # The unified worker hub keeps each existing tool in one tab and routes legacy entries correctly.
+        navigate(page, 'daily')
+        assert not page.locator('#workerTabDays').is_hidden()
+        assert page.locator('#workerTabDays #dailyWorkLog').count() == 1
+        assert page.locator('#workerTabDays #workRecordsDetails').count() == 1
+        page.locator('#workerTabButtonPay').click()
+        assert not page.locator('#workerTabPay').is_hidden()
+        assert page.locator('#workerTabPay #salaryTracker').count() == 1
+        page.locator('#workerTabButtonCompanies').click()
+        assert page.locator('#workerTabCompanies #professionalPassport').count() == 1
+        page.locator('#workerTabButtonBenefits').click()
+        assert page.locator('#workerTabBenefits #benefitPrecheck').count() == 1
+        navigate(page, 'benefits')
+        assert page.locator('#workerTabButtonBenefits').get_attribute('aria-selected') == 'true'
+        print('PASS: workdays, pay, employers and benefits are grouped in four accessible tabs without duplicating their existing tools')
 
         # Verify the training finder applies location, distance and finance filters to the official portal URL.
         switch_language(page, 'es')
