@@ -1830,10 +1830,13 @@ with sync_playwright() as p:
                 const visible = anchors.map(a => ({text:a.textContent,rect:a.getBoundingClientRect()})).filter(a => a.rect.right > viewport.left && a.rect.left < viewport.right);
                 return {
                     direction:el.parentElement.parentElement.dataset.newsDirection,
+                    viewportDirection:getComputedStyle(el.parentElement).direction,
+                    viewportJustify:getComputedStyle(el.parentElement).justifyContent,
                     anchorDirection:first?.dir,
                     whiteSpace:first ? getComputedStyle(first).whiteSpace : '',
                     text:first?.textContent,
                     animationName:style.animationName,
+                    keyframes:el.getAnimations()[0]?.effect?.getKeyframes().map(frame=>frame.transform)||[],
                     duplicateCount:anchors.length,
                     firstTitle:first?.textContent,
                     secondSequenceTitle:anchors[Math.floor(anchors.length/2)]?.textContent,
@@ -1845,7 +1848,10 @@ with sync_playwright() as p:
             assert state['direction'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['anchorDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
             assert state['whiteSpace'] == 'nowrap' and state['text'], (lang, state)
-            assert state['animationName'] == ('agroNewsScrollRtl' if lang == 'ar' else 'agroNewsScrollLtr'), (lang, state)
+            assert state['viewportDirection'] == ('rtl' if lang == 'ar' else 'ltr'), (lang, state)
+            assert state['viewportJustify'] == 'flex-start', (lang, state)
+            assert len(state['keyframes']) == 2, (lang, state)
+            assert (state['keyframes'][0].startswith('translateX(0') and state['keyframes'][1].startswith('translateX(-')) if lang == 'ar' else (state['keyframes'][0].startswith('translateX(-') and state['keyframes'][1].startswith('translateX(0')), (lang, state)
             assert state['duplicateCount'] >= 2 and state['firstTitle'] == state['secondSequenceTitle'], (lang, state)
             assert (state['delta'] < -0.5 if lang == 'ar' else state['delta'] > 0.5), (lang, state)
             assert state['visibleStart'] and state['visibleStart']['text'] == headline, (lang, state)
