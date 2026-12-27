@@ -1758,14 +1758,26 @@ with sync_playwright() as p:
             assert ticker_motion['animationName'] == expected_motion['animationName'], (lang, ticker_motion)
             assert ticker_motion['keyframes'] == expected_motion['keyframes'], (lang, ticker_motion)
             # Check the rendered track itself: Arabic must travel left; LTR languages must travel right.
-            geometry = page.locator('#agroNewsTrack').evaluate("""el => ({
-                trackWidth: el.getBoundingClientRect().width,
-                viewportWidth: el.parentElement.getBoundingClientRect().width,
-                flexShrink: getComputedStyle(el).flexShrink,
-                beforeX: new DOMMatrixReadOnly(getComputedStyle(el).transform).m41
-            })""")
+            geometry = page.locator('#agroNewsTrack').evaluate("""el => {
+                const style = getComputedStyle(el);
+                return {
+                    trackWidth: el.getBoundingClientRect().width,
+                    viewportWidth: el.parentElement.getBoundingClientRect().width,
+                    flexShrink: style.flexShrink,
+                    position: style.position,
+                    left: style.left,
+                    right: style.right,
+                    sequenceCount: el.querySelectorAll(':scope > .agro-news-sequence').length,
+                    beforeX: new DOMMatrixReadOnly(style.transform).m41
+                };
+            }""")
             assert geometry['trackWidth'] > 0 and geometry['viewportWidth'] > 0, (lang, geometry)
             assert geometry['flexShrink'] == '0', (lang, geometry)
+            assert geometry['position'] == 'absolute' and geometry['sequenceCount'] == 2, (lang, geometry)
+            if lang == 'ar':
+                assert geometry['left'] == 'auto' and geometry['right'] == '0px', (lang, geometry)
+            else:
+                assert geometry['left'] == '0px' and geometry['right'] == 'auto', (lang, geometry)
             page.wait_for_timeout(450)
             after_x = page.locator('#agroNewsTrack').evaluate("el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41")
             delta_x = after_x - geometry['beforeX']
