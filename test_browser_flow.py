@@ -261,7 +261,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
     try:
         # Block the app service worker in this deterministic browser harness so Playwright route mocks (including external translation) always intercept network requests. PWA behavior is covered by dedicated static checks.
-        context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block', reduced_motion='no-preference')
         page = context.new_page()
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e.stack or e)))
@@ -1693,7 +1693,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
         assert page.locator('#agroNewsLabel').inner_text() == 'ÚLTIMA HORA'
         page.locator('#agroNewsTrack a').first.focus()
-        assert page.locator('#agroNewsTrack').evaluate('(el) => el.getAnimations()[0]?.playState') == 'paused'
+        assert page.locator('#agroNewsTrack').evaluate('(el) => ({count:el.getAnimations().length,state:el.getAnimations()[0]?.playState,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches})').then(x => x.count === 1 && x.state === 'paused' && !x.reduced)
         page.locator('#agroNewsTrack a').first.evaluate('(el) => el.click()')
         page.wait_for_function("!document.querySelector('#agroPageNews').hidden && !document.querySelector('#agroNewsArticle').hidden")
         assert 'España aprueba' in page.locator('#agroNewsArticleTitle').inner_text()
