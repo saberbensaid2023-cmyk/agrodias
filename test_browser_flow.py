@@ -1863,6 +1863,8 @@ with sync_playwright() as p:
         assert page.locator('[data-news-category="agriculture"]').get_attribute('aria-pressed') == 'true'
         page.locator('[data-news-category="all"]').click()
         page.wait_for_function("document.querySelector('#agroNewsTrack a')?.textContent.includes('España aprueba')", timeout=8000)
+        # The ticker animation test requires a user preference that permits motion.
+        page.emulate_media(reduced_motion='no-preference')
         for lang, headline, summary, label in [
             ('ar','عنوان عربي تجريبي','ملخص عربي تجريبي','آخر الأخبار'),
             ('es','España aprueba una nueva medida para trabajadores agrícolas','El Gobierno anuncia una nueva medida para el empleo agrícola en España.','ÚLTIMA HORA'),
