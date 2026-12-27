@@ -3544,6 +3544,7 @@ function openProfessionalReport(){
  }
  function renderTicker(l){
   if(track._newsAnimation){track._newsAnimation.cancel();track._newsAnimation=null}
+  if(track._newsResizeObserver){track._newsResizeObserver.disconnect();track._newsResizeObserver=null}
   const rtl=l==='ar',direction=rtl?'rtl':'ltr',ticker=$('agroNewsTicker');
   ticker.dataset.newsDirection=direction;
   viewport.dataset.newsDirection=direction;
@@ -3567,27 +3568,30 @@ function openProfessionalReport(){
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced){
    track.replaceChildren(makeTickerSequence(l));
-   track.style.flex='1 1 auto';
-   track.style.width='auto';
-   track.style.minWidth='0';
-   track.style.flexWrap='wrap';
-   track.style.whiteSpace='normal';
-   track.firstElementChild.style.width='auto';
-   track.firstElementChild.style.minWidth='0';
-   track.firstElementChild.style.flexWrap='wrap';
-   viewport.style.overflow='visible';
-   return;
+   track.style.flex='1 1 auto';track.style.width='auto';track.style.minWidth='0';track.style.flexWrap='wrap';track.style.whiteSpace='normal';
+   track.firstElementChild.style.width='auto';track.firstElementChild.style.minWidth='0';track.firstElementChild.style.flexWrap='wrap';viewport.style.overflow='visible';return;
   }
   viewport.style.overflow='hidden';
-  requestAnimationFrame(()=>{
-   const sequence=track.firstElementChild,distance=Math.max(sequence?.getBoundingClientRect().width||0,sequence?.scrollWidth||0);
-   if(!distance||!track.isConnected)return;
+  const measureDistance=()=>{
+   const sequence=track.firstElementChild;if(!sequence)return 0;
+   const children=Array.from(sequence.children),style=getComputedStyle(sequence),gap=parseFloat(style.columnGap||style.gap)||0;
+   const childWidth=children.reduce((sum,node)=>sum+node.getBoundingClientRect().width,0);
+   const contentWidth=childWidth+Math.max(0,children.length-1)*gap+(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+   return Math.max(sequence.getBoundingClientRect().width||0,sequence.scrollWidth||0,contentWidth);
+  };
+  const startAnimation=distance=>{
+   if(!distance||!track.isConnected||typeof track.animate!=='function')return;
    const from=rtl?0:-distance,to=rtl?-distance:0;
-   track._newsAnimation=track.animate(
-    [{transform:'translateX('+from+'px)'},{transform:'translateX('+to+'px)'}],
-    {duration,iterations:Infinity,easing:'linear'}
-   );
-  });
+   track._newsAnimation=track.animate([{transform:'translateX('+from+'px)'},{transform:'translateX('+to+'px)'}],{duration,iterations:Infinity,easing:'linear'});
+  };
+  const begin=()=>{
+   const distance=measureDistance();if(distance>0&&track.isConnected){startAnimation(distance);return;}
+   if(typeof ResizeObserver==='function'){
+    const observer=new ResizeObserver(()=>{const next=measureDistance();if(next>0&&track.isConnected){observer.disconnect();track._newsResizeObserver=null;startAnimation(next);}});
+    track._newsResizeObserver=observer;observer.observe(viewport);if(track.firstElementChild)observer.observe(track.firstElementChild);
+   }else setTimeout(()=>{if(track.isConnected)begin();},250);
+  };
+  requestAnimationFrame(begin);
  }
  track.addEventListener('mouseenter',()=>track._newsAnimation?.pause());
  track.addEventListener('mouseleave',()=>track._newsAnimation?.play());
