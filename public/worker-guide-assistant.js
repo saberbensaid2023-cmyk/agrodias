@@ -81,7 +81,7 @@ function start(){
  input.value='';
  }
  function render(){
- currentLang=lang();const w=LANGS[currentLang];document.documentElement.dir=currentLang==='ar'?'rtl':document.documentElement.dir;
+ currentLang=lang();const w=LANGS[currentLang];
  launch.textContent='✦ '+w.launch;launch.setAttribute('aria-label',w.launch);
  $('#awgTitle').textContent=w.title;$('.awg-intro').textContent=w.intro;input.placeholder=w.placeholder;$('.awg-send').textContent=w.send;$('.awg-close').setAttribute('aria-label',w.close);$('.awg-voice').textContent='🎙 '+w.voice;$('.awg-privacy').textContent=w.voicePrivacy;
  }
