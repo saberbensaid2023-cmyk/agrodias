@@ -18,4 +18,5 @@ assert.ok(css.includes('.awg-panel')&&css.includes('@media'),'Responsive assista
 for(const route of ['/reclamar-horas-extra-no-pagadas-paso-a-paso/','/revisar-nomina-y-convenio-espana/','/registro-jornadas-trabajo/','/tramites-documentos-trabajadores-espana/']) assert.ok(js.includes(route),'Missing direct worker tool route '+route);
 assert.ok(js.includes('awg-tool')&&js.includes('openTool'),'Contextual tool action missing');
 assert.ok(js.includes("despido:'BOE'"),'Dismissal official source label missing');
+assert.ok(js.includes("que-hacer-si-me-despiden-en-espana")&&js.includes("'me han echado'")&&js.includes("'despedido'"),'Dismissal guide route and common phrases missing');
 console.log('PASS worker guide assistant: four languages, seven guided topics, official sources, voice privacy, safe fallback and PWA assets');
