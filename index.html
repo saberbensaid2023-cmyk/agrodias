@@ -3411,8 +3411,7 @@ function initCvBuilder(){
   const listHtml=(items)=>items.length?'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
   const previewHtml='<div class="cv-sheet"><header><h2>'+esc(name)+'</h2><p class="cv-role">'+esc(role)+'</p><p>'+esc(contactLine)+'</p></header><section><h3>'+esc(dict.cvSummaryLabel)+'</h3><p>'+esc(summary)+'</p></section><section><h3>'+esc(dict.cvExperience)+'</h3>'+expHtml+'</section>'+(skills.length?'<section><h3>'+esc(dict.cvSkills)+'</h3>'+listHtml(skills)+'</section>':'')+(languages.length?'<section><h3>'+esc(dict.cvLanguages)+'</h3>'+listHtml(languages)+'</section>':'')+'<footer>'+esc(dict.cvGeneratedOn)+' '+esc(generated)+'</footer></div>';
   preview.innerHTML=previewHtml;preview.classList.remove('hidden');status.textContent=dict.cvGenerated;
-  lastHtml='<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+' - CV</title><style>body{font-family:Arial,sans-serif;color:#24313b;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55}h1,h2,h3{color:#174b53}header{border-bottom:3px solid #267b70;padding-bottom:16px;margin-bottom:24px}.role{font-size:1.1rem;font-weight:bold}article{border-bottom:1px solid #ddd;padding:8px 0}footer{margin-top:30px;color:#777;font-size:.8rem}@media print{body{margin:0;max-width:none}}</style></head><body>'+previewHtml.replace('class="cv-role"','class="role"')+'<p><button onclick="window.print()">'+esc(dict.cvPrint)+'</button></p>  <script src="/worker-guide-assistant.js" defer></script>
-</body></html>';
+  lastHtml='<!doctype html><html lang="'+esc(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+' - CV</title><style>body{font-family:Arial,sans-serif;color:#24313b;max-width:820px;margin:40px auto;padding:0 24px;line-height:1.55}h1,h2,h3{color:#174b53}header{border-bottom:3px solid #267b70;padding-bottom:16px;margin-bottom:24px}.role{font-size:1.1rem;font-weight:bold}article{border-bottom:1px solid #ddd;padding:8px 0}footer{margin-top:30px;color:#777;font-size:.8rem}@media print{body{margin:0;max-width:none}}</style></head><body>'+previewHtml.replace('class="cv-role"','class="role"')+'<p><button onclick="window.print()">'+esc(dict.cvPrint)+'</button></p></body></html>';
   lastData={name,role};downloadButton.disabled=false;
  };
  $('#generateCv')?.addEventListener('click',build);
@@ -3794,4 +3793,5 @@ window.addEventListener('DOMContentLoaded', () => {
  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>setTimeout(render,0)));
  render();
 })();
-</script><script type="module" src="/community.js"></script><script src="/worker-money.js"></script><script src="/daily-work-assistant.js"></script><script src="/job-radar-alerts.js"></script></body></html>
+</script><script type="module" src="/community.js"></script><script src="/worker-money.js"></script><script src="/daily-work-assistant.js"></script><script src="/job-radar-alerts.js"></script>  <script src="/worker-guide-assistant.js" defer></script>
+</body></html>
