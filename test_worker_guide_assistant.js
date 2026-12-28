@@ -14,4 +14,8 @@ assert.ok(js.includes('I will not guess')&&js.includes('لن أخمّن')&&js.in
 assert.ok(html.includes('/worker-guide-assistant.css')&&html.includes('/worker-guide-assistant.js'),'Assistant assets not wired into home');
 assert.ok(sw.includes('/worker-guide-assistant.js')&&sw.includes('/worker-guide-assistant.css'),'Assistant assets not in PWA shell');
 assert.ok(css.includes('.awg-panel')&&css.includes('@media'),'Responsive assistant styling missing');
-console.log('PASS worker guide assistant: four languages, six guided topics, official sources, voice privacy, safe fallback and PWA assets');
+
+for(const route of ['/reclamar-horas-extra-no-pagadas-paso-a-paso/','/revisar-nomina-y-convenio-espana/','/registro-jornadas-trabajo/','/tramites-documentos-trabajadores-espana/']) assert.ok(js.includes(route),'Missing direct worker tool route '+route);
+assert.ok(js.includes('awg-tool')&&js.includes('openTool'),'Contextual tool action missing');
+assert.ok(js.includes("despido:'BOE'"),'Dismissal official source label missing');
+console.log('PASS worker guide assistant: four languages, seven guided topics, official sources, voice privacy, safe fallback and PWA assets');
