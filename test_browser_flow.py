@@ -1775,9 +1775,10 @@ with sync_playwright() as p:
             assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled()
             assert 'sede.sepe.gob.es/buscadorcursos/RXBusqInsCursosWebRED/busquedaFormacionAvanzada.do' in page.locator('#officialCourses').get_attribute('href')
             page.locator('#trainingProvince').select_option('Huelva')
-            assert not page.locator('#trainingCity').is_disabled() and not page.locator('#trainingRadius').is_disabled()
+            assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled(), 'distance filter must stay disabled until a municipality is selected'
             assert 'provincias=57' in page.locator('#officialCourses').get_attribute('href')
             page.locator('#trainingCity').select_option('isla-cristina')
+            assert not page.locator('#trainingRadius').is_disabled(), 'distance filter must activate after selecting a Huelva municipality'
             assert expected['centers'] in page.locator('#officialCenters').inner_text()
             assert page.locator('#officialCenters').get_attribute('href') == 'https://sede.sepe.gob.es/FOET_BuscadorDeCentros_SEDE/flows/buscadorReef'
             assert page.locator('#nationalFpRegister').get_attribute('href') == 'https://registrosfp.educacion.gob.es/registroestatalentidadesformacion/buscarPublico'
