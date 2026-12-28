@@ -1470,7 +1470,7 @@ with sync_playwright() as p:
         assert not page.locator('#trainingCity').is_disabled(), 'city search must remain available in every Spanish province'
         assert page.locator('#trainingRadius').is_disabled(), 'distance filter must remain disabled where no verified local centres are available'
         page.locator('#trainingCity').fill('Barcelona')
-        await page.evaluate("""(() => { const nativeFetch = window.fetch.bind(window); window.fetch = (url, options) => String(url).includes('photon.komoot.io') && String(url).includes('Barcelona') ? Promise.resolve(new Response(JSON.stringify({features:[{type:'Feature',properties:{name:'Barcelona',city:'Barcelona',county:'Barcelona',country:'Spain'},geometry:{type:'Point',coordinates:[2.1734,41.3851]}}]}),{status:200,headers:{'Content-Type':'application/json'}})) : nativeFetch(url, options); })()""")
+        page.evaluate("""(() => { const nativeFetch = window.fetch.bind(window); window.fetch = (url, options) => String(url).includes('photon.komoot.io') && String(url).includes('Barcelona') ? Promise.resolve(new Response(JSON.stringify({features:[{type:'Feature',properties:{name:'Barcelona',city:'Barcelona',county:'Barcelona',country:'Spain'},geometry:{type:'Point',coordinates:[2.1734,41.3851]}}]}),{status:200,headers:{'Content-Type':'application/json'}})) : nativeFetch(url, options); })()""")
         page.locator('#trainingCitySearch').click()
         assert 'Barcelona' in page.locator('#trainingLocationStatus').inner_text(), 'any Spanish city must be resolvable, not only Huelva towns'
         assert page.locator('#trainingRadius').is_disabled(), 'do not show Huelva-only distance results for another province'
