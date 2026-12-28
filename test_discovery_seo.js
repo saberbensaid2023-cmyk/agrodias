@@ -6,9 +6,14 @@ const llms = fs.readFileSync('public/llms.txt','utf8');
 const key = fs.readFileSync('public/indexnow-key.txt','utf8').trim();
 const workflow = fs.readFileSync('.github/workflows/indexnow.yml','utf8');
 const html = fs.readFileSync('index.html','utf8');
+const dismissalPage = fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);
 assert.ok(/^[a-f0-9]{32}$/.test(key),'IndexNow key must be 32 hexadecimal characters');
 assert.ok(urls.length >= 10,'Sitemap should contain the SEO landing pages');
+assert.ok(urls.includes('https://agrodias.es/que-hacer-si-me-despiden-en-espana/'),'Dismissal guide must be discoverable in sitemap');
+assert.ok(dismissalPage.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">') && dismissalPage.includes('20 días hábiles'),'Dismissal guide must expose its canonical URL and key worker deadline');
+
 assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique');
 assert.ok(urls.every(url=>url.startsWith('https://agrodias.es/')),'Sitemap must use the canonical custom domain only');
 assert.ok(robots.includes('User-agent: OAI-SearchBot') && robots.includes('Allow: /'),'robots.txt must allow OpenAI search crawling');
