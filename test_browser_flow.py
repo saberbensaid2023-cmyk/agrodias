@@ -395,7 +395,7 @@ with sync_playwright() as p:
                 lambda route: route.fulfill(status=200, content_type="application/javascript",
                     headers={"Access-Control-Allow-Origin": "*"}, body=guest_supabase)
             )
-            community_source = (await signup_page.request.get(origin + '/community.js')).text()
+            community_source = signup_page.request.get(origin + '/community.js').text()
             assert "emailRedirectTo:window.location.origin+'/?auth=signup'" in community_source, 'signup confirmation must use a query route, not a hash route'
             assert '/#agroPageCommunity' not in community_source, 'no signup flow may keep the conflicting hash-based redirect'
             signup_page.goto(origin + '/?auth=signup', wait_until='domcontentloaded')
