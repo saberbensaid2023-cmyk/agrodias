@@ -68,10 +68,10 @@ assert.ok(html.includes("daily:['dailyWorkLog','workJourney','workRecordsDetails
 assert.ok(html.includes("requested==='daily'||requested==='benefits'?'worker':requested"),'Legacy daily and benefits entry points must open the corresponding worker hub tabs');
 assert.ok(html.includes('registra días trabajados, controla jornadas, calcula tu salario, revisa nóminas y consulta ayudas y empleo'),'Homepage meta description must target workday, salary, payslip and benefits intent');
 
-const sitemapEntries = [...sitemap.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)].map(match => {
+const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => {
   const block = match[1];
-  const loc = block.match(/<loc>(.*?)<\\/loc>/)?.[1];
-  const alternates = [...block.matchAll(/<xhtml:link\\s+rel="alternate"\\s+hreflang="([^"]+)"\\s+href="([^"]+)"\\s*\\/>/g)]
+  const loc = block.match(/<loc>(.*?)<\/loc>/)?.[1];
+  const alternates = [...block.matchAll(/<xhtml:link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"\s*\/>/g)]
     .map(item => ({ lang: item[1], href: item[2] }));
   return { loc, alternates };
 });
@@ -91,7 +91,7 @@ for (const entry of sitemapEntries) {
     );
   }
 }
-assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');
+assert.ok(sitemapEntries.every(entry => /^https:\/\/agrodias\.es\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');
 
 for (const entry of sitemapEntries) {
   if (!entry.alternates.length) continue;
