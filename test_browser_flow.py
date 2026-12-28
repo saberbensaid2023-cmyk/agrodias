@@ -440,6 +440,17 @@ with sync_playwright() as p:
             vault_page.wait_for_function("window.__vaultUploaded === 1")
             vault_page.locator('.community-vault-file').wait_for(state='visible', timeout=10000)
             assert 'vida-laboral.pdf' in vault_page.locator('.community-vault-list').inner_text()
+            # The in-account home shortcut must return to the public homepage without signing out.
+            home_button = vault_page.locator('#communityAccountHome')
+            home_button.wait_for(state='visible', timeout=10000)
+            home_button.click()
+            vault_page.wait_for_function("!document.querySelector('#agroPageHome').hidden")
+            assert not vault_page.locator('#communityAccountHome').is_visible(), 'account-only shortcut must not cover the public homepage'
+            assert vault_page.evaluate("document.querySelector('#communityApp') !== null")
+            vault_page.evaluate("showAgroPage('community', false)")
+            vault_page.locator('#communityDocumentVault').wait_for(state='visible', timeout=10000)
+            assert vault_page.locator('#communityAccountHome').is_visible(), 'signed-in account must remain accessible after returning home'
+            print('PASS: account home shortcut returns to homepage and the signed-in account remains accessible')
             assert '1' in vault_page.locator('#communityVaultCount').inner_text()
             vault_page.locator('.community-vault-file .btn.warn').click()
             vault_page.wait_for_function("window.__vaultRemoved === 1")
