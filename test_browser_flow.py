@@ -399,9 +399,9 @@ with sync_playwright() as p:
             assert "emailRedirectTo:window.location.origin+'/?auth=signup'" in community_source, 'signup confirmation must use a query route, not a hash route'
             assert '/#agroPageCommunity' not in community_source, 'no signup flow may keep the conflicting hash-based redirect'
             signup_page.goto(origin + '/?auth=signup', wait_until='domcontentloaded')
-            signup_page.locator('#agroPageCommunity').wait_for(state='visible', timeout=10000)
+            signup_page.locator('#agroPageHome').wait_for(state='visible', timeout=10000)
             signup_page.locator('#communityEntryForm').wait_for(state='visible', timeout=10000)
-            print('PASS: signup confirmation return opens the account section without relying on the URL hash')
+            print('PASS: signup confirmation return opens the homepage account form without relying on the URL hash')
         finally:
             signup_context.close()
 
