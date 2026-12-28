@@ -395,6 +395,60 @@ with sync_playwright() as p:
         finally:
             recovery_context.close()
 
+        # Exercise the signed-in document vault with a deterministic Storage mock.
+        # This covers the worker's real upload/list/delete UI without touching live documents.
+        vault_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        try:
+            vault_page = vault_context.new_page()
+            vault_supabase = """
+                export function createClient() {
+                  const user = { id: 'vault-test-user', email: 'vault@example.test', user_metadata: {} };
+                  const profile = { id: user.id, display_name: 'Trabajador de prueba', account_type: 'worker', profession: 'Agricultura', province_code: 'ES-H', municipality: 'Isla Cristina', is_public: false };
+                  const files = [];
+                  const query = (table) => {
+                    const result = table === 'community_profiles' ? { data: profile, error: null } : { data: [], error: null };
+                    const chain = { select() { return this; }, eq() { return this; }, order() { return this; }, limit() { return this; }, in() { return this; }, maybeSingle: async () => result, then(resolve, reject) { return Promise.resolve(result).then(resolve, reject); } };
+                    return chain;
+                  };
+                  return {
+                    auth: {
+                      onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
+                      getSession: async () => ({ data: { session: { user, access_token: 'vault-test-token' } }, error: null }),
+                      signOut: async () => ({ error: null })
+                    },
+                    from: query,
+                    storage: { from(bucket) { return {
+                      list: async (folder) => ({ data: files.filter(file => file.name.startsWith(folder + '/')).map(file => ({ id: file.id, name: file.name.slice(folder.length + 1), metadata: file.metadata })), error: null }),
+                      upload: async (path, file) => { files.push({ id: String(files.length + 1), name: path, metadata: { size: file.size } }); window.__vaultUploaded = (window.__vaultUploaded || 0) + 1; return { data: { path }, error: null }; },
+                      remove: async (paths) => { for (const path of paths) { const index = files.findIndex(file => file.name === path); if (index >= 0) files.splice(index, 1); } window.__vaultRemoved = (window.__vaultRemoved || 0) + paths.length; return { data: paths, error: null }; },
+                      download: async () => ({ data: new Blob(['%PDF-test']), error: null })
+                    }; } }
+                  };
+                }
+            """
+            vault_page.route(
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm",
+                lambda route: route.fulfill(status=200, content_type="application/javascript",
+                    headers={"Access-Control-Allow-Origin": "*"}, body=vault_supabase)
+            )
+            vault_page.goto(origin + '/', wait_until='domcontentloaded')
+            vault_page.evaluate("showAgroPage('community', false)")
+            vault_page.locator('#communityDocumentVault').wait_for(state='visible', timeout=10000)
+            vault_page.locator('#communityVaultFiles').set_input_files({ 'name':'vida-laboral.pdf', 'mimeType':'application/pdf', 'buffer':b'%PDF-1.4 test document' })
+            vault_page.locator('#communityVaultUpload').click()
+            vault_page.wait_for_function("window.__vaultUploaded === 1")
+            vault_page.locator('.community-vault-file').wait_for(state='visible', timeout=10000)
+            assert 'vida-laboral.pdf' in vault_page.locator('.community-vault-list').inner_text()
+            assert '1' in vault_page.locator('#communityVaultCount').inner_text()
+            vault_page.locator('.community-vault-file .btn.warn').click()
+            vault_page.once('dialog', lambda dialog: dialog.accept())
+            vault_page.wait_for_function("window.__vaultRemoved === 1")
+            vault_page.wait_for_function("document.querySelectorAll('.community-vault-file').length === 0")
+            assert '1' not in vault_page.locator('#communityVaultCount').inner_text()
+            print('PASS: signed-in document vault uploads, lists, and deletes a private PDF on mobile')
+        finally:
+            vault_context.close()
+
         # Verify the forgot-password entry sends the user to the dedicated recovery route.
         reset_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
         try:
