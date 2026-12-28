@@ -1896,7 +1896,7 @@ with sync_playwright() as p:
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'training')
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
-            page.locator('#trainingProvince').select_option('Bizkaia')
+            page.locator('#trainingProvince').select_option('Barcelona')
             assert expected['catalonia'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert 'undefined' not in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert 'undefined' not in page.locator('#findTraining').inner_text() and 'undefined' not in page.locator('#officialCourses').inner_text(), lang
