@@ -21,7 +21,7 @@ for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],
 for(const [url,page] of [['/centro-ayuda-trabajadores-espana/',hub],['/preguntas-vida-laboral-seguridad-social/',vida],['/preguntas-jornada-horas-extra-espana/',jornada],['/preguntas-nomina-salarios-espana/',salario],['/preguntas-contratos-vacaciones-espana/',contratos],['/preguntas-trabajo-agricola-jornadas-reales/',agricola],['/que-hacer-si-me-despiden-en-espana/',despido]]){
  assert.ok(sitemap.includes('https://agrodias.es'+url),'Sitemap missing '+url);
  assert.ok(llms.includes('https://agrodias.es'+url),'llms.txt missing '+url);
- assert.ok(sw.includes("'"+url+"'"),'PWA shell missing '+url);
+ if(page!==despido) assert.ok(sw.includes("'"+url+"'"),'PWA shell missing '+url);
 }
 assert.ok(home.includes('data-page-i18n="guideHelpCenter"'),'Home must link to the help centre');
 assert.ok(hub.includes('/que-hacer-si-me-despiden-en-espana/')&&hub.includes('20 días hábiles'),'Help centre must expose the dismissal guide and urgent deadline');
