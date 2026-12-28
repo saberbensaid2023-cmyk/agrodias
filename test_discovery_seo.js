@@ -30,6 +30,7 @@ for (const url of urls) {
 // Every sitemap entry must resolve to a real, indexable page with its own
 // title, description, H1 and self-referencing canonical URL.
 const sitemapTitles = [];
+const sitemapDescriptions = [];
 for (const url of urls) {
   const pathname = new URL(url).pathname;
   const file = pathname === '/' ? 'index.html' : `public${pathname}index.html`;
@@ -38,18 +39,22 @@ for (const url of urls) {
   const title = page.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
   const description = page.match(/<meta name="description" content="([^"]*)"/i)?.[1]?.trim();
   const canonical = page.match(/<link rel="canonical" href="([^"]*)"/i)?.[1]?.trim();
-  const h1 = page.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const h1Matches = [...page.matchAll(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/gi)];
+  const h1 = h1Matches[0]?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(title, `Sitemap page must have a title: ${url}`);
   sitemapTitles.push(title.replace(/\s+/g, ' ').trim().toLowerCase());
   assert.ok(description, `Sitemap page must have a meta description: ${url}`);
+  sitemapDescriptions.push(description.replace(/\s+/g, ' ').trim().toLowerCase());
   assert.strictEqual(canonical, url, `Sitemap page must use its own canonical URL: ${url}`);
   assert.ok(h1, `Sitemap page must have a visible H1: ${url}`);
+  assert.strictEqual(h1Matches.length, 1, `Sitemap page must have exactly one H1: ${url}`);
   assert.ok(!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(page),
     `Sitemap must not include a noindex page: ${url}`);
 }
 
 
 assert.strictEqual(new Set(sitemapTitles).size, sitemapTitles.length, 'Every indexable sitemap page must have a distinct SEO title');
+assert.strictEqual(new Set(sitemapDescriptions).size, sitemapDescriptions.length, 'Every indexable sitemap page must have a distinct meta description');
 
 // Prevent newly published landing pages from becoming orphaned outside the sitemap.
 function collectIndexPages(directory) {
