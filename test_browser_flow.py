@@ -1464,12 +1464,14 @@ with sync_playwright() as p:
         assert page.locator('#trainingCity').input_value() == 'isla-cristina'
         assert 'Isla Cristina' in page.locator('#trainingLocationStatus').inner_text()
         print('PASS: training location button detects Isla Cristina and selects Huelva automatically')
-        # Clear the detected location to verify the manual province-only path remains optional.
-        page.locator('#trainingProvince').select_option('')
-        page.locator('#trainingCity').select_option('')
-        assert page.locator('#trainingProvince').input_value() == ''
-        # Explicitly choose Huelva for the local-centres test below.
+        # Changing province must clear a city detected in the previous province.
+        page.locator('#trainingProvince').select_option('Barcelona')
+        assert page.locator('#trainingCity').input_value() == '', 'a municipality from Huelva must not remain selected in Barcelona'
+        assert page.locator('#trainingRadius').is_disabled(), 'distance filter must be disabled without a matching local municipality'
         page.locator('#trainingProvince').select_option('Huelva')
+        assert page.locator('#trainingCity').input_value() == '', 'switching back must not restore a stale municipality'
+        assert page.locator('#trainingRadius').is_disabled(), 'distance filter must remain disabled until a Huelva municipality is selected'
+        # Explicitly choose Huelva and Isla Cristina for the local-centres test below.
         page.locator('#trainingCity').select_option('isla-cristina')
         page.locator('#trainingSupport').select_option('free')
         official_url = page.locator('#officialCourses').get_attribute('href')
