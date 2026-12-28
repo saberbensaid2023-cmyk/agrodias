@@ -11,18 +11,20 @@ const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const llms=fs.readFileSync('public/llms.txt','utf8');
 const sw=fs.readFileSync('public/sw.js','utf8');
 const home=fs.readFileSync('index.html','utf8');
-for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola]]){
+const despido=fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola],['despido',despido]]){
  assert.equal((page.match(/<h1/g)||[]).length,1,name+' must have exactly one H1');
  assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
  assert.ok(page.includes('BreadcrumbList'),name+' must include breadcrumbs');
  assert.ok(page.includes('AgroDías'),name+' must identify the publisher');
 }
-for(const [url,page] of [['/centro-ayuda-trabajadores-espana/',hub],['/preguntas-vida-laboral-seguridad-social/',vida],['/preguntas-jornada-horas-extra-espana/',jornada],['/preguntas-nomina-salarios-espana/',salario],['/preguntas-contratos-vacaciones-espana/',contratos],['/preguntas-trabajo-agricola-jornadas-reales/',agricola]]){
+for(const [url,page] of [['/centro-ayuda-trabajadores-espana/',hub],['/preguntas-vida-laboral-seguridad-social/',vida],['/preguntas-jornada-horas-extra-espana/',jornada],['/preguntas-nomina-salarios-espana/',salario],['/preguntas-contratos-vacaciones-espana/',contratos],['/preguntas-trabajo-agricola-jornadas-reales/',agricola],['/que-hacer-si-me-despiden-en-espana/',despido]]){
  assert.ok(sitemap.includes('https://agrodias.es'+url),'Sitemap missing '+url);
  assert.ok(llms.includes('https://agrodias.es'+url),'llms.txt missing '+url);
  assert.ok(sw.includes("'"+url+"'"),'PWA shell missing '+url);
 }
 assert.ok(home.includes('data-page-i18n="guideHelpCenter"'),'Home must link to the help centre');
+assert.ok(hub.includes('/que-hacer-si-me-despiden-en-espana/')&&hub.includes('20 días hábiles'),'Help centre must expose the dismissal guide and urgent deadline');
 for(const [name,page,min] of [['vida',vida,5],['jornada',jornada,6],['salarios',salario,6],['contratos',contratos,8],['agrícola',agricola,8]]){
  assert.ok(page.includes('"@type":"FAQPage"'),name+' must include FAQ structured data');
  assert.ok((page.match(/<details>/g)||[]).length>=min,name+' must expose the same FAQs to readers');
@@ -32,4 +34,4 @@ assert.ok(vida.includes('no acredita por sí mismo el pago'),'Vida Laboral guide
 assert.ok(salario.includes('al año desde que pudo ejercitarse'),'Salary guide must explain the general one-year limitation');
 assert.ok(contratos.includes('artículo 12')&&contratos.includes('30 días naturales'),'Contract guide must distinguish part-time rules and paid holidays');
 assert.ok(agricola.includes('60 días naturales')&&agricola.includes('jornadas reales'),'Agricultural guide must explain official registration and real-workday evidence');
-console.log('PASS worker help centre: six topic pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell and legal guardrails');
+console.log('PASS worker help centre: seven topic pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell and legal guardrails');
