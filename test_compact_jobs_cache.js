@@ -70,6 +70,8 @@ try {
       { title: 'ECYL Valladolid', description: 'Public feed', url: 'https://datosabiertos.jcyl.es/web/jcyl/Empleo/1', province_hits: ['Valladolid'], published: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'ECYL', sector: 'ECYL — Castilla y León' },
       { title: 'BOE public vacancy', description: 'Public call', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1234', province_hits: ['Huelva'], date: new Date(todayNoonUtc - 6 * 3600000).toISOString(), source: 'BOE', sector: 'Empleo público — convocatorias BOE' },
       { title: 'Undated but recently checked', description: 'Publication date not supplied by the source', url: 'https://europa.eu/eures/test/undated-checked', province_hits: ['Huelva'], checked_at: new Date(now - 60 * 60000).toISOString(), source: 'CLM', sector: 'Empleo — Castilla-La Mancha' },
+      { title: 'Undated and stale source check', description: 'Old fallback record', url: 'https://europa.eu/eures/test/undated-stale', province_hits: ['Huelva'], checked_at: new Date(now - 31 * 86400000).toISOString(), source: 'CLM', sector: 'Empleo — Castilla-La Mancha' },
+      { title: 'Undated without source check', description: 'No reliable freshness timestamp', url: 'https://europa.eu/eures/test/undated-no-check', province_hits: ['Huelva'], source: 'CLM', sector: 'Empleo — Castilla-La Mancha' },
       { title: 'COCINERO DE KEBAB', description: 'Funciones: preparar kebab y atender al público. CÓDIGO DE OFERTA: 112026025301', url: 'https://europa.eu/eures/test/eures-shared-code', province_hits: ['Badajoz'], published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), source: 'EURES / Autoridad Laboral Europea', sector: 'Hostelería' },
       { title: 'COCINERO DE KEBAB', description: 'Código de oferta: 112026025301 · Localidad: MÉRIDA', url: 'https://sexpeemplea.juntaex.es/index.php?codigo_oferta=112026025301', province_hits: [], city: 'MÉRIDA', municipality: 'Mérida', location: 'Mérida', published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), checked_at: new Date(now - 30 * 60000).toISOString(), source: 'SEXPE — Servicio Extremeño Público de Empleo', sector: 'Hostelería' },
       { title: 'AUXILIAR ADMINISTRATIVO', description: 'Código de oferta: 112026025301 · Título distinto, no deduplicar', url: 'https://europa.eu/eures/test/shared-code-different-title', province_hits: ['Cáceres'], published: new Date(todayNoonUtc - 5 * 3600000).toISOString(), source: 'EURES / Autoridad Laboral Europea', sector: 'Administración' }
@@ -112,6 +114,8 @@ try {
   assert.ok(undatedChecked, 'keep an active listing when the source provides no publication date');
   assert.equal(undatedChecked.date, '', 'do not invent a publication date');
   assert.equal(undatedChecked.checked_at, source.jobs.find(item => item.url.endsWith('/undated-checked')).checked_at, 'preserve the actual source-check timestamp');
+  assert.ok(!result.jobs.some(item => item.u.endsWith('/undated-stale')), 'exclude undated fallback listings whose last source check is older than the freshness window');
+  assert.ok(!result.jobs.some(item => item.u.endsWith('/undated-no-check')), 'exclude undated listings without a verifiable source-check timestamp');
   const aNew = result.jobs.find(item => item.u.endsWith('/a-new'));
   assert.ok(aNew, 'retain the newest Ávila listing');
   assert.equal(aNew.t, 'Vacante a-new');
