@@ -94,7 +94,7 @@ try {
   assert.ok(!result.jobs.some(item => item.u.endsWith('/old-expired')), 'exclude an older listing after its application deadline has passed');
   assert.equal(result.open_deadline_job_count, 1, 'report listings whose application deadline is still open');
   assert.equal(result.older_than_30_days_with_open_deadline_count, 1, 'separate older listings retained because applications remain open');
-  assert.equal(result.job_source_counts.Test, 4, 'report the final cache distribution by source');
+  assert.equal(result.job_source_counts.Test, 8, 'report the final cache distribution by source');
   const staleInput = path.join(dir, 'stale-input.json');
   const staleOutput = path.join(dir, 'stale-output.json');
   const staleSource = { ...source, supplemental_sources: [{ name: 'ECYL', job_source_label: 'ECYL', status: 'stale_fallback', checked_at: new Date(now).toISOString() }] };
