@@ -10,6 +10,7 @@ assert.equal((page.match(/<h1\b/g)||[]).length,1,'About page must have exactly o
 assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),'About page must have description and canonical URL');
 assert.ok(page.includes('"@type":"AboutPage"')&&page.includes('"@type":"BreadcrumbList"'),'About page must include valid page and breadcrumb structured data');
 for(const phrase of ['plataforma digital independiente','toda España','agricultura','construcción','español, árabe, inglés y francés','no es un organismo público','no garantiza contrataciones']) assert.ok(page.toLowerCase().includes(phrase.toLowerCase()),'About page must explain: '+phrase);
+assert.ok(page.includes('/tramites-documentos-trabajadores-espana/'),'About page must link directly to official worker procedures');
 assert.ok(page.includes('/herramientas-trabajadores-espana/')&&page.includes('/ofertas-empleo-espana/')&&page.includes('/transparencia-y-seguridad/'),'About page must link to key sections');
 assert.ok(home.includes('/quienes-somos/')&&home.includes('guideAboutUs'),'Homepage must link to About page with a translation key');
 assert.ok(hub.includes('/quienes-somos/'),'Workers tools hub must link to About page');
