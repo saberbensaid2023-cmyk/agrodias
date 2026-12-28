@@ -12,12 +12,14 @@ const llms=fs.readFileSync('public/llms.txt','utf8');
 const sw=fs.readFileSync('public/sw.js','utf8');
 const home=fs.readFileSync('index.html','utf8');
 const despido=fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+const despidoAr=fs.readFileSync('public/ar/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+const despidoFr=fs.readFileSync('public/fr/que-faire-apres-un-licenciement-en-espagne/index.html','utf8');
 const workdayTools=fs.readFileSync('public/registro-jornadas-trabajo/index.html','utf8');
 const agriculturalTools=fs.readFileSync('public/registro-jornadas-trabajo-agricola/index.html','utf8');
 const payGuide=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
 const payrollReview=fs.readFileSync('public/revisar-nomina-y-convenio-espana/index.html','utf8');
 assert.ok(hub.includes('"@type":"BreadcrumbList"') && (hub.match(/\"@type\":\"ListItem\"/g)||[]).length===2,'Help centre breadcrumb schema must contain only its two real navigation levels');
-for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola],['despido',despido]]){
+for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola],['despido',despido],['despido árabe',despidoAr],['despido francés',despidoFr]]){
  assert.equal((page.match(/<h1/g)||[]).length,1,name+' must have exactly one H1');
  assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
  assert.ok(page.includes('BreadcrumbList'),name+' must include breadcrumbs');
@@ -30,6 +32,7 @@ for(const [url,page] of [['/centro-ayuda-trabajadores-espana/',hub],['/preguntas
 }
 assert.ok(home.includes('data-page-i18n="guideHelpCenter"'),'Home must link to the help centre');
 assert.ok(hub.includes('/que-hacer-si-me-despiden-en-espana/')&&hub.includes('20 días hábiles'),'Help centre must expose the dismissal guide and urgent deadline');
+assert.ok(hub.includes('/ar/que-hacer-si-me-despiden-en-espana/')&&hub.includes('/fr/que-faire-apres-un-licenciement-en-espagne/'),'Help centre must expose the Arabic and French dismissal guides');
 for(const [name,page,min] of [['vida',vida,5],['jornada',jornada,6],['salarios',salario,6],['contratos',contratos,8],['agrícola',agricola,8]]){
  assert.ok(page.includes('"@type":"FAQPage"'),name+' must include FAQ structured data');
  assert.ok((page.match(/<details>/g)||[]).length>=min,name+' must expose the same FAQs to readers');
@@ -47,4 +50,5 @@ assert.ok(training.includes('/buscar-trabajo-sin-experiencia-espana/')&&training
 assert.ok(workdayTools.includes('"@type":"FAQPage"')&&(workdayTools.match(/<details>/g)||[]).length===3,'General workday guide FAQ schema must match its three visible questions');
 assert.ok(agriculturalTools.includes('"@type":"FAQPage"')&&(agriculturalTools.match(/<details>/g)||[]).length===4,'Agricultural guide FAQ schema must match its four visible questions');
 for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','revisar-nomina-y-convenio-espana','calcular-salario-dia-hora-caja-kilo']) assert.ok(sitemap.includes('<loc>https://agrodias.es/'+slug+'/</loc><lastmod>2026-12-28</lastmod>'),'Updated page must have a fresh sitemap lastmod: '+slug);
-console.log('PASS worker help centre: seven topic pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell and legal guardrails');
+assert.ok(despidoAr.includes('يوقف مهلة السقوط')&&despidoFr.includes('suspend le délai de caducité'),'Localized guides must explain conciliation suspension accurately');
+console.log('PASS worker help centre: seven topic pages, multilingual dismissal guides, SEO metadata, FAQ schema, sitemap, llms.txt and legal guardrails');

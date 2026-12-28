@@ -19,4 +19,6 @@ for(const route of ['/reclamar-horas-extra-no-pagadas-paso-a-paso/','/revisar-no
 assert.ok(js.includes('awg-tool')&&js.includes('openTool'),'Contextual tool action missing');
 assert.ok(js.includes("despido:'BOE'"),'Dismissal official source label missing');
 assert.ok(js.includes("que-hacer-si-me-despiden-en-espana")&&js.includes("'me han echado'")&&js.includes("'despedido'"),'Dismissal guide route and common phrases missing');
+assert.ok(js.includes("'/ar/que-hacer-si-me-despiden-en-espana/'")&&js.includes("'/fr/que-faire-apres-un-licenciement-en-espagne/'"),'Assistant must open the dismissal guide in the selected Arabic or French language');
+assert.ok(js.includes('suspende el plazo de caducidad')&&js.includes('يوقف مهلة السقوط')&&js.includes('suspends the limitation period')&&js.includes('suspend le délai de caducité'),'Assistant dismissal guidance must describe conciliation suspension consistently');
 console.log('PASS worker guide assistant: four languages, seven guided topics, official sources, voice privacy, safe fallback and PWA assets');

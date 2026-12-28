@@ -7,7 +7,10 @@ assert.ok(html.includes('<title>Me han despedido en España: qué hacer, plazos 
 assert.ok(html.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">'),'Canonical URL missing');
 assert.ok(html.includes('<h1>Me han despedido en España: qué hago ahora y qué plazo tengo</h1>'),'Unique H1 missing');
 assert.ok(html.includes('20 días hábiles'),'General dismissal deadline missing');
-assert.ok(html.includes('BOE-A-2015-11430')&&html.includes('BOE-A-2011-18411'),'Official legal sources missing');
+assert.ok(!html.includes('BOE-A-2011-18411'),'Dismissal guide must use the correct official LRJS identifier');
+assert.ok(html.includes('suspende el plazo de caducidad'),'Conciliation must be described as suspending the dismissal limitation period');
+assert.ok(html.includes('hreflang="ar"')&&html.includes('hreflang="fr"'),'Spanish guide must link Arabic and French equivalents');
+assert.ok(html.includes('BOE-A-2015-11430')&&html.includes('BOE-A-2011-15936'),'Official legal sources missing');
 assert.ok(html.includes('finiquito')&&html.includes('indemnización'),'Finiquito and compensation distinction missing');
 assert.ok(html.includes('https://www.sepe.es/'),'Official SEPE route missing');
 assert.ok(html.includes('application/ld+json')&&html.includes('FAQPage')&&html.includes('BreadcrumbList'),'Structured data missing');

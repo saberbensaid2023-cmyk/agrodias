@@ -7,6 +7,8 @@ const key = fs.readFileSync('public/indexnow-key.txt','utf8').trim();
 const workflow = fs.readFileSync('.github/workflows/indexnow.yml','utf8');
 const html = fs.readFileSync('index.html','utf8');
 const dismissalPage = fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+const dismissalArabic = fs.readFileSync('public/ar/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+const dismissalFrench = fs.readFileSync('public/fr/que-faire-apres-un-licenciement-en-espagne/index.html','utf8');
 
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);
 assert.ok(!sitemap.includes('\\n'),'Sitemap must not contain literal escaped newline sequences that invalidate XML');
@@ -14,7 +16,11 @@ assert.ok(sitemap.trim().startsWith('<?xml') && sitemap.includes('<urlset') && s
 assert.ok(/^[a-f0-9]{32}$/.test(key),'IndexNow key must be 32 hexadecimal characters');
 assert.ok(urls.length >= 10,'Sitemap should contain the SEO landing pages');
 assert.ok(urls.includes('https://agrodias.es/que-hacer-si-me-despiden-en-espana/'),'Dismissal guide must be discoverable in sitemap');
+for(const url of ['https://agrodias.es/ar/que-hacer-si-me-despiden-en-espana/','https://agrodias.es/fr/que-faire-apres-un-licenciement-en-espagne/']) assert.ok(urls.includes(url),'Localized dismissal guide must be discoverable in sitemap: '+url);
+for(const page of [dismissalPage,dismissalArabic,dismissalFrench]) for(const lang of ['es-ES','ar','fr','x-default']) assert.ok(page.includes('hreflang="'+lang+'"'),'Dismissal language versions must have reciprocal '+lang+' alternates');
 assert.ok(dismissalPage.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">') && dismissalPage.includes('20 días hábiles'),'Dismissal guide must expose its canonical URL and key worker deadline');
+assert.ok(dismissalArabic.includes('<html lang="ar" dir="rtl">')&&dismissalArabic.includes('20 يوم عمل')&&dismissalArabic.includes('FAQPage'),'Arabic dismissal guide must be complete, RTL and structured');
+assert.ok(dismissalFrench.includes('<html lang="fr">')&&dismissalFrench.includes('20 jours ouvrables')&&dismissalFrench.includes('FAQPage'),'French dismissal guide must be complete and structured');
 
 assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique');
 for (const url of urls) {
