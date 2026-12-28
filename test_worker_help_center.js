@@ -41,5 +41,7 @@ assert.ok(agricola.includes('60 días naturales')&&agricola.includes('jornadas r
 assert.ok(workdayTools.includes('/calcular-salario-dia-hora-caja-kilo/')&&workdayTools.includes('/revisar-nomina-y-convenio-espana/'),'General workday guide must connect daily records with pay and payslip tools');
 assert.ok(agriculturalTools.includes('/revisar-nomina-y-convenio-espana/'),'Agricultural guide must connect production pay with payslip review');
 assert.ok(payrollReview.includes('/registro-jornadas-trabajo/')&&payrollReview.includes('/calcular-salario-dia-hora-caja-kilo/'),'Payslip review must connect back to workday and pay records');
+assert.ok(workdayTools.includes('"@type":"FAQPage"')&&(workdayTools.match(/<details>/g)||[]).length===3,'General workday guide FAQ schema must match its three visible questions');
+assert.ok(agriculturalTools.includes('"@type":"FAQPage"')&&(agriculturalTools.match(/<details>/g)||[]).length===4,'Agricultural guide FAQ schema must match its four visible questions');
 for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','revisar-nomina-y-convenio-espana','calcular-salario-dia-hora-caja-kilo']) assert.ok(sitemap.includes('<loc>https://agrodias.es/'+slug+'/</loc><lastmod>2026-12-28</lastmod>'),'Updated page must have a fresh sitemap lastmod: '+slug);
 console.log('PASS worker help centre: seven topic pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell and legal guardrails');
