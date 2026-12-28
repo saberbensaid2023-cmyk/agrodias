@@ -45,5 +45,5 @@ const sw = fs.readFileSync('public/sw.js','utf8');
 assert.ok(html.includes('<script src="/salary-math.js"></script>'), 'Salary math must load before the main app script');
 assert.ok(html.includes('window.AgroSalaryMath.calculate('), 'The visible salary tracker must use the tested calculation core');
 assert.ok(sw.includes("'/salary-math.js'"), 'The calculation core must be included in the PWA shell');
-assert.ok(sw.includes("agrodias-shell-v70"), 'The PWA cache must be versioned for the new calculation core');
+assert.ok(sw.includes("agrodias-shell-v71"), 'The PWA cache must be versioned for the new calculation core');
 console.log('PASS salary math: day proration, overtime, hourly, box and kilo modes, invalid inputs and active UI integration');
