@@ -1516,6 +1516,43 @@ with sync_playwright() as p:
         assert 'تكوينات منشورة رسمياً' in page.locator('#trainingResults').inner_text()
         assert 'تحقق من البطاقة الرسمية' in page.locator('#trainingResults').inner_text()
         switch_language(page, 'es')
+        # Aragón now shows in-site INAEM course records in several municipalities.
+        page.locator('#trainingProvince').select_option('Zaragoza')
+        zaragoza_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+        assert {'Zaragoza','Caspe','Calanda'}.issubset(set(zaragoza_options)), zaragoza_options
+        page.locator('#trainingCity').fill('Zaragoza')
+        page.locator('#findTraining').click()
+        zaragoza_text = page.locator('#trainingResults').inner_text()
+        assert 'Instalación y mantenimiento de jardines y zonas verdes' in zaragoza_text
+        assert '12/01/2027' in zaragoza_text and '400 h' in zaragoza_text
+        assert 'Centro de Recursos Medioambientales' in zaragoza_text
+        assert 'inaem.aragon.es/cursos-de-formacion' in page.locator('#officialCourses').get_attribute('href')
+        page.locator('#trainingCity').fill('')
+        page.locator('#findTraining').click()
+        assert page.locator('#trainingResults .training-result').count() >= 2
+        page.locator('#trainingProvince').select_option('Huesca')
+        huesca_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+        assert {'Huesca','Jaca'}.issubset(set(huesca_options)), huesca_options
+        page.locator('#trainingCity').fill('Jaca')
+        page.locator('#findTraining').click()
+        jaca_text = page.locator('#trainingResults').inner_text()
+        assert 'Iniciación a la informática y en competencias digitales básicas' in jaca_text
+        assert '40 h' in jaca_text and 'Sargantana Jaca' in jaca_text
+        page.locator('#trainingProvince').select_option('Teruel')
+        page.locator('#trainingCity').fill('Teruel')
+        page.locator('#findTraining').click()
+        assert 'Operaciones básicas de cocina' in page.locator('#trainingResults').inner_text()
+        assert '25/01/2027' in page.locator('#trainingResults').inner_text()
+        page.locator('#trainingProvince').select_option('Zaragoza')
+        page.locator('#trainingCity').fill('')
+        switch_language(page, 'ar')
+        navigate(page, 'training')
+        page.locator('#trainingProvince').select_option('Zaragoza')
+        page.locator('#findTraining').click()
+        assert 'تكوينات منشورة من معهد INAEM' in page.locator('#trainingResults').inner_text()
+        assert 'البلدية' in page.locator('#trainingResults').inner_text()
+        assert 'التكلفة' in page.locator('#trainingResults').inner_text()
+        switch_language(page, 'es')
         # Catalonia and the Valencian Community expose their own official municipal course finders.
         page.locator('#trainingProvince').select_option('Barcelona')
         catalonia_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
