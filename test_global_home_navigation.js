@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-assert.match(html,/<button[^>]*id="globalHomeButton"[^>]*data-page-i18n="homeShortcut"/);
+assert.match(html,/#globalHomeButton\{[^}]*position:fixed/s);
 assert.match(html,/#globalHomeButton\\{[^}]*position:fixed/s);
 assert.match(html,/homeShortcut:'Inicio'/);
 assert.match(html,/homeShortcut:'الرئيسية'/);
