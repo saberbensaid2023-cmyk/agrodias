@@ -1269,6 +1269,8 @@ with sync_playwright() as p:
         switch_language(page, 'en')
         page.wait_for_function("document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr'")
         assert page.locator('.language-switch [data-lang="en"]').get_attribute('aria-pressed') == 'true'
+        language_button_rows = page.locator('.hero-controls .language-switch [data-lang]').evaluate_all("(items) => items.map(el => Math.round(el.getBoundingClientRect().top))")
+        assert len(language_button_rows) == 4 and max(language_button_rows) - min(language_button_rows) <= 2, language_button_rows
         assert 'Your workdays and documents, made clearer.' in page.locator('body').inner_text()
         assert [page.locator(f'[data-nav="{key}"] span').inner_text() for key in ['home','worker','documents','jobs','training']] == ['Home','My work','My documents','Jobs','My career']
         assert page.locator('#mainNavigation').get_attribute('aria-label') == 'Main navigation'
