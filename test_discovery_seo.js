@@ -21,6 +21,8 @@ assert.ok(urls.every(url=>url.startsWith('https://agrodias.es/')),'Sitemap must 
 assert.ok(robots.includes('User-agent: OAI-SearchBot') && robots.includes('Allow: /'),'robots.txt must allow OpenAI search crawling');
 assert.ok(robots.includes('Sitemap: https://agrodias.es/sitemap.xml'),'robots.txt must point to the canonical sitemap');
 assert.ok(llms.includes('https://agrodias.es/sitemap.xml') && llms.includes('https://agrodias.es/transparencia-y-seguridad/'),'AI-readable overview must link to discovery and trust resources');
+assert.ok(!llms.includes('\\n'),'AI-readable overview must use real line breaks, not escaped newline text');
+assert.ok(llms.includes('https://agrodias.es/fuentes-oficiales-y-metodologia/'),'AI-readable overview must expose the editorial methodology page');
 assert.ok(llms.includes('La mayoría del contenido editorial está en español.') && llms.includes('versiones completas en árabe y francés') && llms.includes('español, árabe, inglés y francés'),'AI-readable overview must accurately disclose editorial language coverage and available translated guides');
 assert.ok(workflow.includes('api.indexnow.org/indexnow') && workflow.includes('https://agrodias.es/indexnow-key.txt'),'IndexNow workflow must notify search engines using the published key');
 assert.ok(workflow.includes('public/sitemap.xml') && workflow.includes('main'),'IndexNow workflow must submit the current main-branch sitemap');
