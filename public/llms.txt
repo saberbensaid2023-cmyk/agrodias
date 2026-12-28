@@ -22,6 +22,7 @@ AgroDías ayuda a los trabajadores a organizar jornadas y pagos, comprender docu
 - https://agrodias.es/calcular-salario-dia-hora-caja-kilo/ — organización y cálculo de pagos por día, hora, caja o kilo.
 - https://agrodias.es/calcular-horas-extra-no-pagadas-espana/ — calculadora orientativa y guía sobre horas extraordinarias pendientes, compensación y artículo 35 del Estatuto de los Trabajadores.
 - https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/ — guía práctica para comprobar horas extraordinarias, reunir pruebas, preparar una comunicación a la empresa y conocer las vías oficiales de reclamación.
+- https://agrodias.es/que-hacer-si-me-despiden-en-espana/ — guía práctica sobre los primeros pasos tras un despido, el plazo general de 20 días hábiles, los documentos que conviene conservar, el finiquito y las vías oficiales.
 - https://agrodias.es/revisar-nomina-y-convenio-espana/ — herramienta local para comprobar operaciones de la nómina, comparar el neto con el ingreso bancario y localizar el convenio colectivo aplicable.
 - https://agrodias.es/transparencia-y-seguridad/ — privacidad, límites, comunidad y fuentes.
 
