@@ -25,15 +25,15 @@ for (const url of urls) {
   const file = pathname === '/' ? 'index.html' : `public${pathname}index.html`;
   assert.ok(fs.existsSync(file), `Sitemap URL must resolve to a local HTML file: ${url}`);
   const page = fs.readFileSync(file, 'utf8');
-  const title = page.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
+  const title = page.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
   const description = page.match(/<meta name="description" content="([^"]*)"/i)?.[1]?.trim();
   const canonical = page.match(/<link rel="canonical" href="([^"]*)"/i)?.[1]?.trim();
-  const h1 = page.match(/<h1(?:\\s[^>]*)?>([\\s\\S]*?)<\\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+  const h1 = page.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(title, `Sitemap page must have a title: ${url}`);
   assert.ok(description, `Sitemap page must have a meta description: ${url}`);
   assert.strictEqual(canonical, url, `Sitemap page must use its own canonical URL: ${url}`);
   assert.ok(h1, `Sitemap page must have a visible H1: ${url}`);
-  assert.ok(!/<meta\\s+name=["']robots["']\\s+content=["'][^"']*noindex/i.test(page),
+  assert.ok(!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(page),
     `Sitemap must not include a noindex page: ${url}`);
 }
 
