@@ -13,7 +13,7 @@ jobs:
       contents: read
     steps:
       - name: Check out published sitemap
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Notify IndexNow after the custom domain is updated
         env:
           INDEXNOW_KEY: b81f6a3d9c2e7f405a8b1d6e3c9f7240
