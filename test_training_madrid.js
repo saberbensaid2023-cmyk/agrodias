@@ -18,5 +18,17 @@ assert.ok(html.includes('última captura indexada')&&html.includes('latest index
 assert.ok(html.includes('refreshTrainingCityOptions')&&html.includes("province==='Madrid'?['Madrid','Valdemoro','Paracuellos de Jarama','Alcobendas','Getafe']"),'Madrid municipality suggestions must match listed courses');
 assert.ok(html.includes("province==='Barcelona'?['Barcelona','L’Hospitalet de Llobregat','Badalona','Terrassa','Sabadell','Mataró']")&&html.includes("province==='Valencia'?['València','Valencia','Torrent','Paterna','Gandia','Sagunt','Xàtiva','Alzira']"),'Catalonia and Valencia municipality suggestions must match the regional finders');
 assert.ok(html.includes("addEventListener('change',search)"),'Changing training filters must refresh the visible Madrid course list');
-assert.ok(sw.includes("const CACHE_NAME = 'agrodias-shell-v70'"),'PWA shell must be versioned for the updated training page');
-console.log('PASS Madrid training listings: five dated official courses across five municipalities, city and filter wiring, four languages, source and snapshot disclosure');
+assert.ok(sw.includes("const CACHE_NAME = 'agrodias-shell-v71'"),'PWA shell must be versioned for the updated training page');
+
+assert.ok(html.includes("const trainingAragonPortal='https://inaem.aragon.es/cursos-de-formacion'"),'Aragón listings must link to the official INAEM catalogue');
+assert.ok(html.includes("if(['Zaragoza','Huesca','Teruel'].includes(province))"),'Aragón provinces must display an in-site course sample');
+for(const city of ['Zaragoza','Huesca','Jaca','Teruel','Caspe']) assert.ok(html.includes("city:'"+city+"'"),'Missing INAEM municipality '+city);
+for(const phrase of ['Instalación y mantenimiento de jardines y zonas verdes','Atención sociosanitaria a personas en el domicilio','Gestión y control del aprovisionamiento','Iniciación a la informática y en competencias digitales básicas','Operaciones básicas de cocina']) assert.ok(html.includes(phrase),'Missing INAEM course '+phrase);
+assert.ok(html.includes('3229584')&&html.includes('3267845')&&html.includes('3246904')&&html.includes('3248769'),'Published Aragón courses must link to their official records');
+for(const locale of ['es','ar','en','fr']) assert.ok(html.includes(locale+':{find:')||html.includes(locale+': {find:'),'Missing Aragón training translations for '+locale);
+assert.ok(html.includes('no se presume que sea gratuito')&&html.includes('is not assumed to be free')&&html.includes('لا نفترض أن الدورة مجانية'),'Do not label courses free when the source summary does not state cost');
+assert.ok(html.includes('28/12/2026')&&html.includes('no es el catálogo completo')&&html.includes('not the complete catalogue'),'Aragón snapshot date and scope must be disclosed');
+assert.ok(html.includes("province==='Zaragoza'?['Zaragoza','Caspe','Calanda']")&&html.includes("province==='Huesca'?['Huesca','Jaca','Barbastro','Benasque']")&&html.includes("province==='Teruel'?['Teruel']"),'Aragón municipality suggestions must cover the listed courses');
+assert.ok(sw.includes("const CACHE_NAME = 'agrodias-shell-v71'"),'PWA shell must be versioned for the updated national training listings');
+console.log('PASS official training listings: Madrid sample plus verified INAEM courses in Zaragoza, Huesca, Jaca, Teruel and Caspe; four languages, municipality filtering, source links and cost/snapshot disclosure');
+
