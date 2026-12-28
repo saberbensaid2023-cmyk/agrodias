@@ -17,6 +17,26 @@ assert.ok(urls.includes('https://agrodias.es/que-hacer-si-me-despiden-en-espana/
 assert.ok(dismissalPage.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">') && dismissalPage.includes('20 días hábiles'),'Dismissal guide must expose its canonical URL and key worker deadline');
 
 assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique');
+
+// Every sitemap entry must resolve to a real, indexable page with its own
+// title, description, H1 and self-referencing canonical URL.
+for (const url of urls) {
+  const pathname = new URL(url).pathname;
+  const file = pathname === '/' ? 'index.html' : `public${pathname}index.html`;
+  assert.ok(fs.existsSync(file), `Sitemap URL must resolve to a local HTML file: ${url}`);
+  const page = fs.readFileSync(file, 'utf8');
+  const title = page.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
+  const description = page.match(/<meta name="description" content="([^"]*)"/i)?.[1]?.trim();
+  const canonical = page.match(/<link rel="canonical" href="([^"]*)"/i)?.[1]?.trim();
+  const h1 = page.match(/<h1(?:\\s[^>]*)?>([\\s\\S]*?)<\\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+  assert.ok(title, `Sitemap page must have a title: ${url}`);
+  assert.ok(description, `Sitemap page must have a meta description: ${url}`);
+  assert.strictEqual(canonical, url, `Sitemap page must use its own canonical URL: ${url}`);
+  assert.ok(h1, `Sitemap page must have a visible H1: ${url}`);
+  assert.ok(!/<meta\\s+name=["']robots["']\\s+content=["'][^"']*noindex/i.test(page),
+    `Sitemap must not include a noindex page: ${url}`);
+}
+
 assert.ok(urls.every(url=>url.startsWith('https://agrodias.es/')),'Sitemap must use the canonical custom domain only');
 assert.ok(robots.includes('User-agent: OAI-SearchBot') && robots.includes('Allow: /'),'robots.txt must allow OpenAI search crawling');
 assert.ok(robots.includes('Sitemap: https://agrodias.es/sitemap.xml'),'robots.txt must point to the canonical sitemap');
