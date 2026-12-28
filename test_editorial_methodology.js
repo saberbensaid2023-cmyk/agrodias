@@ -5,6 +5,7 @@ const page=fs.readFileSync('public/fuentes-oficiales-y-metodologia/index.html','
 const about=fs.readFileSync('public/quienes-somos/index.html','utf8');
 const transparency=fs.readFileSync('public/transparencia-y-seguridad/index.html','utf8');
 const help=fs.readFileSync('public/centro-ayuda-trabajadores-espana/index.html','utf8');
+const procedures=fs.readFileSync('public/tramites-documentos-trabajadores-espana/index.html','utf8');
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8');
 const llms=fs.readFileSync('public/llms.txt','utf8');
 assert.equal((page.match(/<h1\b/g)||[]).length,1,'Methodology page must have one H1');
@@ -17,4 +18,7 @@ assert.ok(transparency.includes('/fuentes-oficiales-y-metodologia/'),'Transparen
 assert.ok(help.includes('/fuentes-oficiales-y-metodologia/'),'Help centre must link to editorial methodology');
 assert.ok(sitemap.includes('https://agrodias.es/fuentes-oficiales-y-metodologia/'),'Methodology page must be in sitemap');
 assert.ok(llms.includes('https://agrodias.es/fuentes-oficiales-y-metodologia/'),'Methodology page must be in llms.txt');
+assert.ok(sitemap.includes('https://agrodias.es/tramites-documentos-trabajadores-espana/'),'Worker procedures guide must be discoverable in sitemap');
+assert.ok(llms.includes('https://agrodias.es/tramites-documentos-trabajadores-espana/'),'Worker procedures guide must be discoverable in llms.txt');
+assert.ok(procedures.includes('<link rel="canonical" href="https://agrodias.es/tramites-documentos-trabajadores-espana/">')&&procedures.includes('"@type":"FAQPage"'),'Worker procedures guide must expose its canonical URL and FAQ structured data');
 console.log('PASS editorial methodology: official sources, accuracy boundaries, structured data and internal discovery');
