@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const js=fs.readFileSync('public/community.js','utf8');
+const css=fs.readFileSync('public/community.css','utf8');
+assert.match(js,/function ensureAccountHomeButton\(\)/);
+assert.match(js,/window\.showAgroPage\?\.\('home'\)/);
+assert.match(js,/communityAccountHome/);
+assert.match(js,/labels=\{es:'Inicio',ar:'الرئيسية',en:'Home',fr:'Accueil'\}/);
+assert.ok((js.match(/ensureAccountHomeButton\(\);/g)||[]).length>=4,'home button must be injected into account welcome, auth forms, profile setup and dashboard');
+assert.match(css,/#communityApp \.community-account-home\{[^}]*display:inline-flex/s);
+assert.doesNotMatch(js,/communityAccountHome[\s\S]{0,800}signOut/);
+console.log('Account home navigation: visible on account views, localized, and does not sign out.');
