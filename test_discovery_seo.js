@@ -63,9 +63,9 @@ function collectIndexPages(directory) {
 }
 for (const file of ['index.html', ...collectIndexPages('public')]) {
   const page = fs.readFileSync(file, 'utf8');
-  const robotsMeta = page.match(/<meta\\s+name=["']robots["']\\s+content=["']([^"']*)["']/i)?.[1] || '';
-  if (/\\bnoindex\\b/i.test(robotsMeta)) continue;
-  const canonical = page.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']/i)?.[1];
+  const robotsMeta = page.match(/<meta\s+name=["']robots["']\s+content=["']([^"']*)["']/i)?.[1] || '';
+  if (/\bnoindex\b/i.test(robotsMeta)) continue;
+  const canonical = page.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
   assert.ok(canonical, `Indexable HTML page must declare a canonical URL: ${file}`);
   assert.ok(urls.includes(canonical), `Every indexable public HTML page must be discoverable in sitemap: ${canonical}`);
 }
