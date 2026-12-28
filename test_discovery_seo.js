@@ -17,6 +17,9 @@ assert.ok(urls.includes('https://agrodias.es/que-hacer-si-me-despiden-en-espana/
 assert.ok(dismissalPage.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">') && dismissalPage.includes('20 días hábiles'),'Dismissal guide must expose its canonical URL and key worker deadline');
 
 assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique');
+for (const url of urls) {
+  assert.ok(llms.includes(url), `Every canonical sitemap page must be discoverable in llms.txt: ${url}`);
+}
 
 // Every sitemap entry must resolve to a real, indexable page with its own
 // title, description, H1 and self-referencing canonical URL.
