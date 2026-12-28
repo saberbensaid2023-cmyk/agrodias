@@ -116,10 +116,10 @@ assert.equal(documentGuide.split('<h1').length-1,1,'Document guide must retain o
 console.log('PASS SEO document guide: single-document Vida Laboral, optional sources, agricultural workday distinction, FAQ schema and internal links');
 
 function assertFaqSchemaMatchesVisibleQuestions(name,page){
- const scripts=[...page.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+ const scripts=[...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
  const schema=scripts.map(m=>JSON.parse(m[1])).find(x=>x['@type']==='FAQPage');
  assert.ok(schema,name+' must include FAQPage JSON-LD');
- const visible=[...page.matchAll(/<details>\\s*<summary>([\\s\\S]*?)<\\/summary>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').trim());
+ const visible=[...page.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').trim());
  assert.equal(schema.mainEntity.length,visible.length,name+' FAQ schema count must match visible FAQs');
  for(const q of visible) assert.ok(schema.mainEntity.some(item=>item.name===q),name+' schema must match visible question: '+q);
 }
