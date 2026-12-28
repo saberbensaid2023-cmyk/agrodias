@@ -1357,12 +1357,15 @@ with sync_playwright() as p:
         assert 'Ofertas con ubicación precisa:' in page.locator('#publishedJobsStatus').text_content()
         assert 'Fuentes omitidas o no disponibles: 2' in page.locator('#publishedJobsStatus').text_content()
         page.locator('#publishedJobsDiagnostics > summary').click()
+        page.locator('#publishedJobsFailureDetails > summary').click()
+        assert 'Varias categorías RSS pueden compartir un mismo servidor' in page.locator('#publishedJobsFailureNote').inner_text()
         page.locator('#publishedJobsSkippedDetails > summary').click()
         skipped_text = page.locator('#publishedJobsSkippedList').inner_text()
         assert 'SNE regional portal · Canarias' in skipped_text and 'SNE regional portal · Andalucía' in skipped_text
         switch_language(page, 'ar')
         assert 'مصادر تم تجاوزها أو تعذر الوصول إليها: 2' in page.locator('#publishedJobsStatus').text_content()
         assert 'عرض المصادر التي تم تجاوزها (2)' in page.locator('#publishedJobsSkippedSummary').inner_text()
+        assert 'قد تشترك عدة فئات RSS في خادم واحد' in page.locator('#publishedJobsFailureNote').inner_text()
         page.wait_for_function("document.querySelector('#publishedJobsResults article h4')?.textContent === 'عامل زراعي تجريبي'", timeout=10000)
         assert page.locator('#publishedJobsResults article .job-description').inner_text() == "عرض عمل زراعي في هويلفا."
         switch_language(page, 'en')
