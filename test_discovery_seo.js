@@ -67,4 +67,30 @@ assert.ok(html.includes('id="workerTabDays"') && html.includes('id="workerTabPay
 assert.ok(html.includes("daily:['dailyWorkLog','workJourney','workRecordsDetails','auditHistory']") === false && html.includes("worker:['dailyWorkLog','workJourney','workRecordsDetails','auditHistory','salaryTracker'"),'Existing workday, salary and employer tools must be mounted inside the unified worker hub');
 assert.ok(html.includes("requested==='daily'||requested==='benefits'?'worker':requested"),'Legacy daily and benefits entry points must open the corresponding worker hub tabs');
 assert.ok(html.includes('registra días trabajados, controla jornadas, calcula tu salario, revisa nóminas y consulta ayudas y empleo'),'Homepage meta description must target workday, salary, payslip and benefits intent');
-console.log('PASS discovery SEO: canonical sitemap, OAI-SearchBot, AI-readable overview, IndexNow notification and RTL news ticker');
+
+const sitemapEntries = [...sitemap.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)].map(match => {
+  const block = match[1];
+  const loc = block.match(/<loc>(.*?)<\\/loc>/)?.[1];
+  const alternates = [...block.matchAll(/<xhtml:link\\s+rel="alternate"\\s+hreflang="([^"]+)"\\s+href="([^"]+)"\\s*\\/>/g)]
+    .map(item => ({ lang: item[1], href: item[2] }));
+  return { loc, alternates };
+});
+const sitemapByUrl = new Map(sitemapEntries.map(entry => [entry.loc, entry]));
+for (const entry of sitemapEntries) {
+  if (!entry.alternates.length) continue;
+  const languages = entry.alternates.map(item => item.lang);
+  assert.strictEqual(new Set(languages).size, languages.length, `hreflang values must be unique for ${entry.loc}`);
+  assert.ok(entry.alternates.some(item => item.href === entry.loc), `Localized sitemap entry must reference itself: ${entry.loc}`);
+  for (const alternate of entry.alternates) {
+    const target = sitemapByUrl.get(alternate.href);
+    assert.ok(target, `hreflang target must also exist in sitemap: ${alternate.href}`);
+    assert.deepStrictEqual(
+      target.alternates.map(item => [item.lang, item.href]).sort(),
+      entry.alternates.map(item => [item.lang, item.href]).sort(),
+      `hreflang cluster must be reciprocal and identical between ${entry.loc} and ${alternate.href}`
+    );
+  }
+}
+assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');
+
+console.log('PASS discovery SEO: canonical sitemap, OAI-SearchBot, AI-readable overview, IndexNow notification and reciprocal multilingual sitemap, RTL news ticker');
