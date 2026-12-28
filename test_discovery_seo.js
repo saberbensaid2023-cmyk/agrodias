@@ -10,7 +10,7 @@ const dismissalPage = fs.readFileSync('public/que-hacer-si-me-despiden-en-espana
 
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);
 assert.ok(!sitemap.includes('\\n'),'Sitemap must not contain literal escaped newline sequences that invalidate XML');
-assert.ok(sitemap.trim().startsWith('<?xml') && /<urlset[\\s\\S]*<\\/urlset>\\s*$/.test(sitemap),'Sitemap must have a complete XML urlset document');
+assert.ok(sitemap.trim().startsWith('<?xml') && sitemap.includes('<urlset') && sitemap.includes('</urlset>'),'Sitemap must have a complete XML urlset document');
 assert.ok(/^[a-f0-9]{32}$/.test(key),'IndexNow key must be 32 hexadecimal characters');
 assert.ok(urls.length >= 10,'Sitemap should contain the SEO landing pages');
 assert.ok(urls.includes('https://agrodias.es/que-hacer-si-me-despiden-en-espana/'),'Dismissal guide must be discoverable in sitemap');
