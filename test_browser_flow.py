@@ -385,6 +385,40 @@ with sync_playwright() as p:
         finally:
             recovery_context.close()
 
+        # Verify the forgot-password entry sends the user to the dedicated recovery route.
+        reset_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        try:
+            reset_page = reset_context.new_page()
+            reset_supabase = """
+                export function createClient() {
+                  return { auth: {
+                    onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
+                    getSession: async () => ({ data: { session: null }, error: null }),
+                    resetPasswordForEmail: async (email, options) => {
+                      window.__resetRequest = { email, redirectTo: options.redirectTo };
+                      return { error: null };
+                    }
+                  } };
+                }
+            """
+            reset_page.route(
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm",
+                lambda route: route.fulfill(status=200, content_type="application/javascript",
+                    headers={"Access-Control-Allow-Origin": "*"}, body=reset_supabase)
+            )
+            reset_page.goto(origin + '/', wait_until='domcontentloaded')
+            reset_page.locator('#communityEntryForgot').wait_for(state='visible', timeout=10000)
+            reset_page.locator('#communityEntryForgot').click()
+            reset_page.locator('#communityEmail').wait_for(state='visible', timeout=10000)
+            reset_page.locator('#communityEmail').fill('worker@example.test')
+            reset_page.locator('#communityAuthForm button[type="submit"]').click()
+            reset_page.wait_for_function("window.__resetRequest && window.__resetRequest.email === 'worker@example.test'")
+            reset_request = reset_page.evaluate('window.__resetRequest')
+            assert reset_request['redirectTo'] == 'https://agrodias.es/?auth=recovery', 'reset email must return through the dedicated recovery route'
+            print('PASS: forgot-password request sends the exact AgroDías recovery redirect')
+        finally:
+            reset_context.close()
+
         # Signup confirmation returns through a query parameter so Supabase's
         # access-token fragment cannot overwrite the app's internal page route.
         signup_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
