@@ -72,7 +72,7 @@ export function parseTecnoempleoFeed(xml,province,now=new Date()){
 }
 export function isRetryableTecnoempleoError(error){
  const message=String(error?.message||error||'');
- const status=Number(message.match(/HTTP (\\d{3})/)?.[1]||0);
+ const status=Number(message.match(/HTTP (\d{3})/)?.[1]||0);
  return [408,425,429,500,502,503,504].includes(status)||/timeout|timed out|abort|ECONNRESET|ECONNREFUSED|EAI_AGAIN|fetch failed|network/i.test(message);
 }
 async function fetchWithTimeout(url,timeout=15000,retries=0){
