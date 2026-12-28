@@ -239,7 +239,7 @@ function bootCommunity() {
         if(view==='login'||view==='signup'){
           if(!password||password.length<8)throw new Error(view==='signup'?t('passwordTooShort'):t('error'));
           if(view==='signup'){
-            const {data,error}=await supabase.auth.signUp({email,password,options:{data:{preferred_language:lang()},emailRedirectTo:window.location.origin+'/#agroPageCommunity'}});
+            const {data,error}=await supabase.auth.signUp({email,password,options:{data:{preferred_language:lang()},emailRedirectTo:window.location.origin+'/?auth=signup'}});
             if(error)throw error;
             if(data.session){user=data.user;await savePreferredLanguage();authView='welcome';await loadProfile();}
             else{statusText=t('verify');renderAuth('login');setStatus(t('verify'));}
