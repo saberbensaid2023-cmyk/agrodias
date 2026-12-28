@@ -20,6 +20,7 @@ assert.strictEqual(new Set(urls).size,urls.length,'Sitemap URLs must be unique')
 
 // Every sitemap entry must resolve to a real, indexable page with its own
 // title, description, H1 and self-referencing canonical URL.
+const sitemapTitles = [];
 for (const url of urls) {
   const pathname = new URL(url).pathname;
   const file = pathname === '/' ? 'index.html' : `public${pathname}index.html`;
@@ -30,12 +31,15 @@ for (const url of urls) {
   const canonical = page.match(/<link rel="canonical" href="([^"]*)"/i)?.[1]?.trim();
   const h1 = page.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(title, `Sitemap page must have a title: ${url}`);
+  sitemapTitles.push(title.replace(/\\s+/g, ' ').trim().toLowerCase());
   assert.ok(description, `Sitemap page must have a meta description: ${url}`);
   assert.strictEqual(canonical, url, `Sitemap page must use its own canonical URL: ${url}`);
   assert.ok(h1, `Sitemap page must have a visible H1: ${url}`);
   assert.ok(!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(page),
     `Sitemap must not include a noindex page: ${url}`);
 }
+
+assert.strictEqual(new Set(sitemapTitles).size, sitemapTitles.length, 'Every indexable sitemap page must have a distinct SEO title');
 
 assert.ok(urls.every(url=>url.startsWith('https://agrodias.es/')),'Sitemap must use the canonical custom domain only');
 assert.ok(robots.includes('User-agent: OAI-SearchBot') && robots.includes('Allow: /'),'robots.txt must allow OpenAI search crawling');
