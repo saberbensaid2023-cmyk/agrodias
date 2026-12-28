@@ -1896,6 +1896,9 @@ with sync_playwright() as p:
             page.wait_for_function('(lang) => document.documentElement.lang === lang', arg=lang)
             navigate(page, 'training')
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
+            province_values = page.locator('#trainingProvince option').evaluate_all('(els) => els.map(el => el.value).filter(Boolean)')
+            assert len(province_values) == 52 and len(set(province_values)) == 52, province_values
+            assert {'Ceuta', 'Melilla', 'Huelva', 'Barcelona', 'Madrid'}.issubset(set(province_values)), province_values
             page.locator('#trainingProvince').select_option('Barcelona')
             assert expected['catalonia'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert 'undefined' not in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
