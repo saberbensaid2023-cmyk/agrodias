@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
-assert.ok(html.includes('<title>Me han despedido en España: qué hacer, plazos y documentos | AgroDías</title>'),'SEO title missing');
+assert.ok(html.includes('<title>Me han despedido en España: qué hacer y plazos | AgroDías</title>'),'SEO title missing');
 assert.ok(html.includes('<link rel="canonical" href="https://agrodias.es/que-hacer-si-me-despiden-en-espana/">'),'Canonical URL missing');
 assert.ok(html.includes('<h1>Me han despedido en España: qué hago ahora y qué plazo tengo</h1>'),'Unique H1 missing');
 assert.ok(html.includes('20 días hábiles'),'General dismissal deadline missing');
