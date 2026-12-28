@@ -41,6 +41,8 @@ assert.ok(agricola.includes('60 días naturales')&&agricola.includes('jornadas r
 assert.ok(workdayTools.includes('/calcular-salario-dia-hora-caja-kilo/')&&workdayTools.includes('/revisar-nomina-y-convenio-espana/'),'General workday guide must connect daily records with pay and payslip tools');
 assert.ok(agriculturalTools.includes('/revisar-nomina-y-convenio-espana/'),'Agricultural guide must connect production pay with payslip review');
 assert.ok(payrollReview.includes('/registro-jornadas-trabajo/')&&payrollReview.includes('/calcular-salario-dia-hora-caja-kilo/'),'Payslip review must connect back to workday and pay records');
+const training=fs.readFileSync('public/formacion-profesional-espana/index.html','utf8');
+assert.ok(training.includes('/buscar-trabajo-sin-experiencia-espana/')&&training.includes('/ofertas-empleo-espana/')&&training.includes('/trabajo-agricola-espana/'),'Training guide must connect learning to first-job, current offers and agricultural career paths');
 assert.ok(workdayTools.includes('"@type":"FAQPage"')&&(workdayTools.match(/<details>/g)||[]).length===3,'General workday guide FAQ schema must match its three visible questions');
 assert.ok(agriculturalTools.includes('"@type":"FAQPage"')&&(agriculturalTools.match(/<details>/g)||[]).length===4,'Agricultural guide FAQ schema must match its four visible questions');
 for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','revisar-nomina-y-convenio-espana','calcular-salario-dia-hora-caja-kilo']) assert.ok(sitemap.includes('<loc>https://agrodias.es/'+slug+'/</loc><lastmod>2026-12-28</lastmod>'),'Updated page must have a fresh sitemap lastmod: '+slug);
