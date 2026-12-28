@@ -22,6 +22,8 @@ assert.ok(sw.includes("const CACHE_NAME = 'agrodias-shell-v71'"),'PWA shell must
 
 assert.ok(html.includes("const trainingAragonPortal='https://inaem.aragon.es/cursos-de-formacion'"),'Aragón listings must link to the official INAEM catalogue');
 assert.ok(html.includes("if(['Zaragoza','Huesca','Teruel'].includes(province))"),'Aragón provinces must display an in-site course sample');
+assert.ok(html.includes("c.province===province"),'Aragón course results must be restricted to the selected province');
+for(const [province,city] of [['Zaragoza','Zaragoza'],['Zaragoza','Caspe'],['Huesca','Huesca'],['Huesca','Jaca'],['Teruel','Teruel']]) assert.ok(html.includes("province:'"+province+"',city:'"+city+"'"),'Missing province association for '+city);
 for(const city of ['Zaragoza','Huesca','Jaca','Teruel','Caspe']) assert.ok(html.includes("city:'"+city+"'"),'Missing INAEM municipality '+city);
 for(const phrase of ['Instalación y mantenimiento de jardines y zonas verdes','Atención sociosanitaria a personas en el domicilio','Gestión y control del aprovisionamiento','Iniciación a la informática y en competencias digitales básicas','Operaciones básicas de cocina']) assert.ok(html.includes(phrase),'Missing INAEM course '+phrase);
 assert.ok(html.includes('3229584')&&html.includes('3267845')&&html.includes('3246904')&&html.includes('3248769'),'Published Aragón courses must link to their official records');

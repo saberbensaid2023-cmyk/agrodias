@@ -1529,10 +1529,17 @@ with sync_playwright() as p:
         assert 'inaem.aragon.es/cursos-de-formacion' in page.locator('#officialCourses').get_attribute('href')
         page.locator('#trainingCity').fill('')
         page.locator('#findTraining').click()
-        assert page.locator('#trainingResults .training-result').count() >= 2
+        zaragoza_all_text = page.locator('#trainingResults').inner_text()
+        assert page.locator('#trainingResults .training-result').count() == 3, zaragoza_all_text
+        assert 'Caspe' in zaragoza_all_text and 'Jaca' not in zaragoza_all_text and 'Teruel' not in zaragoza_all_text and 'Huesca' not in zaragoza_all_text, zaragoza_all_text
         page.locator('#trainingProvince').select_option('Huesca')
         huesca_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
         assert {'Huesca','Jaca'}.issubset(set(huesca_options)), huesca_options
+        page.locator('#trainingCity').fill('')
+        page.locator('#findTraining').click()
+        huesca_all_text = page.locator('#trainingResults').inner_text()
+        assert page.locator('#trainingResults .training-result').count() == 2, huesca_all_text
+        assert 'Jaca' in huesca_all_text and 'Zaragoza' not in huesca_all_text and 'Teruel' not in huesca_all_text and 'Caspe' not in huesca_all_text, huesca_all_text
         page.locator('#trainingCity').fill('Jaca')
         page.locator('#findTraining').click()
         jaca_text = page.locator('#trainingResults').inner_text()
