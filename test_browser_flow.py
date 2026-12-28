@@ -1467,9 +1467,11 @@ with sync_playwright() as p:
         # Changing province must clear a city detected in the previous province.
         page.locator('#trainingProvince').select_option('Barcelona')
         assert page.locator('#trainingCity').input_value() == '', 'a municipality from Huelva must not remain selected in Barcelona'
+        assert page.locator('#trainingCity').is_disabled(), 'Huelva-only municipality selector must be disabled outside Huelva'
         assert page.locator('#trainingRadius').is_disabled(), 'distance filter must be disabled without a matching local municipality'
         page.locator('#trainingProvince').select_option('Huelva')
         assert page.locator('#trainingCity').input_value() == '', 'switching back must not restore a stale municipality'
+        assert not page.locator('#trainingCity').is_disabled(), 'Huelva municipality selector must be enabled in Huelva'
         assert page.locator('#trainingRadius').is_disabled(), 'distance filter must remain disabled until a Huelva municipality is selected'
         # Explicitly choose Huelva and Isla Cristina for the local-centres test below.
         page.locator('#trainingCity').select_option('isla-cristina')
