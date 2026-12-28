@@ -70,26 +70,41 @@ export function parseTecnoempleoFeed(xml,province,now=new Date()){
  }
  return jobs;
 }
-async function fetchWithTimeout(url,timeout=15000){
- const response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0 (+https://agrodias.onrender.com)','Accept':'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8'},signal:AbortSignal.timeout(timeout)});
- if(!response.ok)throw new Error('HTTP '+response.status);
- return response.text();
+export function isRetryableTecnoempleoError(error){
+ const message=String(error?.message||error||'');
+ const status=Number(message.match(/HTTP (\\d{3})/)?.[1]||0);
+ return [408,425,429,500,502,503,504].includes(status)||/timeout|timed out|abort|ECONNRESET|ECONNREFUSED|EAI_AGAIN|fetch failed|network/i.test(message);
+}
+async function fetchWithTimeout(url,timeout=15000,retries=0){
+ let lastError;
+ for(let attempt=0;attempt<=retries;attempt++){
+  try{
+   const response=await fetch(url,{headers:{'User-Agent':'AgroDias-EmploymentData/1.0 (+https://agrodias.onrender.com)','Accept':'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8'},signal:AbortSignal.timeout(timeout)});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   return await response.text();
+  }catch(error){
+   lastError=error;
+   if(attempt>=retries||!isRetryableTecnoempleoError(error))throw error;
+   await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+  }
+ }
+ throw lastError||new Error('Tecnoempleo request failed');
 }
 async function fetchTecnoempleo(){
  const directory=await fetchWithTimeout(DIRECTORY_URL,20000),feeds=parseTecnoempleoRssDirectory(directory);
  if(!feeds.length)throw new Error('No province RSS links found on Tecnoempleo official directory');
  const results=new Array(feeds.length);let cursor=0;
- const workers=Array.from({length:6},async()=>{
+ const workers=Array.from({length:4},async()=>{
   while(cursor<feeds.length){
    const index=cursor++,feed=feeds[index];
-   try{const xml=await fetchWithTimeout(feed.url);results[index]={feed,jobs:parseTecnoempleoFeed(xml,feed.province),ok:true};}
+   try{const xml=await fetchWithTimeout(feed.url,15000,2);results[index]={feed,jobs:parseTecnoempleoFeed(xml,feed.province),ok:true};}
    catch(error){results[index]={feed,error:String(error.message||error).slice(0,180),ok:false};}
   }
  });
  await Promise.all(workers);
  const successful=results.filter(item=>item?.ok),failed=results.filter(item=>!item?.ok),jobs=successful.flatMap(item=>item.jobs);
  if(!successful.length)throw new Error('All '+feeds.length+' Tecnoempleo RSS feeds failed: '+failed.slice(0,3).map(item=>item.feed.province+' '+item.error).join('; '));
- console.log('TECNOEMPLEO_RSS_FETCH','feeds='+feeds.length,'successful='+successful.length,'failed='+failed.length,'offers='+jobs.length);
+ const failureGroups=failed.reduce((groups,item)=>{const key=String(item.error||'unknown').match(/HTTP \\d{3}/)?.[0]||String(item.error||'unknown').slice(0,55);groups[key]=(groups[key]||0)+1;return groups;},{}); console.log('TECNOEMPLEO_RSS_FETCH','feeds='+feeds.length,'successful='+successful.length,'failed='+failed.length,'offers='+jobs.length,'failure_groups='+JSON.stringify(failureGroups));
  return{feeds,successful,failed,jobs};
 }
 function previousSourceJobs(cache){
