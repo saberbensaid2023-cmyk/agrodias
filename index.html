@@ -1139,6 +1139,7 @@ window.__agroLoadPdfJs = function () {
   return window.__agroPdfJsPromise;
 };
 </script>
+<script src="/salary-math.js"></script>
 <script>
 'use strict';
 
@@ -3022,16 +3023,18 @@ initProductionPayCalculator();
   $('salaryOvertimeRate').previousElementSibling.textContent=w.otRate;
   $('salaryBase').previousElementSibling.textContent=w.base;
  };
- const calc=()=>{
-  const m=$('salaryMethod').value,ot=m==='kg'?0:num('salaryOvertime'),factor=num('salaryOvertimeFactor'),piece=m==='box';
-  let regular=0,hourRate=0,base=0;
-  if(m==='day'){base=num('salaryBase');const standard=num('salaryStandardHours');if(!base||!standard)return null;hourRate=base/standard;regular=base}
-  else if(m==='hour'){hourRate=num('salaryRate');regular=num('salaryHours')*hourRate}
-  else {hourRate=num('salaryRate');regular=num('salaryQty')*hourRate}
-  if(hourRate<0||regular<0||(piece&&ot>0&&num('salaryOvertimeRate')<=0))return null;
-  const overtime=ot*(piece?num('salaryOvertimeRate'):hourRate)*factor,total=regular+overtime;
-  return {regular,overtime,total,hourRate,ot,m,base,standard:num('salaryStandardHours')};
- };
+ const calc=()=>window.AgroSalaryMath.calculate({
+  method:$('salaryMethod').value,
+  base:num('salaryBase'),
+  standardHours:num('salaryStandardHours'),
+  ordinaryHours:num('salaryHours'),
+  hourlyRate:num('salaryRate'),
+  quantity:num('salaryQty'),
+  unitRate:num('salaryRate'),
+  overtimeHours:num('salaryOvertime'),
+  overtimeRate:num('salaryOvertimeRate'),
+  factor:num('salaryOvertimeFactor')
+ });
  const render=()=>{
   const lang=$('language')?.value||'es',w=salaryTranslations[lang]||salaryTranslations.es,[a,b]=period(),start=iso(a),end=iso(b);
   $('salaryPeriodBadge').textContent=start+' — '+end;
@@ -3052,7 +3055,7 @@ initProductionPayCalculator();
   const date=$('salaryDate').value,company=$('salaryCompany').value.trim(),c=calc();if(!date||!company||!c||c.total<=0){$('salaryDayPreview').textContent=(salaryTranslations[$('language')?.value||'es']||salaryTranslations.es).invalid;return}
   const description=c.m;
   const w=salaryTranslations[$('language')?.value||'es']||salaryTranslations.es;$('salaryDayPreview').textContent=w.regularLabel+': '+money(c.regular)+' · '+w.overtimeLabel+': '+money(c.overtime)+' · '+w.totalLabel+': '+money(c.total)+' ('+w.unitBaseLabel+': '+money(c.hourRate)+')';
-  const formula=c.m==='day'?(money(c.base)+' ÷ '+num('salaryStandardHours')+' h × '+c.ot+' h extra'):(c.m==='hour'?(num('salaryHours')+' h × '+money(c.hourRate)):(c.m==='kg'?(num('salaryQty')+' kg × '+money(c.hourRate)):(num('salaryQty')+' × '+money(c.hourRate)+' / '+w.unitWord)));
+  const formula=c.m==='day'?(money(c.base)+' ÷ '+num('salaryStandardHours')+' h × '+num('salaryHours')+' h + '+c.ot+' h extra'):(c.m==='hour'?(num('salaryHours')+' h × '+money(c.hourRate)):(c.m==='kg'?(num('salaryQty')+' kg × '+money(c.hourRate)):(num('salaryQty')+' × '+money(c.hourRate)+' / '+w.unitWord)));
   state.days.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),date,company,description,formula,total:Number(c.total.toFixed(2)),regular:Number(c.regular.toFixed(2)),overtime:Number(c.overtime.toFixed(2)),hours:num('salaryHours')+c.ot,method:c.m,base:c.base,standardHours:c.standard,quantity:num('salaryQty'),unitRate:num('salaryRate'),overtimeRate:num('salaryOvertimeRate'),overtimeFactor:num('salaryOvertimeFactor'),numRegularHours:num('salaryHours')});
   if(!save()){$('salaryDayPreview').textContent='تعذر الحفظ؛ مساحة التخزين غير كافية.';return}render();
  });
