@@ -44,7 +44,22 @@ jobs:
             echo "::error::Both primary cache delivery endpoints are unavailable"
             exit 1
           fi
-          node -e "const fs=require('fs');const data=JSON.parse(fs.readFileSync('source-jobs-cache.json','utf8'));if(!Array.isArray(data.jobs))throw new Error('Downloaded source cache has no jobs array');console.log('Validated primary source cache:',data.jobs.length,'jobs')"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const data = JSON.parse(fs.readFileSync('source-jobs-cache.json', 'utf8'));
+          if (!Array.isArray(data.jobs)) throw new Error('Downloaded source cache has no jobs array');
+          const updatedAt = Date.parse(data.updated_at || '');
+          const ageHours = Number.isFinite(updatedAt) ? Math.round((Date.now() - updatedAt) / 360000) / 10 : null;
+          console.log('SOURCE_CACHE_DIAGNOSTICS', JSON.stringify({
+            updated_at: data.updated_at || null,
+            age_hours: ageHours,
+            jobs: data.jobs.length,
+            source_count: data.source_count ?? null,
+            successful_sources: data.successful_sources ?? null,
+            failed_sources: Array.isArray(data.source_errors) ? data.source_errors.length : null
+          }));
+          if (ageHours !== null && ageHours > 36) console.warn('WARNING: source cache is older than 36 hours.');
+          NODE
       - name: Download previous compact cache for safe fallback
         run: |
           if curl --fail --location --retry 1 --max-time 45 "https://raw.githubusercontent.com/saberbensaid2023-cmyk/agrodias/jobs-live-cache/jobs-cache.json" -o previous-jobs-cache.json; then
