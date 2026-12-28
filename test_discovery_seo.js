@@ -93,4 +93,25 @@ for (const entry of sitemapEntries) {
 }
 assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');
 
+for (const entry of sitemapEntries) {
+  if (!entry.alternates.length) continue;
+  const pathname = new URL(entry.loc).pathname;
+  const file = pathname === '/' ? 'index.html' : `public${pathname}index.html`;
+  const page = fs.readFileSync(file, 'utf8');
+  const htmlLang = page.match(/<html[^>]*lang=["']([^"']+)["']/i)?.[1];
+  for (const alternate of entry.alternates) {
+    const escapedLang = alternate.lang.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');');
+    const escapedHref = alternate.href.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');');
+    assert.match(page, new RegExp(`<link\\s+rel=["']alternate["']\\s+hreflang=["']${escapedLang}["']\\s+href=["']${escapedHref}["']`, 'i'),
+      `HTML page must publish its sitemap hreflang alternate ${alternate.lang}: ${entry.loc}`);
+  }
+  const selfLanguage = entry.alternates.find(item => item.href === entry.loc)?.lang;
+  if (selfLanguage) {
+    const expectedHtmlLang = selfLanguage === 'es-ES' ? 'es' : selfLanguage;
+    assert.ok(htmlLang === expectedHtmlLang || htmlLang?.startsWith(expectedHtmlLang + '-'),
+      `HTML lang must match the page's self hreflang (${selfLanguage}): ${entry.loc}`);
+  }
+}
+
+
 console.log('PASS discovery SEO: canonical sitemap, OAI-SearchBot, AI-readable overview, IndexNow notification and reciprocal multilingual sitemap, RTL news ticker');
