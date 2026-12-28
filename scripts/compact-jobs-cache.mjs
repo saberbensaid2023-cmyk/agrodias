@@ -151,7 +151,12 @@ const eligibleJobs = source.jobs
       if (Number.isFinite(deadline)) return deadline >= Date.now();
     }
     const rawDate = publishedDateOf(j);
-    if (!rawDate) return true;
+    if (!rawDate) {
+      // A listing without a publication date is eligible only when its source was checked recently.
+      // This prevents stale fallback records from surviving indefinitely without inventing a date.
+      const checkedAt = Date.parse(String(j.checked_at || '').trim());
+      return Number.isFinite(checkedAt) && checkedAt >= cutoff;
+    }
     const date = Date.parse(rawDate);
     return Number.isFinite(date) && date >= cutoff;
   })
