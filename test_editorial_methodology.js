@@ -22,11 +22,11 @@ assert.ok(sitemap.includes('https://agrodias.es/tramites-documentos-trabajadores
 assert.ok(llms.includes('https://agrodias.es/tramites-documentos-trabajadores-espana/'),'Worker procedures guide must be discoverable in llms.txt');
 assert.ok(procedures.includes('<link rel="canonical" href="https://agrodias.es/tramites-documentos-trabajadores-espana/">')&&procedures.includes('"@type":"FAQPage"'),'Worker procedures guide must expose its canonical URL and FAQ structured data');
 const overviewStart=procedures.indexOf('<div class="grid">');
-const overviewEnd=procedures.indexOf('</div>\\n<main',overviewStart);
+const overviewEnd=procedures.indexOf('</div>\n<main',overviewStart);
 assert.ok(overviewStart>=0&&overviewEnd>overviewStart,'Worker procedures guide must retain its overview grid');
 const overview=procedures.slice(overviewStart,overviewEnd);
 assert.equal((overview.match(/<p class="tile-title">/g)||[]).length,16,'Overview cards must retain all 16 procedure labels');
-assert.equal((overview.match(/<h2\\b/g)||[]).length,0,'Overview cards must not duplicate the detailed section heading hierarchy');
+assert.equal((overview.match(/<h2\b/g)||[]).length,0,'Overview cards must not duplicate the detailed section heading hierarchy');
 assert.equal((procedures.match(/<section id="[^"]+"><h2>/g)||[]).length,16,'Each detailed procedure must have its own section heading');
 
 console.log('PASS editorial methodology: official sources, accuracy boundaries, structured data and internal discovery');
