@@ -1807,10 +1807,12 @@ with sync_playwright() as p:
             page.locator('#trainingProvince').select_option('Huelva')
             assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled(), 'distance filter must stay disabled until a municipality is selected'
             assert 'provincias=57' in page.locator('#officialCourses').get_attribute('href')
-            page.locator('#trainingCity').select_option('isla-cristina')
-            assert not page.locator('#trainingRadius').is_disabled(), 'distance filter must activate after selecting a Huelva municipality'
+            page.locator('#trainingCity').fill('Isla Cristina')
+            page.locator('#trainingCitySearch').click()
+            page.wait_for_function("document.querySelector('#trainingLocationStatus')?.textContent.includes('Isla Cristina')", timeout=5000)
+            assert not page.locator('#trainingRadius').is_disabled(), 'distance filter must activate after resolving a Huelva municipality'
             assert expected['centers'] in page.locator('#officialCenters').inner_text()
-            assert page.locator('#officialCenters').get_attribute('href') == 'https://sede.sepe.gob.es/FOET_BuscadorDeCentros_SEDE/flows/buscadorReef'
+            assert page.locator('#officialCenters').get_attribute('href') == 'https://sede.sepe.gob.es/especialidadesformativas/RXBuscadorEFRED/EntradaBuscadorCentros.do'
             assert page.locator('#nationalFpRegister').get_attribute('href') == 'https://registrosfp.educacion.gob.es/registroestatalentidadesformacion/buscarPublico'
             assert expected['download'] in page.locator('#downloadOfficialCenters').inner_text()
             assert page.locator('#downloadOfficialCenters').get_attribute('href').endswith('catalogos-registros-sistema-fp.html')
