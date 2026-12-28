@@ -12,6 +12,10 @@ const llms=fs.readFileSync('public/llms.txt','utf8');
 const sw=fs.readFileSync('public/sw.js','utf8');
 const home=fs.readFileSync('index.html','utf8');
 const despido=fs.readFileSync('public/que-hacer-si-me-despiden-en-espana/index.html','utf8');
+const workdayTools=fs.readFileSync('public/registro-jornadas-trabajo/index.html','utf8');
+const agriculturalTools=fs.readFileSync('public/registro-jornadas-trabajo-agricola/index.html','utf8');
+const payGuide=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
+const payrollReview=fs.readFileSync('public/revisar-nomina-y-convenio-espana/index.html','utf8');
 for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola],['despido',despido]]){
  assert.equal((page.match(/<h1/g)||[]).length,1,name+' must have exactly one H1');
  assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
@@ -34,4 +38,8 @@ assert.ok(vida.includes('no acredita por sí mismo el pago'),'Vida Laboral guide
 assert.ok(salario.includes('al año desde que pudo ejercitarse'),'Salary guide must explain the general one-year limitation');
 assert.ok(contratos.includes('artículo 12')&&contratos.includes('30 días naturales'),'Contract guide must distinguish part-time rules and paid holidays');
 assert.ok(agricola.includes('60 días naturales')&&agricola.includes('jornadas reales'),'Agricultural guide must explain official registration and real-workday evidence');
+assert.ok(workdayTools.includes('/calcular-salario-dia-hora-caja-kilo/')&&workdayTools.includes('/revisar-nomina-y-convenio-espana/'),'General workday guide must connect daily records with pay and payslip tools');
+assert.ok(agriculturalTools.includes('/revisar-nomina-y-convenio-espana/'),'Agricultural guide must connect production pay with payslip review');
+assert.ok(payrollReview.includes('/registro-jornadas-trabajo/')&&payrollReview.includes('/calcular-salario-dia-hora-caja-kilo/'),'Payslip review must connect back to workday and pay records');
+for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','revisar-nomina-y-convenio-espana','calcular-salario-dia-hora-caja-kilo']) assert.ok(sitemap.includes('<loc>https://agrodias.es/'+slug+'/</loc><lastmod>2026-12-28</lastmod>'),'Updated page must have a fresh sitemap lastmod: '+slug);
 console.log('PASS worker help centre: seven topic pages, SEO metadata, FAQ schema, sitemap, llms.txt, PWA shell and legal guardrails');
