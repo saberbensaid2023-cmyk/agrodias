@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const js=fs.readFileSync('public/community.js','utf8');
 const css=fs.readFileSync('public/community.css','utf8');
+const html=fs.readFileSync('index.html','utf8');
 assert.match(js,/function ensureAccountHomeButton\(\)/);
 assert.match(js,/window\.showAgroPage\?\.\('home'\)/);
 assert.match(js,/communityAccountHome/);
