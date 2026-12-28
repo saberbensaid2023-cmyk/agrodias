@@ -14,6 +14,7 @@ for(const phrase of ['Programación COBOL y DB2','Operador de grúa torre','Desa
 for(const locale of ['es','ar','en','fr']) assert.ok(html.includes(locale+':{find:')||html.includes(locale+': {find:'),'Missing Madrid training translations for '+locale);
 assert.ok(html.includes('28/12/2026')&&html.includes('no el catálogo completo')&&html.includes('not the complete catalogue'),'Snapshot date and non-exhaustive scope must be disclosed');
 assert.ok(html.includes('refreshTrainingCityOptions')&&html.includes("province==='Madrid'?['Madrid','Valdemoro','Paracuellos de Jarama','Alcobendas','Getafe']"),'Madrid municipality suggestions must match listed courses');
+assert.ok(html.includes("province==='Barcelona'?['Barcelona','L’Hospitalet de Llobregat','Badalona','Terrassa','Sabadell','Mataró']")&&html.includes("province==='Valencia'?['València','Valencia','Torrent','Paterna','Gandia','Sagunt','Xàtiva','Alzira']"),'Catalonia and Valencia municipality suggestions must match the regional finders');
 assert.ok(html.includes("addEventListener('change',search)"),'Changing training filters must refresh the visible Madrid course list');
 assert.ok(sw.includes("const CACHE_NAME = 'agrodias-shell-v70'"),'PWA shell must be versioned for the updated training page');
 console.log('PASS Madrid training listings: five dated official courses across five municipalities, city and filter wiring, four languages, source and snapshot disclosure');
