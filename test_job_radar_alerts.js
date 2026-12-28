@@ -12,6 +12,6 @@ for(const key of ['agrodias_job_radar_v1','seenIds','Notification.requestPermiss
 }
 for(const lang of ['es','ar','en','fr']) if(!radar.includes(lang+': {')) throw new Error('Missing '+lang+' radar localization');
 if(!radar.includes('notificaciones push')||!radar.includes('push notifications')||!radar.includes('notifications push')) throw new Error('Must disclose that closed-app push alerts are not enabled');
-if(!sw.includes("agrodias-shell-v66")||!sw.includes("'/job-radar-alerts.js'")) throw new Error('PWA shell does not cache the radar script');
+if(!sw.includes("agrodias-shell-v67")||!sw.includes("'/job-radar-alerts.js'")) throw new Error('PWA shell does not cache the radar script');
 if(!pkg.scripts.test.includes('test_job_radar_alerts.js')) throw new Error('Radar test is not part of npm test');
 console.log('PASS saved job radar, local new-offer detection, four languages and existing pay comparison reuse');
