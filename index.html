@@ -3526,7 +3526,7 @@ function initAgroPages(){
  const authReturn=new URLSearchParams(location.search).get('auth');
  const isPasswordRecoveryRoute=()=>authReturn==='recovery';
  const match=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Community)$/);
- showAgroPage(isPasswordRecoveryRoute()||authReturn==='signup'?'community':match?match[1].toLowerCase():'home',false);
+ showAgroPage(isPasswordRecoveryRoute()?'community':match?match[1].toLowerCase():'home',false);
  window.addEventListener('hashchange',()=>{
   const route=location.hash.match(/^#agroPage(Home|News|Daily|Worker|Documents|Benefits|Jobs|Training|Community)$/);
   showAgroPage(isPasswordRecoveryRoute()?'community':route?route[1].toLowerCase():'home',Boolean(route));closeMenu(true);
