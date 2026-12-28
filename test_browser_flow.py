@@ -2087,7 +2087,7 @@ with sync_playwright() as p:
                 assert actual_dir == expected_direction, f'Wrong text direction: {dismissal_path}: {actual_dir}'
                 guide_page.locator('h1').wait_for()
                 assert expected_text in guide_page.locator('body').inner_text(), f'Dismissal deadline missing: {dismissal_path}'
-                assert guide_page.locator('#checks input[type=checkbox]').count() == 6, f'Checklist must expose six steps: {dismissal_path}'
+                assert guide_page.locator('input[type=checkbox]').count() == 6, f'Checklist must expose six steps: {dismissal_path}'
                 guide_dims = guide_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
                 assert guide_dims['client'] == guide_dims['scroll'], f'Horizontal overflow: {dismissal_path}: {guide_dims}'
                 assert not guide_requests, f'Dismissal guide must not send requests to external services: {dismissal_path}'
