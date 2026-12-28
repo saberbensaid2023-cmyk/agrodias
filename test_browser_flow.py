@@ -1472,6 +1472,7 @@ with sync_playwright() as p:
         page.locator('#trainingCity').fill('Barcelona')
         page.evaluate("""(() => { const nativeFetch = window.fetch.bind(window); window.fetch = (url, options) => String(url).includes('photon.komoot.io') && String(url).includes('Barcelona') ? Promise.resolve(new Response(JSON.stringify({features:[{type:'Feature',properties:{name:'Barcelona',city:'Barcelona',county:'Barcelona',country:'Spain'},geometry:{type:'Point',coordinates:[2.1734,41.3851]}}]}),{status:200,headers:{'Content-Type':'application/json'}})) : nativeFetch(url, options); })()""")
         page.locator('#trainingCitySearch').click()
+        page.wait_for_function("document.querySelector('#trainingLocationStatus')?.textContent.includes('Barcelona')", timeout=5000)
         assert 'Barcelona' in page.locator('#trainingLocationStatus').inner_text(), 'any Spanish city must be resolvable, not only Huelva towns'
         assert page.locator('#trainingRadius').is_disabled(), 'do not show Huelva-only distance results for another province'
         page.locator('#trainingProvince').select_option('Huelva')
