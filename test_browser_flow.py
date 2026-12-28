@@ -1592,7 +1592,7 @@ with sync_playwright() as p:
         for lang, (notice, button_label) in national_training_copy.items():
             switch_language(page, lang)
             navigate(page, 'training')
-            page.locator('#trainingProvince').select_option('Barcelona')
+            page.locator('#trainingProvince').select_option('Zaragoza')
             page.locator('#findTraining').click()
             assert notice in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert page.locator('#findTraining').inner_text() == button_label
