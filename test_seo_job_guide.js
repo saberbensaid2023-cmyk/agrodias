@@ -13,6 +13,8 @@ const hub=fs.readFileSync('public/herramientas-trabajadores-espana/index.html','
 const llms=fs.readFileSync('public/llms.txt','utf8');
 const seasonalContract=fs.readFileSync('public/contrato-fijo-discontinuo-campanas-agricolas/index.html','utf8');
 const unpaidWages=fs.readFileSync('public/reclamar-salarios-impagados-espana/index.html','utf8');
+const trainingGuide=fs.readFileSync('public/formacion-profesional-espana/index.html','utf8');
+const importassGuide=fs.readFileSync('public/comparar-dias-importass/index.html','utf8');
 assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'ChatGPT search crawler must be explicitly allowed in robots.txt');
 assert.ok(robots.includes('Sitemap: https://agrodias.es/sitemap.xml'),'robots.txt must advertise the XML sitemap');
 assert.equal(guide.split('<h1').length-1,1,'SEO guide must have one H1');
@@ -112,3 +114,21 @@ const documentGuide=fs.readFileSync('public/entender-documentos-laborales/index.
 for(const phrase of ['Analizar una Vida Laboral aunque no tengas todos los documentos','analizar una Vida Laboral en PDF por separado','Solo Vida Laboral','Solo Jornadas Reales','Solo nómina','La ausencia de un documento no se considera una irregularidad','/comparar-dias-importass/','/#agroPageDocuments','FAQPage','¿Puedo analizar solo mi Vida Laboral sin subir una nómina?','¿Tengo que subir Vida Laboral, Jornadas Reales y nóminas juntas?','¿Los días de Vida Laboral son lo mismo que las Jornadas Reales agrícolas?']) assert.ok(documentGuide.includes(phrase),'Document guide must explain optional one-document analysis and SEO topic: '+phrase);
 assert.equal(documentGuide.split('<h1').length-1,1,'Document guide must retain one H1');
 console.log('PASS SEO document guide: single-document Vida Laboral, optional sources, agricultural workday distinction, FAQ schema and internal links');
+
+function assertFaqSchemaMatchesVisibleQuestions(name,page){
+ const scripts=[...page.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
+ const schema=scripts.map(m=>JSON.parse(m[1])).find(x=>x['@type']==='FAQPage');
+ assert.ok(schema,name+' must include FAQPage JSON-LD');
+ const visible=[...page.matchAll(/<details>\\s*<summary>([\\s\\S]*?)<\\/summary>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').trim());
+ assert.equal(schema.mainEntity.length,visible.length,name+' FAQ schema count must match visible FAQs');
+ for(const q of visible) assert.ok(schema.mainEntity.some(item=>item.name===q),name+' schema must match visible question: '+q);
+}
+for(const [name,page] of [
+ ['job listings',offers],
+ ['training',trainingGuide],
+ ['agricultural employment',agriculture],
+ ['no-experience employment',guide],
+ ['Importass comparison',importassGuide]
+]) assertFaqSchemaMatchesVisibleQuestions(name,page);
+console.log('PASS FAQ structured data: five worker guides have schema questions matching the visible FAQs');
+
