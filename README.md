@@ -12,6 +12,17 @@
 
 
 
+## Privacidad y almacenamiento de documentos
+
+AgroDías tiene dos espacios distintos para guardar documentos; no deben confundirse:
+
+- **Caja fuerte local:** cifra los archivos en el navegador y los guarda en IndexedDB de ese dispositivo. La contraseña no se envía ni se guarda en AgroDías. Si se pierde, no hay recuperación de los documentos; se puede exportar una copia cifrada para trasladarla a otro dispositivo.
+- **Mis documentos (cuenta):** es una función diferente y opcional. Al subir un archivo, este se transmite y almacena en un bucket privado de Supabase Storage asociado a la cuenta. El límite actual es de 10 MB por archivo y 20 documentos por cuenta. Por tanto, este espacio sí utiliza almacenamiento en la nube y no debe describirse como almacenamiento exclusivamente local.
+- **Lectura y comparación:** el procesamiento PDF/OCR y los cálculos se realizan en el navegador; los archivos seleccionados para analizar no se suben por ese proceso.
+- **Traducción:** solo si la persona la autoriza, el texto extraído se envía a un servicio externo de traducción; no se envía el archivo original para esa operación.
+
+Consulta también [Transparencia y seguridad](https://agrodias.es/transparencia-y-seguridad/) para conocer los límites y condiciones actuales.
+
 ## Novedades 2.22
 - Caja fuerte de documentos cifrada en el dispositivo: los archivos se cifran antes de guardarse en IndexedDB; la contraseña no se almacena y no existe recuperación si se pierde.
 - Creador de CV en cuatro idiomas: combina la experiencia del historial laboral con los datos que la persona introduce, permite revisar el resultado y descargar una página HTML imprimible. Los datos del formulario no se guardan automáticamente.
