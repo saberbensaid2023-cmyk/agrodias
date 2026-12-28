@@ -130,5 +130,6 @@ for(const [name,page] of [
  ['no-experience employment',guide],
  ['Importass comparison',importassGuide]
 ]) assertFaqSchemaMatchesVisibleQuestions(name,page);
+for(const slug of ['ofertas-empleo-espana','formacion-profesional-espana','trabajo-agricola-espana','buscar-trabajo-sin-experiencia-espana','comparar-dias-importass']) assert.ok(sitemap.includes('<loc>https://agrodias.es/'+slug+'/</loc><lastmod>2026-12-28</lastmod>'),'Sitemap lastmod must match the updated guide: '+slug);
 console.log('PASS FAQ structured data: five worker guides have schema questions matching the visible FAQs');
 
