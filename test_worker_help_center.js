@@ -16,6 +16,7 @@ const workdayTools=fs.readFileSync('public/registro-jornadas-trabajo/index.html'
 const agriculturalTools=fs.readFileSync('public/registro-jornadas-trabajo-agricola/index.html','utf8');
 const payGuide=fs.readFileSync('public/calcular-salario-dia-hora-caja-kilo/index.html','utf8');
 const payrollReview=fs.readFileSync('public/revisar-nomina-y-convenio-espana/index.html','utf8');
+assert.ok(hub.includes('"@type":"BreadcrumbList"') && (hub.match(/\"@type\":\"ListItem\"/g)||[]).length===2,'Help centre breadcrumb schema must contain only its two real navigation levels');
 for(const [name,page] of [['hub',hub],['vida laboral',vida],['jornada',jornada],['salarios',salario],['contratos',contratos],['agrícola',agricola],['despido',despido]]){
  assert.equal((page.match(/<h1/g)||[]).length,1,name+' must have exactly one H1');
  assert.ok(page.includes('name="description"')&&page.includes('rel="canonical"'),name+' must have unique SEO metadata');
