@@ -354,17 +354,23 @@ with sync_playwright() as p:
                 export function createClient() {
                   const user = { id: 'recovery-test-user', email: 'recovery@example.test', user_metadata: {} };
                   const session = { user, access_token: 'test-access-token' };
-                  return { auth: {
-                    onAuthStateChange(callback) {
-                      setTimeout(() => callback('PASSWORD_RECOVERY', session), 80);
-                      return { data: { subscription: { unsubscribe() {} } } };
+                  return {
+                    auth: {
+                      onAuthStateChange(callback) {
+                        setTimeout(() => callback('PASSWORD_RECOVERY', session), 80);
+                        return { data: { subscription: { unsubscribe() {} } } };
+                      },
+                      getSession() {
+                        return new Promise((resolve, reject) => setTimeout(() => reject(new Error('simulated transient session read failure')), 350));
+                      },
+                      updateUser: async (payload) => {
+                        window.__updatedPassword = payload.password;
+                        return { data: { user }, error: null };
+                      },
+                      signOut: async () => ({ error: null })
                     },
-                    getSession() {
-                      return new Promise((resolve, reject) => setTimeout(() => reject(new Error('simulated transient session read failure')), 350));
-                    },
-                    updateUser: async () => ({ data: { user }, error: null }),
-                    signOut: async () => ({ error: null })
-                  } };
+                    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) })
+                  };
                 }
             """
             recovery_page.route(
@@ -381,7 +387,11 @@ with sync_playwright() as p:
             recovery_page.locator('#communityNewPassword').fill('Recovery-Test-Password-2026!')
             recovery_page.locator('#communityConfirmPassword').fill('Recovery-Test-Password-2026!')
             assert recovery_page.locator('#communityNewPassword').input_value() == 'Recovery-Test-Password-2026!'
-            print('PASS: password recovery form survives PASSWORD_RECOVERY followed by getSession failure')
+            recovery_page.locator('#communityAuthForm button[type="submit"]').click()
+            recovery_page.wait_for_function("window.__updatedPassword === 'Recovery-Test-Password-2026!'")
+            recovery_page.wait_for_function("!new URL(location.href).searchParams.has('auth')")
+            assert recovery_page.evaluate("window.__updatedPassword") == 'Recovery-Test-Password-2026!'
+            print('PASS: password recovery survives session-read failure, updates password, and clears recovery URL')
         finally:
             recovery_context.close()
 
