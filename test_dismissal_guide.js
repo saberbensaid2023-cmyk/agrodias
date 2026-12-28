@@ -12,7 +12,7 @@ assert.ok(html.includes('finiquito')&&html.includes('indemnización'),'Finiquito
 assert.ok(html.includes('https://www.sepe.es/'),'Official SEPE route missing');
 assert.ok(html.includes('application/ld+json')&&html.includes('FAQPage')&&html.includes('BreadcrumbList'),'Structured data missing');
 assert.ok(html.includes('id="dismissalChecks"')&&html.includes('id="dismissalProgress"'),'Worker checklist UI missing');
-assert.ok(html.includes('No se envían ni se guardan en una cuenta'),'Checklist privacy notice missing');
+assert.ok(html.includes('no se envían ni se guardan en una cuenta'),'Checklist privacy notice missing');
 assert.ok(html.includes('@media(max-width:760px)'),'Mobile layout rules missing');
 assert.ok(html.includes('href="/revisar-nomina-y-convenio-espana/"')&&html.includes('href="/tramites-documentos-trabajadores-espana/"'),'Related worker tools missing');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
