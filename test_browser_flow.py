@@ -448,8 +448,10 @@ with sync_playwright() as p:
             assert not vault_page.locator('#communityAccountHome').is_visible(), 'account-only shortcut must not cover the public homepage'
             assert vault_page.evaluate("document.querySelector('#communityApp') !== null")
             vault_page.evaluate("showAgroPage('community', false)")
-            vault_page.locator('#communityDocumentVault').wait_for(state='visible', timeout=10000)
-            assert vault_page.locator('#communityAccountHome').is_visible(), 'signed-in account must remain accessible after returning home'
+            vault_page.wait_for_function("!document.querySelector('#agroPageCommunity').hidden")
+            vault_page.locator('#communityAccountHome').wait_for(state='visible', timeout=10000)
+            assert vault_page.locator('#communitySignout').is_visible(), 'signed-in dashboard must remain available after returning home'
+            assert vault_page.locator('#communityProfileForm').count() == 0, 'returning home must not replace the signed-in dashboard with profile setup'
             print('PASS: account home shortcut returns to homepage and the signed-in account remains accessible')
             assert '1' in vault_page.locator('#communityVaultCount').inner_text()
             vault_page.locator('.community-vault-file .btn.warn').click()
