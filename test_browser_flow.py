@@ -36,6 +36,9 @@ class AgroHandler(SimpleHTTPRequestHandler):
             '/preguntas-vida-laboral-seguridad-social/', '/preguntas-jornada-horas-extra-espana/',
             '/preguntas-nomina-salarios-espana/', '/preguntas-contratos-vacaciones-espana/',
             '/preguntas-trabajo-agricola-jornadas-reales/',
+            '/que-hacer-si-me-despiden-en-espana/',
+            '/ar/que-hacer-si-me-despiden-en-espana/',
+            '/fr/que-faire-apres-un-licenciement-en-espagne/',
             '/worker-money.js', '/community.js', '/community.css'
         )
         if clean in public_routes:
@@ -2066,6 +2069,31 @@ with sync_playwright() as p:
         finally:
             claim_page.close()
 
+
+        # Verify the Spanish, Arabic RTL and French dismissal guides on the mobile viewport.
+        for dismissal_path, expected_lang, expected_direction, expected_text in [
+            ('/que-hacer-si-me-despiden-en-espana/', 'es', 'ltr', '20 días hábiles'),
+            ('/ar/que-hacer-si-me-despiden-en-espana/', 'ar', 'rtl', '20 يوم عمل'),
+            ('/fr/que-faire-apres-un-licenciement-en-espagne/', 'fr', 'ltr', '20 jours ouvrables'),
+        ]:
+            guide_page = context.new_page()
+            guide_requests = []
+            guide_page.on('request', lambda request: guide_requests.append(request.url) if not request.url.startswith(origin) else None)
+            try:
+                guide_response = guide_page.goto(origin + dismissal_path, wait_until='domcontentloaded', timeout=12000)
+                assert guide_response and guide_response.status == 200, f'Dismissal guide must load: {dismissal_path}'
+                assert guide_page.locator('html').get_attribute('lang') == expected_lang, f'Wrong language: {dismissal_path}'
+                actual_dir = guide_page.locator('html').get_attribute('dir') or 'ltr'
+                assert actual_dir == expected_direction, f'Wrong text direction: {dismissal_path}: {actual_dir}'
+                guide_page.locator('h1').wait_for()
+                assert expected_text in guide_page.locator('body').inner_text(), f'Dismissal deadline missing: {dismissal_path}'
+                assert guide_page.locator('#checks input[type=checkbox]').count() == 6, f'Checklist must expose six steps: {dismissal_path}'
+                guide_dims = guide_page.evaluate('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})')
+                assert guide_dims['client'] == guide_dims['scroll'], f'Horizontal overflow: {dismissal_path}: {guide_dims}'
+                assert not guide_requests, f'Dismissal guide must not send requests to external services: {dismissal_path}'
+            finally:
+                guide_page.close()
+        print('PASS: Spanish, Arabic RTL and French dismissal guides load on mobile with correct language, deadline, six-step checklist and no overflow or external requests')
 
         # Check the new local-only payslip review calculator on a real mobile viewport.
         payroll_page = context.new_page()
