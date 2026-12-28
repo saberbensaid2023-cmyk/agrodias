@@ -105,6 +105,42 @@ try {
   assert.equal(result.failed_source_count, 2);
   assert.equal(result.failed_source_timeout_count, 2);
   assert.deepEqual(result.failed_source_names, ['Agricultura y alimentación', 'Administración']);
+
+  const sourceHealthInput = path.join(dir, 'source-health-input.json');
+  const sourceHealthOutput = path.join(dir, 'source-health-output.json');
+  fs.writeFileSync(sourceHealthInput, JSON.stringify({
+    jobs: [job('source-health', 'Huelva', 0)],
+    source_count: 5,
+    successful_sources: 2,
+    source_errors: [
+      { sector: 'Partial RSS', error: 'PartialFeedError', detail: 'Some feeds timed out' },
+      { sector: 'Stale API', error: 'FetchError', detail: 'HTTP 503' }
+    ],
+    supplemental_sources: [
+      { name: 'Healthy API', status: 'success', job_source_label: 'Healthy API' },
+      { name: 'Partial RSS', status: 'partial_success', job_source_label: 'Partial RSS', records_received: 12 },
+      { name: 'Stale API', status: 'stale_fallback', job_source_label: 'Stale API' },
+      { name: 'SNE region', status: 'maintenance', job_source_label: 'SNE region' },
+      { name: 'Empty region', status: 'no_recent_offers', job_source_label: 'Empty region' }
+    ]
+  }));
+  execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'compact-jobs-cache.mjs'), sourceHealthInput, sourceHealthOutput], { stdio: 'pipe' });
+  const sourceHealth = JSON.parse(fs.readFileSync(sourceHealthOutput, 'utf8'));
+  assert.equal(sourceHealth.source_count, 5);
+  assert.equal(sourceHealth.successful_sources, 1, 'a partial source must not also be counted as fully successful');
+  assert.equal(sourceHealth.partial_source_count, 1);
+  assert.deepEqual(sourceHealth.partial_source_names, ['Partial RSS']);
+  assert.equal(sourceHealth.failed_source_count, 1, 'partial feed errors must not be double-counted as fully failed sources');
+  assert.deepEqual(sourceHealth.failed_source_names, ['Stale API']);
+  assert.equal(sourceHealth.skipped_source_count, 1);
+  assert.deepEqual(sourceHealth.skipped_source_names, ['SNE region']);
+  assert.equal(sourceHealth.stale_fallback_source_count, 1);
+  assert.equal(sourceHealth.no_recent_offers_source_count, 1);
+  assert.equal(
+    sourceHealth.successful_sources + sourceHealth.partial_source_count + sourceHealth.failed_source_count + sourceHealth.skipped_source_count + sourceHealth.no_recent_offers_source_count,
+    sourceHealth.source_count,
+    'source health categories must reconcile without double-counting partial sources'
+  );
   const mergedOffer = result.jobs.find(item => item.u.includes('sexpeemplea.juntaex.es') && item.u.includes('112026025301'));
   assert.ok(mergedOffer, 'keep the regional official listing as the application destination');
   assert.equal(mergedOffer.city, 'MÉRIDA', 'preserve the precise locality from the regional source');

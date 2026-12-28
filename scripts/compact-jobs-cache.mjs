@@ -260,6 +260,23 @@ const supplementalSources = (Array.isArray(source.supplemental_sources) ? source
   ...item,
   jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
 }));
+const partialStatuses = new Set(['partial_success', 'partial_with_fallback']);
+const skippedStatuses = new Set(['maintenance', 'unavailable', 'skipped']);
+const partialSourceNames = [...new Set([
+  ...supplementalSources.filter(item => partialStatuses.has(item.status)).map(item => String(item.name || 'Unknown source')),
+  ...sourceErrors.filter(item => /PartialFeedError/i.test(String(item.error || ''))).map(item => String(item.sector || 'Unknown source'))
+])];
+const failedSourceErrors = sourceErrors.filter(item => !/PartialFeedError/i.test(String(item.error || '')));
+const failedSourceNames = [...new Set(failedSourceErrors.map(item => String(item.sector || 'Unknown source')))];
+const skippedSourceNames = [...new Set(supplementalSources.filter(item => skippedStatuses.has(item.status)).map(item => String(item.name || 'Unknown source')))];
+const staleFallbackSourceNames = [...new Set(supplementalSources.filter(item => item.status === 'stale_fallback').map(item => String(item.name || 'Unknown source')))];
+const noRecentOffersSourceNames = [...new Set(supplementalSources.filter(item => item.status === 'no_recent_offers').map(item => String(item.name || 'Unknown source')))];
+// Partial feeds are counted separately from fully successful sources so one source
+// cannot be counted as both successful and failed when only some of its feeds fail.
+const partialSourcesCountedAsSuccessful = supplementalSources.filter(item =>
+  item.status === 'partial_success' || (item.status === 'partial_with_fallback' && Number(item.records_received) > 0)
+).length;
+const successfulSourceCount = Math.max(0, (Number(source.successful_sources) || 0) - partialSourcesCountedAsSuccessful);
 const successfulRefreshTimes = [
   source.updated_at,
   ...supplementalSources.filter(item => item.status === 'success').map(item => item.checked_at)
@@ -272,11 +289,19 @@ const result = {
   updated_at: latestSuccessfulRefresh,
   last_attempt_at: source.last_attempt_at || null,
   source_count: Number(source.source_count) || 0,
-  successful_sources: Number(source.successful_sources) || 0,
-  failed_source_count: sourceErrors.length,
+  successful_sources: successfulSourceCount,
+  partial_source_count: partialSourceNames.length,
+  partial_source_names: partialSourceNames.slice(0, 45),
+  failed_source_count: failedSourceNames.length,
+  failed_source_names: failedSourceNames.map(name => name.slice(0, 100)).slice(0, 45),
   failed_source_timeout_count: timeoutErrors.length,
+  skipped_source_count: skippedSourceNames.length,
+  skipped_source_names: skippedSourceNames.map(name => name.slice(0, 100)).slice(0, 45),
+  stale_fallback_source_count: staleFallbackSourceNames.length,
+  stale_fallback_source_names: staleFallbackSourceNames.map(name => name.slice(0, 100)).slice(0, 45),
+  no_recent_offers_source_count: noRecentOffersSourceNames.length,
+  no_recent_offers_source_names: noRecentOffersSourceNames.map(name => name.slice(0, 100)).slice(0, 45),
   duplicate_offer_code_records_removed: duplicateOfferCodeRecordsRemoved,
-  failed_source_names: sourceErrors.map(item => String(item.sector || 'Unknown source').slice(0, 100)).slice(0, 45),
   supplemental_sources: supplementalSources,
   max_age_days: maxAgeDays,
   job_count: jobs.length,
