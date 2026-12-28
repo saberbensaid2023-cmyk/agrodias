@@ -1886,10 +1886,10 @@ with sync_playwright() as p:
 
         # Exercise the replacement vocational-training finder and benefit guidance in all four languages.
         dynamic_expectations = {
-            'es': {'training':'Busca formación profesional en toda España', 'notIntegrated':'Puedes buscar cualquier ciudad de España.', 'centers':'Buscador nacional de centros acreditados (SEPE)', 'download':'Registro estatal de centros de FP', 'program':'Programas Empleo y Formación (Andalucía)', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
-            'ar': {'training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا', 'notIntegrated':'يمكنك البحث عن أي مدينة في إسبانيا.', 'centers':'محرك SEPE الوطني للبحث عن مراكز معتمدة', 'download':'السجل الوطني لمراكز التكوين المهني', 'program':'برامج التكوين والتشغيل (الأندلس)', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
-            'en': {'training':'Find vocational training across Spain', 'notIntegrated':'You can search for any city in Spain.', 'centers':'National SEPE search for accredited centres', 'download':'National VET centre register', 'program':'Employment and Training programmes (Andalusia)', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
-            'fr': {'training':'Trouvez une formation professionnelle dans toute l’Espagne', 'notIntegrated':'Vous pouvez rechercher n’importe quelle ville d’Espagne.', 'centers':'Moteur national SEPE des centres agréés', 'download':'Registre national des centres de FP', 'program':'Programmes Emploi et Formation (Andalousie)', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
+            'es': {'training':'Busca formación profesional en toda España', 'catalonia':'Buscador oficial de cursos de Cataluña (SOC)', 'valencia':'LABORA · Formación para el empleo en la Comunitat Valenciana', 'centers':'Buscador nacional de centros acreditados (SEPE)', 'download':'Registro estatal de centros de FP', 'program':'Programas Empleo y Formación (Andalucía)', 'sub':'Subsidio agrario:', 'renta':'Renta agraria:', 'empty':'Completa los datos para ver qué requisitos faltan.'},
+            'ar': {'training':'ابحث عن التكوين المهني في جميع أنحاء إسبانيا', 'catalonia':'محرك التكوين الرسمي في كتالونيا (SOC)', 'valencia':'LABORA · التكوين من أجل العمل في إقليم فالنسيا', 'centers':'محرك SEPE الوطني للبحث عن مراكز معتمدة', 'download':'السجل الوطني لمراكز التكوين المهني', 'program':'برامج التكوين والتشغيل (الأندلس)', 'sub':'إعانة الفلاحين:', 'renta':'الدخل الزراعي:', 'empty':'أكمل البيانات لمعرفة الشروط الناقصة.'},
+            'en': {'training':'Find vocational training across Spain', 'catalonia':'Catalonia official course finder (SOC)', 'valencia':'LABORA · Employment training in the Valencian Community', 'centers':'National SEPE search for accredited centres', 'download':'National VET centre register', 'program':'Employment and Training programmes (Andalusia)', 'sub':'Agricultural subsidy:', 'renta':'Agricultural income support:', 'empty':'Complete the questions to view the guidance.'},
+            'fr': {'training':'Trouvez une formation professionnelle dans toute l’Espagne', 'catalonia':'Moteur officiel des formations en Catalogne (SOC)', 'valencia':'LABORA · Formation pour l’emploi dans la Communauté valencienne', 'centers':'Moteur national SEPE des centres agréés', 'download':'Registre national des centres de FP', 'program':'Programmes Emploi et Formation (Andalousie)', 'sub':'Subvention agricole:', 'renta':'Aide au revenu agricole:', 'empty':'Répondez aux questions pour afficher les informations.'},
         }
         for lang, expected in dynamic_expectations.items():
             switch_language(page, lang)
@@ -1897,11 +1897,16 @@ with sync_playwright() as p:
             navigate(page, 'training')
             assert expected['training'] in page.locator('#trainingFinder [data-training="title"]').inner_text()
             page.locator('#trainingProvince').select_option('Bizkaia')
-            assert expected['notIntegrated'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
+            assert expected['catalonia'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert 'undefined' not in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
             assert 'undefined' not in page.locator('#findTraining').inner_text() and 'undefined' not in page.locator('#officialCourses').inner_text(), lang
             assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled(), 'city search must stay enabled nationwide while local distance results remain limited to verified centres'
-            assert 'sede.sepe.gob.es/buscadorcursos/RXBusqInsCursosWebRED/busquedaFormacionAvanzada.do' in page.locator('#officialCourses').get_attribute('href')
+            assert 'serveiocupacio.gencat.cat' in page.locator('#officialCourses').get_attribute('href')
+            page.locator('#trainingProvince').select_option('Valencia')
+            assert expected['valencia'] in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
+            assert 'puntlabora.gva.es/puntlabora/formacion' in page.locator('#officialCourses').get_attribute('href')
+            valencia_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+            assert {'València','Torrent','Paterna'}.issubset(set(valencia_options)), valencia_options
             page.locator('#trainingProvince').select_option('Huelva')
             assert not page.locator('#trainingCity').is_disabled() and page.locator('#trainingRadius').is_disabled(), 'distance filter must stay disabled until a municipality is selected'
             assert 'provincias=57' in page.locator('#officialCourses').get_attribute('href')
