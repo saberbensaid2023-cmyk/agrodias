@@ -19,7 +19,7 @@ assert.ok(calc.includes('/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'Calcul
 assert.ok(hub.includes('/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'Tools hub must link to claim guide');
 assert.ok(sitemap.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in sitemap');
 assert.ok(llms.includes('https://agrodias.es/reclamar-horas-extra-no-pagadas-paso-a-paso/'),'New guide must be in llms.txt');
-assert.ok(sw.includes("agrodias-shell-v66")&&sw.includes("'/reclamar-horas-extra-no-pagadas-paso-a-paso/'"),'New guide must be in the PWA shell cache');
+assert.ok(sw.includes("agrodias-shell-v67")&&sw.includes("'/reclamar-horas-extra-no-pagadas-paso-a-paso/'"),'New guide must be in the PWA shell cache');
 const start=page.lastIndexOf('<script>'),end=page.indexOf('</script>',start);
 assert.ok(start>=0&&end>start,'Guide must have executable JavaScript');
 assert.doesNotThrow(()=>new vm.Script(page.slice(start+8,end)),'Guide JavaScript must parse');
