@@ -241,6 +241,21 @@ const sourceErrors = Array.isArray(source.source_errors) ? source.source_errors 
 const timeoutErrors = sourceErrors.filter(item =>
   /timeout|timed out/i.test(String(item.error || '') + ' ' + String(item.detail || ''))
 );
+const jobSourceCounts = Object.fromEntries(
+  [...jobs.reduce((counts, job) => {
+    const sourceName = job.src || 'Unknown source';
+    counts.set(sourceName, (counts.get(sourceName) || 0) + 1);
+    return counts;
+  }, new Map())].sort(([a], [b]) => a.localeCompare(b, 'es'))
+);
+const openDeadlineJobs = jobs.filter(job => {
+  const deadline = Date.parse(String(job.end || '').trim());
+  return Number.isFinite(deadline) && deadline >= Date.now();
+});
+const oldOpenDeadlineJobs = openDeadlineJobs.filter(job => {
+  const published = Date.parse(String(job.date || '').trim());
+  return Number.isFinite(published) && published < cutoff;
+});
 const supplementalSources = (Array.isArray(source.supplemental_sources) ? source.supplemental_sources : []).map(item => ({
   ...item,
   jobs_in_cache: jobs.filter(job => job.src === item.job_source_label).length
@@ -266,6 +281,9 @@ const result = {
   max_age_days: maxAgeDays,
   job_count: jobs.length,
   today_job_count: todayJobCount,
+  open_deadline_job_count: openDeadlineJobs.length,
+  older_than_30_days_with_open_deadline_count: oldOpenDeadlineJobs.length,
+  job_source_counts: jobSourceCounts,
   jobs
 };
 fs.writeFileSync(output, JSON.stringify(result), 'utf8');
