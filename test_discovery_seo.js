@@ -48,7 +48,28 @@ for (const url of urls) {
     `Sitemap must not include a noindex page: ${url}`);
 }
 
+
 assert.strictEqual(new Set(sitemapTitles).size, sitemapTitles.length, 'Every indexable sitemap page must have a distinct SEO title');
+
+// Prevent newly published landing pages from becoming orphaned outside the sitemap.
+function collectIndexPages(directory) {
+  const found = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const fullPath = require('path').join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...collectIndexPages(fullPath));
+    else if (entry.isFile() && entry.name === 'index.html') found.push(fullPath);
+  }
+  return found;
+}
+for (const file of ['index.html', ...collectIndexPages('public')]) {
+  const page = fs.readFileSync(file, 'utf8');
+  const robotsMeta = page.match(/<meta\\s+name=["']robots["']\\s+content=["']([^"']*)["']/i)?.[1] || '';
+  if (/\\bnoindex\\b/i.test(robotsMeta)) continue;
+  const canonical = page.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']/i)?.[1];
+  assert.ok(canonical, `Indexable HTML page must declare a canonical URL: ${file}`);
+  assert.ok(urls.includes(canonical), `Every indexable public HTML page must be discoverable in sitemap: ${canonical}`);
+}
+
 
 assert.ok(urls.every(url=>url.startsWith('https://agrodias.es/')),'Sitemap must use the canonical custom domain only');
 assert.ok(robots.includes('User-agent: OAI-SearchBot') && robots.includes('Allow: /'),'robots.txt must allow OpenAI search crawling');
