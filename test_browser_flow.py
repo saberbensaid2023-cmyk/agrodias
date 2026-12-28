@@ -1491,6 +1491,31 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#trainingLocationStatus')?.textContent.includes('Barcelona')", timeout=5000)
         assert 'Barcelona' in page.locator('#trainingLocationStatus').inner_text(), 'any Spanish city must be resolvable, not only Huelva towns'
         assert page.locator('#trainingRadius').is_disabled(), 'do not show Huelva-only distance results for another province'
+        # Madrid now displays a verified sample of current courses from its official training portal.
+        page.locator('#trainingProvince').select_option('Madrid')
+        madrid_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+        assert {'Madrid','Valdemoro','Paracuellos de Jarama','Alcobendas','Getafe'}.issubset(set(madrid_options)), madrid_options
+        page.locator('#trainingCity').fill('Valdemoro')
+        page.locator('#findTraining').click()
+        assert 'Programación COBOL y DB2' in page.locator('#trainingResults').inner_text()
+        assert '08/01/2027' in page.locator('#trainingResults').inner_text()
+        assert 'CENTRO ESTUDIOS BUTARQUE' in page.locator('#trainingResults').inner_text()
+        assert 'vialaboris.comunidad.madrid/Formacion' in page.locator('#officialCourses').get_attribute('href')
+        page.locator('#trainingCity').fill('')
+        page.locator('#findTraining').click()
+        assert page.locator('#trainingResults .training-result').count() == 5
+        page.locator('#trainingSupport').select_option('paidcourse')
+        assert 'formación pública gratuita' in page.locator('#trainingResults').inner_text().lower()
+        page.locator('#trainingSupport').select_option('all')
+        page.locator('#trainingStatus').select_option('unemployed')
+        assert 'colectivo destinatario' in page.locator('#trainingResults').inner_text()
+        switch_language(page, 'ar')
+        navigate(page, 'training')
+        page.locator('#trainingProvince').select_option('Madrid')
+        page.locator('#findTraining').click()
+        assert 'تكوينات منشورة رسمياً' in page.locator('#trainingResults').inner_text()
+        assert 'تحقق من البطاقة الرسمية' in page.locator('#trainingResults').inner_text()
+        switch_language(page, 'es')
         page.locator('#trainingProvince').select_option('Huelva')
         assert page.locator('#trainingCity').input_value() == '', 'switching back must not restore a stale municipality'
         assert not page.locator('#trainingCity').is_disabled(), 'city search must remain available in Huelva'
