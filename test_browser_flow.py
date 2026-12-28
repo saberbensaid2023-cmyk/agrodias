@@ -1459,22 +1459,29 @@ with sync_playwright() as p:
         navigate(page, 'training')
         assert page.locator('#trainingCity').input_value() == ''
         page.locator('#trainingLocate').click()
-        page.wait_for_function("document.querySelector('#trainingCity')?.value === 'isla-cristina'", timeout=5000)
+        page.wait_for_function("document.querySelector('#trainingCity')?.value === 'Isla Cristina'", timeout=5000)
         assert page.locator('#trainingProvince').input_value() == 'Huelva'
-        assert page.locator('#trainingCity').input_value() == 'isla-cristina'
+        assert page.locator('#trainingCity').input_value() == 'Isla Cristina'
         assert 'Isla Cristina' in page.locator('#trainingLocationStatus').inner_text()
         print('PASS: training location button detects Isla Cristina and selects Huelva automatically')
         # Changing province must clear a city detected in the previous province.
         page.locator('#trainingProvince').select_option('Barcelona')
         assert page.locator('#trainingCity').input_value() == '', 'a municipality from Huelva must not remain selected in Barcelona'
-        assert page.locator('#trainingCity').is_disabled(), 'Huelva-only municipality selector must be disabled outside Huelva'
-        assert page.locator('#trainingRadius').is_disabled(), 'distance filter must be disabled without a matching local municipality'
+        assert not page.locator('#trainingCity').is_disabled(), 'city search must remain available in every Spanish province'
+        assert page.locator('#trainingRadius').is_disabled(), 'distance filter must remain disabled where no verified local centres are available'
+        page.locator('#trainingCity').fill('Barcelona')
+        await page.evaluate("""(() => { const nativeFetch = window.fetch.bind(window); window.fetch = (url, options) => String(url).includes('photon.komoot.io') && String(url).includes('Barcelona') ? Promise.resolve(new Response(JSON.stringify({features:[{type:'Feature',properties:{name:'Barcelona',city:'Barcelona',county:'Barcelona',country:'Spain'},geometry:{type:'Point',coordinates:[2.1734,41.3851]}}]}),{status:200,headers:{'Content-Type':'application/json'}})) : nativeFetch(url, options); })()""")
+        page.locator('#trainingCitySearch').click()
+        assert 'Barcelona' in page.locator('#trainingLocationStatus').inner_text(), 'any Spanish city must be resolvable, not only Huelva towns'
+        assert page.locator('#trainingRadius').is_disabled(), 'do not show Huelva-only distance results for another province'
         page.locator('#trainingProvince').select_option('Huelva')
         assert page.locator('#trainingCity').input_value() == '', 'switching back must not restore a stale municipality'
-        assert not page.locator('#trainingCity').is_disabled(), 'Huelva municipality selector must be enabled in Huelva'
+        assert not page.locator('#trainingCity').is_disabled(), 'city search must remain available in Huelva'
         assert page.locator('#trainingRadius').is_disabled(), 'distance filter must remain disabled until a Huelva municipality is selected'
         # Explicitly choose Huelva and Isla Cristina for the local-centres test below.
-        page.locator('#trainingCity').select_option('isla-cristina')
+        page.locator('#trainingCity').fill('Isla Cristina')
+        page.locator('#trainingCitySearch').click()
+        assert 'Isla Cristina' in page.locator('#trainingLocationStatus').inner_text()
         page.locator('#trainingSupport').select_option('free')
         official_url = page.locator('#officialCourses').get_attribute('href')
         assert 'provincias=57' in official_url and 'financiacion=gratuita' in official_url
@@ -1485,10 +1492,10 @@ with sync_playwright() as p:
         # Outside Huelva, the finder must be explicit that its filters are not
         # carried into national portals, and the button only reveals official links.
         national_training_copy = {
-            'es': ('no envía automáticamente', 'Ver buscadores oficiales'),
-            'ar': ('لا يرسل إليها تلقائياً', 'عرض محركات البحث الرسمية'),
-            'en': ('does not automatically transfer', 'View official search tools'),
-            'fr': ('ne transmet pas automatiquement', 'Voir les moteurs officiels'),
+            'es': ('lista local de centros', 'Ver buscadores oficiales'),
+            'ar': ('قائمة المراكز المحلية', 'عرض محركات البحث الرسمية'),
+            'en': ('verified local centre-distance list', 'View official search tools'),
+            'fr': ('liste locale des centres', 'Voir les moteurs officiels'),
         }
         for lang, (notice, button_label) in national_training_copy.items():
             switch_language(page, lang)
