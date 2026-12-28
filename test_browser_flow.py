@@ -385,6 +385,25 @@ with sync_playwright() as p:
         finally:
             recovery_context.close()
 
+        # Signup confirmation returns through a query parameter so Supabase's
+        # access-token fragment cannot overwrite the app's internal page route.
+        signup_context = browser.new_context(viewport={'width':390,'height':844}, device_scale_factor=1, is_mobile=True, has_touch=True, service_workers='block')
+        try:
+            signup_page = signup_context.new_page()
+            signup_page.route(
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm",
+                lambda route: route.fulfill(status=200, content_type="application/javascript",
+                    headers={"Access-Control-Allow-Origin": "*"}, body=guest_supabase)
+            )
+            community_source = (await signup_page.request.get(origin + '/community.js')).text()
+            assert "emailRedirectTo:window.location.origin+'/?auth=signup'" in community_source, 'signup confirmation must use a query route, not a hash route'
+            signup_page.goto(origin + '/?auth=signup', wait_until='domcontentloaded')
+            signup_page.locator('#agroPageCommunity').wait_for(state='visible', timeout=10000)
+            signup_page.locator('#communityEntryForm').wait_for(state='visible', timeout=10000)
+            print('PASS: signup confirmation return opens the account section without relying on the URL hash')
+        finally:
+            signup_context.close()
+
         # The account form must be visible on the home page, without blocking guest browsing.
         page.locator('#communityEntryForm').wait_for(state='visible', timeout=15000)
         assert page.locator('#communityEntryEmail').is_visible()
