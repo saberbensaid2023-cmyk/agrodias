@@ -24,7 +24,7 @@ class AgroHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         clean = urlparse(path).path
         public_routes = (
-            '/sw.js', '/worker-guide-assistant.js', '/worker-guide-assistant.css', '/worker-money.js', '/daily-work-assistant.js', '/job-radar-alerts.js', '/qr-generator.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png',
+            '/sw.js', '/worker-guide-assistant.js', '/worker-guide-assistant.css', '/worker-money.js', '/salary-math.js', '/daily-work-assistant.js', '/job-radar-alerts.js', '/qr-generator.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png',
             '/registro-jornadas-trabajo/', '/registro-jornadas-trabajo-agricola/',
             '/comparar-dias-importass/', '/entender-documentos-laborales/',
             '/ofertas-empleo-espana/', '/formacion-profesional-espana/',
