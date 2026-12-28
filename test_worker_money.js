@@ -30,7 +30,7 @@ assert.ok(html.includes('Recordatorios diarios para registrar jornadas'));
 assert.ok(html.includes('id="salaryTracker"'));
 assert.match(html, /<option value="day">[^<]*<\/option><option value="hour">[^<]*<\/option><option value="box">[^<]*<\/option><option value="kg">[^<]*<\/option>/);
 assert.ok(html.includes('id="salaryQtyWrap"'));
-assert.ok(html.includes("m==='kg'?0:num('salaryOvertime')"));
+assert.ok(html.includes("overtimeHours:num('salaryOvertime')"), 'The visible tracker must pass overtime input through the validated mode-aware calculator');
 assert.ok(html.includes("kg?w.quantityKg:w.quantityBox"));
 
 assert.ok(sw.includes("'/worker-money.js'"));
