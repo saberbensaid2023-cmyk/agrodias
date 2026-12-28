@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+assert.match(html,/<button[^>]*id="globalHomeButton"[^>]*data-page-i18n="homeShortcut"/);
+assert.match(html,/#globalHomeButton\\{[^}]*position:fixed/s);
+assert.match(html,/homeShortcut:'Inicio'/);
+assert.match(html,/homeShortcut:'الرئيسية'/);
+assert.match(html,/homeShortcut:'Home'/);
+assert.match(html,/homeShortcut:'Accueil'/);
+assert.match(html,/globalHomeButton[^;]*addEventListener\('click',\(\)=>\{showAgroPage\('home'\)/);
+console.log('Global home shortcut: fixed, localized in 4 languages, and routes to home.');
