@@ -3491,6 +3491,7 @@ function showAgroPage(name,updateHash=true){
  window.scrollTo({top:0,behavior:'auto'});
  if(updateHash){const page=$('#agroPage'+chosen[0].toUpperCase()+chosen.slice(1));const heading=page?.querySelector('h1,h2,h3');if(heading){if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}
 }
+window.showAgroPage=showAgroPage;
 function initAgroPages(){
  // External destinations open separately so AgroDías remains available.
  document.addEventListener('click',event=>{
