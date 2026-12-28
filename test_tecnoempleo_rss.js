@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import {parseTecnoempleoRssDirectory,parseTecnoempleoFeed,mergeTecnoempleoRss} from './scripts/merge-tecnoempleo-rss.mjs';
+import {parseTecnoempleoRssDirectory,parseTecnoempleoFeed,mergeTecnoempleoRss,isRetryableTecnoempleoError} from './scripts/merge-tecnoempleo-rss.mjs';
 const now=new Date('2026-12-26T12:00:00.000Z');
+assert.equal(isRetryableTecnoempleoError(new Error('HTTP 503')),true,'retry transient service unavailable responses');
+assert.equal(isRetryableTecnoempleoError(new Error('HTTP 429')),true,'retry rate-limited feeds');
+assert.equal(isRetryableTecnoempleoError(new Error('The operation was aborted due to timeout')),true,'retry timed-out feeds');
+assert.equal(isRetryableTecnoempleoError(new Error('HTTP 404')),false,'do not retry permanently missing feeds');
 const directory='<a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1">Empleo en Álava</a><a href="https://evil.example/alertas-empleo-rss.php?pr=2">Empleo en Madrid</a><a href="/alertas-empleo-rss.php?pr=255">Empleo en Huelva</a><a href="/ofertas-trabajo/Huelva">Empleo en Sevilla</a><a href="/alertas-empleo-rss.php?pr=88">Empleo en Lugo</a>';
 const feeds=parseTecnoempleoRssDirectory(directory);
 assert.deepEqual(feeds,[{province:'Huelva',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=255'},{province:'Álava',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=1'},{province:'Lugo',url:'https://www.tecnoempleo.com/alertas-empleo-rss.php?pr=88'}]);
