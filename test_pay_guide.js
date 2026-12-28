@@ -9,6 +9,8 @@ assert.equal(guide.split('<h1').length-1,1,'Guide must have one H1');
 assert.ok(guide.includes('name="description"'),'Guide must have a meta description');
 assert.ok(guide.includes('rel="canonical"'),'Guide must declare a canonical URL');
 assert.ok(guide.includes('BreadcrumbList'),'Guide must include breadcrumb structured data');
+assert.ok(guide.includes('"@type":"FAQPage"') && guide.includes('¿Puedo sumar cajas, kilos y horas en una sola tarifa?'),'Guide must expose structured FAQs matching visible worker questions');
+assert.ok(guide.includes('/revisar-nomina-y-convenio-espana/'),'Guide must link to the related payslip and collective-agreement review tool');
 for(const term of ['por día','por hora','por caja','por kilo','pagos recibidos','horas extra']) assert.ok(guide.toLowerCase().includes(term),'Guide must explain '+term);
 assert.ok(guide.includes('https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430'),'Guide must link to the Workers Statute');
 assert.ok(guide.includes('/#agroPageWorker'),'Guide must link to the pay tools');
