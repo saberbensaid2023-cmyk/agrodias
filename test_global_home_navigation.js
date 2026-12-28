@@ -8,5 +8,5 @@ assert.match(html,/homeShortcut:'Inicio'/);
 assert.match(html,/homeShortcut:'الرئيسية'/);
 assert.match(html,/homeShortcut:'Home'/);
 assert.match(html,/homeShortcut:'Accueil'/);
-assert.match(html,/globalHomeButton[^;]*addEventListener\('click',\(\)=>\{showAgroPage\('home'\)/);
+assert.ok(html.includes("$('#globalHomeButton')?.addEventListener('click',()=>{showAgroPage('home');closeMenu(true);});"));
 console.log('Global home shortcut: fixed, localized in 4 languages, and routes to home.');
