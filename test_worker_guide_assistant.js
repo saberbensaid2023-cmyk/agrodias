@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('fs'),assert=require('node:assert/strict');
+const js=fs.readFileSync('public/worker-guide-assistant.js','utf8');
+const css=fs.readFileSync('public/worker-guide-assistant.css','utf8');
+const sw=fs.readFileSync('public/sw.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+for(const lang of ['es','ar','en','fr']) assert.ok(js.includes(lang+': {'),'Missing locale '+lang);
+for(const term of ['vida','jornada','nomina','contrato','paro','agricola']) assert.ok(js.includes(term),'Missing topic '+term);
+for(const url of ['https://portal.seg-social.gob.es/','https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430','https://www.sepe.es/']) assert.ok(js.includes(url),'Missing official source '+url);
+assert.ok(js.includes('SpeechRecognition')&&js.includes('may send')||js.includes('puede enviar'),'Voice privacy disclosure missing');
+assert.ok(js.includes('I will not guess')&&js.includes('لن أخمّن')&&js.includes('No voy a inventar'),'Safe fallback missing');
+assert.ok(html.includes('/worker-guide-assistant.css')&&html.includes('/worker-guide-assistant.js'),'Assistant assets not wired into home');
+assert.ok(sw.includes('/worker-guide-assistant.js')&&sw.includes('/worker-guide-assistant.css'),'Assistant assets not in PWA shell');
+assert.ok(css.includes('.awg-panel')&&css.includes('@media'),'Responsive assistant styling missing');
+console.log('PASS worker guide assistant: four languages, six guided topics, official sources, voice privacy, safe fallback and PWA assets');
