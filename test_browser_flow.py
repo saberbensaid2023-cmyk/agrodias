@@ -431,6 +431,7 @@ with sync_playwright() as p:
                 lambda route: route.fulfill(status=200, content_type="application/javascript",
                     headers={"Access-Control-Allow-Origin": "*"}, body=vault_supabase)
             )
+            vault_page.add_init_script("window.confirm = () => true;")
             vault_page.goto(origin + '/', wait_until='domcontentloaded')
             vault_page.evaluate("showAgroPage('community', false)")
             vault_page.locator('#communityDocumentVault').wait_for(state='visible', timeout=10000)
@@ -440,7 +441,6 @@ with sync_playwright() as p:
             vault_page.locator('.community-vault-file').wait_for(state='visible', timeout=10000)
             assert 'vida-laboral.pdf' in vault_page.locator('.community-vault-list').inner_text()
             assert '1' in vault_page.locator('#communityVaultCount').inner_text()
-            vault_page.once('dialog', lambda dialog: dialog.accept())
             vault_page.locator('.community-vault-file .btn.warn').click()
             vault_page.wait_for_function("window.__vaultRemoved === 1")
             vault_page.wait_for_function("document.querySelectorAll('.community-vault-file').length === 0")
