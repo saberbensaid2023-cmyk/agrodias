@@ -14,5 +14,6 @@ assert.ok(sitemap.includes('https://agrodias.es/herramientas-trabajadores-espana
 assert.ok(robots.includes('User-agent: OAI-SearchBot\nAllow: /'),'OAI Search crawler must remain allowed');
 assert.ok(robots.includes('/llms.txt'),'Robots must point to the machine-readable overview');
 for(const slug of ['registro-jornadas-trabajo','registro-jornadas-trabajo-agricola','comparar-dias-importass','entender-documentos-laborales','calcular-salario-dia-hora-caja-kilo','formacion-profesional-espana']) assert.ok(page.includes('href="/'+slug+'/"'),'Hub must link to '+slug);
+assert.ok(page.includes('Trámites oficiales y documentos')&&page.includes('/tramites-documentos-trabajadores-espana/'),'Hub must prominently link to the worker procedures guide');
 assert.ok(llms.includes('## Principios de exactitud'),'llms.txt must communicate editorial accuracy boundaries');
 console.log('PASS workers tools SEO hub, structured data, internal links, sitemap and machine-readable overview');
