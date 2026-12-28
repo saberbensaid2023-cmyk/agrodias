@@ -1516,6 +1516,19 @@ with sync_playwright() as p:
         assert 'تكوينات منشورة رسمياً' in page.locator('#trainingResults').inner_text()
         assert 'تحقق من البطاقة الرسمية' in page.locator('#trainingResults').inner_text()
         switch_language(page, 'es')
+        # Catalonia and the Valencian Community expose their own official municipal course finders.
+        page.locator('#trainingProvince').select_option('Barcelona')
+        catalonia_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+        assert {'Barcelona','Badalona','Terrassa','Sabadell'}.issubset(set(catalonia_options)), catalonia_options
+        assert '2.668' in page.locator('#trainingResults').inner_text() and '561' in page.locator('#trainingResults').inner_text()
+        assert 'municipio' in page.locator('#trainingResults').inner_text().lower()
+        assert 'serveiocupacio.gencat.cat' in page.locator('#officialCourses').get_attribute('href')
+        page.locator('#trainingProvince').select_option('Valencia')
+        valencia_options = page.locator('#trainingCityOptions option').evaluate_all('(els) => els.map(el => el.value)')
+        assert {'València','Gandia','Torrent','Paterna'}.issubset(set(valencia_options)), valencia_options
+        assert 'LABORA' in page.locator('#trainingResults').inner_text()
+        assert 'puntlabora.gva.es/puntlabora/formacion' in page.locator('#officialCourses').get_attribute('href')
+        assert 'València Activa' in page.locator('#trainingResults').inner_text()
         page.locator('#trainingProvince').select_option('Huelva')
         assert page.locator('#trainingCity').input_value() == '', 'switching back must not restore a stale municipality'
         assert not page.locator('#trainingCity').is_disabled(), 'city search must remain available in Huelva'
