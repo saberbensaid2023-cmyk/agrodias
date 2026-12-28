@@ -1480,6 +1480,26 @@ with sync_playwright() as p:
         page.locator('#findTraining').click()
         assert 'CEFO' in page.locator('#trainingResults').inner_text()
 
+        # Outside Huelva, the finder must be explicit that its filters are not
+        # carried into national portals, and the button only reveals official links.
+        national_training_copy = {
+            'es': ('no envía automáticamente', 'Ver buscadores oficiales'),
+            'ar': ('لا يرسل إليها تلقائياً', 'عرض محركات البحث الرسمية'),
+            'en': ('does not automatically transfer', 'View official search tools'),
+            'fr': ('ne transmet pas automatiquement', 'Voir les moteurs officiels'),
+        }
+        for lang, (notice, button_label) in national_training_copy.items():
+            switch_language(page, lang)
+            navigate(page, 'training')
+            page.locator('#trainingProvince').select_option('Barcelona')
+            page.locator('#findTraining').click()
+            assert notice in page.locator('#trainingResults').inner_text(), (lang, page.locator('#trainingResults').inner_text())
+            assert page.locator('#findTraining').inner_text() == button_label
+            assert 'sede.sepe.gob.es' in page.locator('#officialCourses').get_attribute('href')
+        switch_language(page, 'es')
+        navigate(page, 'jobs')
+        print('PASS: national training search explains that filters must be reselected on official portals in all four languages')
+
         # Verify the published-jobs panel replaces the retired assistant in all four languages.
         published_jobs_titles = {
             'es':'Ofertas de empleo en España: publicadas y sin fecha indicada',
