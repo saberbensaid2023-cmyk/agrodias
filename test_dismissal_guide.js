@@ -15,8 +15,8 @@ assert.ok(html.includes('id="dismissalChecks"')&&html.includes('id="dismissalPro
 assert.ok(html.includes('No se envían ni se guardan en una cuenta'),'Checklist privacy notice missing');
 assert.ok(html.includes('@media(max-width:760px)'),'Mobile layout rules missing');
 assert.ok(html.includes('href="/revisar-nomina-y-convenio-espana/"')&&html.includes('href="/tramites-documentos-trabajadores-espana/"'),'Related worker tools missing');
-const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
 assert.equal(scripts.length,1,'Expected one executable page script');
 new vm.Script(scripts[0]);
-assert.ok(!/fetch\\s*\\(|XMLHttpRequest|localStorage|sessionStorage/.test(scripts[0]),'Checklist must remain local and not persist or send data');
+assert.ok(!/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/.test(scripts[0]),'Checklist must remain local and not persist or send data');
 console.log('PASS dismissal guide: SEO metadata, legal references, structured data, mobile layout, private checklist and valid script');
