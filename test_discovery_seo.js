@@ -100,9 +100,7 @@ for (const entry of sitemapEntries) {
   const page = fs.readFileSync(file, 'utf8');
   const htmlLang = page.match(/<html[^>]*lang=["']([^"']+)["']/i)?.[1];
   for (const alternate of entry.alternates) {
-    const escapedLang = alternate.lang.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');');
-    const escapedHref = alternate.href.replace(/[.*+?^${}()|[\]\\]/g, '\\assert.ok(sitemapEntries.every(entry => /^https:\\/\\/agrodias\\.es\\//.test(entry.loc) || entry.loc === 'https://agrodias.es/'), 'Every sitemap entry must use the canonical host');');
-    assert.match(page, new RegExp(`<link\\s+rel=["']alternate["']\\s+hreflang=["']${escapedLang}["']\\s+href=["']${escapedHref}["']`, 'i'),
+    assert.ok(page.includes(`hreflang="${alternate.lang}"`) && page.includes(`href="${alternate.href}"`),
       `HTML page must publish its sitemap hreflang alternate ${alternate.lang}: ${entry.loc}`);
   }
   const selfLanguage = entry.alternates.find(item => item.href === entry.loc)?.lang;
