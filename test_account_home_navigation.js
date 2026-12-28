@@ -6,6 +6,7 @@ const css=fs.readFileSync('public/community.css','utf8');
 const html=fs.readFileSync('index.html','utf8');
 assert.match(js,/function ensureAccountHomeButton\(\)/);
 assert.match(js,/window\.showAgroPage\?\.\('home'\)/);
+assert.ok(html.includes('window.showAgroPage=showAgroPage;'),'page navigation must be exposed to account module');
 assert.match(js,/communityAccountHome/);
 assert.match(js,/labels=\{es:'Inicio',ar:'الرئيسية',en:'Home',fr:'Accueil'\}/);
 assert.ok((js.match(/ensureAccountHomeButton\(\);/g)||[]).length>=4,'home button must be injected into account welcome, auth forms, profile setup and dashboard');
