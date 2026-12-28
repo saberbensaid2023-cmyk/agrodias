@@ -40,7 +40,7 @@ for (const url of urls) {
   const canonical = page.match(/<link rel="canonical" href="([^"]*)"/i)?.[1]?.trim();
   const h1 = page.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(title, `Sitemap page must have a title: ${url}`);
-  sitemapTitles.push(title.replace(/\\s+/g, ' ').trim().toLowerCase());
+  sitemapTitles.push(title.replace(/\s+/g, ' ').trim().toLowerCase());
   assert.ok(description, `Sitemap page must have a meta description: ${url}`);
   assert.strictEqual(canonical, url, `Sitemap page must use its own canonical URL: ${url}`);
   assert.ok(h1, `Sitemap page must have a visible H1: ${url}`);
