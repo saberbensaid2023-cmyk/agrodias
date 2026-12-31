@@ -69,3 +69,7 @@ if(!html.includes('id="indeedJobsButtonLink"')||!html.includes('https://es.indee
 for(const phrase of ['indeedSearch:\'Buscar también en Indeed\'','indeedSearch:\'ابحث أيضاً في Indeed\'','indeedSearch:\'Also search Indeed\'','indeedSearch:\'Rechercher aussi sur Indeed\''])if(!html.includes(phrase))throw new Error('Missing Indeed search translation: '+phrase);
 for(const phrase of ["const updateIndeedJobsLink=()=>","params.set('q',query)","params.set('l',location)","https://es.indeed.com/jobs?"])if(!html.includes(phrase))throw new Error("Indeed search link must preserve worker keyword and location: "+phrase);
 if(!html.includes("$('publishedJobsQuery').addEventListener('input',updateIndeedJobsLink)")||!html.includes("$('publishedJobsSector').addEventListener('change',updateIndeedJobsLink)"))throw new Error('Indeed link must update when the worker changes search filters');
+
+for(const phrase of ["qrButton:'Ver código QR'","qrButton:'عرض رمز QR'","qrButton:'Show QR code'","qrButton:'Afficher le code QR'","qrTitle:","qrCopied:","qrDownload:"])if(!jobsUi.includes(phrase))throw new Error('Missing localized QR control text: '+phrase);
+if(jobsUi.includes('qrButton:undefined')||jobsUi.includes('qrTitle:undefined'))throw new Error('Job QR controls must never expose undefined labels');
+if(!jobsUi.includes("new DOMParser().parseFromString(String(value||''),'text/html')")||!jobsUi.includes("(parsed.body.textContent||'')"))throw new Error('Job title and description must decode HTML entities as text, without injecting markup');
