@@ -37,24 +37,23 @@ const dailyWorkAssistant = fs.readFileSync(__dirname + '/public/daily-work-assis
 test('weather bar starts with a clear location prompt in all four languages', () => {
   const weatherLabel = html.match(/<span[^>]*id="weatherCondition"[^>]*>/)?.[0] || '';
   if (!/data-i18n="weatherChooseLocation"/.test(weatherLabel)) throw new Error('Weather bar still presents a loading state before a location is selected');
-  for (const language of ['es', 'ar', 'en', 'fr']) {
-    const start = html.indexOf(`Object.assign(words.${language},{`);
-    const end = html.indexOf('});', start);
-    const block = start >= 0 && end > start ? html.slice(start, end) : '';
-    const match = block.match(/weatherChooseLocation\\s*:\\s*["']([^"']+)["']/);
-    if (!match || !match[1] || match[1] === 'weatherChooseLocation') throw new Error(`Missing weather location prompt translation: ${language}`);
+  for (const translation of [
+    'weatherChooseLocation:"Elige tu ubicación para consultar el tiempo."',
+    'weatherChooseLocation:"اختر موقعك للاطلاع على حالة الطقس."',
+    'weatherChooseLocation:"Choose a location to see the weather."',
+    'weatherChooseLocation:"Choisissez un lieu pour consulter la météo."'
+  ]) {
+    if (!html.includes(translation)) throw new Error('Missing weather location prompt translation: ' + translation);
   }
 });
 test('daily work pay-cycle placeholder is translated in all four languages', () => {
-  const patterns = {
-    es: /es:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\s*ar:/,
-    ar: /ar:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\s*en:/,
-    en: /en:\\s*\\{([\\s\\S]*?)\\n\\s*\\},\\s*fr:/,
-    fr: /fr:\\s*\\{([\\s\\S]*?)\\n\\s*\\}\\s*\\n\\s*\\};/
-  };
-  for (const [language, pattern] of Object.entries(patterns)) {
-    const block = dailyWorkAssistant.match(pattern)?.[1] || '';
-    if (!/chooseCycle\\s*:/.test(block)) throw new Error(`Missing chooseCycle translation: ${language}`);
+  for (const translation of [
+    "chooseCycle:'Selecciona la frecuencia de cobro'",
+    "chooseCycle:'اختر وتيرة قبض الأجر'",
+    "chooseCycle:'Choose payment frequency'",
+    "chooseCycle:'Choisissez la fréquence de paiement'"
+  ]) {
+    if (!dailyWorkAssistant.includes(translation)) throw new Error('Missing chooseCycle translation: ' + translation);
   }
 });
 
